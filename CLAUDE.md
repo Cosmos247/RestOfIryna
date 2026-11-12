@@ -560,8 +560,8 @@ hand; the CLASS icons are a different thing and stay ⚔️ / 🏹 / 🔮. Auto-
 
 **The warehouse cap is enforced on every path in, including
 `PlotService.harvest(to: .warehouse)` and the wagon's end-of-hire delivery.** Harvest is all-or-nothing like the bag, with the yield
-left standing on the plot: partial cannot be expressed, because the Mine's two output streams
-share one `lastHarvestedAt`. **No account is exempt** — no `isDeveloper` bypass on any of the
+left standing on the plot: a partial haul would leave a half-emptied plot beside a full store (the
+Mine's streams have had two clocks since 2026-11-12; the rule stands). **No account is exempt** — no `isDeveloper` bypass on any of the
 four warehouse checks (it remains on the BAG, a different ceiling). Auto-memory
 `project-daily-and-storage-ceilings`.
 
@@ -627,7 +627,9 @@ every built plot down a slot, so a rollback past it is unsafe. Auto-memory `proj
 full takes `fillIntervals` at every level — growth is `PlotLevels.grown`, never a rate an hour; `Plot.tier` is the level. `PlotLevels`
 is the one reading for the card, the step, the validator, the simulator and `spec plots`. A step pays the type's recipe ×
 `upgrade.recipesByStep` + its silver, and its yes names the level (`estate:plot:upok:<slot>:<level>`). A stream never shrinks with a
-level; a harvest keeps the part-grown unit (`PlotLevels.leftover`). The mine's ore becomes iron only in the workshop's furnace
+level; a harvest keeps every stream's part-grown unit on its OWN clock (`PlotLevels.kept`; the ore's is `plots.second_harvested_at`,
+2026-11-12) — **never put two streams on one clock**: the slower one lost its unit at every harvest, and none came at all
+when the plot was harvested every 20 minutes, so the validator refuses a third stream. The mine's ore becomes iron only in the workshop's furnace
 (category `furnace`, the craft funnel), and the trader never deals in it. Auto-memory `project-plot-rework`.
 
 **A transfer that RE-CREATES a row resets everything the row knew.** Tier, wear and enchant

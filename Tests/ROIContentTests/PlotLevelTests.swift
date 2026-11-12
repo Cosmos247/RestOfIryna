@@ -165,9 +165,11 @@ final class PlotLevelTests: XCTestCase {
         XCTAssertEqual(PlotLevels.grown(quantity: 10, elapsed: 30 * 60, fill: fill), 1, "the third, ten minutes later")
     }
 
-    /// Two streams share a clock: it keeps the SHORTER leftover, so neither is
+    /// Streams that SHARE a clock keep the shorter leftover, so neither is
     /// granted a unit twice. 18 and 6 a full, taken at 70 minutes: 4 pebbles (3⅓
-    /// minutes into the fifth) and 1 ore (20 minutes into the second).
+    /// minutes into the fifth) and 1 ore (20 minutes into the second). Shipped
+    /// content never shares one since 2026-11-12 (two clocks, at most two
+    /// streams), but the function's contract stands.
     func testTwoStreamsKeepTheShorterLeftover() {
         let fill = 5.0 * 3600
         let kept = PlotLevels.leftover(quantities: [18, 6], elapsed: 70 * 60, fill: fill)
@@ -181,6 +183,78 @@ final class PlotLevelTests: XCTestCase {
         let fill = 5.0 * 3600
         XCTAssertEqual(PlotLevels.leftover(quantities: [10], elapsed: fill, fill: fill), 0)
         XCTAssertEqual(PlotLevels.leftover(quantities: [18, 6], elapsed: 9 * 3600, fill: fill), 0)
+        let full = PlotLevels.kept([18, 6], elapsedMain: fill, elapsedSecond: 9 * 3600, fill: fill)
+        XCTAssertEqual(full, PlotLevels.Kept(main: 0, second: 0))
+    }
+
+    // MARK: - Two clocks (2026-11-12, the owner's «Окремий годинник»)
+
+    /// Harvests `quantities` after each of `intervals` (seconds) on the plot's
+    /// two clocks, as `PlotService.harvest` does: what each stream gave, and
+    /// what stands on the plot after the last one.
+    private func harvests(_ quantities: [Int], every intervals: [Double],
+                          fill: Double = 5 * 3600) -> (taken: [Int], standing: [Int]) {
+        var main = 0.0, second = 0.0
+        var taken = [Int](repeating: 0, count: quantities.count)
+        for interval in intervals {
+            main += interval
+            second += interval
+            let got = PlotLevels.amounts(quantities, elapsedMain: main, elapsedSecond: second, fill: fill)
+            guard got.contains(where: { $0 > 0 }) else { continue }   // nothing to take: the harvest is refused
+            for index in quantities.indices { taken[index] += got[index] }
+            let kept = PlotLevels.kept(quantities, elapsedMain: main, elapsedSecond: second, fill: fill)
+            main = kept.main
+            second = kept.second ?? kept.main
+        }
+        return (taken, PlotLevels.amounts(quantities, elapsedMain: main, elapsedSecond: second, fill: fill))
+    }
+
+    /// The Рудня (18 🪨 + 6 🟤 a full) harvested every half hour for three hours
+    /// gives its three ore — on one shared clock it gave none.
+    func testTheOreKeepsItsOwnClock() {
+        let result = harvests([18, 6], every: Array(repeating: 30 * 60, count: 6))
+        XCTAssertEqual(result.taken, [10, 3])
+    }
+
+    /// Nothing a stream grows is lost, however often it is harvested: on every
+    /// two-stream level of the shipped mine, what the harvests took plus what
+    /// stands equals what grew, for both streams.
+    func testTwoClocksLoseNothing() throws {
+        let mine = try XCTUnwrap(try plots().type("mine"))
+        var seed: UInt64 = 2026_11_12
+        func next() -> Int {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Int(seed >> 33)
+        }
+        for (index, level) in mine.levels.enumerated() where level.yield.count == 2 {
+            // Whole seconds from a minute to four hours: a stream never reaches
+            // its full, so the cap — which stops a full plot by design — never binds.
+            let intervals = (0..<400).map { _ in Double(60 + next() % (4 * 3600 - 60)) }
+            let quantities = level.yield.map(\.quantity)
+            let result = harvests(quantities, every: intervals)
+            let total = Int(intervals.reduce(0, +))
+            for stream in quantities.indices {
+                XCTAssertEqual(result.taken[stream] + result.standing[stream], quantities[stream] * total / (5 * 3600),
+                               "level \(index + 1), stream \(stream)")
+            }
+        }
+    }
+
+    /// A harvest that takes nothing from the second stream leaves its clock where
+    /// it was: the Рудня at 20 minutes on the main clock and 40 on the second
+    /// gives one pebble and no ore, and the ore keeps all its 40 minutes.
+    func testAnUntouchedSecondClockStays() {
+        let fill = 5.0 * 3600
+        XCTAssertEqual(PlotLevels.amounts([18, 6], elapsedMain: 20 * 60, elapsedSecond: 40 * 60, fill: fill), [1, 0])
+        let kept = PlotLevels.kept([18, 6], elapsedMain: 20 * 60, elapsedSecond: 40 * 60, fill: fill)
+        XCTAssertEqual(kept.main, 20 * 60 - fill / 18, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(kept.second), 40 * 60, accuracy: 0.001)
+    }
+
+    /// A one-stream level has no second clock: it follows the main one, which is
+    /// where the ore a later level adds starts from.
+    func testAOneStreamLevelHasNoSecondClock() {
+        XCTAssertNil(PlotLevels.kept([15], elapsedMain: 70 * 60, elapsedSecond: 70 * 60, fill: 5 * 3600).second)
     }
 
     /// Past the top a plot reads its top; below 1 it reads level 1.
@@ -206,6 +280,18 @@ final class PlotLevelTests: XCTestCase {
             row["levels"] = levels
         }
         XCTAssertTrue(rules(bundle).contains("plot.level_stream_drops"))
+    }
+
+    /// Two clocks, so at most two streams (2026-11-12).
+    func testAThirdStreamIsRefused() throws {
+        let bundle = try brokenPlot("mine") { row in
+            var levels = row["levels"] as! [[String: Any]]
+            levels[5]["yield"] = [["itemId": "mat.river_pebble", "quantity": 30], ["itemId": "mat.iron_ore", "quantity": 30],
+                                  ["itemId": "mat.clay", "quantity": 3]]
+            row["levels"] = levels
+        }
+        XCTAssertTrue(rules(bundle).contains("plot.level_streams_over_two"))
+        XCTAssertFalse(rules(try shipped()).contains("plot.level_streams_over_two"))
     }
 
     func testAStreamThatDisappearsIsRefused() throws {

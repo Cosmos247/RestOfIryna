@@ -1108,6 +1108,12 @@ public enum ContentValidator {
                     let levelPath = "\(path).levels[\(levelIndex)]"
                     require(!level.yield.isEmpty, file: file, path: "\(levelPath).yield", id: row.type,
                             rule: "plot.level_yields_nothing", "level \(levelIndex + 1) yields nothing")
+                    // A plot keeps two clocks (2026-11-12): the main stream's and
+                    // a second's. A third stream would share one and lose the rest
+                    // of its part-grown unit at every harvest.
+                    require(level.yield.count <= 2, file: file, path: "\(levelPath).yield", id: row.type,
+                            rule: "plot.level_streams_over_two",
+                            "level \(levelIndex + 1) yields \(level.yield.count) streams — a plot has two clocks, so a third would lose its part-grown unit at every harvest")
                     issues += duplicates(level.yield.map(\.itemId), file: file, collection: "\(levelPath).yield")
                     for (streamIndex, stream) in level.yield.enumerated() {
                         let streamPath = "\(levelPath).yield[\(streamIndex)]"

@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-11)* **plot levels, the mine's ore and the workshop's furnace, and `2541f1a`'s hash fill** — Swift + content schema **v34**
+- *(this commit, 11-12)* **the ore's own clock, and `bb1d339`'s hash fill** — Swift + `AddPlotSecondClock` (a nullable
+  `plots.second_harvested_at`, no row touched), no content change, NOT deployed: a harvest keeps every stream's part-grown unit, the
+  mine's ore on a clock of its own (the owner's «Окремий годинник»: one shared clock gave a Рудня harvested every half hour a quarter
+  of its ore), and a level of more than two streams is refused (`spec-progression.md` §9.2.15, §9.4). 653 tests; the harvest, the step
+  and the furnace rehearsed on a scratch Postgres (53 of 53); the digest unmoved.
+- `bb1d339` (11-11) **plot levels, the mine's ore and the workshop's furnace, and `2541f1a`'s hash fill** — Swift + content schema **v34**
   (`plots.json` → `levels` / `fillIntervals` / `upgrade`, `mat.iron_ore`, `recipe.smelt_iron` in a `furnace` category) + uk/en, no migration (every
   plot row already has `tier` 1), NOT deployed: six levels a plot, level 1 half the 11-10 base but the lumberyard's, the farm and the coop at ¾,
   the mine 15 🪨 → 30 🪨 + 30 🟤, a step the build recipe × 2(L − 1) + 50…1,250 🪙 with the yes naming the level, a partial harvest keeping the
@@ -1055,7 +1060,48 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-11 (plot levels: the analysis, the decisions, the build) — *(this commit)*
+## Session — 2026-11-12 (the review after the compaction; the ore's own clock) — *(this commit)*
+
+**The ask:** «В минулій сесії під час кодування стався автокомпакт. Перевір всі зміни які були зроблені, і чи відповідають вони
+початковим твердженням.»
+
+**The review.** The 11-11 transcript gave back the owner's messages and every quiz answer. It was compacted once, at 21:16, after the
+code; after that came only records and four tests. Every decision matched the data, the code and §9. Re-run:
+- a clean build and 648 tests;
+- `validate --strict` and `simulate --strict` (99.3 / 105.1 / 109.9, 238.0–263.6, 87.6–97.1, 15 warnings);
+- the digest (`84900fd092488190` / `89ed00df91dfb17c`) and 20 of 20 generated blocks, byte for byte;
+- both of the session's mutation checks, repeated; the files they had mutated were found restored byte for byte.
+
+Found, not fixed (offered, not answered):
+- §9.9's promised validator rules «six levels» and «the furnace makes iron» are test pins;
+- tests of the upgrade's transaction and of the furnace's batches were promised but are out of the test target's reach;
+- the furnace ticks «Руки майстра», and «Виплавка» (an ingot) sits beside «🔥 Виплавити» (iron);
+- old estate buttons in chat still act during an expedition, as the build and the craft do;
+- `file-map.md` line 353 is stale;
+- «no migration» holds by code — read `plots.tier` on the Pi before the deploy.
+
+**The ore's clock.** The owner forwarded a side note: frequent harvests of the Рудня lose ore. Measured with `grown` and `leftover`
+copied word for word: level 2 harvested about every 20 min kept 0% of its ore, every 30 min 23%, every 40 min 58%, every hour
+69%. The pebble lost up to 14% at levels 3–5; nothing was lost at level 6 or on the push. The owner picked «Окремий годинник» over
+one clock, with or without a countdown on the card. Built:
+- `Plot.secondHarvestedAt` and `AddPlotSecondClock` (nullable, no row touched);
+- `PlotLevels.amounts` / `kept`, and `PlotService.streams` / `harvest` on two clocks;
+- the rule `plot.level_streams_over_two`, and five tests (mutation-checked);
+- §9.2.15, §9.4, §9.9, §9.10 and §9.12, and CLAUDE.md's two plot rules.
+
+**Rehearsed on a scratch Postgres**, the first time any of §9 met a database. It reused the 11-08 harness (`41dc5f1d…/scratchpad`:
+`pgbin`, `cleanbuild`, `dryrun-src`), with this session's `rehearse.sh` and a plot `DryRunScenarios.swift`. 53 of 53 passed:
+- the migration, read off the table;
+- the Рудня every 30 min through the database (10 🪨, 3 🟤), and the push on the pebble;
+- a one-stream plot;
+- the farm's steps 1 → 2 → 3: bag first, silver once, a stale second tap, a shortage, missing silver, the top level;
+- the Каменярня → Рудня step, with the ore grown on the main clock;
+- the furnace's batches, and a hazel planted after the migration.
+
+The old shared clock, planted in the copy, failed 10. **NOT verified:** nothing ran against Telegram. The digest did not move:
+no content changed.
+
+## Session — 2026-11-11 (plot levels: the analysis, the decisions, the build) — `bb1d339`
 
 **The ask:** «Перш за все хочу їх підрівняти по здобичі за цикл (в еквіваленті срібла). А також додати можливість піднімати рівень
 ділянки» — the 11-10 draft had not pleased; a detailed analysis with several variants, «можливо через додання нових матеріалів».

@@ -590,6 +590,8 @@ own and §9.12 what the build decided. It needs code, content schema v34, a new 
 recipe, so it ships with a restart, never a `/reload`. Every number below is printed by
 `roi-content spec plots` (§9.3) — the draft's typed tables are gone. *Amended the same day, before the
 build:* the trader does not deal in ore, and the furnace is a screen of the workshop (§9.2.12–13).
+*Amended 2026-11-12, after a review of the build:* the ore keeps a clock of its own (§9.2.15, §9.4), one
+migration (`AddPlotSecondClock`).
 
 ### 9.1 What was asked
 
@@ -645,6 +647,9 @@ In the order they were made, each with what it was picked over:
 13. **The furnace is a screen of its own in the workshop** (the draft had put it on the mine's card).
     The iron ingot joins it in the next session.
 14. **Everything still open (§9.11) waits for the next session.**
+15. **The second stream keeps its own clock** (2026-11-12, «Окремий годинник»). The draft's shared clock
+    (§9.10) broke decision 10 for the mine: the slower stream lost the rest of its part-grown unit at every
+    harvest. Not taken: keeping the shared clock with a countdown to the next ore on the card, or as it was.
 
 ### 9.3 The ladder
 
@@ -700,9 +705,29 @@ Recipes a step: 2 · 4 · 6 · 8 · 10; silver a step: 50 · 200 · 450 · 800 �
 - **A partial harvest keeps the part-grown unit** (§9.2.10). The harvest moves the plot's clock
   forward by the time of the units it took, not to «now».
   - A one-stream plot loses nothing.
-  - The mine's two streams share one clock, so the clock keeps the shorter of the two leftovers, and
-    the other stream can lose less than one unit's time.
-  - A full plot has nothing growing, so its clock restarts as today.
+  - **Every stream keeps its own part-grown unit (2026-11-12, §9.2.15).** The main stream grows on the
+    plot's clock (`last_harvested_at`) and the second — the mine's ore — on its own
+    (`second_harvested_at`, `AddPlotSecondClock`; empty follows the main clock). The build first gave the
+    two streams one clock that kept the SHORTER leftover. It lost less than one unit at each harvest, but
+    it lost it at EVERY harvest, so frequent harvests starved the slower stream. Ore that arrived at the
+    Рудня on that clock, against a clock of its own (measured 2026-11-12 with `grown` and `leftover`
+    copied word for word from `PlotLevels`; intervals drawn uniformly from ½ to 1½ of the one named,
+    120 days × 5 seeds):
+
+    | harvested about every | level 2 | 3 | 4 | 5 | 6 |
+    |---|---|---|---|---|---|
+    | 20 min | 0% | 62% | 76% | 89% | 100% |
+    | 30 min | 23% | 75% | 87% | 90% | 100% |
+    | 40 min | 58% | 84% | 91% | 92% | 100% |
+    | 1 h | 69% | 88% | 94% | 95% | 100% |
+    | on the ready push | 100% | 100% | 100% | 100% | 100% |
+
+    The pebble lost up to 14% at levels 3–5 as well. The old mine had the same flaw: its iron was lost
+    when it was harvested more often than every 30 minutes. A plot has two clocks, so the validator
+    refuses a third stream (`plot.level_streams_over_two`).
+  - A full stream has nothing growing, so its clock restarts as today. **The push and the list's ready
+    mark follow the main stream**, so after a harvest of a plot that was not full the ore can fill a
+    little before or after the pebble. A full stream waits, as a full plot always has.
 - **An upgrade keeps the clock.** The new level applies to the time already grown: a full farm
   going from level 2 to 3 shows 9 at once. The gift is at most one step's difference, once a level.
 
@@ -854,9 +879,13 @@ The other descriptions stay one per type; a description per name can come later.
     the build recipe's (2026-11-12)*;
   - the furnace's ore is yielded by some plot level, and its output is `mat.iron` — *built as: every
     furnace input obtainable (`furnace.input_unobtainable`); the output is pinned in `PlotLevelTests`*;
-  - no trader row lists the ore (§9.2.12).
+  - no trader row lists the ore (§9.2.12);
+  - no level yields more than two streams — a plot has two clocks (2026-11-12, §9.4).
 - **The digest:** `records` hashes the levels, the step rule and the furnace.
-- **No migration.** Every plot row already has `tier = 1`, which is the owner's seat (§9.2.9).
+- **No migration for the levels.** Every plot row already has `tier = 1`, which is the owner's seat
+  (§9.2.9). **One for the second clock (2026-11-12):** `AddPlotSecondClock` adds the nullable
+  `plots.second_harvested_at`, which leaves every row alone. An empty value follows the main clock, so
+  every plot reads as it did. Verify the table after the deploy: the column exists and is empty everywhere.
 - **The spec blocks:**
   - here: §3 and §7.3 (`spec gates`), and the new `spec plots` blocks;
   - `spec-economy.md` §4: a sink row for plot levels.
@@ -875,7 +904,8 @@ The other descriptions stay one per type; a description per name can come later.
 - No level gate on a step.
 - The yes names the level.
 - An upgrade keeps the plot's clock.
-- With two streams, the clock keeps the shorter leftover.
+- ~~With two streams, the clock keeps the shorter leftover.~~ Replaced on 2026-11-12: every stream keeps
+  its own (§9.2.15, §9.4).
 - The names and the two descriptions of §9.7.
 - The note's meaning (§9.5).
 - «⬆️ Покращити до рівня N» on the card. The 11-11 sample read «⬆️ Покращити»; the level is added so the
@@ -925,3 +955,20 @@ The other descriptions stay one per type; a description per name can come later.
   non-whole rate; a partial harvest's leftover for one stream and for two; each new validator rule on a
   broken copy), the two `FoodBudgetTests` of the plot level, and the plot fixtures moved to levels.
   Mutation-checked: a leftover that keeps nothing and a first step that leaves nothing out each fail them.
+
+**Measured after the second clock (2026-11-12):**
+- 653 tests, 32 of them in `PlotLevelTests`. The new ones: the 30-minute Рудня giving 3 ore in three
+  hours; a property test (on every two-stream level of the shipped mine, 400 harvests at random intervals,
+  what was taken plus what stands equals what grew, for both streams); an untouched second clock staying
+  where it was; a one-stream level having none; a third stream refused. Mutation-checked: every stream on
+  the main clock, a second clock that copies the main one, and the rule switched off each fail them. The
+  digest did not move: no content changed.
+- **Rehearsed on a scratch Postgres**, the first time any of §9 ran against a database. Players and plots
+  were made before the column existed, then the real binary migrated them: the column was added, empty
+  and nullable, with every row untouched. The scenarios then called the real services. The Рудня
+  harvested through the database every 30 minutes gave 10 🪨 and 3 🟤 in three hours. The push followed
+  the pebble. A farm kept its 20 minutes and no second clock. The farm's steps 1 → 2 → 3 paid once, bag
+  first, with silver taken once; a second tap was `stale`, a shortage and missing silver moved nothing,
+  and level 6 had no step. The Каменярня → Рудня step showed the ore grown on the main clock. The
+  furnace's «×5» / «Усі (6)» smelted 6 🔩 from 24 🟤 (bag first) and 12 🪵. A hazel was planted after
+  the migration. 53 of 53 passed, and the same run with the old shared clock failed 10.

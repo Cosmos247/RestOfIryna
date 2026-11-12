@@ -21,15 +21,18 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
-**2026-11-11 — plot levels, the mine's ore, the workshop's furnace** (Swift + content schema **v34** + uk/en, no migration,
+**2026-11-11 — plot levels, the mine's ore, the workshop's furnace** (Swift + content schema **v34** + uk/en + `AddPlotSecondClock`,
 COMMITTED, NOT LIVE, never run against Telegram; `spec-progression.md` §9, signed off and built the same day). Every plot has six
 levels; a full takes 5 hours at each, so a level is what a full holds: the hazel 5 → 10 🌰, the farm and the coop 5 → 15, the
 lumberyard 15 → 30 🪵, the mine «Каменярня» 15 🪨 → «Шахта» 30 🪨 + 30 🟤 `mat.iron_ore` (ore from level 2). A step costs the type's
 build recipe × 2 / 4 / 6 / 8 / 10 (the first without clay and iron) + 50 / 200 / 450 / 800 / 1,250 🪙, the hazel its own 5 🪵 + 5 🪨
-and a fifth of the silver; the yes names the level. Names change every two levels; a partial harvest keeps the part-grown unit. Ore
+and a fifth of the silver; the yes names the level. Names change every two levels; a partial harvest keeps the part-grown unit —
+every stream its own, the ore on a clock of its own since 2026-11-12 (`plots.second_harvested_at`, the owner's «Окремий годинник»: one
+shared clock gave a Рудня harvested every half hour a quarter of its ore). Ore
 becomes iron only in the workshop's «🔥 Піч» (4 🟤 + 2 🪵 → 1 🔩, T3, batched); the trader deals in no ore. Every plot standing today
 restarts at level 1 (the owner's pick), so a mine yields no iron until it is raised. The pace in step: 99–110 days (136–151 before).
-Open before a deploy: what stands on the plots at the restart (`spec-progression.md` §9.11). 648 tests.
+Open before a deploy: what stands on the plots at the restart (`spec-progression.md` §9.11). 653 tests; the harvest, the step and the
+furnace rehearsed on a scratch Postgres on 2026-11-12 (53 of 53), nothing walked in Telegram.
 
 **2026-11-08 — the stable's wagon «🫏 Віз»** (Swift + content schema **v33** `stable.json` + uk/en + `CreateWagons`,
 LIVE since the 2026-11-10 23:05 restart; `spec-wagon.md`). The owner's ask (the horse parked): «🐎 Стайня» on Поділ hires a wagon for
@@ -1343,7 +1346,7 @@ were superseded by Phases 4–6.
 - [ ] 5.3 Crafting (Recipe model, workshop/kitchen flows, blueprint learning) — will also raise backpack slot cap via upgrade
 - [ ] 5.4 Global estate placement + adjacency
 - [x] **2026-11-01 — the hazel** (`spec-progression.md` §8, LIVE since 2026-11-05 13:28:03, `PlantHazel` verified on the table): every estate starts with «🌳 Ліщина» in slot 1 — granted, never chosen or built, planted RIPE when the estate is named, 🌰 1 an hour holding 5. Slots by tier 1…7 (the hazel's + 0…6 built); the price's N and `claim_plot` count built plots only; `PlantHazel` moved every built plot down a slot and planted the estates that existed.
-- [x] **2026-11-11 — plot levels** (`spec-progression.md` §9, schema v34, COMMITTED, NOT LIVE): six levels a plot, a step = the build recipe × 2(L − 1) + silver, the yes naming the level; `PlotLevels` (ROIContent) the one reading; the mine's second stream is ore (`mat.iron_ore`), smelted in the workshop's «🔥 Піч» (`RecipeCategory.furnace`); every plot restarts at level 1 on the deploy. See the top of this file.
+- [x] **2026-11-11 — plot levels** (`spec-progression.md` §9, schema v34, COMMITTED, NOT LIVE): six levels a plot, a step = the build recipe × 2(L − 1) + silver, the yes naming the level; `PlotLevels` (ROIContent) the one reading; the mine's second stream is ore (`mat.iron_ore`) on its own clock (2026-11-12, `AddPlotSecondClock`), smelted in the workshop's «🔥 Піч» (`RecipeCategory.furnace`); every plot restarts at level 1 on the deploy. See the top of this file.
 
 ### Exploration (Phase 3 — started)
 - [x] 3.0 Backpack slot cap — was flat 50 rows; now per-user `InventoryEntry.slotCap(for:User)` reading `BagCatalog.capForTier(user.bagTier)` (T1=25 → T6=90 since the 2026-09-16 re-spread; per-unit since the 2026-05-12 pivot — slots count units, not stack rows). `add` throws `inventoryFull`; `canAccept` preflight; both bypass the cap when `user.isDeveloper`. `WarehouseService.withdraw` returns typed enum so UI can show precise "backpack full" toast. `/grant` catches the error. Inventory root shows `X/Y slots`.

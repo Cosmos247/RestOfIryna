@@ -331,6 +331,10 @@ public func configure(logger: Logger) async throws {
     // 2026-11-09, `spec-horse.md`: the Rysak the stable hires out — one new
     // table, no rows touched.
     migrations.add(CreateHorses())
+    // 2026-11-12, `spec-progression.md` §9.4: the plot's second stream (the
+    // mine's ore) gets a clock of its own — one nullable column, no rows
+    // touched; NULL follows the main clock.
+    migrations.add(AddPlotSecondClock())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

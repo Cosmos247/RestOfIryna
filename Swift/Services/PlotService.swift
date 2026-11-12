@@ -4,15 +4,17 @@
 //
 //  Created by Dmytro Ihnatyuhin on 29.04.2026.
 //
-//  Phase 5.1 plot helpers. Production is computed lazily from
-//  `Plot.lastHarvestedAt`: since plots have levels (2026-11-11,
-//  `spec-progression.md` §9) a stream holding N a full grows one unit every
-//  fill ÷ N (`PlotLevels.grown`), capped at N. Harvest moves every stream's
-//  standing yield into the bag or the warehouse, sets the clock back to keep
-//  the part-grown unit (`PlotLevels.leftover`), and clears the `notifiedFull`
-//  flag so the background ticker can pick the plot up again. `upgrade` raises
-//  a plot one level for its step's price (`PlotCatalog.stepCost`); `Plot.tier`
-//  is the plot's level.
+//  Phase 5.1 plot helpers. Production is computed lazily from the plot's
+//  clocks: since plots have levels (2026-11-11, `spec-progression.md` §9) a
+//  stream holding N a full grows one unit every fill ÷ N (`PlotLevels.grown`),
+//  capped at N — the main stream since `Plot.lastHarvestedAt`, a second one
+//  (the mine's ore) since `Plot.secondHarvestedAt` (2026-11-12). Harvest moves
+//  every stream's standing yield into the bag or the warehouse, sets each clock
+//  back to keep its stream's part-grown unit (`PlotLevels.kept`), and clears
+//  the `notifiedFull` flag so the background ticker can pick the plot up again.
+//  `upgrade` raises a plot one level for its step's price
+//  (`PlotCatalog.stepCost`) and touches neither clock; `Plot.tier` is the
+//  plot's level.
 //
 //  `slotsForLevel(_:)` reads the ladder from `estate_upgrades.json` — 1 slot
 //  at T1, then one more per tier to 7 at T7; slot 1 is the hazel every estate
@@ -63,18 +65,29 @@ public enum PlotService {
         public let capacity: Int
     }
 
-    /// Every stream of the plot at its level, grown since `lastHarvestedAt` and
-    /// capped (2026-11-11): a stream holding N a full grows one unit every
-    /// fill ÷ N — `PlotLevels.grown`, never a whole rate an hour. Pure — no DB
-    /// writes. Empty for a type that grows nothing.
+    /// Every stream of the plot at its level, grown on its clock and capped
+    /// (2026-11-11): a stream holding N a full grows one unit every fill ÷ N —
+    /// `PlotLevels.grown`, never a whole rate an hour — the main stream since
+    /// `lastHarvestedAt`, a second since `secondHarvestedAt` (2026-11-12,
+    /// `PlotLevels.amounts`). Pure — no DB writes. Empty for a type that grows
+    /// nothing.
     public static func streams(for plot: Plot, at now: Date = Date()) -> [StreamState] {
         guard let tuning = PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier) else { return [] }
-        let elapsed = now.timeIntervalSince(plot.lastHarvestedAt)
-        return tuning.streams.map {
-            StreamState(itemId: $0.itemId,
-                        amount: PlotLevels.grown(quantity: $0.capacity, elapsed: elapsed, fill: tuning.fillSeconds),
-                        capacity: $0.capacity)
+        let elapsed = clocks(of: plot, at: now)
+        let amounts = PlotLevels.amounts(tuning.streams.map(\.capacity), elapsedMain: elapsed.main,
+                                         elapsedSecond: elapsed.second, fill: tuning.fillSeconds)
+        return zip(tuning.streams, amounts).map {
+            StreamState(itemId: $0.itemId, amount: $1, capacity: $0.capacity)
         }
+    }
+
+    /// The growth standing on each of the plot's clocks at `now`, in seconds.
+    /// A nil `secondHarvestedAt` follows the main clock — every plot until its
+    /// first harvest with a second stream, and so also the ore a level adds,
+    /// which starts from the main clock as an upgrade keeps it (§9.4).
+    private static func clocks(of plot: Plot, at now: Date) -> (main: TimeInterval, second: TimeInterval) {
+        (now.timeIntervalSince(plot.lastHarvestedAt),
+         now.timeIntervalSince(plot.secondHarvestedAt ?? plot.lastHarvestedAt))
     }
 
     /// What the main stream holds — the number the list row leads with and the
@@ -83,8 +96,12 @@ public enum PlotService {
         streams(for: plot, at: now).first?.amount ?? 0
     }
 
-    /// True when the plot's main stream has reached its cap. Every stream fills
-    /// in the same time, so the others are full with it.
+    /// True when the plot's main stream has reached its cap — what the ready
+    /// push and the list's mark follow. A second stream keeps its own clock
+    /// (2026-11-12), so after a harvest of a plot that was not full it can fill
+    /// a little before or after the main one; a full stream stops and waits,
+    /// as a full plot always has (the owner's pick: the push comes when the
+    /// pebble fills).
     public static func isFull(_ plot: Plot, at now: Date = Date()) -> Bool {
         guard let main = streams(for: plot, at: now).first else { return false }
         return main.amount >= main.capacity
@@ -124,17 +141,18 @@ public enum PlotService {
     /// BOTH stores are capped: the bag by `InventoryEntry.slotCap`, the
     /// warehouse by `WarehouseService.capForLevel`. The harvest is all or
     /// nothing — a partial haul would leave a half-emptied plot beside a full
-    /// store, and two streams share one clock, so a partial take could not be
-    /// expressed in it anyway.
+    /// store.
     ///
-    /// On success the clock is NOT simply reset to now (2026-11-11, the owner's
-    /// pick): it keeps the part-grown unit, set back by `PlotLevels.leftover` —
-    /// the time grown since the last whole unit, the shorter of two streams'.
-    /// A full plot grows nothing, so its clock restarts as it always did.
+    /// On success the clocks are NOT simply reset to now (2026-11-11, the
+    /// owner's pick): each keeps its stream's part-grown unit, set back by
+    /// `PlotLevels.kept` — the main clock the main stream's, the second clock
+    /// the second's (2026-11-12, «Окремий годинник»: on one shared clock the
+    /// ore lost the rest of its unit at every harvest). A full stream grows
+    /// nothing, so its clock restarts as it always did.
     @discardableResult
     public static func harvest(_ plot: Plot, to destination: HarvestDestination, for user: User, on db: any Database) async throws -> HarvestResult {
         guard let tuning = PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier) else { return .empty }
-        // One clock for the amounts and for the leftover the clock keeps.
+        // One instant for the amounts and for the leftovers the clocks keep.
         let now = Date()
         let states = streams(for: plot, at: now)
         let yields = states.filter { $0.amount > 0 }.map { HarvestYield(itemId: $0.itemId, amount: $0.amount) }
@@ -167,10 +185,11 @@ public enum PlotService {
             }
         }
 
-        let elapsed = now.timeIntervalSince(plot.lastHarvestedAt)
-        let kept = PlotLevels.leftover(quantities: tuning.streams.map(\.capacity), elapsed: elapsed,
-                                       fill: tuning.fillSeconds)
-        plot.lastHarvestedAt = now.addingTimeInterval(-kept)
+        let elapsed = clocks(of: plot, at: now)
+        let kept = PlotLevels.kept(tuning.streams.map(\.capacity), elapsedMain: elapsed.main,
+                                   elapsedSecond: elapsed.second, fill: tuning.fillSeconds)
+        plot.lastHarvestedAt = now.addingTimeInterval(-kept.main)
+        plot.secondHarvestedAt = kept.second.map { now.addingTimeInterval(-$0) }
         plot.notifiedFull = false
         try await plot.save(on: db)
         // A harvest leaves nothing behind that can be read later —
@@ -203,8 +222,8 @@ public enum PlotService {
     ///
     /// Paid in ONE transaction with the level, from the bag first and the
     /// warehouse for the rest — the claim's way — and the silver on a fresh row,
-    /// as the fortune teller's brew pays its fee. The plot's clock is kept: the
-    /// new level applies to the time already grown (§9.4).
+    /// as the fortune teller's brew pays its fee. Both of the plot's clocks are
+    /// kept: the new level applies to the time already grown (§9.4).
     public static func upgrade(_ plot: Plot, seenLevel: Int, for user: User, on db: any Database) async throws -> UpgradeResult {
         let userId = try user.requireID()
         guard plot.tier == seenLevel else { return .stale }

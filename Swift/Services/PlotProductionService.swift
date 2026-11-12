@@ -106,8 +106,8 @@ public enum PlotProductionService {
         let plotName = lingo.localize(PlotCatalog.nameKey(for: type, level: plot.tier), locale: locale)
         // Every stream, in the order the harvest screen lists them, so the
         // player reads the same lines twice. The amounts are the LIVE ones: the
-        // push fires on the main stream being full, and every stream fills in
-        // the same time since plots have levels, so the others read full too.
+        // push fires on the main stream being full, and a second stream keeps
+        // its own clock since 2026-11-12, so it can read a unit short of full.
         //
         // Icons are Optional — unwrap, never interpolate raw.
         func line(_ itemId: String, _ amount: Int) -> String {

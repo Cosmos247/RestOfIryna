@@ -2161,16 +2161,21 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
-**Added 2026-11-11 — plot levels, the mine's ore and the workshop's furnace (NOT LIVE; Swift + content schema v34 + uk/en, no migration; `spec-progression.md` §9). `swift test` reaches the ladder, the growth, a harvest's leftover, the step prices and every validator rule; the screens, the upgrade and the furnace have not run anywhere, so this block is the proof:**
+**Added 2026-11-11 — plot levels, the mine's ore and the workshop's furnace (NOT LIVE; Swift + content schema v34 + uk/en + `AddPlotSecondClock` (2026-11-12); `spec-progression.md` §9). `swift test` reaches the ladder, the growth, a harvest's leftover on two clocks, the step prices and every validator rule; the harvest, the step and the furnace ran on a scratch Postgres on 11-12 (53 of 53) — the SCREENS have not run anywhere, so this block is the proof:**
 - [ ] «🌾 Ділянка»: every row reads «Ділянка N · <name>, рівень 1 — a/cap» with the new level-1 numbers — a farm /5, a lumberyard /15, the mine «Каменярня» /15 🪨 and no iron; a button is the level's name («⛏ Каменярня»), and a type standing twice still counts within the type («⛏ Каменярня (1)», «⛏ Рудня (2)» — does that read right?)
 - [ ] A plot's card: «Ділянка N · <name> · рівень N», one line a stream «… — <b>a/cap</b>», «Повна за 5год.», [⬆️ Покращити до рівня 2] with «✅» only when every line of its card is green
 - [ ] Growth at a non-whole rate: a lumberyard at level 2 (18 a full, one every 16 min 40 s) shows 3 after 50 min; a harvest at 70 min takes 4, and the next board shows about 13 min later, not 17 (the part-grown unit kept, not lost)
 - [ ] The step's card: the header (with «: Хутір» on the step to level 3), «За повну (5год):» and «🥔 Картопля 5 → <b>7</b>», «📜 Матеріали» by `RequirementLine`, the silver line; «📌 У нотатник» pins «🌾 Ферма, рівень 2 · Ділянка, маєток» in the journal; «🔙 Назад» goes back to the plot's card
 - [ ] «✅ Покращити» short of a material: the modal, the card redrawn; short of silver: «🪙 Бракує срібників…»; with everything: the plot's card at level 2 and «✅ Ділянка N — тепер 🌾 Ферма, рівень 2: 7 🥔 за повну.»; two fast taps: one level, one payment
+- [ ] The ore's own clock (2026-11-12): harvest a «Рудня» every ~20 minutes for an hour or two — the ore still comes, one every
+  50 minutes, though each harvest takes only pebbles in between (on one shared clock it never came); the card's ore line keeps counting
+  after a pebble-only harvest
 - [ ] The mine to level 2: «Рудня», a second line «🟤 Залізна руда — 0/6», the ready push «⛏ Рудня (ділянка N) заповнена. Готово до збору: 18 🪨 …, 6 🟤 …» (feminine), the harvest banner names both
 - [ ] The workshop: «🔥 Піч» (with «✅» when 4 🟤 + 2 🪵 are in hand) → «🔥 Піч», «4× 🟤 Залізна руда + 2× 🪵 Сосновий брус → 1× 🔩 Шматок заліза», «📜 Рецепт» with the two lines, then a column: «🔥 Виплавити», «🔥 ×5», «🔥 Усі (N)», «📌 У нотатник», «🔙 Назад» (to the workshop); a smelt's banner «✅ Виплавлено N× 🔩 Шматок заліза — у сумку 🎒»; the workshop's list shows no furnace recipe; the trader neither buys nor sells ore
 - [ ] A coop to level 3 renames it «Пташник» and the push reads «заповнений»; the hazel's step costs 10 🪵 10 🪨 + 10 🪙
 - [ ] `/content` reads schema v34 and hash `6bb11762`
+- [ ] After the deploy, on the Pi: `AddPlotSecondClock` is in `_fluent_migrations`, `plots.second_harvested_at` exists and is NULL on every
+  row until the first harvest of a two-stream plot
 
 **Added 2026-11-10, night — pictures for the estate's rooms and plots (NOT LIVE; Swift + nine files in `Assets/estate/`, no copy, no migration, the digest unmoved). Built only: nothing here has run against Telegram.**
 - [ ] «🏠 Дім» → «📦 Склад»: the photo becomes the warehouse (the FIRST tap after a boot uploads the file — the new multipart path); a category, a card, the wagon and back keep it; «назад у дім» puts the manor back; a second visit swaps from the cache

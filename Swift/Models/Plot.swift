@@ -5,7 +5,9 @@
 //  Created by Dmytro Ihnatyuhin on 29.04.2026.
 //
 //  Phase 5.1: per-user estate plot. One row per claimed slot. Production is
-//  derived lazily from `lastHarvestedAt + ratePerSecond × elapsed` (capped),
+//  derived lazily from the plot's clocks — the time grown since
+//  `lastHarvestedAt` (and, for a second stream, since `secondHarvestedAt`)
+//  against what a full holds at the plot's level (`PlotLevels`, 2026-11-11) —
 //  so we never store an accumulator that could drift. The `notifiedFull`
 //  flag stops the background ticker from spamming the same "ready to
 //  harvest" push every minute once a plot reaches its cap; it's reset on
@@ -36,13 +38,23 @@ public final class Plot: Model, @unchecked Sendable {
     @Field(key: "plot_type")
     public var plotType: String
 
-    /// 1 at MVP; future tier upgrades will scale rate / cap.
+    /// The plot's LEVEL since 2026-11-11 (`spec-progression.md` §9) — the
+    /// column kept its name; 1 for every plot built before levels existed.
     @Field(key: "tier")
     public var tier: Int
 
-    /// Production accumulates from this timestamp. Reset to "now" on harvest.
+    /// The main stream's clock: production accumulates from this timestamp. A
+    /// harvest sets it back to keep the part-grown unit (`PlotLevels.kept`),
+    /// not to "now".
     @Field(key: "last_harvested_at")
     public var lastHarvestedAt: Date
+
+    /// The second stream's own clock — the mine's ore (2026-11-12, the owner's
+    /// «Окремий годинник», `AddPlotSecondClock`). Nil follows `lastHarvestedAt`:
+    /// every plot until its first harvest with a second stream, and every plot
+    /// that has only one.
+    @OptionalField(key: "second_harvested_at")
+    public var secondHarvestedAt: Date?
 
     /// Set true by the background ticker when this plot first reaches its
     /// cap; reset to false on harvest. Prevents repeat "ready" notifications.

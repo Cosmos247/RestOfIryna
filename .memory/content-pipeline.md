@@ -237,7 +237,7 @@ The verification has four parts:
   (`silverByStep`, `recipesByStep`) prices a step — the hazel, never built, carries its own `upgradeRecipe` and
   `upgradeSilver`. `PlotLevels` (ROIContent) is the only reading: `row`, `nameSlug`, `stepCost`, `grown`,
   `leftover`. The validator refuses a level that yields nothing or holds 0, a stream that shrinks or disappears with
-  a level, a main stream that changes, a malformed slug, a non-positive fill, step or silver, a missing rule or
+  a level, a main stream that changes, a level with more than two streams (a plot has two clocks since 2026-11-12, `plot.level_streams_over_two`), a malformed slug, a non-positive fill, step or silver, a missing rule or
   recipe, a furnace input nothing yields, and a trader row for an input only a plot yields (the ore); it warns on a
   step table shorter than the ladder and a step cheaper than the one before. The mine's second stream is
   `mat.iron_ore`, smelted by the one `furnace` recipe. `spec plots` prints the ladder; the digest's `records`
