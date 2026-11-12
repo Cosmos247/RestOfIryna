@@ -11,7 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-13)* **the forest yields ore, never iron, 2–4 a find; the standing yields' `/news` recorded; and `742bbc9`'s hash
+- *(this commit, 11-13)* **«км» on the walk's status card, and `844a536`'s hash fill** — Swift + uk/en, no content, the digest unmoved, NOT deployed: the
+  card under every step and after every fight read «🌲 Глибина: 7 km», a Latin unit on the Ukrainian screen. It reads
+  `exploration.depth_line` («Глибина: %{km} км» / "Depth: %{km} km") instead of `exploration.depth_label` + a Swift «km». The fight's
+  hand-back drew its own copy of the card; it calls `ExplorationController.renderStatusCard` now. 665 tests.
+- `844a536` (11-13) **the forest yields ore, never iron, 2–4 a find; the standing yields' `/news` recorded; and `742bbc9`'s hash
   fill** — Swift + content (schema v34 unchanged: `zones.json` → the ore in iron's row at its weights with a `quantity` of 2–4) + uk/en, no
   migration, NOT deployed: `ForageEntryDTO.quantity` (absent = 1–2) rolled by `rollLoot` and counted by `OpeningLedger`;
   `zone.forage_quantity_range`, `zone.herb_quantity_unread`; the trader's ore rule re-anchored on what takes the ore
@@ -1071,7 +1075,7 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-13 (the forest's ore in place of iron) — *(this commit)*
+## Session — 2026-11-13 (the forest's ore in place of iron; «км») — `844a536` · *(this commit)*
 
 **The ask:** «Вчор ми робили масштабне оновлення ділянок. Продивись, що ми робили. Я думаю, що тепер дивно буде те, що в подорожі
 можна знайти шматкі заліза. Мені здається що залізна руда тепер тут буде краще». The review: §9 still said «Nothing in the forest
@@ -1128,9 +1132,19 @@ Fixed, each in the commit it belongs to:
   is only BOUGHT, from the trader or from another player. Every record and the FAQ's ready reply now say so;
 - §13.6 said no v34 binary had run anywhere, but the 11-12 rehearsal ran one on a scratch Postgres. It now says none is deployed;
 - `content/lore.md`'s material list lacked the ore, and it still made the ingot of 10 lumps at the forge (stale since 11-12);
-- the file map's v34 line gained the forage quantity.
+- the file map's v34 line gained the forage quantity;
+- `.memory/localization.md` listed `exploration.depth_label`;
+- the «км» paragraph below had landed inside the Built list.
 
 The work went in as two commits: the ore's, then «км».
+
+**Separately — «км» on the walk's status card** (the owner: «Потім окремо зміни латиницю на кирилицю з "км"», noticed while showing
+the ore's find on its screen). The card under every step and after a won or fled fight printed `\(state.stepsDeep) km` from Swift, in
+two copies (`ExplorationController.renderStatusCard` and `CombatController.handBackToExploration`). Every other depth on the
+Ukrainian screens reads «%{km} км» from its locale line. Now one card reads `exploration.depth_line` («Глибина: %{km} км» / "Depth:
+%{km} km"; `exploration.depth_label` is gone), and the fight's hand-back calls it. 🌲 stays outside the template (Lingo's emoji rule).
+Built, 665 tests, `validate --strict` clean; «🌲 Глибина: 7 км» and "Depth: 7 km" rendered through the real Lingo; not run in
+Telegram.
 
 ## Session — 2026-11-12, later (the ingot, the workshop's smelt, the trader) — `742bbc9`
 

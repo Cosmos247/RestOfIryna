@@ -1413,14 +1413,9 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
             return
         }
 
-        let depthLabel = lingo.localize("exploration.depth_label", locale: locale)
-        let starving = VigorService.isStarving(context.session)
-            ? " · " + lingo.localize("vigor.starving", locale: locale)
-            : ""
-        let status = """
-        🌲 <b>\(depthLabel): \(state.stepsDeep) km</b>
-        ❤️ \(context.session.hp)/\(context.session.effectiveMaxHp)  🍖 \(context.session.vigor)/\(context.session.maxVigor)\(starving)
-        """
+        // The walk's own card — one implementation since 2026-11-13, when its
+        // copy here still printed a Latin «km» on the Ukrainian screen.
+        let status = exploration.renderStatusCard(user: context.session, state: state, lingo: lingo, locale: locale)
         let text = "\(prefix)\n\n\(status)"
         let markup = exploration.generateControllerKB(session: context.session, lingo: lingo)
         try await context.bot.sendMessage(session: context.session, text: text, parseMode: .html, replyMarkup: markup)

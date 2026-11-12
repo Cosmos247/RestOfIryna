@@ -928,7 +928,7 @@
   "exploration.button.bag": "🎒 Сумка",
   "exploration.started": "🌲 Ви виходите на лісову стежку. Повітря важке — пахне вологою корою та страхом.",
   "exploration.resumed": "🌲 Ви все ще в глибині лісу.",
-  "exploration.depth_label": "Глибина",
+  "exploration.depth_line": "Глибина: %{km} км",
   "exploration.outcome.silver": "Під коренем з-під землі ви помічаєте старі срібники. Схоже, якийсь Намісник невдало тут спіткнувся й загубив свої монети. Ви отримуєте %{icon} <b>%{coins}</b>.",
   "unit.silver.one": "срібник",
   "unit.silver.few": "срібники",

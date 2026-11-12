@@ -931,13 +931,19 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
 
     // MARK: - Rendering helpers
 
+    /// The walk's status card, under every step and every fight's last line
+    /// (`CombatController` draws it through here). The unit lives in the locale
+    /// line (2026-11-13: it was a Swift «km», Latin on the Ukrainian screen,
+    /// where every other depth reads «%{km} км»); 🌲 stays outside the
+    /// template, because Lingo drops every `%{}` after a multi-unit emoji.
     func renderStatusCard(user: User, state: ExplorationState, lingo: Lingo, locale: String) -> String {
-        let depthLabel = lingo.localize("exploration.depth_label", locale: locale)
+        let depth = lingo.localize("exploration.depth_line", locale: locale,
+                                   interpolations: ["km": "\(state.stepsDeep)"])
         let starving = VigorService.isStarving(user)
             ? " · " + lingo.localize("vigor.starving", locale: locale)
             : ""
         return """
-        🌲 <b>\(depthLabel): \(state.stepsDeep) km</b>
+        🌲 <b>\(depth)</b>
         ❤️ \(user.hp)/\(user.effectiveMaxHp)  🍖 \(user.vigor)/\(user.maxVigor)\(starving)
         """
     }

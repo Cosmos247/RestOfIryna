@@ -2174,6 +2174,8 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] The workshop (no «🔥 Піч» since 2026-11-12): its list reads «🔩 Шматок заліза» (with «✅» when 4 🟤 + 2 🪵 are in hand) then «🔳 Залізний злиток» → the iron's card: «🔩 Шматок заліза», «4× 🟤 Залізна руда + 2× 🪵 Сосновий брус → 1× 🔩 Шматок заліза», «📜 Рецепт» with the two lines, then a column: «🔥 Виплавити», «🔥 ×5», «🔥 Усі (N)», «📌 У нотатник», «🔙 Назад» (to the workshop); a smelt's banner «✅ Виплавлено N× 🔩 Шматок заліза — у сумку 🎒»; the trader neither buys nor sells ore
 - [ ] The ingot (2026-11-12): its card asks 10× 🔩 + 2× 🪵; «🔨 Створити» takes both; the trader's buy list shows no 🔳, an old «Купити» for one redraws his list, and he buys one for 120 🪙 («🧺 Продати»)
 - [ ] A coop to level 3 renames it «Пташник» and the push reads «заповнений»; the hazel's step costs 10 🪵 10 🪨 + 10 🪙
+- [ ] «км» (2026-11-13, separately from the ore): the card under a step and the one after a won or fled fight read «🌲 Глибина: 7 км»
+  (they read «7 km»); in English "Depth: 7 km"
 - [ ] The forest's ore (2026-11-13, `spec-bestiary.md` §13.6): a find reads «✨ Під корінням вивернутого буревієм дуба ви знайшли кілька
   важких грудок бурої руди.» and «+2…4 🟤 Залізна руда»; iron is never found; a bag with no room leaves the rest «на землі»; the 🏕 report
   and the door's «Принесено:» list the ore; the ore's card reads «Бура, наче вкрита давньою іржею… що терпляче чекає свого вогню.» (fits
