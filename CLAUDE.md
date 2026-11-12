@@ -629,8 +629,11 @@ is the one reading for the card, the step, the validator, the simulator and `spe
 `upgrade.recipesByStep` + its silver, and its yes names the level (`estate:plot:upok:<slot>:<level>`). A stream never shrinks with a
 level; a harvest keeps every stream's part-grown unit on its OWN clock (`PlotLevels.kept`; the ore's is `plots.second_harvested_at`,
 2026-11-12) — **never put two streams on one clock**: the slower one lost its unit at every harvest, and none came at all
-when the plot was harvested every 20 minutes, so the validator refuses a third stream. The mine's ore becomes iron only in the workshop's furnace
-(category `furnace`, the craft funnel), and the trader never deals in it. Auto-memory `project-plot-rework`.
+when the plot was harvested every 20 minutes, so the validator refuses a third stream. The mine's ore becomes iron only in the workshop
+(the smelt, category `furnace`, on the workshop's list — no furnace screen since 2026-11-12), and the trader never deals in it.
+**The ingot (10 🔩 + 2 🪵) the trader only BUYS** (120 🪙, 2026-11-12): a `trader.json` row without a buy side is one he never sells,
+and **`trader.recipe_arbitrage` refuses any price above what a recipe's parts cost bought from him** — never relax it to raise a price.
+Auto-memory `project-plot-rework`.
 
 **A transfer that RE-CREATES a row resets everything the row knew.** Tier, wear and enchant
 are per-instance (`GearState`), carried by both `InventoryEntry` and `WarehouseEntry`; every

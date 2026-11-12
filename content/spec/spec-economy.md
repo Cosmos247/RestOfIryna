@@ -376,23 +376,23 @@ the draft band lives and where content arrives after the rebalance.
 |---|---|---|
 | estate →T2 | 118 | 0 |
 | estate →T3 | 390 | 0 |
-| estate →T4 | 1460 | 50 |
-| estate →T5 | 2860 | 150 |
-| estate →T6 | 4030 | 400 |
-| estate →T7 | 5600 | 1000 |
+| estate →T4 | 1484 | 50 |
+| estate →T5 | 2924 | 150 |
+| estate →T6 | 4126 | 400 |
+| estate →T7 | 5744 | 1000 |
 | plots, 6 × `farm` | 1870 | 0 |
 | plots, 6 × `forest` | 2372 | 0 |
 | plots, 6 × `mine` | 2666 | 0 |
 | plots, 6 × `coop` | 1740 | 0 |
-| bag, every step | 6090 | 0 |
+| bag, every step | 6314 | 0 |
 | training ground L1 | 190 | 150 |
 | training ground L2 | 468 | 400 |
-| training ground L3 | 1280 | 800 |
-| `gear.rusty_sword` T1→T9 | 8772 | 0 |
-| `gear.simple_bow` T1→T9 | 7618 | 0 |
-| `gear.wooden_staff` T1→T9 | 7390 | 0 |
-| **every row** | **57864** | |
-| **one player** — a single weapon ladder, a full estate of plots | **34558–36878** | |
+| training ground L3 | 1304 | 800 |
+| `gear.rusty_sword` T1→T9 | 9028 | 0 |
+| `gear.simple_bow` T1→T9 | 7874 | 0 |
+| `gear.wooden_staff` T1→T9 | 7646 | 0 |
+| **every row** | **59208** | |
+| **one player** — a single weapon ladder, a full estate of plots | **35390–37710** | |
 
 **The sinks that are not a ladder**
 
@@ -513,6 +513,12 @@ buy and one ingot costs 200; ten iron sells for 100 and one ingot sells for 100.
 Smelting is therefore pure inventory compression — ten bag slots into one, which
 against a 25-slot starting bag is real, but it is a storage mechanic wearing an
 economy's clothes.
+
+> *Amended 2026-11-12 (`spec-progression.md` §9.2.16–19).* No longer so. The forge takes 2 🪵 beside the
+> 10 🔩, the trader sells no ingot (a row without a buy side), and he pays 120 🪙 for one, the owner's
+> pick. That is 20 over ten iron's 100, and 16 over the parts' 104, so making an ingot to sell pays a
+> little. The loop through him stays shut: the parts cost 208 from him, and `trader.recipe_arbitrage`
+> refuses any price above that. The ladders' table (§4) prices an ingot at that 208, since he sells none.
 
 **The tavern has exactly a 0% house edge.** A win pays `wager × 2`, a tie refunds,
 and two fair six-sided dice give 15/36 · 6/36 · 15/36 — so the expected value is

@@ -544,6 +544,12 @@ up. This is a proposal: the trader value is at his buy price, and "iron" counts 
 > its whole ladder 7,390 🪙 (was 7,330), still the cheapest. The two cells above are refreshed;
 > `roi-content spec economy` prints the ladders' current totals.
 
+> *Amended 2026-11-12 (`spec-progression.md` §9.2.16–19).* The trader sells no ingot now. It is made
+> from 10 🔩 + 2 🪵 in the workshop, and he buys it at 120. Priced at those parts bought from him (208),
+> every ladder costs 8 🪙 more an ingot: the sword 9,028, the bow 7,874, the staff 7,646
+> (`spec economy`). The cells above keep the 200 of their day. The mine below is the old plot: since the
+> plot levels it yields ore from level 2, smelted into iron in the workshop (`spec-progression.md` §9).
+
 The whole ladder takes 7,390–8,772 🪙 of materials, against 986–1,188 before. That is a sink for the
 silver `spec-economy.md` finds over-supplied (about 20k spare over a lifetime). Iron is not the
 bottleneck. A mine makes 2 iron an hour and holds 10 (`plots.json` → `bonusOutput`), so it

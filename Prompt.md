@@ -30,11 +30,11 @@ anything stronger still needs the re-solve (auto-memory `project-post-rebalance-
 
 | | |
 |---|---|
-| HEAD | **this commit** (the ore's own clock with `AddPlotSecondClock`, and `bb1d339`'s hash fill), unpushed. Under it, unpushed: **`bb1d339`** (plot levels, the mine's ore and the workshop's furnace — schema v34 — and `2541f1a`'s hash fill) and **`2541f1a`** (the seven manor pictures replaced, the 11-10 23:05 deploy record). Under them everything is pushed: `origin/main` = the Pi = **`487b6b0`** (the estate's rooms and plots wear their own pictures). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
-| pushed | `origin/main` is at **`487b6b0`** (the owner pushed on the night of 2026-11-10), the commit the Pi runs. Push is the owner's |
+| HEAD | **this commit** (the ingot 10 🔩 + 2 🪵 bought by the trader at 120 and never sold, the smelt on the workshop's list, and `dc2ec61`'s hash fill), unpushed. Under it, unpushed: **`dc2ec61`** (the ore's own clock, `AddPlotSecondClock`) and **`bb1d339`** (plot levels, the mine's ore — schema v34 — and `2541f1a`'s hash fill). Under them everything is pushed: `origin/main` is **`2541f1a`** (the seven manor pictures replaced, the 11-10 23:05 deploy record; pushed 2026-11-10 23:25 — the 11-11 records called it unpushed), and the Pi runs **`487b6b0`** (the estate's rooms and plots wear their own pictures). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
+| pushed | `origin/main` is at **`2541f1a`** (pushed 2026-11-10 23:25:22, after the 23:05 restart — the local reflog, read 2026-11-12); the Pi runs **`487b6b0`**. Push is the owner's |
 | running on the Pi | **`487b6b0`**, online since **2026-11-10 23:05:22** (pm2 restarts 4; the binary built on the Pi in 149 s). Content schema **v33**, content hash **`0b82dc59`**, COMBINED `40f970baec4a21ce` — the digest matched the Mac in all 72 lines before the restart; `CreateWagons`, `AddTravelCrossing`, `AddWagonCargoGear`, `AddWagonLeftHome` and `CreateHorses` verified on the tables (91 migrations, 52 users). Still ONE `[WATCHDOG]` line (10-08 11:47:53). The SDK's rate limiter is OFF, `PollWatchdog` runs. The untracked `core` and `pgweb/` in the Pi's checkout are old and known. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | access | **The door is OPEN** since 2026-10-07 18:34 — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. `allowed_users` at 10-11 02:57: open 14 · invite 6 · seed 4 · manual 1 (one new open-door account since 10-09 01:47); 15,605 forest fights in `fight_log` since the door opened (read 10-22: 72% at km 1–10). Close it by removing the line and restarting; nobody already in is locked out |
-| waiting for a restart | **Plot levels** (2026-11-11 → 11-12, `bb1d339` and this commit, schema v34, ONE migration — `AddPlotSecondClock`, a nullable column): content and binary together, a build on the Pi, the column verified on the table after the restart — and BEFORE the restart the owner's answer on what stands on the plots (`spec-progression.md` §9.11: a `/news` or a banking migration). **The seven new manor pictures** (`Assets/estate/level_1…7.jpg`, 2026-11-10, `2541f1a`): a push, a pull on the Pi and `pm2 restart ROI` — no build, but the restart is what drops the old cached `file_id`s. Before them, Everything from `f5f90b6` to `487b6b0` went live at the 2026-11-10 23:05:22 restart — the wagon, the door's question, the Rysak, the double-tap fix on three ladders, «✅» after a button's name and the estate's pictures (`.memory/sessions.md` → the deploy entry). **The estate's pictures went live unwalked**: their `editMessageMedia` upload had never run against Telegram; watch the log for `[SCREEN] … refused its picture`. Their walk blocks in `TODO.md` stay open until someone plays them |
+| waiting for a restart | **Plot levels** (2026-11-11 → 11-12, `bb1d339` · `dc2ec61` · this commit, schema v34, ONE migration — `AddPlotSecondClock`, a nullable column): content and binary together, a build on the Pi, the column verified on the table after the restart — and BEFORE the restart the owner's answer on what stands on the plots (`spec-progression.md` §9.11: a `/news` or a banking migration). **The seven new manor pictures** (`Assets/estate/level_1…7.jpg`, 2026-11-10, `2541f1a`, already pushed): a pull on the Pi and `pm2 restart ROI` — no build while the plot-level commits are not pushed (after them a pull brings schema v34 and needs the build); the restart is what drops the old cached `file_id`s. Before them, Everything from `f5f90b6` to `487b6b0` went live at the 2026-11-10 23:05:22 restart — the wagon, the door's question, the Rysak, the double-tap fix on three ladders, «✅» after a button's name and the estate's pictures (`.memory/sessions.md` → the deploy entry). **The estate's pictures went live unwalked**: their `editMessageMedia` upload had never run against Telegram; watch the log for `[SCREEN] … refused its picture`. Their walk blocks in `TODO.md` stay open until someone plays them |
 
 ### Where the last sessions stopped (2026-10-24 → 11-12)
 
@@ -43,7 +43,12 @@ decisions after the auto-compact: it did, every one (transcript, data, code, §9
 (§9.9's two promised validator rules, «Руки майстра» ticked by the furnace, `file-map.md` line 353 — `.memory/sessions.md` → the 11-12
 entry). A forwarded side note showed one shared clock starving the Рудня's ore (harvested every 30 min: 23% of it); the owner picked
 «Окремий годинник» and it was built — `plots.second_harvested_at` (`AddPlotSecondClock`), `PlotLevels.kept`, 653 tests — then rehearsed
-on a scratch Postgres with the harvest, the step and the furnace (53 of 53, the first time §9 met a database).
+on a scratch Postgres with the harvest, the step and the furnace (53 of 53, the first time §9 met a database). **Later the same night:**
+the ingot 10 🔩 + 2 🪵, no furnace screen (the smelt on the workshop's list), the trader buying ingots at 120 🪙 and selling none
+(the owner's pick of 120 over 130 / 150 / 180; `trader.recipe_arbitrage` holds any such price under the parts' 208), and the
+live game's iron sources shown in the chat (the mine 20–30 a day, the forest ≈0.4–5.5 a walk, the passive run 1.2–1.6 a day,
+the trader 20 🪙). 658 tests, 63 of 63 on the scratch Postgres. Committed in three: `bb1d339` (plot levels), `dc2ec61` (the ore's
+clock) and the ingot's commit; before them an audit (an independent code review, the screens rendered, ten fixes folded into their commits).
 
 **11-11 — plot levels, the mine's ore, the workshop's furnace (NOT live, NEVER RUN against Telegram, schema v34).** The owner re-asked the
 11-10 plot rework; an analysis (four variants, the iron trilemma, the boards) and four quizzes decided it: six levels a plot, level 1 half the
@@ -221,10 +226,10 @@ the dead `walkRoomDoubleSpeed` knob (deleting it moves the digest a restart is c
 
 ### Next action
 
-**00 — Plot levels (2026-11-11): the next session's list first** — the ingot on the furnace's screen and `spec-progression.md` §9.11
+**00 — Plot levels (2026-11-11 → 11-12; `bb1d339` · `dc2ec61` · the ingot's commit, all unpushed): `spec-progression.md` §9.11
 (the standing yields at the restart must be answered before any deploy of v34). Then walk `TODO.md`'s top block on the test bot
-(ask first) and deploy: v34 content and the binary together, a build on the Pi, the digest `84900fd092488190` / `6bb11762` /
-`89ed00df91dfb17c` before the restart, `SELECT tier, count(*) FROM plots GROUP BY tier` (every row 1, or the levels need a
+(ask first) and deploy: v34 content and the binary together, a build on the Pi, the digest `fda5230610ebb6be` / `bbbe69b7` /
+`709475cebdf790ce` before the restart, `SELECT tier, count(*) FROM plots GROUP BY tier` (every row 1, or the levels need a
 migration after all), and after it `AddPlotSecondClock` verified on the table.
 
 **0 — (done 11-10 23:05, kept for its walk) Walk the check marks, the double-tap fix, the Rysak and the wagon on the test bot, then deploy them together.** `TODO.md`'s top blocks, on the test bot (STOPPED by the owner on 11-09 after 22:12; ask before starting it, the tunnel on 5433 may need reopening; `roi_test` holds all five migrations). «Ребекка» shows the purchase
@@ -322,9 +327,9 @@ plain `pm2 restart ROI` (no `--update-env`).
 
 **The current baseline — on the Pi since 2026-11-10 23:05 (`487b6b0`, schema v33):** `records 44ac628c24ed47be` ·
 `tuning 3f1b3b14b94825c9` · `spawns fcd0d9e62756e83c` · `quests 30de20902006e3b9` · `king e3a492be1b017e81`, content
-hash `0b82dc59` (COMBINED `40f970baec4a21ce`). **The tree since plot levels (2026-11-11, schema v34, not deployed):** `records
-84900fd092488190`, the other four lines unchanged, content hash `6bb11762` (COMBINED `89ed00df91dfb17c`) — what the Pi's pre-flight
-must print after the pull. **This is the one
+hash `0b82dc59` (COMBINED `40f970baec4a21ce`). **The tree since plot levels and the ingot (2026-11-11 → 11-12, schema v34, not deployed):** `records
+fda5230610ebb6be`, the other four lines unchanged, content hash `bbbe69b7` (COMBINED `709475cebdf790ce`) — what the Pi's pre-flight
+must print after the pull (plot levels alone read `84900fd092488190` / `6bb11762` / `89ed00df91dfb17c`). **This is the one
 place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines — superseded", and the
 tree's steps in the Commit index.
 A knob is invisible to the digest until it is hashed (auto-memory `feedback-digest-names-constants`).
@@ -343,7 +348,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · events · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 653 tests, ~6s
+swift test                                   # 658 tests, ~6s
 ```
 
 

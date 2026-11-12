@@ -591,7 +591,9 @@ recipe, so it ships with a restart, never a `/reload`. Every number below is pri
 `roi-content spec plots` (§9.3) — the draft's typed tables are gone. *Amended the same day, before the
 build:* the trader does not deal in ore, and the furnace is a screen of the workshop (§9.2.12–13).
 *Amended 2026-11-12, after a review of the build:* the ore keeps a clock of its own (§9.2.15, §9.4), one
-migration (`AddPlotSecondClock`).
+migration (`AddPlotSecondClock`). *Amended later that day (§9.2.16–19):* the ingot is 10 🔩 + 2 🪵, the
+furnace has no screen of its own (the smelt is on the workshop's list), and the trader buys ingots at
+120 🪙 and sells none.
 
 ### 9.1 What was asked
 
@@ -650,6 +652,14 @@ In the order they were made, each with what it was picked over:
 15. **The second stream keeps its own clock** (2026-11-12, «Окремий годинник»). The draft's shared clock
     (§9.10) broke decision 10 for the mine: the slower stream lost the rest of its part-grown unit at every
     harvest. Not taken: keeping the shared clock with a countdown to the next ore on the card, or as it was.
+16. **The iron ingot is 10 🔩 + 2 🪵** (2026-11-12, the owner's numbers; it was 10 🔩), still a workshop
+    craft.
+17. **The furnace has no screen of its own** (2026-11-12, replacing decision 13): the smelt (4 🟤 + 2 🪵 →
+    1 🔩) is on the workshop's list, before the ingot.
+18. **The trader no longer sells the ingot; he only buys it** (2026-11-12).
+19. **He pays 120 🪙 an ingot** (2026-11-12, «120 🪙»). Its parts are worth 104 at the prices he pays,
+    and they cost 208 to buy from him, which is the ceiling. Not taken: 130 (the furnace's +25%), 150
+    and 180.
 
 ### 9.3 The ladder
 
@@ -757,12 +767,21 @@ to +5 costs 11,000.
 - **A new material:** 🟤 «Залізна руда» (`mat.iron_ore`), feminine, tier 1, stackable. **The trader
   neither buys nor sells it** (§9.2.12). Nothing in the forest yields it: the mine is its only source
   and the furnace its only use.
-- **One recipe:** 4 🟤 + 2 🪵 → 1 🔩, in a category of its own (`furnace`). The workshop's list leaves it
-  out, as it leaves the kitchen's out; it is made only from the furnace's screen, through the craft
-  funnel the kitchen uses (§9.12).
-- **The furnace is a screen of its own in the workshop** (§9.2.13): a «🔥 Піч» button on the
-  workshop's screen. The iron ingot (10 🔩 → 1 🔳, today in the workshop's list) joins it in the next
-  session.
+- **One recipe:** 4 🟤 + 2 🪵 → 1 🔩, in a category of its own (`furnace`), made through the craft funnel
+  the kitchen uses, with its batches (§9.12). **Since 2026-11-12 it is on the workshop's list** (§9.2.17),
+  before the ingot; until then the list left it out and only the furnace's screen made it.
+- ~~**The furnace is a screen of its own in the workshop** (§9.2.13): a «🔥 Піч» button on the workshop's
+  screen. The iron ingot (10 🔩 → 1 🔳, today in the workshop's list) joins it in the next session.~~
+  Replaced 2026-11-12: there is no furnace screen; the smelt and the ingot share the workshop's list.
+- **The ingot** (§9.2.16–19) is 10 🔩 + 2 🪵 → 1 🔳 in the workshop. The trader buys it at 120 🪙 and
+  sells none:
+  - a trader row without a buy side is one he only buys (`trader.buy_packet_half` refuses half of one);
+  - its parts are worth 104 to him (10 × 10 + 2 × 2) and cost 208 from him (10 × 20 + 2 × 4);
+  - the validator refuses any price above what a recipe's parts cost from him (`trader.recipe_arbitrage`).
+
+  Every ingot a ladder asks for comes after the workshop opens at estate T3, so nobody is stranded
+  without the trader's ingots. The asks are the estate's step to T4, the bag's step to T3 (which needs
+  estate T4), the weapon's t4 and the Training Ground's level 2.
 - **The workshop opens at estate tier 3, so until then the mine's ore waits in the warehouse.** The
   step to tier 3 asks for 8 🔩, and the decree «Камінь і залізо» (player level 5) for 10 🔩 in the
   warehouse. Before tier 3 a player's iron therefore comes from the forest and from the trader
@@ -802,10 +821,11 @@ to +5 costs 11,000.
 | at level 6 | «Найвищий рівень.» in place of the button | "Top level." |
 | the step's card | «🌾 <b>Ділянка 2 · Ферма → рівень 3: Хутір</b>» · «За повну (5 год): 🥔 Картопля 7 → 9» · «📜 Матеріали» and a `RequirementLine` a row, ending with `RequirementLine.silver` · [✅ Покращити] [📌 У нотатник] [🔙 Назад] | "🌾 <b>Slot 2 · Farm → level 3: Homestead</b>" · "A full (5 h): 🥔 Potato 7 → 9" |
 | the banner | «✅ Ділянка 2 — тепер 🌾 Хутір, рівень 3: 9 🥔 за повну.» | "✅ Slot 2 is now a 🌾 Homestead, level 3: 9 🥔 a full." |
-| the workshop | a button «🔥 Піч» beside its lists | "🔥 Furnace" |
-| the furnace | «🔥 <b>Піч</b>» · «4× 🟤 Залізна руда + 2× 🪵 Сосновий брус → 1× 🔩 Шматок заліза» · `RequirementLine` rows · [🔥 Виплавити] [🔥 ×5] [🔥 Усі (N)] [🔙 До майстерні] | "🔥 <b>Furnace</b>" |
+| the workshop | ~~a button «🔥 Піч» beside its lists~~ — since 2026-11-12 «🔩 Шматок заліза» and «🔳 Залізний злиток» on its list, no furnace button | |
+| the smelt's card | «🔩 <b>Шматок заліза</b>» (it read «🔥 <b>Піч</b>» until 2026-11-12) · «4× 🟤 Залізна руда + 2× 🪵 Сосновий брус → 1× 🔩 Шматок заліза» · `RequirementLine` rows · [🔥 Виплавити] [🔥 ×5] [🔥 Усі (N)] [🔙 Назад] | "🔩 <b>Iron Lump</b>" |
 | the furnace's banner | «✅ Виплавлено 6 🔩 Шматок заліза (−24 🟤, −12 🪵)» and where it landed, as the kitchen's banner says it | "✅ Smelted 6 🔩 Iron Lump (−24 🟤, −12 🪵)" |
-| the ore | «Залізна руда» · «Бура руда з нижнього шару кар'єру. Крамар її не бере — залізо з неї виплавляють у печі в майстерні.» | "Iron Ore" · "Brown ore from the quarry's lower seam. The trader won't take it; the workshop's furnace smelts iron from it." |
+| the ore | «Залізна руда» · «Бура руда з нижнього шару кар'єру. Крамар її не бере — залізо з неї виплавляють у майстерні.» (2026-11-12: «у печі» dropped with the screen) | "Iron Ore" · "Brown ore from the quarry's lower seam. The trader won't take it; the workshop smelts iron from it." |
+| the iron (2026-11-12) | «… Переплавте десять разом із двома брусами в майстерні, щоб викувати один Залізний злиток.» (it read «Переплавте десять у майстерні, …») | "… Smelt ten with two boards in the workshop to forge a single Iron Ingot." |
 | the mine's description | «Кар'єр на березі: галька для фундаменту і стін, а глибше — бура залізна руда.» | "A quarry on the riverbank: pebble for foundations and walls, and deeper down, brown iron ore." |
 | the lumberyard's description | «Лісопилка на узліссі — переробляє сосну на стабільний потік брусу.» (today's reads «Тартак на узліссі», and «Тартак» becomes level 3's name) | unchanged |
 
@@ -913,7 +933,9 @@ The other descriptions stay one per type; a description per name can come later.
 
 ### 9.11 Left for the next session (the owner, 11-11)
 
-- **The iron ingot on the furnace's screen** (§9.2.13).
+- ~~**The iron ingot on the furnace's screen** (§9.2.13).~~ Settled on 2026-11-12, but not that way: there
+  is no furnace screen; the ingot is 10 🔩 + 2 🪵 on the workshop's list, and the trader buys it at 120
+  only (§9.2.16–19).
 - **What stands on the plots at the restart.** A full mine's 40 🪨 + 10 🔩 will read as 15 🪨
   under the new level 1. Either a `/news` before the restart asks everyone to harvest, or a migration
   banks every plot's standing yield into the warehouse at the old numbers, cap permitting.
@@ -929,7 +951,13 @@ The other descriptions stay one per type; a description per name can come later.
 - **The furnace is the craft funnel's**, not a service of its own: `RecipeCategory.furnace` is
   craftable, batched like the kitchen (`CraftMath`, «🔥 ×5» · «🔥 Усі (N)») and left out of the
   workshop's list. «🔥 Піч» on the workshop opens the one recipe's card; its «🔙 Назад» goes back to the
-  workshop. When the ingot joins (§9.11) the button opens a list instead.
+  workshop. When the ingot joins (§9.11) the button opens a list instead. **Changed 2026-11-12
+  (§9.2.17):**
+  - the button and its screen are gone, and the smelt is on the workshop's list;
+  - `recipes.json` now lists the smelt before the ingot, so the list reads ore → iron → ingot;
+  - the category keeps its words («🔥 Виплавити», «Виплавлено») and its batches;
+  - its card's header names the iron, «🔩 Шматок заліза», not the furnace. The card still skips the
+    iron's lore, which talks of ingots.
 - **The furnace's banner reads like the workshop's**: «Виплавлено 6× 🔩 Шматок заліза — у сумку 🎒» (or
   «— сумка повна, тож на склад 📦», or split), without the draft's «(−24 🟤, −12 🪵)».
 - **The step's card has no «за добу» line** — it would quote the simulator's three harvests as the
@@ -972,3 +1000,28 @@ The other descriptions stay one per type; a description per name can come later.
   and level 6 had no step. The Каменярня → Рудня step showed the ore grown on the main clock. The
   furnace's «×5» / «Усі (6)» smelted 6 🔩 from 24 🟤 (bag first) and 12 🪵. A hazel was planted after
   the migration. 53 of 53 passed, and the same run with the old shared clock failed 10.
+
+**What the build decided on its own for the ingot (2026-11-12, later):**
+- **Buying from the trader.** He sells no row without a buy side. An old «Купити» or the card of an ingot
+  left in chat redraws his buy list, and the purchase answers `unknownListing`.
+- **The validator.** The loop rule judges any forge, furnace or kitchen recipe whose output the trader
+  buys. It prices each input at what it costs to come by through him, and it skips a recipe with an input
+  he does not sell, such as the ore.
+- **`spec economy`.** It prices an ingot at its parts bought from the trader (208), not at 0, so the
+  ladders' totals stand: 8 🪙 dearer an ingot than his old 200.
+- **History.** The clamp migration ran on 2026-10-04 at that day's prices, the ingot at 200. Read today it
+  would refund 0 for an ingot, but no database meets it again: the Pi and `roi_test` ran it, and a fresh
+  one has nothing to clamp. Its test keeps the 200 of that day.
+
+**Measured after the ingot (2026-11-12, later):**
+- 658 tests. New: the ingot's recipe, the list order, the row he only buys and its 120; the price edge,
+  where 208 passes and 209 is refused; half a buy side refused, in the unit tests and on the shipped file.
+  Mutation-checked: the loop rule switched off fails the price edge, and half a buy side allowed fails
+  both of its tests.
+- The digest moved `records` alone (`84900fd092488190` → `fda5230610ebb6be`). The content hash went
+  `6bb11762` → `bbbe69b7`, COMBINED `89ed00df91dfb17c` → `709475cebdf790ce`.
+- Rehearsed on the scratch Postgres with the plots' 53 checks: 63 of 63.
+  - An ingot was forged from 10 🔩 + 2 🪵.
+  - Buying one from the trader was refused and charged nothing; selling him one paid 120.
+  - Iron is still sold at 20.
+  - With the old shelf put back into the copy, 3 checks failed.

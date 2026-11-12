@@ -1,20 +1,6 @@
 {
   "recipes" : [
     {
-      "category" : "forge",
-      "id" : "recipe.iron_ingot",
-      "inputs" : [
-        {
-          "itemId" : "mat.iron",
-          "quantity" : 10
-        }
-      ],
-      "output" : {
-        "itemId" : "mat.iron_ingot",
-        "quantity" : 1
-      }
-    },
-    {
       "category" : "furnace",
       "id" : "recipe.smelt_iron",
       "inputs" : [
@@ -29,6 +15,24 @@
       ],
       "output" : {
         "itemId" : "mat.iron",
+        "quantity" : 1
+      }
+    },
+    {
+      "category" : "forge",
+      "id" : "recipe.iron_ingot",
+      "inputs" : [
+        {
+          "itemId" : "mat.iron",
+          "quantity" : 10
+        },
+        {
+          "itemId" : "mat.pine_lumber",
+          "quantity" : 2
+        }
+      ],
+      "output" : {
+        "itemId" : "mat.iron_ingot",
         "quantity" : 1
       }
     },

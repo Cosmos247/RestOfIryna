@@ -915,20 +915,11 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         let salvageLabel = lingo.localize("workshop.salvage.button", locale: locale)
         rows.append([TGInlineKeyboardButton(text: salvageLabel, callbackData: "estate:salvage:list")])
 
-        // The furnace (2026-11-11, `spec-progression.md` §9.6): a screen of its
-        // own, the mine's ore and boards into iron. «✅» when its card would
-        // read all green. 🔥 in Swift, the house rule for a leading emoji.
-        let furnace = RecipeCatalog.recipes(in: .furnace)
-        if !furnace.isEmpty {
-            let ready = furnace.contains { ReadyChecks.recipe($0, held: held, silver: silver) }
-            let label = ReadyMark.label("🔥 " + lingo.localize("workshop.furnace.button", locale: locale), ready: ready)
-            rows.append([TGInlineKeyboardButton(text: label, callbackData: "estate:furnace")])
-        }
-
         for recipe in RecipeCatalog.all {
-            // Kitchen recipes belong to the Kitchen view, the furnace's to its
-            // own screen — neither to the Workshop's list.
-            if recipe.category == .kitchen || recipe.category == .furnace { continue }
+            // Kitchen recipes belong to the Kitchen view. The furnace's smelt is
+            // the Workshop's, listed beside the ingot (2026-11-12: the owner took
+            // away the furnace's own screen).
+            if recipe.category == .kitchen { continue }
             // Armour patterns are kept for salvage, not listed (2026-09-28).
             guard recipe.category.isCraftable else { continue }
             let outputItem = ItemCatalog.find(recipe.output.itemId)
@@ -954,16 +945,17 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         let outputIcon = outputItem?.icon ?? ""
         let outputName = outputItem.map { lingo.localize($0.nameKey, locale: locale) } ?? recipe.output.itemId
 
-        // The furnace's card (2026-11-11): the furnace, then what goes in and
-        // what comes out, then the lines it counts — the iron's own lore talks
-        // of ingots and would only confuse the screen that makes iron.
+        // The smelt's card (2026-11-11; on the workshop's list since 2026-11-12):
+        // the iron, then what goes in and what comes out, then the lines it
+        // counts — the iron's own lore talks of ingots and would only confuse
+        // the card that makes iron.
         if recipe.category == .furnace {
             func part(_ itemId: String, _ quantity: Int) -> String {
                 let item = ItemCatalog.find(itemId)
                 let icon = item?.icon.map { "\($0) " } ?? ""
                 return "\(quantity)× \(icon)\(item.map { lingo.localize($0.nameKey, locale: locale) } ?? itemId)"
             }
-            var lines = ["🔥 <b>" + lingo.localize("workshop.furnace.title", locale: locale) + "</b>", ""]
+            var lines = [(outputIcon.isEmpty ? "" : "\(outputIcon) ") + "<b>\(outputName)</b>", ""]
             lines.append(recipe.inputs.map { part($0.itemId, $0.quantity) }.joined(separator: " + ")
                          + " → " + part(recipe.output.itemId, recipe.output.quantity))
             lines.append("")
@@ -1159,10 +1151,6 @@ extension EstateController {
         }
         if data == "weapon:upgrade:pin" || data == "estate:upgrade:pin" || data == "bag:upgrade:pin" {
             return try await handleUpgradePin(data: data, query: query, message: message, context: context)
-        }
-        // The workshop's furnace (2026-11-11): a screen of its own.
-        if data == "estate:furnace" {
-            return try await handleFurnace(query: query, message: message, context: context)
         }
         if data.hasPrefix("craft:detail:") {
             return try await handleCraftDetail(data: data, query: query, message: message, context: context)
@@ -3359,29 +3347,6 @@ extension EstateController {
             try await showRecipeDetail(recipe, message: message, context: context)
             await Controllers.estateController.postStatusBanner(statusLine, context: context)
         }
-    }
-
-    /// `estate:furnace` — the workshop's furnace (2026-11-11). One recipe today,
-    /// so the screen IS its card (the ore's batches and the way back to the
-    /// workshop); the iron ingot joins it in a later session. The workshop's own
-    /// gate, as for salvage.
-    static func handleFurnace(query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
-        let locale = context.session.locale
-        guard context.session.estateLevel >= EstateTierGates.workshop else {
-            let toast = "🔒 " + context.lingo.localize("estate.locked.room", locale: locale, interpolations: [
-                "tier": "\(EstateTierGates.workshop)"
-            ])
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
-            return true
-        }
-        guard let recipe = RecipeCatalog.recipes(in: .furnace).first else {
-            let toast = context.lingo.localize("workshop.alert.unknown_recipe", locale: locale)
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
-            return true
-        }
-        _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-        try await showRecipeDetail(recipe, message: message, context: context)
-        return true
     }
 
     // MARK: - Salvage callback handlers (2026-09-27)

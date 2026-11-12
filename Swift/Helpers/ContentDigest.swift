@@ -194,7 +194,9 @@ enum ContentDigest {
         }
 
         for listing in TraderCatalog.all {
-            digest.combine("\(listing.itemId) s\(listing.sellPacketQty)@\(listing.sellPacketSilver) b\(listing.buyPacketQty)@\(listing.buyPacketSilver)")
+            // A row he only buys (2026-11-12) has no buy side: "b-".
+            let buySide = listing.buyPacketQty.flatMap { qty in listing.buyPacketSilver.map { "b\(qty)@\($0)" } } ?? "b-"
+            digest.combine("\(listing.itemId) s\(listing.sellPacketQty)@\(listing.sellPacketSilver) \(buySide)")
         }
         for listing in TavernCatalog.food { digest.combine("\(listing.itemId)@\(listing.priceSilver)") }
         for wager in TavernCatalog.wagerTiers { digest.combine(wager) }

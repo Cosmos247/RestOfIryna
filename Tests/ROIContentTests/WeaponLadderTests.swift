@@ -186,8 +186,13 @@ final class WeaponLadderTests: XCTestCase {
         let s = try ContentLoader.load(from: Self.contentRoot)
         let sword = try XCTUnwrap(s.weaponLadders.first { $0.itemId == "gear.rusty_sword" })
         XCTAssertEqual(WeaponLadderRules.highestTier(gates: sword.tiers.map(\.gateLevel), atLevel: 10), 3)
-        let prices = Dictionary((s.trader?.listings ?? []).map { ($0.itemId, $0.buyPacketSilver / max(1, $0.buyPacketQty)) },
-                                uniquingKeysWith: { first, _ in first })
+        var prices = Dictionary((s.trader?.listings ?? []).compactMap { row -> (String, Int)? in
+            guard let qty = row.buyPacketQty, let silver = row.buyPacketSilver else { return nil }
+            return (row.itemId, silver / max(1, qty))
+        }, uniquingKeysWith: { first, _ in first })
+        // The clamp ran on 2026-10-04 at that day's prices, when the trader still
+        // sold the ingot for 200; he only buys it since 2026-11-12.
+        prices["mat.iron_ingot"] = 200
         let refund = WeaponLadderRules.refundSilver(
             inputsByTier: sword.tiers.map { $0.inputs.map { (itemId: $0.itemId, quantity: $0.quantity) } },
             fromTier: 4, toTier: 3, price: { prices[$0] ?? 0 })

@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-12)* **the ore's own clock, and `bb1d339`'s hash fill** — Swift + `AddPlotSecondClock` (a nullable
+- *(this commit, 11-12)* **the ingot 10 🔩 + 2 🪵, bought by the trader at 120 🪙 and never sold, the smelt on the workshop's
+  list, and `dc2ec61`'s hash fill** — Swift + content (schema v34 unchanged: `recipes.json`, `trader.json` with a row that has no buy
+  side) + uk/en, no migration, NOT deployed: no furnace screen; `trader.buy_packet_half` and `trader.recipe_arbitrage`; `spec economy`
+  prices an unsold ingot at its parts bought from him (`spec-progression.md` §9.2.16–19). 658 tests; rehearsed on a scratch Postgres
+  (63 of 63); the digest moved `records` alone (`fda5230610ebb6be`, content hash `bbbe69b7`, COMBINED `709475cebdf790ce`).
+- `dc2ec61` (11-12) **the ore's own clock, and `bb1d339`'s hash fill** — Swift + `AddPlotSecondClock` (a nullable
   `plots.second_harvested_at`, no row touched), no content change, NOT deployed: a harvest keeps every stream's part-grown unit, the
   mine's ore on a clock of its own (the owner's «Окремий годинник»: one shared clock gave a Рудня harvested every half hour a quarter
   of its ore), and a level of more than two streams is refused (`spec-progression.md` §9.2.15, §9.4). 653 tests; the harvest, the step
@@ -1060,7 +1065,76 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-12 (the review after the compaction; the ore's own clock) — *(this commit)*
+## Session — 2026-11-12, later (the ingot, the workshop's smelt, the trader) — *(this commit)*
+
+The owner: «Створення залізного злитку зроби з 10 🔩 та 2 🪵. Прибери екран Печі.
+Створення шматка заліза винеси на екран майстерні. Прибери продаж залізного злитку у Крамаря. Можна тільки продати йому.
+Запропонуй більшу ціну… Покажи… як зараз гравець… може здобувати шматки заліза». Before any edit, the tree was saved to the
+scratchpad (`snap_before_ingot`: the tracked patch and the three new files) for the commits the owner will split later.
+
+The iron sources of the live game, from HEAD's data and the code's formulas, shown in the chat:
+- the mine, 2 🔩 an hour up to 10, so 20–30 a day;
+- the forest, iron one find in eight. A new km finds it 1.5% of the time at km 1–10, rising to 7.6% past 40, a third less on
+  the way back, 1–2 a find. A walk there and back to km 10 / 20 / 30 / 49 averages ≈0.4 / 1.1 / 2.3 / 5.5 🔩;
+- the passive run, ≈0.2 / 0.4 / 0.8 🔩 for 30 / 60 / 90 min, 1.2–1.6 for the day's 180;
+- the trader, 20 to buy and 10 to sell;
+- nothing from beasts, jobs or decrees, and 1–2 🔩 from salvaging a piece the Master sells for 160–300.
+
+Price offered: 104 its parts at his buying prices, 208 to buy them from him. The owner took **120** over 130 / 150 / 180.
+
+Built:
+- `recipes.json`: the smelt before the ingot, the ingot 10 🔩 + 2 🪵. `trader.json`: the ingot's row has no buy side, sell 120.
+- `TraderListingDTO` / `TraderListing`: the buy side optional (`sold` / `isSold`).
+- The validator: `trader.buy_packet_half` and `trader.recipe_arbitrage`.
+- The trader: a row he only buys is off his shelf, and a stale button or card redraws the list. The purchase refuses it.
+- `spec economy`: an unsold ingot priced by its recipe from him (208); its block refreshed (the ladders 8 🪙 an ingot dearer).
+- The estate: the «🔥 Піч» button, `estate:furnace` and `handleFurnace` are gone; the smelt is on the workshop's list, its card
+  headed by the iron.
+- Copy: the two furnace keys removed; the ore «…виплавляють у майстерні»; the iron «…десять разом із двома брусами…».
+- §9.2.16–19, §9.6, §9.7, §9.11 and §9.12, and dated notes in `spec-economy.md` and `spec-items.md`. The clamp migration ran on
+  10-04 at that day's 200 and would refund 0 for an ingot today (no database meets it again); its test keeps the 200.
+
+Verified: 658 tests, with both new rules mutation-checked; `validate --strict`; 20 of 20 blocks; the digest `records`
+`fda5230610ebb6be`, hash `bbbe69b7`, COMBINED `709475cebdf790ce`. On the scratch Postgres 63 of 63:
+- the ingot forged from 10 🔩 + 2 🪵;
+- buying one refused with nothing charged, selling one paid 120;
+- iron still sold at 20;
+- with the old shelf put back into the copy, 3 failed.
+
+**The audit before the commits** (the owner: «Перед тим як ми продовжимо перевір всі зміни… Надай репорт і зроби коміти якщо не
+треба додаткових змін»):
+- a forced recompile of the 37 touched files (0 warnings), `git diff --check`, `validate --strict`, the digest, `simulate` unchanged;
+- the screens rendered for the first time through the real code, in uk and en, by the harness's `render` mode: the plot list, the
+  picker, the build card, every plot card, the step cards and banners, the journal notes, the ready pushes of every renamed level,
+  the workshop, the smelt's and the ingot's cards and the trader's shelf. The longest callback is 30 bytes;
+- an independent read of the code by a subagent. It found no defect in shipped behaviour.
+
+Fixed, each in the commit it belongs to:
+- the step's own recipe and silver had none of the build recipe's guards: `plot.upgrade_recipe_duplicate`,
+  `plot.upgrade_recipe_unobtainable` and `plot.upgrade_silver_empty`, and a short table warned;
+- a stale «✅ Покращити» drew the next step's card, with a live «✅» under a finger that was still tapping. It draws the plot's
+  card now;
+- missing silver redraws the step's card, as missing materials do;
+- a trader row he only buys counted as a way to come by an item (`obtainableItemIds`);
+- §9.9 promised two validator rules that the build pins in tests, and the text now says so;
+- the clamp migration's history in §9.12 and in this entry;
+- README's roadmap: the 11-10 hires still read «NOT live», and plot levels were missing;
+- `INDEX.md` lacked §9, and `Prompt.md` named the manor pictures «this commit»;
+- the older PlotService line in the file map;
+- `Prompt.md` said `2541f1a` was unpushed and `origin/main` was `487b6b0`. The reflog shows it was pushed on 11-10 at 23:25,
+  so the pictures can be deployed alone while these commits stay unpushed.
+
+Each new rule was mutation-checked. Left open: the smelt's batch double tap joins the materials-only double-tap item (`TODO.md`).
+
+**The split into three commits.**
+- The 11-11 tree was rebuilt by reversing the 11-12 edits on `snap_before_ingot`. Its `diff --stat` equalled the session start's,
+  file by file, and built from scratch it gave the recorded 648 tests and digest.
+- Each stage was staged blob by blob from a copy, never from the working tree, and checked in a scratch worktree:
+  - `bb1d339`: 648 tests, `84900fd092488190` / `89ed00df91dfb17c`;
+  - `dc2ec61`: 653 tests, the same digest;
+  - this commit: 658 tests, `fda5230610ebb6be` / `709475cebdf790ce`.
+
+## Session — 2026-11-12 (the review after the compaction; the ore's own clock) — `dc2ec61`
 
 **The ask:** «В минулій сесії під час кодування стався автокомпакт. Перевір всі зміни які були зроблені, і чи відповідають вони
 початковим твердженням.»

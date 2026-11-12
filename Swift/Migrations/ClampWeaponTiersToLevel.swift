@@ -81,8 +81,11 @@ struct ClampWeaponTiersToLevel: AsyncMigration {
                         inputsByTier: steps.map { $0.inputs.map { (itemId: $0.itemId, quantity: $0.quantity) } },
                         fromTier: row.tier, toTier: allowed,
                         price: { itemId in
-                            guard let listing = TraderCatalog.find(itemId), listing.buyPacketQty > 0 else { return 0 }
-                            return listing.buyPacketSilver / listing.buyPacketQty
+                            // It ran on 2026-10-04, when the trader sold every row;
+                            // a row he only buys (the ingot, 2026-11-12) refunds 0.
+                            guard let listing = TraderCatalog.find(itemId), let qty = listing.buyPacketQty, qty > 0,
+                                  let silver = listing.buyPacketSilver else { return 0 }
+                            return silver / qty
                         })
                     let maxDurability = WeaponUpgradeCatalog.durability(forTier: allowed)
                     try await sql.raw("""

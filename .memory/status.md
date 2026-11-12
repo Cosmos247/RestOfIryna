@@ -29,10 +29,13 @@ build recipe × 2 / 4 / 6 / 8 / 10 (the first without clay and iron) + 50 / 200 
 and a fifth of the silver; the yes names the level. Names change every two levels; a partial harvest keeps the part-grown unit —
 every stream its own, the ore on a clock of its own since 2026-11-12 (`plots.second_harvested_at`, the owner's «Окремий годинник»: one
 shared clock gave a Рудня harvested every half hour a quarter of its ore). Ore
-becomes iron only in the workshop's «🔥 Піч» (4 🟤 + 2 🪵 → 1 🔩, T3, batched); the trader deals in no ore. Every plot standing today
+becomes iron only in the workshop (4 🟤 + 2 🪵 → 1 🔩, T3, batched; on its list since 11-12, when the «🔥 Піч» screen went); the trader deals in no ore. Every plot standing today
 restarts at level 1 (the owner's pick), so a mine yields no iron until it is raised. The pace in step: 99–110 days (136–151 before).
-Open before a deploy: what stands on the plots at the restart (`spec-progression.md` §9.11). 653 tests; the harvest, the step and the
-furnace rehearsed on a scratch Postgres on 2026-11-12 (53 of 53), nothing walked in Telegram.
+Later on 2026-11-12 (the owner): the ingot is 10 🔩 + 2 🪵, the furnace has no screen (the smelt is on the workshop's list),
+and the trader buys ingots at 120 🪙 and sells none (a `trader.json` row without a buy side; `trader.recipe_arbitrage` keeps any
+such price under what the parts cost from him, 208). Open before a deploy: what stands on the plots at the restart
+(`spec-progression.md` §9.11). 658 tests; the harvest, the step, the furnace, the ingot and the trader rehearsed on a scratch
+Postgres on 2026-11-12 (63 of 63), nothing walked in Telegram.
 
 **2026-11-08 — the stable's wagon «🫏 Віз»** (Swift + content schema **v33** `stable.json` + uk/en + `CreateWagons`,
 LIVE since the 2026-11-10 23:05 restart; `spec-wagon.md`). The owner's ask (the horse parked): «🐎 Стайня» on Поділ hires a wagon for

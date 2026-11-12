@@ -765,13 +765,15 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     private func buyItemsKeyboard(category: ItemType, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
         var rows: [[TGInlineKeyboardButton]] = []
         for listing in TraderCatalog.all {
-            guard let item = ItemCatalog.find(listing.itemId), item.type == category else { continue }
+            // A row he only buys (2026-11-12: the ingot) is not on his shelf.
+            guard let price = listing.buyPacketSilver,
+                  let item = ItemCatalog.find(listing.itemId), item.type == category else { continue }
             let iconPrefix = item.icon.map { "\($0) " } ?? ""
             let name = lingo.localize(item.nameKey, locale: locale)
             // Single button per listing — tap opens the item's card, which
             // carries the lore and what the thing actually does before the
             // "How many?" prompt asks for money.
-            let label = "\(iconPrefix)\(name) · 🪙 \(listing.buyPacketSilver)"
+            let label = "\(iconPrefix)\(name) · 🪙 \(price)"
             rows.append([TGInlineKeyboardButton(text: label, callbackData: "trader:card:\(listing.itemId)")])
         }
         let back = lingo.localize("capital.trader.button.back_to_categories", locale: locale)
@@ -790,20 +792,23 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// [Buy] hands off to the existing quantity prompt unchanged.
     private func editToBuyCard(itemId: String, messageId: Int, isPhoto: Bool, context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale
+        // A row he only buys (2026-11-12: the ingot) has no card on the buy
+        // side: an old button redraws the list, as an unknown row does.
         guard let item = ItemCatalog.find(itemId),
-              let listing = TraderCatalog.find(itemId) else {
+              let listing = TraderCatalog.find(itemId),
+              let buyQty = listing.buyPacketQty, let buySilver = listing.buyPacketSilver else {
             try await editToBuyList(messageId: messageId, isPhoto: isPhoto, context: context)
             return
         }
 
         // Every trader packet is one unit today, so the "for N" half is noise
         // unless a listing ever sells in bundles — then it says so.
-        let price = listing.buyPacketQty > 1
+        let price = buyQty > 1
             ? lingo.localize("capital.trader.card.price_packet", locale: locale, interpolations: [
-                "price": "🪙 \(listing.buyPacketSilver)", "qty": "\(listing.buyPacketQty)"
+                "price": "🪙 \(buySilver)", "qty": "\(buyQty)"
               ])
             : lingo.localize("capital.trader.card.price", locale: locale, interpolations: [
-                "price": "🪙 \(listing.buyPacketSilver)"
+                "price": "🪙 \(buySilver)"
               ])
         let silver = lingo.localize("capital.trader.silver_balance", locale: locale, interpolations: [
             "silver": "\(context.session.silver)"
@@ -2545,6 +2550,12 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     fileprivate func openTraderBulkPrompt(direction: EphemeralChatState.PendingTraderTransfer.Direction, itemId: String, traderScreenMessageId: Int, isPhoto: Bool, context: Context) async throws {
         let lingo = context.lingo
         let locale = context.session.locale
+        // An old «Купити» for a row he only buys (2026-11-12: the ingot) asks
+        // nothing: the buy list is redrawn without it.
+        if direction == .buy, TraderCatalog.find(itemId)?.isSold != true {
+            try await editToBuyList(messageId: traderScreenMessageId, isPhoto: isPhoto, context: context)
+            return
+        }
         var promptText = try await traderPromptText(direction: direction, itemId: itemId, context: context)
 
         if direction == .sell {

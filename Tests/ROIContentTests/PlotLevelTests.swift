@@ -141,6 +141,37 @@ final class PlotLevelTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(bundle.trader).listings.contains { $0.itemId == "mat.iron_ore" })
     }
 
+    /// The owner's 2026-11-12 changes: the ingot is 10 iron and 2 boards, made in
+    /// the workshop beside the smelt (iron first on its list), and the trader
+    /// only buys it.
+    func testTheIngotIsTheOwnersAndTheTraderOnlyBuysIt() throws {
+        let bundle = try shipped()
+        let ingot = try XCTUnwrap(bundle.recipes.first { $0.id == "recipe.iron_ingot" })
+        XCTAssertEqual(ingot.category, "forge")
+        XCTAssertEqual(ingot.inputs.map { "\($0.quantity) \($0.itemId)" }, ["10 mat.iron", "2 mat.pine_lumber"])
+        let workshop = bundle.recipes.filter { ["forge", "furnace"].contains($0.category) }.map(\.id)
+        XCTAssertEqual(workshop, ["recipe.smelt_iron", "recipe.iron_ingot"])
+        let row = try XCTUnwrap(try XCTUnwrap(bundle.trader).listings.first { $0.itemId == "mat.iron_ingot" })
+        XCTAssertFalse(row.sold, "the trader no longer sells the ingot")
+        XCTAssertNil(row.buyPacketSilver)
+        XCTAssertEqual(row.sellPacketSilver, 120, "the owner's price: its parts are worth 104 to him, buying them costs 208")
+        // A row he only buys is no way to come by the ingot: without its recipe,
+        // a step that asks for one could never be paid.
+        let noRecipe = try broken([
+            "recipes.json": { object in
+                let recipes = try XCTUnwrap(object["recipes"] as? [[String: Any]])
+                object["recipes"] = recipes.filter { $0["id"] as? String != "recipe.iron_ingot" }
+            },
+            "plots.json": { object in
+                var types = try XCTUnwrap(object["types"] as? [[String: Any]])
+                let index = try XCTUnwrap(types.firstIndex { $0["type"] as? String == "hazel" })
+                types[index]["upgradeRecipe"] = [["itemId": "mat.iron_ingot", "quantity": 1]]
+                object["types"] = types
+            }
+        ])
+        XCTAssertTrue(rules(noRecipe).contains("plot.upgrade_recipe_unobtainable"))
+    }
+
     // MARK: - The growth (§9.4)
 
     /// A stream holding N a full grows one every fill ÷ N, rounded down.
@@ -434,6 +465,33 @@ final class PlotLevelTests: XCTestCase {
             object["listings"] = listings
         }
         XCTAssertTrue(rules(bundle).contains("trader.lists_plot_only_furnace_input"))
+    }
+
+    /// What the trader pays for the ingot may reach, never pass, what its
+    /// recipe costs bought from him: 10 iron at 20 and 2 boards at 4 = 208.
+    func testTheIngotNeverPaysMoreThanItsRecipeCostsFromTheTrader() throws {
+        func priced(_ silver: Int) throws -> ContentBundle {
+            try broken("trader.json") { object in
+                var listings = object["listings"] as! [[String: Any]]
+                let index = try XCTUnwrap(listings.firstIndex { $0["itemId"] as? String == "mat.iron_ingot" })
+                listings[index]["sellPacketSilver"] = silver
+                object["listings"] = listings
+            }
+        }
+        XCTAssertFalse(rules(try shipped()).contains("trader.recipe_arbitrage"))
+        XCTAssertFalse(rules(try priced(208)).contains("trader.recipe_arbitrage"), "even is no loop")
+        XCTAssertTrue(rules(try priced(209)).contains("trader.recipe_arbitrage"))
+    }
+
+    /// Half a buy side is refused on the shipped file too.
+    func testHalfABuySideIsRefused() throws {
+        let bundle = try broken("trader.json") { object in
+            var listings = object["listings"] as! [[String: Any]]
+            let index = try XCTUnwrap(listings.firstIndex { $0["itemId"] as? String == "mat.iron_ingot" })
+            listings[index]["buyPacketSilver"] = 200
+            object["listings"] = listings
+        }
+        XCTAssertTrue(rules(bundle).contains("trader.buy_packet_half"))
     }
 
     func testAFurnaceInputNothingYieldsIsRefused() throws {

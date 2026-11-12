@@ -145,6 +145,28 @@ final class CapitalCatalogTests: XCTestCase {
         XCTAssertTrue(rules(bundle(trader: bad)).contains("trader.arbitrage"))
     }
 
+    /// A row with no buy side is one the trader only buys (2026-11-12, the
+    /// ingot): legal, and no loop on its own.
+    func testATraderRowHeOnlyBuysIsClean() {
+        let buysOnly = TraderFileDTO(listings: [
+            TraderListingDTO(itemId: "mat.river_pebble", sellPacketQty: 1, sellPacketSilver: 50,
+                             buyPacketQty: nil, buyPacketSilver: nil)
+        ])
+        let found = rules(bundle(trader: buysOnly))
+        XCTAssertFalse(found.contains("trader.arbitrage"))
+        XCTAssertFalse(found.contains("trader.buy_packet_half"))
+        XCTAssertFalse(buysOnly.listings[0].sold)
+    }
+
+    /// Half a buy side is a typo, not a row he only buys.
+    func testHalfABuyPacketIsAnError() {
+        let half = TraderFileDTO(listings: [
+            TraderListingDTO(itemId: "mat.river_pebble", sellPacketQty: 1, sellPacketSilver: 1,
+                             buyPacketQty: 1, buyPacketSilver: nil)
+        ])
+        XCTAssertTrue(rules(bundle(trader: half)).contains("trader.buy_packet_half"))
+    }
+
     func testTraderUnknownItemIsAnError() {
         let bad = TraderFileDTO(listings: [
             TraderListingDTO(itemId: "mat.nope", sellPacketQty: 1, sellPacketSilver: 1,

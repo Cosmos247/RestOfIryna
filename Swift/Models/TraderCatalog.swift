@@ -21,10 +21,12 @@
 //    3s sell / 6s buy    : 🥔 potato · 🥚 duck_egg · 🦴 hide      (T3 recipe / armor)
 //    5s sell / 10s buy   : 🥩 raw_meat                            (T4 wild-only beast drop)
 //    10s sell / 20s buy  : 🔩 iron                                (T5 rare)
-//    100s sell / 200s buy: 🔳 iron_ingot                          (10 iron → 1 ingot)
+//    100s sell / —       : 🔳 iron_ingot — bought, never sold since 2026-11-12
 //
-//  Smelting 10 raw iron yields 1 ingot whose sell value (100s) matches 10 × iron
-//  sell — selling raw vs selling ingot is neutral, but the ingot saves bag slots.
+//  Since 2026-11-12 (the owner) the ingot is made in the workshop from 10 iron
+//  and 2 boards and the trader only BUYS it — a row with no buy side. The
+//  validator's `trader.recipe_arbitrage` keeps what he pays for it below what
+//  its recipe costs bought from him, so a higher price can never mint silver.
 //
 //  Row order is display order (materials first, then food; rare items at the end
 //  of their block) and is preserved verbatim from the file.
@@ -43,13 +45,17 @@ public struct TraderListing: Sendable {
 
     /// The trader SELLS this many units to the player per packet, charging
     /// `buyPacketSilver` silvers for the bundle. From the player's POV: "buy N
-    /// units, pay Y silvers".
-    public let buyPacketQty: Int
-    public let buyPacketSilver: Int
+    /// units, pay Y silvers". Nil for a row he only buys (2026-11-12: the iron
+    /// ingot, which the workshop makes and he no longer sells).
+    public let buyPacketQty: Int?
+    public let buyPacketSilver: Int?
+
+    /// True when the trader sells this — when it belongs on the buy side.
+    public var isSold: Bool { buyPacketQty != nil && buyPacketSilver != nil }
 
     public init(itemId: String,
                 sellPacketQty: Int, sellPacketSilver: Int,
-                buyPacketQty: Int,  buyPacketSilver: Int) {
+                buyPacketQty: Int?,  buyPacketSilver: Int?) {
         self.itemId = itemId
         self.sellPacketQty = sellPacketQty
         self.sellPacketSilver = sellPacketSilver

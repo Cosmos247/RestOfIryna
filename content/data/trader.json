@@ -71,11 +71,9 @@
       "sellPacketSilver" : 10
     },
     {
-      "buyPacketQty" : 1,
-      "buyPacketSilver" : 200,
       "itemId" : "mat.iron_ingot",
       "sellPacketQty" : 1,
-      "sellPacketSilver" : 100
+      "sellPacketSilver" : 120
     }
   ]
 }

@@ -2171,9 +2171,11 @@ barrier) went live at the 2026-10-17 17:40 restart.
   50 minutes, though each harvest takes only pebbles in between (on one shared clock it never came); the card's ore line keeps counting
   after a pebble-only harvest
 - [ ] The mine to level 2: «Рудня», a second line «🟤 Залізна руда — 0/6», the ready push «⛏ Рудня (ділянка N) заповнена. Готово до збору: 18 🪨 …, 6 🟤 …» (feminine), the harvest banner names both
-- [ ] The workshop: «🔥 Піч» (with «✅» when 4 🟤 + 2 🪵 are in hand) → «🔥 Піч», «4× 🟤 Залізна руда + 2× 🪵 Сосновий брус → 1× 🔩 Шматок заліза», «📜 Рецепт» with the two lines, then a column: «🔥 Виплавити», «🔥 ×5», «🔥 Усі (N)», «📌 У нотатник», «🔙 Назад» (to the workshop); a smelt's banner «✅ Виплавлено N× 🔩 Шматок заліза — у сумку 🎒»; the workshop's list shows no furnace recipe; the trader neither buys nor sells ore
+- [ ] The workshop (no «🔥 Піч» since 2026-11-12): its list reads «🔩 Шматок заліза» (with «✅» when 4 🟤 + 2 🪵 are in hand) then «🔳 Залізний злиток» → the iron's card: «🔩 Шматок заліза», «4× 🟤 Залізна руда + 2× 🪵 Сосновий брус → 1× 🔩 Шматок заліза», «📜 Рецепт» with the two lines, then a column: «🔥 Виплавити», «🔥 ×5», «🔥 Усі (N)», «📌 У нотатник», «🔙 Назад» (to the workshop); a smelt's banner «✅ Виплавлено N× 🔩 Шматок заліза — у сумку 🎒»; the trader neither buys nor sells ore
+- [ ] The ingot (2026-11-12): its card asks 10× 🔩 + 2× 🪵; «🔨 Створити» takes both; the trader's buy list shows no 🔳, an old «Купити» for one redraws his list, and he buys one for 120 🪙 («🧺 Продати»)
 - [ ] A coop to level 3 renames it «Пташник» and the push reads «заповнений»; the hazel's step costs 10 🪵 10 🪨 + 10 🪙
-- [ ] `/content` reads schema v34 and hash `6bb11762`
+- [ ] `/content` reads schema v34 and hash `bbbe69b7` (it read `6bb11762` before the ingot change of 2026-11-12)
+- [ ] After the deploy: rewrite the live-ops FAQ rows «Where iron drops» (the mine gives ore from level 2, iron is smelted in the workshop) and «Руки майстра» (two workshop recipes now; the ingot 10 🔩 + 2 🪵)
 - [ ] After the deploy, on the Pi: `AddPlotSecondClock` is in `_fluent_migrations`, `plots.second_harvested_at` exists and is NULL on every
   row until the first harvest of a two-stream plot
 
@@ -3542,7 +3544,9 @@ Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept
 unrelated commit on purpose.
 
 **From the 2026-11-11 session (plot levels, `spec-progression.md` §9.11) — the owner: «Все що не вирішено також буде додано в наступній сесії»:**
-- **The iron ingot joins the furnace's screen** (10 🔩 → 1 🔳, today in the workshop's list); «🔥 Піч» then opens a list.
+- ~~**The iron ingot joins the furnace's screen** (10 🔩 → 1 🔳, today in the workshop's list); «🔥 Піч» then opens a list.~~
+  Settled on 2026-11-12, another way: no furnace screen, the smelt and the ingot (10 🔩 + 2 🪵) on the workshop's list, the
+  trader buying ingots only, at 120 🪙.
 - **What stands on the plots at the restart**: under the new level 1 a full mine's 40 🪨 + 10 🔩 reads as 15 🪨 and a lumberyard's 30 🪵
   as 15 — a `/news` before the restart asking everyone to harvest, or a migration banking each plot's standing yield into the warehouse
   at the old numbers, cap permitting. **Decide BEFORE the deploy.**
@@ -3557,7 +3561,7 @@ unrelated commit on purpose.
 **From the 2026-11-08 session (the wagon):**
 - **A separate zlatnyk wagon that rides faster** (the owner, 2026-11-09: «Потім буде окремий, донатний віз, який йде швидше»): not designed, build
   nothing until asked. Under 2 minutes it needs its own rule, because `stable.wagon_faster_than_road` refuses any wagon faster than the road.
-- **Four live paid buttons can still pay twice** (the owner took the three worst first, 2026-11-09): the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern dish (`tavern:food:buy:`), a tavern roll (`tavern:roll:`). Each delivers what it charged for. The shape to use is a yes that carries the balance it saw. Materials only, same shape, not read in detail: `weapon:upgrade:confirm`, `bag:upgrade:confirm`.
+- **Four live paid buttons can still pay twice** (the owner took the three worst first, 2026-11-09): the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern dish (`tavern:food:buy:`), a tavern roll (`tavern:roll:`). Each delivers what it charged for. The shape to use is a yes that carries the balance it saw. Materials only, same shape, not read in detail: `weapon:upgrade:confirm`, `bag:upgrade:confirm`, and the crafts — `craft:` and the batches `craft:n:` / `craft:all:`, the kitchen's and since 2026-11-12 the smelt's (the audit: a double tap on «🔥 ×5» smelts ten while the ore lasts; every iron is paid for, nothing is lost).
 - **Trips are recorded nowhere**, so what a day's or a week's hire of the Rysak saves is unmeasured (`spec-horse.md` §5).
 - **Gear on the wagon is read by no place in town** (the build's own limit, spec §3.4): the Master's repair and enchant and a trade's
   gear name the bag's rows. Offer, if a player asks, the Master reading wagon copies too.

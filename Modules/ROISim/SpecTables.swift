@@ -913,9 +913,12 @@ public enum SpecTables {
     public static func economy(content: GameContent) -> String {
         guard let trader = content.trader else { return "no trader in this bundle" }
         var out: [String] = []
-        let buy = Dictionary(trader.listings.map {
-            ($0.itemId, Double($0.buyPacketSilver) / Double(max(1, $0.buyPacketQty))) },
-                             uniquingKeysWith: { first, _ in first })
+        // What a unit costs to buy from him — only for a row he sells (a row
+        // without a buy side, the ingot since 2026-11-12, he only buys).
+        let buy = Dictionary(trader.listings.compactMap { row -> (String, Double)? in
+            guard let qty = row.buyPacketQty, let silver = row.buyPacketSilver else { return nil }
+            return (row.itemId, Double(silver) / Double(max(1, qty)))
+        }, uniquingKeysWith: { first, _ in first })
         let sell = Dictionary(trader.listings.map {
             ($0.itemId, Double($0.sellPacketSilver) / Double(max(1, $0.sellPacketQty))) },
                               uniquingKeysWith: { first, _ in first })
@@ -925,13 +928,27 @@ public enum SpecTables {
         out.append("| item | player pays | player receives | round trip |")
         out.append("|---|---|---|---|")
         for row in trader.listings {
-            let b = buy[row.itemId] ?? 0, s = sell[row.itemId] ?? 0
+            let s = sell[row.itemId] ?? 0
+            guard let b = buy[row.itemId] else {
+                out.append(String(format: "| `%@` | — | %.0f | — |", row.itemId, s))
+                continue
+            }
             out.append(String(format: "| `%@` | %.0f | %.0f | −%.0f%% |",
                               row.itemId, b, s, b > 0 ? 100 * (1 - s / b) : 0))
         }
 
+        // A unit's price is the trader's when he sells it; an item he does not
+        // sell but a workshop recipe makes (the ingot since 2026-11-12) costs
+        // what its recipe costs bought from him — the ladders still need it.
+        let recipes = content.recipes.filter { ["forge", "furnace"].contains($0.category) }
+        func unit(_ itemId: String, _ depth: Int = 0) -> Double {
+            if let price = buy[itemId] { return price }
+            guard depth < 4, let recipe = recipes.first(where: { $0.output.itemId == itemId && $0.output.quantity >= 1 }) else { return 0 }
+            return recipe.inputs.reduce(Double(recipe.silverFee ?? 0)) { $0 + unit($1.itemId, depth + 1) * Double($1.quantity) }
+                / Double(recipe.output.quantity)
+        }
         func priced(_ inputs: [MaterialCostDTO]) -> Double {
-            inputs.reduce(0.0) { $0 + (buy[$1.itemId] ?? 0) * Double($1.quantity) }
+            inputs.reduce(0.0) { $0 + unit($1.itemId) * Double($1.quantity) }
         }
 
         out.append("")

@@ -38,10 +38,11 @@ public enum RecipeCategory: String, Codable, CaseIterable, Sendable {
     case tannery    // Leather and hide
     case kitchen    // Cooked food: starter set ∪ what an NPC has taught
     case tincture   // The fortune teller's: she brews, in the capital (`TinctureService`)
-    /// The workshop's furnace (2026-11-11, `spec-progression.md` §9.6): the
-    /// mine's ore and boards into iron. A screen of its own in the workshop —
-    /// the workshop's list leaves it out, as it leaves the kitchen out — made
-    /// through the craft funnel, in batches like the kitchen's.
+    /// The furnace's smelt (2026-11-11, `spec-progression.md` §9.6): the mine's
+    /// ore and boards into iron, made through the craft funnel in batches like
+    /// the kitchen's. On the workshop's list beside the ingot since 2026-11-12,
+    /// when the owner took away the furnace's own screen; the category keeps
+    /// its words («🔥 Виплавити», «Виплавлено») and its batches.
     case furnace
 
     /// Whether the player can MAKE this. False for the tannery since

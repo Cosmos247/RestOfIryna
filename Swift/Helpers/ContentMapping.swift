@@ -238,7 +238,7 @@ extension TraderListingDTO {
             sellPacketQty: sellPacketQty,
             sellPacketSilver: sellPacketSilver,
             buyPacketQty: buyPacketQty,
-            buyPacketSilver: buyPacketSilver
+            buyPacketSilver: buyPacketSilver   // nil: he only buys it (2026-11-12)
         )
     }
 }

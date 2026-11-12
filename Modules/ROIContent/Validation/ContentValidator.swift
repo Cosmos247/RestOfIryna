@@ -748,13 +748,20 @@ public enum ContentValidator {
                                         rule: "reference.item.unknown",
                                         message: "references unknown item \"\(row.itemId)\""))
                 }
-                let quantitiesAreSane = row.sellPacketQty >= 1 && row.buyPacketQty >= 1
+                // The buy side is optional since 2026-11-12 (a row the trader
+                // only buys — the ingot), but never half of it.
+                if (row.buyPacketQty == nil) != (row.buyPacketSilver == nil) {
+                    issues.append(.init(severity: .error, file: file, path: path, id: row.itemId,
+                                        rule: "trader.buy_packet_half",
+                                        message: "buyPacketQty and buyPacketSilver come together or not at all — a row without them is one the trader only buys"))
+                }
+                let quantitiesAreSane = row.sellPacketQty >= 1 && (row.buyPacketQty ?? 1) >= 1
                 if !quantitiesAreSane {
                     issues.append(.init(severity: .error, file: file, path: path, id: row.itemId,
                                         rule: "trader.packet_quantity",
-                                        message: "packet quantities must be >= 1, found sell \(row.sellPacketQty) / buy \(row.buyPacketQty)"))
+                                        message: "packet quantities must be >= 1, found sell \(row.sellPacketQty) / buy \(row.buyPacketQty.map(String.init) ?? "—")"))
                 }
-                if row.sellPacketSilver < 0 || row.buyPacketSilver < 0 {
+                if row.sellPacketSilver < 0 || (row.buyPacketSilver ?? 0) < 0 {
                     issues.append(.init(severity: .error, file: file, path: path, id: row.itemId,
                                         rule: "trader.negative_silver",
                                         message: "packet prices must not be negative"))
@@ -767,11 +774,57 @@ public enum ContentValidator {
                 // sides collapse to 0 and a negative one flips the comparison.
                 // A broken row reports its own defect instead of a second,
                 // confusing one on top.
-                if quantitiesAreSane,
-                   row.sellPacketSilver * row.buyPacketQty > row.buyPacketSilver * row.sellPacketQty {
+                if quantitiesAreSane, let buyQty = row.buyPacketQty, let buySilver = row.buyPacketSilver,
+                   row.sellPacketSilver * buyQty > buySilver * row.sellPacketQty {
                     issues.append(.init(severity: .error, file: file, path: path, id: row.itemId,
                                         rule: "trader.arbitrage",
-                                        message: "sells for \(row.sellPacketSilver)/\(row.sellPacketQty) but buys for \(row.buyPacketSilver)/\(row.buyPacketQty) — a player could mint silver in a loop"))
+                                        message: "sells for \(row.sellPacketSilver)/\(row.sellPacketQty) but buys for \(buySilver)/\(buyQty) — a player could mint silver in a loop"))
+                }
+            }
+
+            // The same loop one recipe long (2026-11-12, when the ingot left the
+            // trader's shelf and its price rose): buying a recipe's inputs from
+            // the trader, making it and selling it back must never pay. Every
+            // item is priced at what it costs to come by through the trader —
+            // his price when he sells it, else its cheapest craftable recipe
+            // from such items — and an input with no such price (the mine's ore)
+            // closes no loop, so its recipe is not judged.
+            let soldPrice: [String: Double] = Dictionary(trader.listings.compactMap { row in
+                guard let qty = row.buyPacketQty, let silver = row.buyPacketSilver, qty >= 1 else { return nil }
+                return (row.itemId, Double(silver) / Double(qty))
+            }, uniquingKeysWith: { first, _ in first })
+            let craftable = bundle.recipes.filter { ["forge", "furnace", "kitchen"].contains($0.category) }
+            var memo: [String: Double?] = [:]
+            func acquisition(_ itemId: String, _ path: Set<String>) -> Double? {
+                if let price = soldPrice[itemId] { return price }
+                if let known = memo[itemId] { return known }
+                guard !path.contains(itemId) else { return nil }
+                let costs = craftable.filter { $0.output.itemId == itemId && $0.output.quantity >= 1 }.compactMap { recipe -> Double? in
+                    var total = Double(recipe.silverFee ?? 0)
+                    for input in recipe.inputs {
+                        guard let unit = acquisition(input.itemId, path.union([itemId])) else { return nil }
+                        total += unit * Double(input.quantity)
+                    }
+                    return total / Double(recipe.output.quantity)
+                }
+                let best = costs.min()
+                memo[itemId] = best
+                return best
+            }
+            for (index, recipe) in bundle.recipes.enumerated() where craftable.contains(where: { $0.id == recipe.id }) {
+                guard let row = trader.listings.first(where: { $0.itemId == recipe.output.itemId }),
+                      row.sellPacketQty >= 1, recipe.output.quantity >= 1 else { continue }
+                var cost = Double(recipe.silverFee ?? 0)
+                var closed = true
+                for input in recipe.inputs {
+                    guard let unit = acquisition(input.itemId, [recipe.output.itemId]) else { closed = false; break }
+                    cost += unit * Double(input.quantity)
+                }
+                let paid = Double(row.sellPacketSilver) / Double(row.sellPacketQty) * Double(recipe.output.quantity)
+                if closed, paid > cost {
+                    issues.append(.init(severity: .error, file: "trader.json", path: "listings", id: recipe.output.itemId,
+                                        rule: "trader.recipe_arbitrage",
+                                        message: "pays \(Int(paid)) for what recipes[\(index)] (\(recipe.id)) makes from \(Int(cost)) bought from him — a player could mint silver in a loop"))
                 }
             }
         }
@@ -937,7 +990,9 @@ public enum ContentValidator {
             for level in type.levels { for stream in level.yield { ids.insert(stream.itemId) } }
         }
         for recipe in bundle.recipes { ids.insert(recipe.output.itemId) }
-        for listing in bundle.trader?.listings ?? [] { ids.insert(listing.itemId) }
+        // Only what he SELLS: a row he only buys (the ingot, 2026-11-12) is no
+        // way to come by the item.
+        for listing in bundle.trader?.listings ?? [] where listing.sold { ids.insert(listing.itemId) }
         for row in bundle.tavern?.food ?? [] { ids.insert(row.itemId) }
         for row in bundle.master?.armorForSale ?? [] { ids.insert(row.itemId) }
         return ids

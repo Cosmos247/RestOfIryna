@@ -167,7 +167,7 @@ RestOfIryna/
 │   │   ├── EstateUpgradeCatalog.swift # Phase 5.3c — estate-tier progression (6 transitions T1→T2 … T6→T7, player-level gates 4/7/10/13/16/19, materials + gold cost for T3+)
 │   │   ├── BagCatalog.swift      # Phase 5.3d — bag tier ladder (6 tiers: 25/35/45/60/75/90 slots — top two steps re-spread to +15 each on 2026-09-16; per-unit since the 2026-05-12 pivot, which replaced 5 tiers of 20/30/40/55/75), estate-tier gates per step, hide + iron materials only
 │   │   ├── TravelState.swift     # Phase 6.0 — Fluent model: per-user in-flight trip between estate and capital (user_id unique, destination, ends_at)
-│   │   ├── TraderCatalog.swift   # Phase 6.1 + v2 economy rebase — 11 trader listings, per-unit pricing (1g/2g/3g/5g/10g/100g sell), flat 2× sell:buy spread
+│   │   ├── TraderCatalog.swift   # Phase 6.1 + v2 economy rebase — 11 trader listings, per-unit pricing (1g/2g/3g/5g/10g/100g sell), flat 2× sell:buy spread; **2026-11-12:** a row may omit its buy side — the ingot, which he buys at 120 and never sells (`isSold`)
 │   │   ├── TavernCatalog.swift   # Phase 6.2 — 9 cooked-dish prices (25–180🪙, a flat 2.5× of material cost since 2026-09-18), shared wager tiers [10, 25, 50] for dice + darts
 │   │   ├── FortuneCatalog.swift  # Phase 6.4 — 22 Major Arcana tarot cards. `FortuneEffect` struct with 14 optional fields (stat bonuses, multipliers, one-shots, Wheel random). drawPrice 10g, dispelPrice 30 and secondDrawPrice 20 (2026-10-10), buffDurationSeconds 6h (the 24 h cooldownSeconds left on 2026-10-09: the next card waits for the later of the card's window and the next 12:00). assetPath(for:) → Assets/capital/fortune/<id>.png
 │   │   ├── TavernGameMessage.swift # 2026-05-20 — Fluent model for the 24h tavern-clutter cleanup (telegram_id, message_id, created_at; no User FK). One row per chat message a dice/darts round leaves; TavernCleanupService deletes them once >24h old (Telegram blocks deleting private-chat dice younger than that).
@@ -296,7 +296,7 @@ RestOfIryna/
 │   │   ├── EstateUpgradeService.swift # Phase 5.3c — pure: upgrade(for:on:) advances User.estateLevel one tier. Validates player-level + gold + materials, drains from combined pool. Result enum: success/maxTierReached/playerLevelTooLow/insufficientGold/missingMaterials.
 │   │   ├── BagUpgradeService.swift # Phase 5.3d — pure: upgrade(for:on:) advances User.bagTier one tier. Validates estate-tier + materials, drains from combined pool. Result enum: success(newTier, newCapacity)/maxTierReached/estateLevelTooLow/missingMaterials.
 │   │   ├── TravelService.swift     # Phase 6.0 — estate↔capital trip orchestrator. start() validates guards (dead/onExpedition/alreadyTraveling — 0 Vigor is no guard since 2026-10-08, the road costs none), persists TravelState, arms Task.detached timer. On arrival flips user.location + user.routerName, deletes the row, forgets the trip's road card (2026-10-08) and pushes the arrival screen. rescheduleInflight() on bot startup re-arms in-flight trips.
-│   │   ├── TraderService.swift     # Phase 6.1 — quantity-aware sell(qty)/buy(qty). Atomic gold + slot preflight. Typed result enums for the UI banners. Called by both ×1 and the ✏️ N prompt flow.
+│   │   ├── TraderService.swift     # Phase 6.1 — quantity-aware sell(qty)/buy(qty). Atomic gold + slot preflight. Typed result enums for the UI banners. Called by both ×1 and the ✏️ N prompt flow; `buy` answers `unknownListing` for a row he only buys (2026-11-12).
 │   │   ├── TavernService.swift     # Phase 6.2 — buyDish (atomic, mirrors trader buy) + pure resolveWager(playerScore:houseScore:) → WagerOutcome for dice/darts outcome bookkeeping.
 │   │   ├── FortuneService.swift    # Phase 6.4 — tarot draw orchestrator. draw(for:on:) → DrawResult (.success(card, oneShotApplied) / .onCooldown / .notEnoughSilver). Validates the wait for the next card (`User.fortuneAvailableAt`: the later of the card's 6 h and the next 12:00, since 2026-10-09 — a flat 24 h before) + 10 silver, picks card uniformly, applies one-shots (silver/Wheel/XP/HP/Vigor) + stamps active card + 6h buff expiry + draw timestamp. **2026-10-10**: `dispel` (the free card's running effect, keeping its stamped window) and `drawSecond` (only after a dispel, once, final), through the same `deal`.
 │   │   ├── GearConditionService.swift # Phase 6.5 — gear durability runtime. **2026-10-24**: a fight's wear is a fraction rolled per fight (win ½, flee 1, death 2) through `WearEvent.points` → `ROISim/WearMath`. **2026-09-17**: `drainEquippedGear` / `wear` return `[BrokenPiece]` (item id + the tier of the ROW that broke) rather than `[String]`, because an id cannot name a laddered weapon. `drainEquippedGear(amount:)` spends a fight's wear budget point-by-point across random equipped armor + weapon (model C, shared pool via `durableSlots`); `WearEvent` victory 1 / defeat 3 / flee 2 (½ / 2 / 1 since 2026-10-24). **2026-10-05**: `startingDurability(for:)` is the one answer to «what does a fresh piece start at» (a laddered weapon's tier 1, else the item's `maxDurability`, else 0) — the global `maxDurabilityStart` 30 is gone, and the slot sets are read off `EquipmentSlot.isArmor` / `isDurable`. `backfillWeaponDurability(on:)` is an idempotent startup pass lifting pre-existing weapons to their per-tier ceiling. At 0: armor broken (0 stats), weapon keeps half (in EquipmentService).
@@ -818,7 +818,7 @@ card, `266d28e`, went with it):
 - every discard asks first, one unit and a lone unit included: «🥔 Картопля — викинути 1? Повернути не вийде.» (2026-11-07, the
   players' ask).
 
-**Built, NOT live** (2026-11-08/09, content schema v33 with the binary and five migrations — a Pi build and a restart):
+**Live since 2026-11-10 23:05** (`487b6b0`, content schema v33 with the binary and five migrations):
 - «🐎 Стайня» on Поділ hires a **wagon** («🫏 Віз») for 1 hour / 3 hours / 1 day / 7 days at 100 / 190 / 670 / 2160 silver: 200
   places for anything the warehouse takes (gear a copy at a time, with its wear; never the class weapon). Leaving the estate the player
   chooses: on horseback in 2 minutes with the wagon left at home and its cargo out of reach in town, or with it in 3; the answer holds
@@ -829,6 +829,19 @@ card, `266d28e`, went with it):
 - A double tap on the Master's enchant, the estate upgrade or the Training Ground pays once: each confirmation names the level it showed.
 - The same stable hires a faster horse («🐴 Рисак») for the same four lengths at 50 / 100 / 340 / 1080 silver: every trip set out while
   it runs takes 1 min 30 s instead of 2. With the wagon alongside the road stays 3 minutes (`content/spec/spec-horse.md`).
+- The estate's rooms and plots wear their own pictures: the warehouse, the kitchen, the workshop, the Training Ground and the five
+  plot cards swap the photo of the estate's one message, and the manor comes back on the way out.
+
+**Built, NOT live** (2026-11-10/12, content schema v34 with the binary and one migration — a Pi build and a restart):
+- the seven manor pictures, replaced by the owner's new ones.
+- **Plot levels** (`content/spec/spec-progression.md` §9). Every plot has six levels, and a full takes 5 hours at each:
+  - the hazel 5 → 10 🌰, the farm and the coop 5 → 15, the lumberyard 15 → 30 🪵;
+  - the mine is a «Каменярня» of 15 🪨 at level 1, then a «Рудня» and a «Шахта» up to 30 🪨 + 30 🟤 iron ore;
+  - a step costs the plot's build recipe × 2(L − 1) plus 50 / 200 / 450 / 800 / 1,250 silver, and its yes names the level;
+  - names change every two levels, and every plot built before starts at level 1;
+  - a harvest of a plot that is not full keeps each stream's part-grown unit, the ore on a clock of its own.
+- **Iron from ore.** The workshop smelts 4 🟤 + 2 🪵 into 1 🔩, beside the ingot on its list. The trader deals in no ore.
+- **The ingot is 10 🔩 + 2 🪵.** The trader buys ingots at 120 silver and sells none.
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed
 commit, the digest baseline and the next step are kept in [Prompt.md](./Prompt.md).

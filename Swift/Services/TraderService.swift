@@ -83,9 +83,13 @@ public enum TraderService {
     /// to inventory. Failure modes never partially apply.
     public static func buy(itemId: String, quantity: Int, for user: User, on db: any Database) async throws -> BuyResult {
         guard quantity > 0 else { return .notEnoughSilver(have: user.silver, need: 1) }
-        guard let listing = TraderCatalog.find(itemId) else { return .unknownListing }
+        // A row he only buys (2026-11-12: the ingot) is not for sale — a stale
+        // button answers as an unknown row does.
+        guard let listing = TraderCatalog.find(itemId), let unitPrice = listing.buyPacketSilver else {
+            return .unknownListing
+        }
 
-        let totalSilver = quantity * listing.buyPacketSilver
+        let totalSilver = quantity * unitPrice
         if user.silver < totalSilver {
             return .notEnoughSilver(have: user.silver, need: totalSilver)
         }

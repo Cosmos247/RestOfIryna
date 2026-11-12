@@ -32,16 +32,24 @@ import Foundation
 
 /// One row of the capital trader's book. Two asymmetric packets: what the
 /// trader pays the player, and what the trader charges them.
+///
+/// The second is optional (2026-11-12): a row without it is something the
+/// trader BUYS and never sells — the iron ingot, which the owner took off his
+/// shelf so it is made in the workshop. Both fields or neither; the validator
+/// refuses half a packet.
 public struct TraderListingDTO: Codable, Sendable, Equatable {
     public let itemId: String
     public let sellPacketQty: Int
     public let sellPacketSilver: Int
-    public let buyPacketQty: Int
-    public let buyPacketSilver: Int
+    public let buyPacketQty: Int?
+    public let buyPacketSilver: Int?
+
+    /// True when the trader sells this to the player.
+    public var sold: Bool { buyPacketQty != nil && buyPacketSilver != nil }
 
     public init(itemId: String,
                 sellPacketQty: Int, sellPacketSilver: Int,
-                buyPacketQty: Int, buyPacketSilver: Int) {
+                buyPacketQty: Int?, buyPacketSilver: Int?) {
         self.itemId = itemId
         self.sellPacketQty = sellPacketQty
         self.sellPacketSilver = sellPacketSilver
@@ -58,8 +66,8 @@ public struct TraderListingDTO: Codable, Sendable, Equatable {
         itemId           = try c.decode(String.self, forKey: .itemId)
         sellPacketQty    = try c.decode(Int.self, forKey: .sellPacketQty)
         sellPacketSilver = try c.decode(Int.self, forKey: .sellPacketSilver)
-        buyPacketQty     = try c.decode(Int.self, forKey: .buyPacketQty)
-        buyPacketSilver  = try c.decode(Int.self, forKey: .buyPacketSilver)
+        buyPacketQty     = try c.decodeIfPresent(Int.self, forKey: .buyPacketQty)
+        buyPacketSilver  = try c.decodeIfPresent(Int.self, forKey: .buyPacketSilver)
     }
 }
 
