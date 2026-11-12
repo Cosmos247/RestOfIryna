@@ -564,27 +564,26 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         for slot in 0..<slotsAllowance {
             if let plot = plotsBySlot[slot], let type = PlotType(rawValue: plot.plotType) {
                 let icon = PlotCatalog.icon(for: type)
-                let typeName = lingo.localize(PlotCatalog.nameKey(for: type), locale: locale)
-                if let tuning = PlotCatalog.tuning(for: type, tier: plot.tier) {
-                    // Production plot — show accumulated count and ready-mark.
-                    let amount = PlotService.accumulated(for: plot)
-                    let itemIcon = ItemCatalog.find(tuning.producedItemId)?.icon ?? ""
-                    let readyMark = amount >= tuning.capacity ? lingo.localize("estate.plot.ready_mark", locale: locale) : ""
-                    // Bonus output (e.g. Mine → iron) shown right after the
-                    // primary count: " · <b>3/5</b> 🔩". Empty for plots
-                    // with no `bonusOutput` so the row stays clean.
-                    var bonusSegment = ""
-                    if let bonus = tuning.bonusOutput {
-                        let bonusAmount = PlotService.bonusAccumulated(for: plot)
-                        let bonusIcon = ItemCatalog.find(bonus.producedItemId)?.icon ?? ""
-                        bonusSegment = " · <b>\(bonusAmount)/\(bonus.capacity)</b> \(bonusIcon)"
-                    }
+                // The name the plot wears at its level (2026-11-11).
+                let typeName = lingo.localize(PlotCatalog.nameKey(for: type, level: plot.tier), locale: locale)
+                let streams = PlotService.streams(for: plot)
+                if let main = streams.first {
+                    // Production plot — show the main stream's count and ready-mark.
+                    let itemIcon = ItemCatalog.find(main.itemId)?.icon ?? ""
+                    let readyMark = main.amount >= main.capacity ? lingo.localize("estate.plot.ready_mark", locale: locale) : ""
+                    // A second stream (the mine's ore) right after the main
+                    // count: " · <b>3/6</b> 🟤". Empty for a one-stream plot so
+                    // the row stays clean.
+                    let bonusSegment = streams.dropFirst().map { stream in
+                        " · <b>\(stream.amount)/\(stream.capacity)</b> \(ItemCatalog.find(stream.itemId)?.icon ?? "")"
+                    }.joined()
                     lines.append(lingo.localize("estate.plot.row.claimed", locale: locale, interpolations: [
                         "icon":  icon,
                         "slot":  "\(slot + 1)",
                         "type":  typeName,
-                        "amount": "\(amount)",
-                        "cap":   "\(tuning.capacity)",
+                        "level": "\(plot.tier)",
+                        "amount": "\(main.amount)",
+                        "cap":   "\(main.capacity)",
                         "item":  itemIcon,
                         "bonus": bonusSegment,
                         "ready": readyMark
@@ -624,9 +623,10 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         for slot in 0..<slotsAllowance {
             if let type = types[slot] {
                 // Every plot type produces since the Training Ground moved
-                // into the house (2026-09-27).
+                // into the house (2026-09-27). The name is the level's
+                // (2026-11-11); the ordinal still counts within the TYPE.
                 let icon = PlotCatalog.icon(for: type)
-                let name = lingo.localize(PlotCatalog.nameKey(for: type), locale: locale)
+                let name = lingo.localize(PlotCatalog.nameKey(for: type, level: plotsBySlot[slot]?.tier ?? 1), locale: locale)
                 let label = (icon.isEmpty ? "" : "\(icon) ") + name + (ordinals[slot].map { " (\($0))" } ?? "")
                 buttons.append(TGInlineKeyboardButton(text: label, callbackData: "estate:plot:harvest:\(slot)"))
             } else {
@@ -655,33 +655,26 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
             let icon = PlotCatalog.icon(for: type)
             let typeName = lingo.localize(PlotCatalog.nameKey(for: type), locale: locale)
             if let tuning = PlotCatalog.tuning(for: type) {
-                // Production plot — show item, rate, cap.
-                let itemName = ItemCatalog.find(tuning.producedItemId).map { lingo.localize($0.nameKey, locale: locale) } ?? tuning.producedItemId
-                // Was keyed off `PlotCatalog.testMode`. `time.scale` is a
-                // continuous knob, so the label reads the interval it actually
-                // produces: an hour or longer prints "/hr", anything shorter
-                // "/min". Reproduces both shipped labels — 3600s → /hr at
-                // scale 1, 60s → /min at the dev bundle's 60.
-                let perHour = PlotCatalog.intervalSeconds >= 3600
-                let intervalLabel = lingo.localize(perHour ? "estate.plot.rate.per_hour" : "estate.plot.rate.per_minute", locale: locale)
-                // "cap" was an English literal in a Ukrainian sentence until
-                // 2026-09-15; the label is a locale key now («ємність» /
-                // "capacity" since 2026-11-01, «єм» / "cap" before), and the
-                // rate reads as one token — «8/год», not «8 /год».
+                // Production plot — show what a full holds at level 1, the plot
+                // the player would build. "cap" was an English literal in a
+                // Ukrainian sentence until 2026-09-15; the label is a locale key
+                // («ємність» / "capacity" since 2026-11-01). Since 2026-11-11 a
+                // level is a quantity a full, not a rate an hour.
                 let capLabel = lingo.localize("estate.plot.capacity_label", locale: locale)
-                lines.append("\(icon) <b>\(typeName)</b> — \(itemName), \(tuning.ratePerInterval)\(intervalLabel), \(capLabel) \(tuning.capacity)")
-                // A second stream gets its own line, built from `bonusOutput`
-                // rather than written into the copy — the Mine's iron was
+                let main = tuning.primary
+                let itemName = ItemCatalog.find(main.itemId).map { lingo.localize($0.nameKey, locale: locale) } ?? main.itemId
+                lines.append("\(icon) <b>\(typeName)</b> — \(itemName), \(capLabel) \(main.capacity)")
+                // A second stream gets its own line, built from the level's
+                // yield rather than written into the copy — the Mine's iron was
                 // invisible here until 2026-09-15, so a player chose a plot
-                // without knowing half of what it produces. Any future plot
-                // with a bonus gets the line for free, and it cannot drift
-                // from the JSON. Icons are Optional; unwrap, never interpolate.
-                if let bonus = tuning.bonusOutput {
-                    let bonusItem = ItemCatalog.find(bonus.producedItemId)
+                // without knowing half of what it produces. Icons are Optional;
+                // unwrap, never interpolate.
+                for bonus in tuning.streams.dropFirst() {
+                    let bonusItem = ItemCatalog.find(bonus.itemId)
                     let bonusIcon = bonusItem?.icon.map { "\($0) " } ?? ""
-                    let bonusName = bonusItem.map { lingo.localize($0.nameKey, locale: locale) } ?? bonus.producedItemId
+                    let bonusName = bonusItem.map { lingo.localize($0.nameKey, locale: locale) } ?? bonus.itemId
                     let also = lingo.localize("estate.plot.bonus_prefix", locale: locale)
-                    lines.append("     \(also) \(bonusIcon)\(bonusName), \(bonus.ratePerInterval)\(intervalLabel), \(capLabel) \(bonus.capacity)")
+                    lines.append("     \(also) \(bonusIcon)\(bonusName), \(capLabel) \(bonus.capacity)")
                 }
             } else {
                 // Non-producing plot (Training Ground) — name only; its blurb
@@ -711,37 +704,39 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
     fileprivate func renderPlotCard(slot: Int, type: PlotType, tuning: PlotTuning, plot: Plot,
                                     at now: Date, lingo: Lingo, locale: String) -> String {
         let icon = PlotCatalog.icon(for: type)
-        let typeName = lingo.localize(PlotCatalog.nameKey(for: type), locale: locale)
-        let header = lingo.localize("estate.plot.card.header", locale: locale, interpolations: [
-            "slot": "\(slot + 1)", "type": typeName
+        // The name and the level (2026-11-11): «Ділянка 3 · Рудня · рівень 2».
+        let typeName = lingo.localize(PlotCatalog.nameKey(for: type, level: plot.tier), locale: locale)
+        let header = lingo.localize("estate.plot.card.header_level", locale: locale, interpolations: [
+            "slot": "\(slot + 1)", "type": typeName, "level": "\(plot.tier)"
         ])
-        let perHour = PlotCatalog.intervalSeconds >= 3600
-        let intervalLabel = lingo.localize(perHour ? "estate.plot.rate.per_hour" : "estate.plot.rate.per_minute", locale: locale)
 
         // One row per stream, standing amount against its own ceiling. Icons
         // are Optional — unwrap, never interpolate raw.
-        func stream(_ itemId: String, amount: Int, cap: Int, rate: Int) -> String {
-            let item = ItemCatalog.find(itemId)
+        func stream(_ state: PlotService.StreamState) -> String {
+            let item = ItemCatalog.find(state.itemId)
             let itemIcon = item?.icon.map { "\($0) " } ?? ""
-            let name = item.map { lingo.localize($0.nameKey, locale: locale) } ?? itemId
-            return "\(itemIcon)\(name) — <b>\(amount)/\(cap)</b> · \(rate)\(intervalLabel)"
+            let name = item.map { lingo.localize($0.nameKey, locale: locale) } ?? state.itemId
+            return "\(itemIcon)\(name) — <b>\(state.amount)/\(state.capacity)</b>"
         }
 
-        let primaryAmount = PlotService.accumulated(for: plot, at: now)
+        let states = PlotService.streams(for: plot, at: now)
         var lines = [
             "\(icon) \(header)",
             "",
             lingo.localize(PlotCatalog.descriptionKey(for: type), locale: locale),
-            "",
-            stream(tuning.producedItemId, amount: primaryAmount, cap: tuning.capacity, rate: tuning.ratePerInterval)
+            ""
         ]
-        var standing = primaryAmount
-        if let bonus = tuning.bonusOutput {
-            let bonusAmount = PlotService.bonusAccumulated(for: plot, at: now)
-            standing += bonusAmount
-            lines.append(stream(bonus.producedItemId, amount: bonusAmount, cap: bonus.capacity, rate: bonus.ratePerInterval))
+        lines += states.map(stream)
+        // A full takes the same time at every level, so the card says how long
+        // instead of a rate an hour — 12 a full is 2.4 an hour, which no row of
+        // whole units could print (2026-11-11). `Countdown` writes the duration.
+        lines.append(lingo.localize("estate.plot.fill_time", locale: locale, interpolations: [
+            "time": Countdown.format(Int(tuning.fillSeconds.rounded()), lingo: lingo, locale: locale)
+        ]))
+        if PlotCatalog.stepCost(for: type, toLevel: plot.tier + 1) == nil {
+            lines.append(lingo.localize("estate.plot.top_level", locale: locale))
         }
-        if standing == 0 {
+        if states.allSatisfy({ $0.amount == 0 }) {
             lines.append("")
             // 💤 in Swift, not in the template — the house rule for a leading
             // emoji, and the same one the toast this replaces followed.
@@ -751,9 +746,11 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
     }
 
     /// Card keyboard. The two destinations only appear when there is something
-    /// to take; the way back is always there, and goes where the picker's own
-    /// Back goes.
-    fileprivate func plotCardKeyboard(slot: Int, hasYield: Bool, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
+    /// to take; «⬆️ Покращити до рівня N» while a step is left (2026-11-11),
+    /// with «✅» after it when everything its card asks for is in hand; the way
+    /// back is always there, and goes where the picker's own Back goes.
+    fileprivate func plotCardKeyboard(slot: Int, hasYield: Bool, nextLevel: Int?, upgradeReady: Bool,
+                                      lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
         var rows: [[TGInlineKeyboardButton]] = []
         if hasYield {
             rows.append([
@@ -762,6 +759,13 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
                 TGInlineKeyboardButton(text: lingo.localize("estate.plot.harvest.button.to_warehouse", locale: locale),
                                        callbackData: "estate:plot:hvwh:\(slot)")
             ])
+        }
+        if let nextLevel {
+            // ⬆️ in Swift: a two-unit emoji ahead of `%{level}` breaks Lingo.
+            let label = "⬆️ " + lingo.localize("estate.plot.button.upgrade", locale: locale,
+                                              interpolations: ["level": "\(nextLevel)"])
+            rows.append([TGInlineKeyboardButton(text: ReadyMark.label(label, ready: upgradeReady),
+                                                callbackData: "estate:plot:up:\(slot)")])
         }
         rows.append([TGInlineKeyboardButton(text: lingo.localize("estate.plot.card.back", locale: locale),
                                             callbackData: "estate:plot")])
@@ -793,17 +797,15 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         let header = lingo.localize("estate.plot.card.header", locale: locale, interpolations: [
             "slot": "\(slot + 1)", "type": typeName
         ])
-        let perHour = PlotCatalog.intervalSeconds >= 3600
-        let intervalLabel = lingo.localize(perHour ? "estate.plot.rate.per_hour" : "estate.plot.rate.per_minute", locale: locale)
         let capLabel = lingo.localize("estate.plot.capacity_label", locale: locale)
 
-        // Rate and ceiling only — a plot that does not exist yet has nothing
+        // The ceiling only — a plot that does not exist yet has nothing
         // standing in it. Icons are Optional; unwrap, never interpolate raw.
-        func stream(_ itemId: String, cap: Int, rate: Int) -> String {
-            let item = ItemCatalog.find(itemId)
+        func stream(_ stream: PlotStream) -> String {
+            let item = ItemCatalog.find(stream.itemId)
             let itemIcon = item?.icon.map { "\($0) " } ?? ""
-            let name = item.map { lingo.localize($0.nameKey, locale: locale) } ?? itemId
-            return "\(itemIcon)\(name) — \(rate)\(intervalLabel), \(capLabel) \(cap)"
+            let name = item.map { lingo.localize($0.nameKey, locale: locale) } ?? stream.itemId
+            return "\(itemIcon)\(name) — \(capLabel) \(stream.capacity)"
         }
 
         var lines = [
@@ -811,14 +813,14 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
             "",
             lingo.localize(PlotCatalog.descriptionKey(for: type), locale: locale)
         ]
-        // Built from `bonusOutput`, like the picker: a future two-stream plot
-        // gets its second line here for free instead of being half-described.
+        // Level 1, the plot the player would build — every stream it yields,
+        // like the picker, and how long a full takes (2026-11-11).
         if let tuning = PlotCatalog.tuning(for: type) {
             lines.append("")
-            lines.append(stream(tuning.producedItemId, cap: tuning.capacity, rate: tuning.ratePerInterval))
-            if let bonus = tuning.bonusOutput {
-                lines.append(stream(bonus.producedItemId, cap: bonus.capacity, rate: bonus.ratePerInterval))
-            }
+            lines += tuning.streams.map(stream)
+            lines.append(lingo.localize("estate.plot.fill_time", locale: locale, interpolations: [
+                "time": Countdown.format(Int(tuning.fillSeconds.rounded()), lingo: lingo, locale: locale)
+            ]))
         }
         if !inputs.isEmpty {
             lines.append("")
@@ -913,9 +915,20 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         let salvageLabel = lingo.localize("workshop.salvage.button", locale: locale)
         rows.append([TGInlineKeyboardButton(text: salvageLabel, callbackData: "estate:salvage:list")])
 
+        // The furnace (2026-11-11, `spec-progression.md` §9.6): a screen of its
+        // own, the mine's ore and boards into iron. «✅» when its card would
+        // read all green. 🔥 in Swift, the house rule for a leading emoji.
+        let furnace = RecipeCatalog.recipes(in: .furnace)
+        if !furnace.isEmpty {
+            let ready = furnace.contains { ReadyChecks.recipe($0, held: held, silver: silver) }
+            let label = ReadyMark.label("🔥 " + lingo.localize("workshop.furnace.button", locale: locale), ready: ready)
+            rows.append([TGInlineKeyboardButton(text: label, callbackData: "estate:furnace")])
+        }
+
         for recipe in RecipeCatalog.all {
-            // Kitchen recipes belong to the Kitchen view, not the Workshop.
-            if recipe.category == .kitchen { continue }
+            // Kitchen recipes belong to the Kitchen view, the furnace's to its
+            // own screen — neither to the Workshop's list.
+            if recipe.category == .kitchen || recipe.category == .furnace { continue }
             // Armour patterns are kept for salvage, not listed (2026-09-28).
             guard recipe.category.isCraftable else { continue }
             let outputItem = ItemCatalog.find(recipe.output.itemId)
@@ -940,6 +953,27 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         let outputItem = ItemCatalog.find(recipe.output.itemId)
         let outputIcon = outputItem?.icon ?? ""
         let outputName = outputItem.map { lingo.localize($0.nameKey, locale: locale) } ?? recipe.output.itemId
+
+        // The furnace's card (2026-11-11): the furnace, then what goes in and
+        // what comes out, then the lines it counts — the iron's own lore talks
+        // of ingots and would only confuse the screen that makes iron.
+        if recipe.category == .furnace {
+            func part(_ itemId: String, _ quantity: Int) -> String {
+                let item = ItemCatalog.find(itemId)
+                let icon = item?.icon.map { "\($0) " } ?? ""
+                return "\(quantity)× \(icon)\(item.map { lingo.localize($0.nameKey, locale: locale) } ?? itemId)"
+            }
+            var lines = ["🔥 <b>" + lingo.localize("workshop.furnace.title", locale: locale) + "</b>", ""]
+            lines.append(recipe.inputs.map { part($0.itemId, $0.quantity) }.joined(separator: " + ")
+                         + " → " + part(recipe.output.itemId, recipe.output.quantity))
+            lines.append("")
+            lines.append("<b>" + lingo.localize("workshop.detail.recipe", locale: locale) + "</b>")
+            for input in recipe.inputs {
+                lines.append(RequirementLine.item(input.itemId, have: stock[input.itemId]?.total ?? 0,
+                                                  need: input.quantity, lingo: lingo, locale: locale))
+            }
+            return lines.joined(separator: "\n")
+        }
 
         var lines: [String] = ["\(outputIcon) <b>\(outputName)</b>"]
 
@@ -1036,15 +1070,16 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         // («Постав кнопки в стовпчик»), not the bag's one row. The 🍳 is
         // prepended here: a two-unit emoji ahead of `%{count}` breaks Lingo's
         // interpolation.
+        let batchIcon = recipe.category.batchIcon
         if let preset = offer.preset {
             let label = lingo.localize("kitchen.detail.button.cook_n", locale: locale,
                                        interpolations: ["count": "\(preset)"])
-            rows.append([TGInlineKeyboardButton(text: "🍳 \(label)", callbackData: "craft:n:\(recipe.id):\(preset)")])
+            rows.append([TGInlineKeyboardButton(text: "\(batchIcon) \(label)", callbackData: "craft:n:\(recipe.id):\(preset)")])
         }
         if let all = offer.all {
             let label = lingo.localize("kitchen.detail.button.cook_all", locale: locale,
                                        interpolations: ["count": "\(all)"])
-            rows.append([TGInlineKeyboardButton(text: "🍳 \(label)", callbackData: "craft:all:\(recipe.id):\(all)")])
+            rows.append([TGInlineKeyboardButton(text: "\(batchIcon) \(label)", callbackData: "craft:all:\(recipe.id):\(all)")])
         }
         rows.append(RecipeNoteDisplay.pinRow(pinned: pinned, callbackData: "craft:pin:\(recipe.id)", lingo: lingo, locale: locale))
         rows.append([TGInlineKeyboardButton(text: back, callbackData: recipe.category.backCallbackData)])
@@ -1124,6 +1159,10 @@ extension EstateController {
         }
         if data == "weapon:upgrade:pin" || data == "estate:upgrade:pin" || data == "bag:upgrade:pin" {
             return try await handleUpgradePin(data: data, query: query, message: message, context: context)
+        }
+        // The workshop's furnace (2026-11-11): a screen of its own.
+        if data == "estate:furnace" {
+            return try await handleFurnace(query: query, message: message, context: context)
         }
         if data.hasPrefix("craft:detail:") {
             return try await handleCraftDetail(data: data, query: query, message: message, context: context)
@@ -1268,6 +1307,16 @@ extension EstateController {
         }
         if data.hasPrefix("estate:plot:harvest:") {
             return try await handlePlotHarvest(data: data, query: query, message: message, context: context)
+        }
+        // A plot's step up (2026-11-11): the card, the yes, the «📌».
+        if data.hasPrefix("estate:plot:up:") {
+            return try await handlePlotUpgradeCard(data: data, query: query, message: message, context: context)
+        }
+        if data.hasPrefix("estate:plot:upok:") {
+            return try await handlePlotUpgradeConfirm(data: data, query: query, message: message, context: context)
+        }
+        if data.hasPrefix("estate:plot:uppin:") {
+            return try await handlePlotUpgradePin(data: data, query: query, message: message, context: context)
         }
         if data.hasPrefix("estate:plot:hvbag:") {
             return try await handlePlotHarvestTo(destination: .bag, data: data, query: query, message: message, context: context)
@@ -2486,17 +2535,13 @@ extension EstateController {
     /// Comma-joined "+N <icon> <name>" string for the (primary, optional
      /// bonus) pair the player is about to take. Shared between the picker
      /// preview line and the post-harvest banner so both render identically.
-    private static func formatYields(primary: PlotService.HarvestYield, bonus: PlotService.HarvestYield?, lingo: Lingo, locale: String) -> String {
-        func one(_ y: PlotService.HarvestYield) -> String {
+    private static func formatYields(_ yields: [PlotService.HarvestYield], lingo: Lingo, locale: String) -> String {
+        yields.filter { $0.amount > 0 }.map { y in
             let item = ItemCatalog.find(y.itemId)
             let icon = item?.icon ?? ""
             let name = item.map { lingo.localize($0.nameKey, locale: locale) } ?? y.itemId
             return "+\(y.amount) \(icon) \(name)"
-        }
-        var pieces: [String] = []
-        if primary.amount > 0 { pieces.append(one(primary)) }
-        if let bonus = bonus, bonus.amount > 0 { pieces.append(one(bonus)) }
-        return pieces.joined(separator: ", ")
+        }.joined(separator: ", ")
     }
 
     /// `estate:plot:harvest:<slot>` — opens the destination picker. Yield
@@ -2511,32 +2556,47 @@ extension EstateController {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
             return true
         }
-        guard let type = PlotType(rawValue: plot.plotType),
-              let tuning = PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier) else {
+        guard PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier) != nil else {
             let toast = context.lingo.localize("estate.plot.alert.slot_empty", locale: locale)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
             return true
         }
 
         _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+        try await showPlotCard(plot, message: message, context: context)
+        return true
+    }
 
-        // The card opens whatever is standing on the plot — an empty one used
-        // to answer with a toast and no screen at all. The destinations ride on
-        // the card, so a harvest is still slot → where, and they are hidden
-        // when there is nothing to send anywhere.
+    /// The card behind a built plot, over `message` — the slot's tap, the way
+    /// back from its step's card and the redraw after an upgrade all draw it
+    /// here. The card opens whatever is standing on the plot — an empty one used
+    /// to answer with a toast and no screen at all. The destinations ride on the
+    /// card, so a harvest is still slot → where, and they are hidden when there
+    /// is nothing to send anywhere.
+    private static func showPlotCard(_ plot: Plot, message: TGMaybeInaccessibleMessage, context: Context) async throws {
+        guard let type = PlotType(rawValue: plot.plotType),
+              let tuning = PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier) else { return }
         let ctrl = Controllers.estateController
+        let locale = context.session.locale
         // One clock for the card and for the buttons under it — two `Date()`
         // calls can land on either side of a tick, and then the text says 0
         // while the keyboard offers to collect it.
         let now = Date()
-        let standing = PlotService.accumulated(for: plot, at: now)
-            + PlotService.bonusAccumulated(for: plot, at: now)
-        let body = ctrl.renderPlotCard(slot: slot, type: type, tuning: tuning, plot: plot,
+        let standing = PlotService.streams(for: plot, at: now).reduce(0) { $0 + $1.amount }
+        // The step up, while one is left (2026-11-11), with «✅» when its card
+        // would read all green.
+        let nextLevel = PlotCatalog.stepCost(for: type, toLevel: plot.tier + 1) == nil ? nil : plot.tier + 1
+        var ready = false
+        if let nextLevel {
+            ready = ReadyChecks.plotUpgrade(type, toLevel: nextLevel,
+                                            held: try await ReadyChecks.held(for: context.session, on: context.db),
+                                            silver: context.session.silver)
+        }
+        let body = ctrl.renderPlotCard(slot: plot.slotIndex, type: type, tuning: tuning, plot: plot,
                                        at: now, lingo: context.lingo, locale: locale)
-        let inline = ctrl.plotCardKeyboard(slot: slot, hasYield: standing > 0,
-                                           lingo: context.lingo, locale: locale)
+        let inline = ctrl.plotCardKeyboard(slot: plot.slotIndex, hasYield: standing > 0, nextLevel: nextLevel,
+                                           upgradeReady: ready, lingo: context.lingo, locale: locale)
         try await editEstateMessage(message: message, text: body, inline: inline, art: "plot:\(type.rawValue)", context: context)
-        return true
     }
 
     /// `estate:plot:hvbag:<slot>` / `estate:plot:hvwh:<slot>` — actual
@@ -2560,7 +2620,7 @@ extension EstateController {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
             return true
 
-        case .warehouseFull(_, _, let free, let need):
+        case .warehouseFull(_, let free, let need):
             // Mirrors the bag case: the slot card stays up, so switching the
             // destination is one tap rather than a restart.
             let whToast = context.lingo.localize("estate.plot.alert.warehouse_full", locale: locale, interpolations: [
@@ -2569,7 +2629,7 @@ extension EstateController {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: whToast, showAlert: true))
             return true
 
-        case .bagFull(_, _, let free, let need):
+        case .bagFull(_, let free, let need):
             // The slot card stays on screen — the player can switch to the
             // warehouse with one more tap instead of restarting from the list.
             let toast = context.lingo.localize("estate.plot.alert.bag_full", count: free, locale: locale, interpolations: [
@@ -2578,9 +2638,9 @@ extension EstateController {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
             return true
 
-        case .success(let primary, let bonus, let dest):
+        case .success(let yields, let dest):
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            let yieldsText = formatYields(primary: primary, bonus: bonus, lingo: context.lingo, locale: locale)
+            let yieldsText = formatYields(yields, lingo: context.lingo, locale: locale)
             let bannerKey = (dest == .bag) ? "estate.plot.alert.harvested_to_bag" : "estate.plot.alert.harvested_multi"
             let statusLine = "✅ " + context.lingo.localize(bannerKey, locale: locale, interpolations: [
                 "slot":   "\(slot + 1)",
@@ -2593,6 +2653,202 @@ extension EstateController {
             await ctrl.postStatusBanner(statusLine, context: context)
             return true
         }
+    }
+
+    // MARK: - A plot's step up (2026-11-11, `spec-progression.md` §9.5)
+    //
+    //   estate:plot:up:<slot>               — the step's card: what the next level yields, what it costs
+    //   estate:plot:upok:<slot>:<level>     — the yes; <level> is the level the card SHOWED the plot at
+    //   estate:plot:uppin:<slot>:<level>    — the card's «📌»; <level> is the level the step reaches
+    //
+    // list → detail → act, the shape every buildable thing has. The yes names the
+    // level, so a double tap finds the plot a level higher and pays nothing.
+
+    /// The step's card body: the plot's name and the level it reaches (and the
+    /// name it takes there, when the level renames it), what a full holds before
+    /// and after, stream by stream, then the materials and the silver through
+    /// `RequirementLine`, counted in bag + warehouse as the upgrade pays.
+    fileprivate func renderPlotUpgrade(plot: Plot, type: PlotType, step: PlotLevels.Step,
+                                       stock: [String: CraftingService.StockLine], silver: Int,
+                                       lingo: Lingo, locale: String) -> String {
+        let level = plot.tier + 1
+        let icon = PlotCatalog.icon(for: type)
+        let name = lingo.localize(PlotCatalog.nameKey(for: type, level: plot.tier), locale: locale)
+        let renamed = PlotCatalog.nameKey(for: type, level: level) != PlotCatalog.nameKey(for: type, level: plot.tier)
+        var interpolations = ["slot": "\(plot.slotIndex + 1)", "type": name, "level": "\(level)"]
+        if renamed {
+            interpolations["name"] = lingo.localize(PlotCatalog.nameKey(for: type, level: level), locale: locale)
+        }
+        let header = lingo.localize(renamed ? "estate.plot.upgrade.header_renamed" : "estate.plot.upgrade.header",
+                                    locale: locale, interpolations: interpolations)
+        var lines = ["\(icon) \(header)", ""]
+        if let now = PlotCatalog.tuning(for: type, tier: plot.tier), let next = PlotCatalog.tuning(for: type, tier: level) {
+            lines.append(lingo.localize("estate.plot.upgrade.full_header", locale: locale, interpolations: [
+                "time": Countdown.format(Int(next.fillSeconds.rounded()), lingo: lingo, locale: locale)
+            ]))
+            for stream in next.streams {
+                let before = now.streams.first { $0.itemId == stream.itemId }?.capacity ?? 0
+                let item = ItemCatalog.find(stream.itemId)
+                let itemIcon = item?.icon.map { "\($0) " } ?? ""
+                let itemName = item.map { lingo.localize($0.nameKey, locale: locale) } ?? stream.itemId
+                lines.append("\(itemIcon)\(itemName) \(before) → <b>\(stream.capacity)</b>")
+            }
+            lines.append("")
+        }
+        lines.append("<b>" + lingo.localize("estate.upgrade.recipe_header", locale: locale) + "</b>")
+        for input in step.inputs {
+            lines.append(RequirementLine.item(input.itemId, have: stock[input.itemId]?.total ?? 0,
+                                              need: input.quantity, lingo: lingo, locale: locale))
+        }
+        lines.append(RequirementLine.silver(have: silver, need: step.silver, lingo: lingo, locale: locale))
+        return lines.joined(separator: "\n")
+    }
+
+    /// «✅ Покращити», the journal's «📌», «🔙 Назад» — each on a row of its own,
+    /// the build card's layout. Back goes to the plot's own card.
+    fileprivate func plotUpgradeKeyboard(slot: Int, level: Int, pinned: Bool,
+                                         lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
+        TGInlineKeyboardMarkup(inlineKeyboard: [
+            [TGInlineKeyboardButton(text: lingo.localize("estate.plot.upgrade.confirm", locale: locale),
+                                    callbackData: "estate:plot:upok:\(slot):\(level)")],
+            RecipeNoteDisplay.pinRow(pinned: pinned, callbackData: "estate:plot:uppin:\(slot):\(level + 1)",
+                                     lingo: lingo, locale: locale),
+            [TGInlineKeyboardButton(text: lingo.localize("estate.plot.build.button.back", locale: locale),
+                                    callbackData: "estate:plot:harvest:\(slot)")]
+        ])
+    }
+
+    /// The step's card over `message`, or the plot's own card when no step is
+    /// left — a card left in chat after the top was reached lands somewhere
+    /// true instead of on a price nothing charges.
+    private static func showPlotUpgrade(_ plot: Plot, message: TGMaybeInaccessibleMessage, context: Context) async throws {
+        guard let type = PlotType(rawValue: plot.plotType),
+              let step = PlotCatalog.stepCost(for: type, toLevel: plot.tier + 1) else {
+            try await showPlotCard(plot, message: message, context: context)
+            return
+        }
+        let ctrl = Controllers.estateController
+        let locale = context.session.locale
+        let stock = try await CraftingService.stock(for: context.session, on: context.db)
+        let key = try await PlotService.levelNoteKey(for: type, toLevel: plot.tier + 1, user: context.session, on: context.db)
+        let pinned = try await RecipeNoteService.isPinned(key, for: context.session, on: context.db)
+        let body = ctrl.renderPlotUpgrade(plot: plot, type: type, step: step, stock: stock,
+                                          silver: context.session.silver, lingo: context.lingo, locale: locale)
+        let inline = ctrl.plotUpgradeKeyboard(slot: plot.slotIndex, level: plot.tier, pinned: pinned,
+                                              lingo: context.lingo, locale: locale)
+        try await editEstateMessage(message: message, text: body, inline: inline, art: "plot:\(type.rawValue)", context: context)
+    }
+
+    /// The player's plot in `slot`, or nil with the tap answered: a slot that
+    /// stands empty (a stale button) gets the list's own toast.
+    private static func plotForStep(slot: Int, query: TGCallbackQuery, context: Context) async throws -> Plot? {
+        guard let plot = try await Plot.find(slot: slot, for: context.session, on: context.db) else {
+            let toast = context.lingo.localize("estate.plot.alert.slot_empty", locale: context.session.locale)
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
+            return nil
+        }
+        return plot
+    }
+
+    /// `estate:plot:up:<slot>` — the step's card.
+    static func handlePlotUpgradeCard(data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
+        let slot = Int(String(data.dropFirst("estate:plot:up:".count))) ?? -1
+        guard let plot = try await plotForStep(slot: slot, query: query, context: context) else { return true }
+        _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+        try await showPlotUpgrade(plot, message: message, context: context)
+        return true
+    }
+
+    /// `estate:plot:upok:<slot>:<level>` — the yes. A refusal is a modal, so the
+    /// tap is answered late — and in the `catch` too, or a throw ahead of the
+    /// answer spins the button.
+    static func handlePlotUpgradeConfirm(data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
+        let parts = data.dropFirst("estate:plot:upok:".count).split(separator: ":")
+        let locale = context.session.locale
+        let lingo = context.lingo
+        guard parts.count == 2, let slot = Int(parts[0]), let seen = Int(parts[1]) else {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            return true
+        }
+        do {
+            guard let plot = try await plotForStep(slot: slot, query: query, context: context) else { return true }
+            let result = try await PlotService.upgrade(plot, seenLevel: seen, for: context.session, on: context.db)
+            switch result {
+            case .stale:
+                // The plot rose since its card was drawn — most often the second
+                // of two quick taps (2026-11-12, the audit). Its own card shows the
+                // level it reached; the next step's «✅» is not put under a finger
+                // that is still tapping.
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+                try await showPlotCard(plot, message: message, context: context)
+            case .topLevel:
+                let toast = lingo.localize("estate.plot.alert.upgrade_top", locale: locale)
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
+                try await showPlotCard(plot, message: message, context: context)
+            case .missingMaterials(let shortages):
+                let toast = RequirementLine.shortageModal(shortages, lingo: lingo, locale: locale)
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
+                // The card under the modal may be older than the stock: redraw
+                // it, so its ✅ / ❌ agree with what the modal just said.
+                try await showPlotUpgrade(plot, message: message, context: context)
+            case .notEnoughSilver(let have, let need):
+                // 🪙 prepended in Swift — Lingo's emoji-leading-template bug.
+                let toast = "🪙 " + lingo.localize("estate.plot.alert.upgrade_silver", locale: locale, interpolations: [
+                    "required": "\(need)", "current": "\(have)"
+                ])
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
+                // The card may be older than the purse, as for materials above.
+                try await showPlotUpgrade(plot, message: message, context: context)
+            case .success(let newLevel):
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+                guard let type = PlotType(rawValue: plot.plotType) else { return true }
+                let name = lingo.localize(PlotCatalog.nameKey(for: type, level: newLevel), locale: locale)
+                let yields = (PlotCatalog.tuning(for: type, tier: newLevel)?.streams ?? []).map { stream in
+                    "\(stream.capacity) \(ItemCatalog.find(stream.itemId)?.icon ?? "")"
+                }.joined(separator: " + ")
+                let banner = "✅ " + lingo.localize("estate.plot.alert.upgraded", locale: locale, interpolations: [
+                    "slot": "\(slot + 1)",
+                    "name": "\(PlotCatalog.icon(for: type)) \(name)",
+                    "level": "\(newLevel)",
+                    "yields": yields
+                ])
+                try await showPlotCard(plot, message: message, context: context)
+                await Controllers.estateController.postStatusBanner(banner, context: context)
+            }
+        } catch {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            throw error
+        }
+        return true
+    }
+
+    /// `estate:plot:uppin:<slot>:<level>` — the step's «📌». The note is the plot
+    /// TYPE and the level, never the slot (`PlotService.levelNoteKey`). A card
+    /// whose step is gone (the plot rose since) only redraws.
+    static func handlePlotUpgradePin(data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
+        let parts = data.dropFirst("estate:plot:uppin:".count).split(separator: ":")
+        guard parts.count == 2, let slot = Int(parts[0]), let level = Int(parts[1]) else {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            return true
+        }
+        guard let plot = try await plotForStep(slot: slot, query: query, context: context) else { return true }
+        guard let type = PlotType(rawValue: plot.plotType), plot.tier + 1 == level,
+              PlotCatalog.stepCost(for: type, toLevel: level) != nil else {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            try await showPlotUpgrade(plot, message: message, context: context)
+            return true
+        }
+        let key: RecipeNote.Key
+        do {
+            key = try await PlotService.levelNoteKey(for: type, toLevel: level, user: context.session, on: context.db)
+        } catch {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            throw error
+        }
+        if try await RecipeNoteDisplay.toggle(key, query: query, context: context) {
+            try await showPlotUpgrade(plot, message: message, context: context)
+        }
+        return true
     }
 
     fileprivate static let trainingConfirmPrefix = "estate:training:confirm:"
@@ -2921,9 +3177,10 @@ extension EstateController {
         let locale = context.session.locale
         let stock = try await CraftingService.stock(for: context.session, on: context.db)
         let pinned = try await RecipeNoteService.isPinned(.recipe(recipe.id), for: context.session, on: context.db)
-        // Only the kitchen cooks several at once (2026-11-04, the owner's pick),
-        // and its count is read off the same stock the ingredient lines quote.
-        let offer = recipe.category == .kitchen
+        // The kitchen cooks several at once (2026-11-04, the owner's pick) and so
+        // does the furnace (2026-11-11); the count is read off the same stock
+        // the ingredient lines quote.
+        let offer = recipe.category.batches
             ? try await CraftingService.batchOffer(recipe, stock: stock, for: context.session, on: context.db)
             : .none
         let body = ctrl.renderRecipeDetail(recipe: recipe, stock: stock, lingo: context.lingo, locale: locale)
@@ -3019,7 +3276,7 @@ extension EstateController {
         let locale = context.session.locale
 
         guard parts.count == 2, let expected = Int(parts[1]),
-              let recipe = RecipeCatalog.find(String(parts[0])), recipe.category == .kitchen else {
+              let recipe = RecipeCatalog.find(String(parts[0])), recipe.category.batches else {
             let toast = context.lingo.localize("workshop.alert.unknown_recipe", locale: locale)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
             return true
@@ -3081,7 +3338,7 @@ extension EstateController {
             } else if toBag == 0 {
                 alertKey = recipe.category.craftedToWarehouseAlertKey
             } else {
-                alertKey = "kitchen.alert.cooked_split"
+                alertKey = recipe.category.craftedSplitAlertKey
                 // The icons ride in as values: written into the template ahead
                 // of `%{warehouse}`, a two-unit emoji breaks the interpolation.
                 interpolations["bag"] = "\(toBag)"
@@ -3102,6 +3359,29 @@ extension EstateController {
             try await showRecipeDetail(recipe, message: message, context: context)
             await Controllers.estateController.postStatusBanner(statusLine, context: context)
         }
+    }
+
+    /// `estate:furnace` — the workshop's furnace (2026-11-11). One recipe today,
+    /// so the screen IS its card (the ore's batches and the way back to the
+    /// workshop); the iron ingot joins it in a later session. The workshop's own
+    /// gate, as for salvage.
+    static func handleFurnace(query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
+        let locale = context.session.locale
+        guard context.session.estateLevel >= EstateTierGates.workshop else {
+            let toast = "🔒 " + context.lingo.localize("estate.locked.room", locale: locale, interpolations: [
+                "tier": "\(EstateTierGates.workshop)"
+            ])
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
+            return true
+        }
+        guard let recipe = RecipeCatalog.recipes(in: .furnace).first else {
+            let toast = context.lingo.localize("workshop.alert.unknown_recipe", locale: locale)
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
+            return true
+        }
+        _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+        try await showRecipeDetail(recipe, message: message, context: context)
+        return true
     }
 
     // MARK: - Salvage callback handlers (2026-09-27)

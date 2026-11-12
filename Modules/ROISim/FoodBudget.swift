@@ -77,19 +77,32 @@ public enum FoodBudget {
         return index < table.count ? table[index] : last
     }
 
-    /// Units a single plot yields in a day.
+    /// Units a single plot stream yields in a day.
     ///
     /// Two ceilings, and which one binds is the whole shape of the mechanic: a
-    /// plot fills to `capacity` and then STOPS, so a player who visits twice a
-    /// day gets `2 × capacity`, while one who visits often enough is bounded by
-    /// the rate instead. `harvestsPerDay` is the only number here that is not
-    /// read from content, which is why the report prints it.
-    static func unitsPerDay(rate: Int, capacity: Int, harvestsPerDay: Double,
-                            intervalHours: Double) -> Double {
-        guard intervalHours > 0 else { return 0 }
-        let rateBound = Double(rate) * (24.0 / intervalHours)
-        let harvestBound = harvestsPerDay * Double(capacity)
+    /// plot fills to its `quantity` and then STOPS, so a player who visits twice
+    /// a day gets `2 × quantity`, while one who visits often enough is bounded
+    /// by the fill time instead (a full every `fillHours`). `harvestsPerDay` is
+    /// the only number here that is not read from content, which is why the
+    /// report prints it. Since plots have levels (2026-11-11) a level is a
+    /// quantity a full, not a rate an hour.
+    static func unitsPerDay(quantity: Int, harvestsPerDay: Double, fillHours: Double) -> Double {
+        guard fillHours > 0 else { return 0 }
+        let rateBound = Double(quantity) * (24.0 / fillHours)
+        let harvestBound = harvestsPerDay * Double(quantity)
         return Swift.min(rateBound, harvestBound)
+    }
+
+    /// The plot level the pace assumes at an estate tier: plots raised in step
+    /// with the estate, one level below its tier and never past the ladder's
+    /// top (2026-11-11, `spec-progression.md` §9.8). Level 1 at tiers 1 and 2.
+    public static func inStepLevel(tier: Int, maxLevel: Int) -> Int {
+        Swift.max(1, Swift.min(maxLevel, tier - 1))
+    }
+
+    /// The longest ladder in the bundle — what "every plot at the top" means.
+    public static func maxLevel(content: GameContent) -> Int {
+        content.plots?.types.map(PlotLevels.maxLevel).max() ?? 1
     }
 
     /// The best a tended estate of `slots` plots can do in a day.
@@ -103,14 +116,19 @@ public enum FoodBudget {
     /// mix rather than one of the choices: enumerated, the search would happily
     /// build an estate of seven hazels nobody can have. `slots` counts its slot,
     /// as `plotSlotsByTier` does.
-    public static func best(slots: Int, harvestsPerDay: Double, content: GameContent) -> DailyFood {
+    ///
+    /// `plotLevel` is the level every plot of the estate stands at (2026-11-11);
+    /// a ladder shorter than it reads its top.
+    public static func best(slots: Int, harvestsPerDay: Double, content: GameContent,
+                            plotLevel: Int = 1) -> DailyFood {
         guard slots > 0,
               let plotFile = content.plots,
               let intervalHours = content.tuning.map({ $0.time.gameTime.plotIntervalSeconds / 3600 }),
               intervalHours > 0
         else { return .none }
+        let fillHours = intervalHours * Double(plotFile.fillIntervals)
 
-        let producing = plotFile.types.filter { $0.tuning != nil }
+        let producing = plotFile.types.filter(\.produces)
         guard !producing.isEmpty else { return .none }
         let granted = producing.filter(\.granted).prefix(slots).map(\.type)
         let choices = producing.filter { !$0.granted }.map(\.type)
@@ -122,14 +140,11 @@ public enum FoodBudget {
         for mix in built.map({ granted + $0 }) {
             var stock: [String: Double] = [:]
             for type in mix {
-                guard let tuning = producing.first(where: { $0.type == type })?.tuning else { continue }
-                stock[tuning.producedItemId, default: 0] += unitsPerDay(
-                    rate: tuning.ratePerInterval, capacity: tuning.capacity,
-                    harvestsPerDay: harvestsPerDay, intervalHours: intervalHours)
-                if let bonus = tuning.bonusOutput {
-                    stock[bonus.producedItemId, default: 0] += unitsPerDay(
-                        rate: bonus.ratePerInterval, capacity: bonus.capacity,
-                        harvestsPerDay: harvestsPerDay, intervalHours: intervalHours)
+                guard let row = producing.first(where: { $0.type == type }),
+                      let level = PlotLevels.row(row, level: plotLevel) else { continue }
+                for stream in level.yield {
+                    stock[stream.itemId, default: 0] += unitsPerDay(
+                        quantity: stream.quantity, harvestsPerDay: harvestsPerDay, fillHours: fillHours)
                 }
             }
             let food = cook(stock: stock, content: content)

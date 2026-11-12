@@ -231,6 +231,17 @@ The verification has four parts:
   the granted. N is `PlotBuildCost.nextPlotNumber` (built plots only), `FoodBudget` adds the
   granted plot to every mix rather than choosing it, and `spec gates` prints its yield under the
   estate table. The digest's `records` names the flag (`spec-progression.md` §8).
+- **A plot has levels (2026-11-11, schema v34).** A `plots.json` row's `tuning` block is gone: `levels` (level 1
+  first) say what a FULL holds, stream by stream (`yield`), with an optional name slug (`plot.level.<slug>.name` /
+  `.gender`); the file's required `fillIntervals` (5) is the fill at every level, and its `upgrade` rule
+  (`silverByStep`, `recipesByStep`) prices a step — the hazel, never built, carries its own `upgradeRecipe` and
+  `upgradeSilver`. `PlotLevels` (ROIContent) is the only reading: `row`, `nameSlug`, `stepCost`, `grown`,
+  `leftover`. The validator refuses a level that yields nothing or holds 0, a stream that shrinks or disappears with
+  a level, a main stream that changes, a malformed slug, a non-positive fill, step or silver, a missing rule or
+  recipe, a furnace input nothing yields, and a trader row for an input only a plot yields (the ore); it warns on a
+  step table shorter than the ladder and a step cheaper than the one before. The mine's second stream is
+  `mat.iron_ore`, smelted by the one `furnace` recipe. `spec plots` prints the ladder; the digest's `records`
+  replays levels 0…8, the names, every step and the furnace (`spec-progression.md` §9).
 - **A fight wears less (2026-10-24, schema v27).** `economy.gear.wearBudget` is a win ½, a flee 1, a
   death 2, decoded as `Double`. A fraction is a chance per FIGHT: `WearMath.points` (ROISim) lands the
   whole part always and the rest with its probability, and `GearConditionService.WearEvent.points

@@ -33,7 +33,7 @@ final class LiveReferenceTests: XCTestCase {
                                 inputs: [RecipeIngredientDTO(itemId: "mat.iron", quantity: 3)],
                                 output: RecipeIngredientDTO(itemId: "mat.iron", quantity: 1))],
             starterRecipeIds: [],
-            plots: PlotFileDTO(types: [PlotTypeDTO(type: "farm", icon: "🌾", tuning: nil)]),
+            plots: PlotFileDTO(types: [PlotTypeDTO(type: "farm", icon: "🌾")]),
             contentHash: "test")
     }
 

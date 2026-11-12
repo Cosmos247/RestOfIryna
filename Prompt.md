@@ -15,7 +15,8 @@ snapshots, reading traps and a verified FAQ: `.memory/live-ops.md`.
 
 The pre-release rebalance is done and deployed (Phases 3–11). What is in flight is **fixing what
 playing the deployed build reveals**, plus the small features the play asks for — every defect so
-far came from someone PLAYING, none from a test. The newest work, NOT live, is **«✅» after a button's name** (2026-11-09) on **a double tap paying once on the enchant, the estate and the Training Ground** (2026-11-09) and **the stable's Rysak «🐴 Рисак»** (2026-11-09, `content/spec/spec-horse.md`) and **the stable's wagon «🫏 Віз»** (2026-11-08,
+far came from someone PLAYING, none from a test. The newest work, NOT live, is **plot levels, the mine's ore and the workshop's furnace**
+(2026-11-11, `spec-progression.md` §9, schema v34 — see "Where the last sessions stopped"). Before it, live since the 2026-11-10 23:05 restart, **«✅» after a button's name** (2026-11-09) on **a double tap paying once on the enchant, the estate and the Training Ground** (2026-11-09) and **the stable's Rysak «🐴 Рисак»** (2026-11-09, `content/spec/spec-horse.md`) and **the stable's wagon «🫏 Віз»** (2026-11-08,
 `content/spec/spec-wagon.md`), shipping together; before them, live since 2026-11-07 21:16, **every discard asked**, on the **fortune teller's
 tinctures**, on the kill trophies and the plants (`content/spec/spec-tinctures.md`). The premium currency is
 the zlatnyk («златник» 🟡), credited by the owner by hand in DBeaver and spent in the palace's
@@ -29,13 +30,20 @@ anything stronger still needs the re-solve (auto-memory `project-post-rebalance-
 
 | | |
 |---|---|
-| HEAD | **this commit** (the seven manor pictures replaced, the 11-10 23:05 deploy record, and `487b6b0`'s hash fill), unpushed. Under it everything is pushed: `origin/main` = the Pi = **`487b6b0`** (the estate's rooms and plots wear their own pictures). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
+| HEAD | **this commit** (plot levels, the mine's ore and the workshop's furnace — schema v34 — and `2541f1a`'s hash fill), unpushed. Under it, unpushed: **`2541f1a`** (the seven manor pictures replaced, the 11-10 23:05 deploy record). Under them everything is pushed: `origin/main` = the Pi = **`487b6b0`** (the estate's rooms and plots wear their own pictures). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
 | pushed | `origin/main` is at **`487b6b0`** (the owner pushed on the night of 2026-11-10), the commit the Pi runs. Push is the owner's |
 | running on the Pi | **`487b6b0`**, online since **2026-11-10 23:05:22** (pm2 restarts 4; the binary built on the Pi in 149 s). Content schema **v33**, content hash **`0b82dc59`**, COMBINED `40f970baec4a21ce` — the digest matched the Mac in all 72 lines before the restart; `CreateWagons`, `AddTravelCrossing`, `AddWagonCargoGear`, `AddWagonLeftHome` and `CreateHorses` verified on the tables (91 migrations, 52 users). Still ONE `[WATCHDOG]` line (10-08 11:47:53). The SDK's rate limiter is OFF, `PollWatchdog` runs. The untracked `core` and `pgweb/` in the Pi's checkout are old and known. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | access | **The door is OPEN** since 2026-10-07 18:34 — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. `allowed_users` at 10-11 02:57: open 14 · invite 6 · seed 4 · manual 1 (one new open-door account since 10-09 01:47); 15,605 forest fights in `fight_log` since the door opened (read 10-22: 72% at km 1–10). Close it by removing the line and restarting; nobody already in is locked out |
-| waiting for a restart | **The seven new manor pictures** (`Assets/estate/level_1…7.jpg`, 2026-11-10, this commit): a push, a pull on the Pi and `pm2 restart ROI` — no build, but the restart is what drops the old cached `file_id`s. Before them, Everything from `f5f90b6` to `487b6b0` went live at the 2026-11-10 23:05:22 restart — the wagon, the door's question, the Rysak, the double-tap fix on three ladders, «✅» after a button's name and the estate's pictures (`.memory/sessions.md` → the deploy entry). **The estate's pictures went live unwalked**: their `editMessageMedia` upload had never run against Telegram; watch the log for `[SCREEN] … refused its picture`. Their walk blocks in `TODO.md` stay open until someone plays them |
+| waiting for a restart | **Plot levels** (2026-11-11, this commit, schema v34, no migration): content and binary together, a build on the Pi — and BEFORE the restart the owner's answer on what stands on the plots (`spec-progression.md` §9.11: a `/news` or a banking migration). **The seven new manor pictures** (`Assets/estate/level_1…7.jpg`, 2026-11-10, `2541f1a`): a push, a pull on the Pi and `pm2 restart ROI` — no build, but the restart is what drops the old cached `file_id`s. Before them, Everything from `f5f90b6` to `487b6b0` went live at the 2026-11-10 23:05:22 restart — the wagon, the door's question, the Rysak, the double-tap fix on three ladders, «✅» after a button's name and the estate's pictures (`.memory/sessions.md` → the deploy entry). **The estate's pictures went live unwalked**: their `editMessageMedia` upload had never run against Telegram; watch the log for `[SCREEN] … refused its picture`. Their walk blocks in `TODO.md` stay open until someone plays them |
 
-### Where the last sessions stopped (2026-10-24 → 11-09)
+### Where the last sessions stopped (2026-10-24 → 11-11)
+
+**11-11 — plot levels, the mine's ore, the workshop's furnace (NOT live, NEVER RUN against Telegram, schema v34).** The owner re-asked the
+11-10 plot rework; an analysis (four variants, the iron trilemma, the boards) and four quizzes decided it: six levels a plot, level 1 half the
+11-10 base but the lumberyard's (15 → 30 🪵), the farm and the coop 5 → 15, the mine «Каменярня» 15 🪨 → «Шахта» 30 🪨 + 30 🟤, the hazel
+5 → 10; a step the build recipe × 2(L − 1) + 50…1,250 🪙; every plot from level 1; the furnace 4 🟤 + 2 🪵 → 1 🔩 on a screen of the workshop;
+the trader deals in no ore. Spec §9 signed off and built the same night; 648 tests, pace 99–110 days in step. Next session (the owner):
+the ingot on the furnace's screen and everything in §9.11 — above all what stands on the plots at the restart. `TODO.md`'s top block.
 
 **11-10, night — pictures for the estate's rooms and plots (NOT live, NEVER RUN against Telegram).** The owner's nine pictures: the warehouse, the kitchen, the workshop, the Training Ground and the five plot cards swap the photo of the estate's one message in place (`editScreen(_:art:…)`), the manor back on the way out. Built only — walk it on the test bot BEFORE the deploy; open: should a build card wear the picture (the Training Ground's does, a plot's does not). `TODO.md`'s top block.
 
@@ -206,7 +214,12 @@ the dead `walkRoomDoubleSpeed` knob (deleting it moves the digest a restart is c
 
 ### Next action
 
-**0 — Walk the check marks, the double-tap fix, the Rysak and the wagon on the test bot, then deploy them together.** `TODO.md`'s top blocks, on the test bot (STOPPED by the owner on 11-09 after 22:12; ask before starting it, the tunnel on 5433 may need reopening; `roi_test` holds all five migrations). «Ребекка» shows the purchase
+**00 — Plot levels (2026-11-11): the next session's list first** — the ingot on the furnace's screen and `spec-progression.md` §9.11
+(the standing yields at the restart must be answered before any deploy of v34). Then walk `TODO.md`'s top block on the test bot
+(ask first) and deploy: v34 content and the binary together, a build on the Pi, the digest `84900fd092488190` / `6bb11762` /
+`89ed00df91dfb17c` before the restart.
+
+**0 — (done 11-10 23:05, kept for its walk) Walk the check marks, the double-tap fix, the Rysak and the wagon on the test bot, then deploy them together.** `TODO.md`'s top blocks, on the test bot (STOPPED by the owner on 11-09 after 22:12; ask before starting it, the tunnel on 5433 may need reopening; `roi_test` holds all five migrations). «Ребекка» shows the purchase
 spilling onto the wagon — `jj`'s developer bag has no ceiling. The end of a hire: offer to move `wagons.ends_at` on `roi_test` to now.
 Then the deploy (below): v33 content and the binary together, the five migrations verified on the tables.
 
@@ -299,18 +312,19 @@ plain `pm2 restart ROI` (no `--update-env`).
 
 ### The baseline and the simulator
 
-**The current baseline — on the Pi since 2026-11-07 21:16 (`11d16bb`, schema v32):** `records 0b18fadaface5fa8` ·
+**The current baseline — on the Pi since 2026-11-10 23:05 (`487b6b0`, schema v33):** `records 44ac628c24ed47be` ·
 `tuning 3f1b3b14b94825c9` · `spawns fcd0d9e62756e83c` · `quests 30de20902006e3b9` · `king e3a492be1b017e81`, content
-hash `b6cb33a2` (COMBINED `c725c286799bc344`). **The tree since the Rysak (2026-11-09, schema v33, not deployed):** `records
-44ac628c24ed47be`, the other four lines unchanged, content hash `0b82dc59` (COMBINED `40f970baec4a21ce`) — what the Pi's pre-flight
+hash `0b82dc59` (COMBINED `40f970baec4a21ce`). **The tree since plot levels (2026-11-11, schema v34, not deployed):** `records
+84900fd092488190`, the other four lines unchanged, content hash `6bb11762` (COMBINED `89ed00df91dfb17c`) — what the Pi's pre-flight
 must print after the pull. **This is the one
 place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines — superseded", and the
 tree's steps in the Commit index.
 A knob is invisible to the digest until it is hashed (auto-memory `feedback-digest-names-constants`).
 
-`simulate --strict`, on the Pi's content and the tree alike (the wagon touches none of its inputs — `stable.json` and the schema number only): 18 of 18 invariance rows, 0 broken bands, 15 warnings, all deliberate
-(`TODO.md` → the standing deferrals; 18 until the hazel took `pace.levels_without_an_estate`). Pace to L40: **136–151 days** (151.1 /
-144.3 / 136.4; band 72–200; taps/day ~801; it read 151–167 until the hazel). It sees no tincture. The pace cannot see depth: the expedition model puts real
+`simulate --strict`, on the Pi's content and the tree alike: 18 of 18 invariance rows, 0 broken bands, 15 warnings, all deliberate
+(`TODO.md` → the standing deferrals; 18 until the hazel took `pace.levels_without_an_estate`). Pace to L40 on the Pi's content: **136–151 days** (151.1 /
+144.3 / 136.4; band 72–200; taps/day ~801; it read 151–167 until the hazel). **The tree's (plot levels, 2026-11-11) gates on plots raised in
+step with the estate: 99–110 days** (109.9 / 105.1 / 99.3; taps/day ~1,100), every plot at level 1 238–264, every plot at the top 88–97. It sees no tincture. The pace cannot see depth: the expedition model puts real
 play at ~600–640 days (auto-memory `project-expedition-model`, `.memory/rebalance.md`).
 
 ### Commands

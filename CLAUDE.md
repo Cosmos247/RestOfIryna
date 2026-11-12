@@ -140,15 +140,15 @@ reloaded**: new locale strings still need a restart.
 **A key the validator REQUIRES is not a key anything renders.** `ContentValidator`'s
 `requireKey` proves a string exists in both locales, never that a player can reach it.
 **When you add a `requireKey`, name the screen that renders it**, and when a screen describes
-a thing it must describe ALL of it: both lines are built from the data (`bonusOutput`,
-`descriptionKey`), so a future two-stream plot gets them free. Auto-memory
+a thing it must describe ALL of it: both lines are built from the data (every stream of a
+level's `yield`, `descriptionKey`), so the mine's ore gets them free. Auto-memory
 `project-plot-streams-and-dead-lore`.
 
 **Content is specified before it is authored.** `content/spec/*.md` holds the signed-off
 list — what creatures exist, at what level and archetype, what items fill which slot, what a
 set bonus may cost and where silver enters and leaves — and content work follows it, never
 goes around it. Every number in a spec is printed by `swift run roi-content spec
-<progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|events>`, never typed, so a specification
+<progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|events|plots>`, never typed, so a specification
 cannot drift from the generator it feeds. `opening` ROLLS rather than solves, so give it
 `-c release`.
 
@@ -622,6 +622,13 @@ pays bag-first in ONE transaction with the plot row. Plots built before stay fre
 type, and **nothing that counts "plots the player owns" may count it** — ask `PlotCatalog.isGranted`
 (the price's N, `claim_plot`; in the simulator `PlotTypeDTO.granted`, as `FoodBudget` does). `plotSlotsByTier` counts its slot (1…7). `PlantHazel` moved
 every built plot down a slot, so a rollback past it is unsafe. Auto-memory `project-hazel-plot`.
+
+**A plot has levels** (2026-11-11, `spec-progression.md` §9): `plots.json` → `levels` say what a FULL holds, stream by stream, and a
+full takes `fillIntervals` at every level — growth is `PlotLevels.grown`, never a rate an hour; `Plot.tier` is the level. `PlotLevels`
+is the one reading for the card, the step, the validator, the simulator and `spec plots`. A step pays the type's recipe ×
+`upgrade.recipesByStep` + its silver, and its yes names the level (`estate:plot:upok:<slot>:<level>`). A stream never shrinks with a
+level; a harvest keeps the part-grown unit (`PlotLevels.leftover`). The mine's ore becomes iron only in the workshop's furnace
+(category `furnace`, the craft funnel), and the trader never deals in it. Auto-memory `project-plot-rework`.
 
 **A transfer that RE-CREATES a row resets everything the row knew.** Tier, wear and enchant
 are per-instance (`GearState`), carried by both `InventoryEntry` and `WarehouseEntry`; every

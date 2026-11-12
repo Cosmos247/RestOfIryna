@@ -198,5 +198,13 @@ public enum ContentSchema {
     /// `missingFile("stable.json")`. The handshake names the cause either way.
     /// The Rysak (2026-11-09) joined `stable.json` under the same number: no
     /// binary that reads v33 had been deployed yet.
-    public static let current: Int = 33
+    /// v34 (2026-11-11): plot levels (`spec-progression.md` §9). `plots.json`
+    /// trades every type's `tuning` block (a whole rate an hour) for `levels` —
+    /// what a full holds, stream by stream — and gains a required
+    /// `fillIntervals` and the `upgrade` rule; `items.json` gains the mine's ore
+    /// and `recipes.json` the furnace's `furnace` category. A v33 binary would
+    /// decode a v34 plot as producing nothing at all, and a v33 bundle on a v34
+    /// binary would stop on the missing `fillIntervals`; the handshake names the
+    /// cause either way.
+    public static let current: Int = 34
 }

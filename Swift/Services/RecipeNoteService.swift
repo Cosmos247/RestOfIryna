@@ -60,7 +60,7 @@ public enum RecipeNoteService {
         let bag = kinds.isDisjoint(with: [.lesson, .weapon, .enchant])
             ? [] : try await InventoryEntry.list(for: user, on: db)
         let stored = kinds.contains(.enchant) ? try await WarehouseEntry.list(for: user, on: db) : []
-        let plots = kinds.contains(.plot) ? try await Plot.list(for: user, on: db) : []
+        let plots = kinds.isDisjoint(with: [.plot, .plotLevel]) ? [] : try await Plot.list(for: user, on: db)
 
         var open: [RecipeNote] = []
         var finished: [UUID] = []
@@ -115,6 +115,11 @@ public enum RecipeNoteService {
             guard let type = PlotType(rawValue: note.ref), PlotCatalog.buildableTypes.contains(type),
                   !PlotCatalog.buildCost(for: type, plotNumber: 1).isEmpty else { return false }
             return plots.filter { $0.plotType == note.ref }.count < note.target
+        case .plotLevel:
+            // A step the content no longer prices has nothing left to wait on.
+            guard let (type, level) = note.plotLevelRef,
+                  PlotCatalog.stepCost(for: type, toLevel: level) != nil else { return false }
+            return plots.filter { $0.plotType == type.rawValue && $0.tier >= level }.count < note.target
         }
     }
 

@@ -122,13 +122,14 @@ public enum SpecTables {
         // above counts it, and what it yields is printed here so the owner's
         // numbers are the file's, not typed into the spec.
         for row in content.plots?.types ?? [] where row.granted {
-            guard let yield = row.tuning else { continue }
-            let seconds = tuning.time.gameTime.plotIntervalSeconds / tuning.time.scale
-            let interval = seconds == 3600 ? "an hour" : String(format: "every %gs", seconds)
+            guard let first = row.levels.first, let plots = content.plots else { continue }
+            let seconds = tuning.time.gameTime.plotIntervalSeconds / tuning.time.scale * Double(plots.fillIntervals)
+            let fill = seconds.truncatingRemainder(dividingBy: 3600) == 0
+                ? "\(Int(seconds / 3600)) hours" : String(format: "%gs", seconds)
+            let yields = first.yield.map { "\($0.quantity) `\($0.itemId)`" }.joined(separator: " + ")
             out.append("")
-            out.append("Slot 1 is granted at every tier: `\(row.type)` yields \(yield.ratePerInterval) "
-                       + "`\(yield.producedItemId)` \(interval), holding \(yield.capacity) — never built, never "
-                       + "counted as a plot the player built, planted ripe when the estate is named")
+            out.append("Slot 1 is granted at every tier: `\(row.type)` yields \(yields) a full (\(fill)) at level 1 — "
+                       + "never built, never counted as a plot the player built, planted ripe when the estate is named")
         }
         out.append("")
 
@@ -364,6 +365,102 @@ public enum SpecTables {
             }.joined(separator: " · ")
             out.append("| `\(recipe.id)` | `\(recipe.output.itemId)` | \(inputs) | \(recipe.silverFee ?? 0) | \(effects) |")
         }
+        return out.joined(separator: "\n")
+    }
+
+    /// A plot's levels (2026-11-11, `spec-progression.md` §9): what a full holds
+    /// at each level of each type, what each holds in silver at the trader's
+    /// price, every step's price, and the furnace that turns the mine's ore into
+    /// iron. Every cell comes through `PlotLevels`, the reading the card, the
+    /// upgrade and the validator use.
+    public static func plots(content: GameContent) -> String {
+        guard let plots = content.plots else { return "" }
+        let icons = Dictionary(content.items.map { ($0.id, $0.icon) }, uniquingKeysWith: { first, _ in first })
+        let sell = Dictionary((content.trader?.listings ?? []).map {
+            ($0.itemId, Double($0.sellPacketSilver) / Double(max(1, $0.sellPacketQty))) },
+                              uniquingKeysWith: { first, _ in first })
+        func label(_ itemId: String) -> String { icons[itemId].flatMap { $0 } ?? "`\(itemId)`" }
+        func cell(_ costs: [MaterialCostDTO]) -> String {
+            costs.map { "\($0.quantity)\(label($0.itemId))" }.joined(separator: " ")
+        }
+        let producing = plots.types.filter(\.produces)
+        let top = producing.map(PlotLevels.maxLevel).max() ?? 0
+        var out: [String] = []
+        var named: [String] = []
+        func name(_ itemId: String) { if !named.contains(itemId) { named.append(itemId) } }
+
+        if let tuning = content.tuning {
+            let hours = tuning.time.gameTime.plotIntervalSeconds / tuning.time.scale * Double(plots.fillIntervals) / 3600
+            out.append(String(format: "**Plot levels** (`plots.json`) — what a full holds; a full takes %g h at every level.", hours))
+        }
+        out.append("In brackets, the silver a full fetches at the trader; a stream he does not deal in counts nothing.")
+        out.append("")
+        out.append("| level | " + producing.map { "`\($0.type)`" }.joined(separator: " | ") + " |")
+        out.append("|---|" + producing.map { _ in "---|" }.joined())
+        for level in 1...max(1, top) {
+            let cells = producing.map { row -> String in
+                guard level <= PlotLevels.maxLevel(row), let rowLevel = PlotLevels.row(row, level: level) else { return "—" }
+                rowLevel.yield.forEach { name($0.itemId) }
+                let silver = rowLevel.yield.reduce(0.0) { $0 + (sell[$1.itemId] ?? 0) * Double($1.quantity) }
+                let slug = PlotLevels.nameSlug(row, level: level)
+                let title = slug.map { " *\($0)*" } ?? ""
+                return rowLevel.yield.map { "\($0.quantity)\(label($0.itemId))" }.joined(separator: " + ")
+                    + String(format: " (%.0f)", silver) + title
+            }
+            out.append("| \(level) | " + cells.joined(separator: " | ") + " |")
+        }
+
+        if let rule = plots.upgrade {
+            out.append("")
+            out.append("**A step up** — the type's recipe × the step's count, the first step leaving out "
+                       + (plots.build?.firstPlotLeavesOut.map { "`\($0)`" }.joined(separator: " ") ?? "nothing")
+                       + ", plus the step's silver")
+            out.append("")
+            out.append("| step | " + producing.map { "`\($0.type)`" }.joined(separator: " | ") + " |")
+            out.append("|---|" + producing.map { _ in "---|" }.joined())
+            var totals: [String: [String: Int]] = [:]
+            var silverTotals: [String: Int] = [:]
+            for level in 2...max(2, top) {
+                let cells = producing.map { row -> String in
+                    guard let step = plots.stepCost(for: row.type, toLevel: level) else { return "—" }
+                    step.inputs.forEach { name($0.itemId); totals[row.type, default: [:]][$0.itemId, default: 0] += $0.quantity }
+                    silverTotals[row.type, default: 0] += step.silver
+                    return cell(step.inputs) + " + \(step.silver)🪙"
+                }
+                out.append("| \(level - 1) → \(level) | " + cells.joined(separator: " | ") + " |")
+            }
+            let totalCells = producing.map { row -> String in
+                let order = (row.upgradeRecipe.isEmpty ? row.buildCost : row.upgradeRecipe).map(\.itemId)
+                let costs = order.compactMap { id in totals[row.type]?[id].map { MaterialCostDTO(itemId: id, quantity: $0) } }
+                return cell(costs) + " + \(silverTotals[row.type] ?? 0)🪙"
+            }
+            out.append("| total | " + totalCells.joined(separator: " | ") + " |")
+            out.append("")
+            let recipes = rule.recipesByStep.map(String.init).joined(separator: " · ")
+            let silver = rule.silverByStep.map(String.init).joined(separator: " · ")
+            var own: [String] = []
+            for row in producing {
+                guard let table = row.upgradeSilver else { continue }
+                let steps = table.map(String.init).joined(separator: " · ")
+                own.append(" (`\(row.type)`: \(steps))")
+            }
+            out.append("Recipes a step: \(recipes); silver a step: \(silver)" + own.joined())
+        }
+
+        let furnace = content.recipes.filter { $0.category == "furnace" }
+        if !furnace.isEmpty {
+            out.append("")
+            for recipe in furnace {
+                recipe.inputs.forEach { name($0.itemId) }
+                name(recipe.output.itemId)
+                out.append("**The furnace** (`\(recipe.id)`): "
+                           + recipe.inputs.map { "\($0.quantity)\(label($0.itemId))" }.joined(separator: " + ")
+                           + " → \(recipe.output.quantity)\(label(recipe.output.itemId))")
+            }
+        }
+        out.append("")
+        out.append(named.map { id in icons[id].flatMap { $0 }.map { "\($0) `\(id)`" } ?? "`\(id)`" }
+            .joined(separator: " · "))
         return out.joined(separator: "\n")
     }
 
@@ -912,6 +1009,28 @@ public enum SpecTables {
             out.append("| the Master's armour | \(m.armorForSale.reduce(0) { $0 + $1.priceSilver }) | one-off |")
             out.append(String(format: "| repair | %.0f%% of value | per repair, ongoing |",
                               m.repairCostFraction * 100))
+        }
+        // A plot's levels (2026-11-11, `spec-progression.md` §9): every step of
+        // one plot, its silver and its materials at the trader's buy prices.
+        if let plots = content.plots {
+            let ownable = (content.estateUpgrades.plotSlotsByTier.max() ?? 0) - plots.grantedTypes.count
+            func ladder(_ row: PlotTypeDTO) -> (silver: Int, materials: Double) {
+                (2...max(2, PlotLevels.maxLevel(row))).reduce((0, 0.0)) { sum, level in
+                    guard let step = plots.stepCost(for: row.type, toLevel: level) else { return sum }
+                    return (sum.0 + step.silver, sum.1 + priced(step.inputs))
+                }
+            }
+            let built = plots.buildableTypes.filter { PlotLevels.maxLevel($0) >= 2 }.map(ladder)
+            if let silver = built.map(\.silver).max(), let low = built.map(\.materials).min(),
+               let high = built.map(\.materials).max() {
+                var note = String(format: "×%d built plots = %d; materials %.0f–%.0f a plot at buy prices",
+                                  ownable, silver * ownable, low, high)
+                for row in plots.types where row.granted && PlotLevels.maxLevel(row) >= 2 {
+                    let own = ladder(row)
+                    note += String(format: "; `%@` %d + %.0f", row.type, own.silver, own.materials)
+                }
+                out.append("| raise one plot to its top level | \(silver) | \(note) |")
+            }
         }
         if let g = content.guild { out.append("| found a guild | \(g.foundCost) | one-off, level \(g.foundLevelGate) |") }
         if let mk = content.market { out.append("| market listing | \(mk.listingFee) | per lot, up to \(mk.maxActiveLots) |") }

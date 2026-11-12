@@ -118,7 +118,7 @@ the creatures column is the forest's HP and ATK at that tier (`tuning/combat.jso
 | T6 | 16 | 6 | 1600 | ×1.5 |
 | T7 | 19 | 7 | 2000 | ×1.6 |
 
-Slot 1 is granted at every tier: `hazel` yields 1 `food.forest_nuts` an hour, holding 5 — never built, never counted as a plot the player built, planted ripe when the estate is named
+Slot 1 is granted at every tier: `hazel` yields 5 `food.forest_nuts` a full (5 hours) at level 1 — never built, never counted as a plot the player built, planted ripe when the estate is named
 
 **Bag** (`bags.json`) — gated on the ESTATE, not the player level
 
@@ -578,3 +578,350 @@ Three things it touches:
   `claim_plot`). It caught one defect before it shipped: the first version decoded whole accounts
   and would have stopped the boot on a row missing a column the model requires; it reads the
   ids alone now.
+
+---
+
+## 9. Plot levels — a plot is upgraded, the mine smelts ore (2026-11-11)
+
+**Status: APPROVED 2026-11-11** (the owner's «Так, починай код» on the draft with its amendments)
+**and BUILT the same night — committed, not deployed.** The owner's decisions from two sessions of
+quizzes are §9.2; §9.3–§9.7 are what the sign-off approved; §9.10 lists what the draft proposed on its
+own and §9.12 what the build decided. It needs code, content schema v34, a new material and a new
+recipe, so it ships with a restart, never a `/reload`. Every number below is printed by
+`roi-content spec plots` (§9.3) — the draft's typed tables are gone. *Amended the same day, before the
+build:* the trader does not deal in ore, and the furnace is a screen of the workshop (§9.2.12–13).
+
+### 9.1 What was asked
+
+The owner, 2026-11-10: «Хочу розпочати переробку ділянок», then «Запропонуй як підрівняти всі
+ділянки на рівні 40–50 срібників доходу за повну», then the real goal: «систему прокачки ділянок.
+Зроби для кожної ділянки 5-6 рівнів, з прокачкою підвищується видобуток, "прокачка" вартує матеріалів
+та срібла. Для кожного рівня, або хоча б через 1 можна додати нові назви. У шахти на початку прибрати
+залізо і назвати її каменярнею, залізо додасться з більшим рівнем.»
+
+2026-11-11, after a first draft that did not please: «Перш за все хочу їх підрівняти по здобичі за
+цикл (в еквіваленті срібла). А також додати можливість піднімати рівень ділянки… Можливо навіть через
+додання нових, ще не існуючих матеріалів, а можливо і без них.»
+
+**Why.** Per full plot (5 h), at the price the trader pays, today: hazel 5 🪙, coop 15, farm
+30, lumberyard 60, mine 140 — 71% of it iron at 10 🪙. On 11-08, 24 of the 58 built plots were
+mines, and 17 of the 20 players who had built anything had one.
+
+**The constraint that shaped every variant.** Equal silver, iron at 10 🪙 and today's iron (10 🔩 a
+full mine) cannot all hold: a mine worth 60 🪙 at the top level has room for 3 🔩 beside its pebble.
+The owner's answer is a new material — ore, which nobody buys and which becomes iron only in a
+furnace.
+
+### 9.2 Decided (the owner, 2026-11-10/11)
+
+In the order they were made, each with what it was picked over:
+
+1. **The silver for the five steps is 50 / 200 / 450 / 800 / 1,250** — the armour enchant's 50 × n²,
+   over half and double (11-10).
+2. **The mine starts as «Каменярня» without iron, a stream never shrinks with a level, and the
+   trader keeps paying 10 🪙 for iron** (11-10).
+3. **The mine's iron comes from ore smelted in a furnace** — variant Б of four. Not taken:
+   - А, numbers only — a top mine of 30 🪨 + 3 🔩, 9 🔩 a day;
+   - В, the mine keeps its iron and out-earns the rest, 130 against 60 🪙;
+   - Г, a new material for every plot (a sketch).
+4. **Level 6 of the lumberyard and the mine is twice the 11-10 base** (60 🪙 a full), «Удвічі»,
+   over ×1.5 and ×2.5.
+5. **The farm and the coop yield less silver than the material plots, because they are also Vigor**
+   («¾»): 15 a full at level 6, 45 🪙 against 60. Not taken: 20 (equal) and 10 (½).
+6. **Level 1 is half the 11-10 base and every step is bigger, for every plot but the lumberyard.** The
+   lumberyard keeps 15 🪵 at level 1, because its boards feed every dish, the furnace and the
+   upgrades. Not taken: the lumberyard at 10, at 7, or level 1 left as it was.
+7. **The furnace burns 4 🟤 + 2 🪵 for 1 🔩** (the owner's numbers), on the ore ladder as it was:
+   30 🪨 + 30 🟤 at level 6, so 7.5 🔩 a full. Not taken: keeping today's iron with 20 🪨 + 40 🟤,
+   and 3 🟤 + 2 🪵.
+8. **A step costs the plot's build recipe × 2(L − 1)** — 2 / 4 / 6 / 8 / 10 recipes, the first
+   without 🧱 and 🔩 — on «дорожчий рецепт». Not taken: ×2 plus ingots, ×3, and (L − 1)².
+9. **Every plot starts at level 1, the plots already built included.** Not taken: «nobody loses»
+   (the 24 mines and 11 lumberyards seated at level 6), and everyone at level 3.
+10. **A harvest of a plot that is not full keeps the part-grown unit.**
+11. **Not now:** the monochrome icons. ⛏ 🗡 🍽 🕯 in the data and 50+ symbols in the copy are
+    written without U+FE0F.
+12. **The trader neither buys nor sells ore** (the draft had proposed 1 / 2 🪙).
+13. **The furnace is a screen of its own in the workshop** (the draft had put it on the mine's card).
+    The iron ingot joins it in the next session.
+14. **Everything still open (§9.11) waits for the next session.**
+
+### 9.3 The ladder
+
+Per full (5 hours at every level, as today), every step's price and the furnace:
+
+<!-- generated: roi-content spec plots -->
+**Plot levels** (`plots.json`) — what a full holds; a full takes 5 h at every level.
+In brackets, the silver a full fetches at the trader; a stream he does not deal in counts nothing.
+
+| level | `hazel` | `farm` | `forest` | `mine` | `coop` |
+|---|---|---|---|---|---|
+| 1 | 5🌰 (5) | 5🥔 (15) | 15🪵 (30) | 15🪨 (15) | 5🥚 (15) |
+| 2 | 6🌰 (6) | 7🥔 (21) | 18🪵 (36) | 18🪨 + 6🟤 (18) *bloomery* | 7🥚 (21) |
+| 3 | 7🌰 (7) *hazel_grove* | 9🥔 (27) *homestead* | 21🪵 (42) *sawmill* | 21🪨 + 12🟤 (21) *bloomery* | 9🥚 (27) *poultry_house* |
+| 4 | 8🌰 (8) *hazel_grove* | 11🥔 (33) *homestead* | 24🪵 (48) *sawmill* | 24🪨 + 18🟤 (24) *shaft* | 11🥚 (33) *poultry_house* |
+| 5 | 9🌰 (9) *nut_orchard* | 13🥔 (39) *manor_farm* | 27🪵 (54) *carpentry* | 27🪨 + 24🟤 (27) *shaft* | 13🥚 (39) *poultry_yard* |
+| 6 | 10🌰 (10) *nut_orchard* | 15🥔 (45) *manor_farm* | 30🪵 (60) *carpentry* | 30🪨 + 30🟤 (30) *shaft* | 15🥚 (45) *poultry_yard* |
+
+**A step up** — the type's recipe × the step's count, the first step leaving out `mat.clay` `mat.iron`, plus the step's silver
+
+| step | `hazel` | `farm` | `forest` | `mine` | `coop` |
+|---|---|---|---|---|---|
+| 1 → 2 | 10🪵 10🪨 + 10🪙 | 20🪵 4🟫 6🥔 + 50🪙 | 16🪵 20🪨 + 50🪙 | 24🪵 6🟫 + 50🪙 | 16🪵 10🪨 6🥚 + 50🪙 |
+| 2 → 3 | 20🪵 20🪨 + 40🪙 | 40🪵 8🟫 4🔩 12🥔 + 200🪙 | 32🪵 40🪨 8🔩 4🧱 + 200🪙 | 48🪵 12🟫 8🔩 4🧱 + 200🪙 | 32🪵 20🪨 4🧱 12🥚 + 200🪙 |
+| 3 → 4 | 30🪵 30🪨 + 90🪙 | 60🪵 12🟫 6🔩 18🥔 + 450🪙 | 48🪵 60🪨 12🔩 6🧱 + 450🪙 | 72🪵 18🟫 12🔩 6🧱 + 450🪙 | 48🪵 30🪨 6🧱 18🥚 + 450🪙 |
+| 4 → 5 | 40🪵 40🪨 + 160🪙 | 80🪵 16🟫 8🔩 24🥔 + 800🪙 | 64🪵 80🪨 16🔩 8🧱 + 800🪙 | 96🪵 24🟫 16🔩 8🧱 + 800🪙 | 64🪵 40🪨 8🧱 24🥚 + 800🪙 |
+| 5 → 6 | 50🪵 50🪨 + 250🪙 | 100🪵 20🟫 10🔩 30🥔 + 1250🪙 | 80🪵 100🪨 20🔩 10🧱 + 1250🪙 | 120🪵 30🟫 20🔩 10🧱 + 1250🪙 | 80🪵 50🪨 10🧱 30🥚 + 1250🪙 |
+| total | 150🪵 150🪨 + 550🪙 | 300🪵 60🟫 28🔩 90🥔 + 2750🪙 | 240🪵 300🪨 56🔩 28🧱 + 2750🪙 | 360🪵 90🟫 56🔩 28🧱 + 2750🪙 | 240🪵 150🪨 28🧱 90🥚 + 2750🪙 |
+
+Recipes a step: 2 · 4 · 6 · 8 · 10; silver a step: 50 · 200 · 450 · 800 · 1250 (`hazel`: 10 · 40 · 90 · 160 · 250)
+
+**The furnace** (`recipe.smelt_iron`): 4🟤 + 2🪵 → 1🔩
+
+🌰 `food.forest_nuts` · 🥔 `food.potato` · 🪵 `mat.pine_lumber` · 🪨 `mat.river_pebble` · 🥚 `food.duck_egg` · 🟤 `mat.iron_ore` · 🟫 `mat.hide` · 🔩 `mat.iron` · 🧱 `mat.clay`
+<!-- /generated -->
+
+- **Today:** hazel 5 🌰, farm 10 🥔, coop 5 🥚, lumberyard 30 🪵, mine 40 🪨 + 10 🔩.
+- **The silver in brackets** counts what the trader deals in, so the mine's ore counts nothing there
+  (§9.2.12). Counted at its share of iron's 10 🪙 (§9.6), 1 🪙 an ore, the mine is worth 15 / 24 / 33 /
+  42 / 51 / 60 a full, as the owner's ladder was drawn.
+- **The mine's iron** is the furnace's 4 🟤 → 1 🔩: 0 / 1.5 / 3 / 4.5 / 6 / 7.5 a full; a half is ore
+  that waits for the next smelt. After the furnace a level-6 mine is worth 75 🪙: 30 🪨 + 7.5 🔩 less the
+  15 🪵 it burned.
+- **The hazel** stays outside the comparison: granted, free, and the only food of levels 1–3.
+
+### 9.4 How a plot grows
+
+- **Steadily, not by the hour.** A plot that yields N a full grows one unit every 300 ÷ N minutes:
+  N × elapsed ÷ 5 h, rounded down, capped at N. 7 a full reads 1 after an hour, 2 after two, 4 after
+  three, 5 after four and 7 after five. A level row therefore carries the full's quantities and the
+  rate is derived from the fill time; `ratePerInterval` (whole units an hour) cannot express a level.
+  The card reads «Повна за 5 год.» where it read «2/год».
+- **A partial harvest keeps the part-grown unit** (§9.2.10). The harvest moves the plot's clock
+  forward by the time of the units it took, not to «now».
+  - A one-stream plot loses nothing.
+  - The mine's two streams share one clock, so the clock keeps the shorter of the two leftovers, and
+    the other stream can lose less than one unit's time.
+  - A full plot has nothing growing, so its clock restarts as today.
+- **An upgrade keeps the clock.** The new level applies to the time already grown: a full farm
+  going from level 2 to 3 shows 9 at once. The gift is at most one step's difference, once a level.
+
+### 9.5 What a step costs
+
+The table is the second half of §9.3's block. At the trader's buy prices one plot's ladder takes
+2,472–3,772 🪙 of materials beside its 2,750 🪙 of silver; the hazel's 900 beside 550.
+
+- **The rule.** The step to level L pays the type's `buildCost` × 2(L − 1); the step to level 2 leaves
+  out `build.firstPlotLeavesOut` (clay and iron), as the first plot does. The hazel has no build
+  recipe, so it gets an upgrade recipe of its own — 5 🪵 + 5 🪨 — and a fifth of the silver.
+- **Paid in one transaction with the level**, from the bag first and the warehouse for the rest —
+  the claim's way (§7.3).
+- **No player level and no estate tier is asked.** The price is the gate.
+- **The yes names the level it showed** (`estate:plot:upok:<slot>:<level>`). A mismatch, a double tap
+  among them, redraws the card and pays nothing — the 11-09 rule for every ladder.
+- **«📌 У нотатник» on the step's card.** The note is a THING, never a row: the plot type, the level,
+  and how many plots of that type will stand at that level or above. It is done when the estate holds
+  that many, whichever slots they are on — the build note's shape (§7.6, amended).
+- **«✅» after the button's name** when every line of the step's card is green (`ReadyChecks`).
+
+For scale: six built plots to level 6 cost 16,500 🪙 and the hazel 550. A full set of armour
+to +5 costs 11,000.
+
+### 9.6 The furnace and the ore
+
+- **A new material:** 🟤 «Залізна руда» (`mat.iron_ore`), feminine, tier 1, stackable. **The trader
+  neither buys nor sells it** (§9.2.12). Nothing in the forest yields it: the mine is its only source
+  and the furnace its only use.
+- **One recipe:** 4 🟤 + 2 🪵 → 1 🔩, in a category of its own (`furnace`). The workshop's list leaves it
+  out, as it leaves the kitchen's out; it is made only from the furnace's screen, through the craft
+  funnel the kitchen uses (§9.12).
+- **The furnace is a screen of its own in the workshop** (§9.2.13): a «🔥 Піч» button on the
+  workshop's screen. The iron ingot (10 🔩 → 1 🔳, today in the workshop's list) joins it in the next
+  session.
+- **The workshop opens at estate tier 3, so until then the mine's ore waits in the warehouse.** The
+  step to tier 3 asks for 8 🔩, and the decree «Камінь і залізо» (player level 5) for 10 🔩 in the
+  warehouse. Before tier 3 a player's iron therefore comes from the forest and from the trader
+  (20 🪙 a piece), not from the mine.
+- **It draws ore and boards from the bag first and the warehouse for the rest**, and puts the iron
+  into the bag while it fits and into the warehouse after that — `CraftMath`, like the kitchen:
+  «🔥 Виплавити», «🔥 ×5», «🔥 Усі (N)».
+- **Counted in silver**, 4 ore carry 4 🪙 of iron's 10 🪙, the boards 4 🪙, and the furnace adds 2 🪙.
+  The kitchen turns 5 🪙 of potato and board into a 10-Vigor dish.
+
+### 9.7 Names and copy (drafts in «ви»; the owner may change any of them)
+
+| | levels 1–2 | levels 3–4 | levels 5–6 |
+|---|---|---|---|
+| 🌳 | Ліщина (f) · Hazel | Ліщиновий гай (m) · Hazel Grove | Горіховий сад (m) · Nut Orchard |
+| 🌾 | Ферма (f) · Farm | Хутір (m) · Homestead | Фільварок (m) · Manor Farm |
+| 🐔 | Курник (m) · Coop | Пташник (m) · Poultry House | Пташиний двір (m) · Poultry Yard |
+| 🪚 | Лісопилка (f) · Lumberyard | Тартак (m) · Sawmill | Теслярня (f) · Carpentry |
+| ⛏ | Каменярня (f) · Quarry — level 1 | Рудня (f) · Bloomery — 2–3 | Шахта (f) · Mine — 4–6 |
+
+- **The mine's names follow its iron.** «Каменярня» is level 1 alone, because the ore comes at 2.
+- **The icon never changes**, and the card names the level, so the player reads one plot growing.
+  The weapon ladder's shared word (`locale.ladder_name_drift`) is not asked of plots: the owner
+  wanted new names.
+- **Everything that names a plot reads its level's name**: the list rows, the buttons
+  («🌾 Хутір (1)» — `PlotOrdinal` still numbers within the type), the card, the harvest banner and
+  the ready push. The push's «заповнена / заповнений» agrees with the level's name: «Рудня
+  заповнена», «Хутір заповнений».
+- **The picker and the build card show level 1:** «⛏ Каменярня».
+- **«рівень», never «тир».** The database column stays `tier`, and the code reads it as the level.
+
+| where | uk | en |
+|---|---|---|
+| the list row | «⛏ <b>Ділянка 3</b> · Рудня, рівень 2 — <b>18/18</b> 🪨 · <b>6/6</b> 🟤» | "⛏ <b>Slot 3</b> · Bloomery, level 2 — <b>18/18</b> 🪨 · <b>6/6</b> 🟤" |
+| the card | «⛏ <b>Ділянка 3 · Рудня · рівень 2</b>» · the description · one line a stream · «Повна за 5 год.» | "⛏ <b>Slot 3 · Bloomery · level 2</b>" · … · "Full in 5 h." |
+| the card's buttons | [🎒 До сумки] [📦 На склад] · [⬆️ Покращити до рівня 3] · [🔙 До ділянок] | [⬆️ Upgrade to level 3] |
+| at level 6 | «Найвищий рівень.» in place of the button | "Top level." |
+| the step's card | «🌾 <b>Ділянка 2 · Ферма → рівень 3: Хутір</b>» · «За повну (5 год): 🥔 Картопля 7 → 9» · «📜 Матеріали» and a `RequirementLine` a row, ending with `RequirementLine.silver` · [✅ Покращити] [📌 У нотатник] [🔙 Назад] | "🌾 <b>Slot 2 · Farm → level 3: Homestead</b>" · "A full (5 h): 🥔 Potato 7 → 9" |
+| the banner | «✅ Ділянка 2 — тепер 🌾 Хутір, рівень 3: 9 🥔 за повну.» | "✅ Slot 2 is now a 🌾 Homestead, level 3: 9 🥔 a full." |
+| the workshop | a button «🔥 Піч» beside its lists | "🔥 Furnace" |
+| the furnace | «🔥 <b>Піч</b>» · «4× 🟤 Залізна руда + 2× 🪵 Сосновий брус → 1× 🔩 Шматок заліза» · `RequirementLine` rows · [🔥 Виплавити] [🔥 ×5] [🔥 Усі (N)] [🔙 До майстерні] | "🔥 <b>Furnace</b>" |
+| the furnace's banner | «✅ Виплавлено 6 🔩 Шматок заліза (−24 🟤, −12 🪵)» and where it landed, as the kitchen's banner says it | "✅ Smelted 6 🔩 Iron Lump (−24 🟤, −12 🪵)" |
+| the ore | «Залізна руда» · «Бура руда з нижнього шару кар'єру. Крамар її не бере — залізо з неї виплавляють у печі в майстерні.» | "Iron Ore" · "Brown ore from the quarry's lower seam. The trader won't take it; the workshop's furnace smelts iron from it." |
+| the mine's description | «Кар'єр на березі: галька для фундаменту і стін, а глибше — бура залізна руда.» | "A quarry on the riverbank: pebble for foundations and walls, and deeper down, brown iron ore." |
+| the lumberyard's description | «Лісопилка на узліссі — переробляє сосну на стабільний потік брусу.» (today's reads «Тартак на узліссі», and «Тартак» becomes level 3's name) | unchanged |
+
+The other descriptions stay one per type; a description per name can come later.
+
+### 9.8 What it does to the game (measured 2026-11-11)
+
+- **The pace to level 40**, the simulator's model with this ladder:
+  - 99–110 days with plots upgraded in step with the estate (a plot's level is the estate's tier
+    − 1);
+  - 88–97 days with every plot at level 6 from the first day;
+  - 128–142 days at level 4 by estate tier 7;
+  - 238–264 days for a player who never upgrades.
+
+  Today it is 136–151; the band is 72–200, with 90 as the target.
+- **A stricter model** keeps one slot for a mine, builds in a fixed order (mine, lumberyard, farm, farm,
+  coop, lumberyard), and charges every ladder's boards, the upgrades and the furnace for all iron. It
+  gives 161–178 days, against 236–262 for today's plots in the same model.
+- **Iron.** A level-6 mine yields 22.5 🔩 a day. The ladders' ≈900 🔩 to level 20 take one such mine
+  40 days, against 30 today; to level 40 they need ≈1,170–1,270.
+- **Boards become the busiest material.** Over the game, boards spent on anything but dishes go from
+  ≈790 to ≈5,660:
+  - ≈1,830 go to the upgrades;
+  - ≈3,040 go to the furnace, if every iron is smelted.
+
+  The whole tax costs about 4 days to level 40 (161–178, against 157–174 if the upgrades and the
+  furnace burned nothing). The squeeze is in the middle, though. At estate
+  tiers 5–6 with ONE lumberyard, the estate feeds 558 and 673 🍖 a day, against 675 and 765 today. A
+  second lumberyard by tier 5 lifts tier 6 to 915.
+- **Day one for the plots already built** (counts of 11-08): 13 farms go from 10 to 5 🥔; 10 coops
+  stay at 5 🥚; 11 lumberyards go from 30 to 15 🪵; 24 mines go from 40 🪨 + 10 🔩 to 15 🪨 until
+  they are raised to the Рудня.
+- **Silver at level 6:** lumberyard and mine 60 🪙 a full, farm and coop 45, hazel 10, the mine after
+  the furnace 75.
+- **How it was measured.** A scratch copy of `ROIContent` + `ROISim` printed the Vigor a player
+  spends at each estate tier (warrior, tiers 1–7: 337 / 737 / 1,790 / 3,253 / 5,313 / 7,759 /
+  150,612), so days = Σ Vigor ÷ the estate's Vigor a day. A port of `FoodBudget` matched the
+  simulator to the unit: 75 / 120 / 375 / 675 / 975 / 1,065 / 1,275 🍖 and 151.1 / 144.3 / 136.4 days.
+
+### 9.9 What moves when it is authored
+
+- **Content:**
+  - `plots.json`: a level list per type (the full's quantity of every stream), the fill time, the
+    step rule and the hazel's upgrade recipe;
+  - `items.json`: the ore, with no `trader.json` row;
+  - `recipes.json`: the furnace's recipe;
+  - the manifest: schema v34;
+  - both locales: the names with a gender, the card's lines, the step's card, the furnace, the ore,
+    and the two descriptions.
+- **`ROIContent`:**
+  - `PlotDTO` takes the levels and the step rule; `bonusOutput` becomes a list of streams;
+  - one reading of a level's yield and of a step's price, for the card, the upgrade, the validator,
+    the simulator and `spec plots` — the `PlotBuildCost` pattern;
+  - the validator's rules.
+- **The game:**
+  - `PlotCatalog.tuning(for:tier:)` reads the level, which it ignores today;
+  - `PlotService`: the growth by fill time, the harvest's leftover, `upgrade`;
+  - `PlotProductionService`: the push names the level's name with its gender;
+  - `EstateController`: the card, the step's card, and the furnace's screen in the workshop;
+  - `RecipeCategory.furnace`, made through `CraftingService.craft` (§9.12);
+  - a plot-level kind of `RecipeNote`, and `ReadyChecks`.
+- **The simulator:** `FoodBudget` takes levels, the pace prints the three schedules of §9.8 and gates
+  on «in step», and `spec plots` prints §9.3 and §9.5.
+- **The validator, as errors:**
+  - every producing type has six levels — *built as a pin in `PlotLevelTests`, not a validator rule: the
+    code reads a ladder of any length (2026-11-12, the audit)*;
+  - a stream never shrinks with a level;
+  - every level resolves a name in both locales and a gender in `uk.json`;
+  - the step rule has five silver amounts and positive multipliers — *built as: an empty table refused,
+    a short one warned (`plot.upgrade_steps_short`); a type's own table and recipe get the same guards and
+    the build recipe's (2026-11-12)*;
+  - the furnace's ore is yielded by some plot level, and its output is `mat.iron` — *built as: every
+    furnace input obtainable (`furnace.input_unobtainable`); the output is pinned in `PlotLevelTests`*;
+  - no trader row lists the ore (§9.2.12).
+- **The digest:** `records` hashes the levels, the step rule and the furnace.
+- **No migration.** Every plot row already has `tier = 1`, which is the owner's seat (§9.2.9).
+- **The spec blocks:**
+  - here: §3 and §7.3 (`spec gates`), and the new `spec plots` blocks;
+  - `spec-economy.md` §4: a sink row for plot levels.
+- **The tests:**
+  - the owner's ladder and prices, pinned;
+  - growth at a non-whole rate: 7 a full reads 4 after three hours;
+  - a harvest's leftover, for one stream and for two;
+  - the upgrade's transaction and its stale yes;
+  - the furnace's batches and both stores;
+  - every validator rule, failing on a broken copy of the content.
+- **The records:** a rule in `CLAUDE.md`, the auto-memory, a walk block in `TODO.md`, and the README.
+
+### 9.10 Proposed by the draft (the sign-off approves these too)
+
+- The furnace's batches «🔥 ×5» and «🔥 Усі (N)»; bag first, warehouse for the rest.
+- No level gate on a step.
+- The yes names the level.
+- An upgrade keeps the plot's clock.
+- With two streams, the clock keeps the shorter leftover.
+- The names and the two descriptions of §9.7.
+- The note's meaning (§9.5).
+- «⬆️ Покращити до рівня N» on the card. The 11-11 sample read «⬆️ Покращити»; the level is added so the
+  button says what it buys, as the Training Ground's «Покращити до рівня N» does.
+
+### 9.11 Left for the next session (the owner, 11-11)
+
+- **The iron ingot on the furnace's screen** (§9.2.13).
+- **What stands on the plots at the restart.** A full mine's 40 🪨 + 10 🔩 will read as 15 🪨
+  under the new level 1. Either a `/news` before the restart asks everyone to harvest, or a migration
+  banks every plot's standing yield into the warehouse at the old numbers, cap permitting.
+- **«Оптовий день»** (sell 300 🪙 in a day; finished 49 times in the week to 11-08). Today it takes
+  two full mines. After the change it takes five full level-6 mines or lumberyards, or twenty level-1
+  mines. Keep it, or lower the target.
+- **The Master's daily job «Ковальська руда»** asks for 8 🔩. It could ask for ore.
+- **The monochrome icons:** not now (§9.2.11).
+- **A description per name**, beyond the mine's and the lumberyard's.
+
+### 9.12 What the build decided on its own (for the owner's review)
+
+- **The furnace is the craft funnel's**, not a service of its own: `RecipeCategory.furnace` is
+  craftable, batched like the kitchen (`CraftMath`, «🔥 ×5» · «🔥 Усі (N)») and left out of the
+  workshop's list. «🔥 Піч» on the workshop opens the one recipe's card; its «🔙 Назад» goes back to the
+  workshop. When the ingot joins (§9.11) the button opens a list instead.
+- **The furnace's banner reads like the workshop's**: «Виплавлено 6× 🔩 Шматок заліза — у сумку 🎒» (or
+  «— сумка повна, тож на склад 📦», or split), without the draft's «(−24 🟤, −12 🪵)».
+- **The step's card has no «за добу» line** — it would quote the simulator's three harvests as the
+  player's. Its header names the level and, when the level renames the plot, the new name: «Ділянка 2 ·
+  Ферма → рівень 3: Хутір».
+- **The plot card names its level** («Ділянка 3 · Рудня · рівень 2»), lists every stream against its
+  ceiling, says «Повна за 5год.» (`Countdown`), and at the top «Найвищий рівень.» in place of the button.
+  The list's rows read «Рудня, рівень 2», and the build card and the picker quote level 1 by its
+  ceiling («ємність 5») — the rate an hour is gone from every screen with its two keys.
+- **The journal's plot-level note** reads «🌾 Хутір, рівень 3 · Ділянка, маєток», then the step's
+  materials and silver.
+- **The economy table gained a sink row**, «raise one plot to its top level» (`spec-economy.md` §4).
+- **The mine's type name is level 1's**: `plot.type.mine.name` reads «Каменярня» / "Quarry", so the
+  picker, the build card and the build note say what a new player builds.
+
+**Measured by the build (2026-11-11):**
+- `validate --strict`: 0 issues. `simulate --strict`: 0 broken bands, the same 15 warnings. The pace is
+  gated on plots raised in step: 99.3 / 105.1 / 109.9 days (mage / archer / warrior), every plot at
+  level 1 238.0–263.6, every plot at level 6 87.6–97.1; taps a day ~1,100 (~801 before).
+- The digest: only `records` moved (44ac628c24ed47be → 84900fd092488190); the content hash
+  0b82dc59 → 6bb11762, COMBINED 40f970baec4a21ce → 89ed00df91dfb17c. Schema v34.
+- 648 tests: the 27 of `PlotLevelTests` (the shipped ladder, steps, names and furnace; the growth at a
+  non-whole rate; a partial harvest's leftover for one stream and for two; each new validator rule on a
+  broken copy), the two `FoodBudgetTests` of the plot level, and the plot fixtures moved to levels.
+  Mutation-checked: a leftover that keeps nothing and a first step that leaves nothing out each fail them.

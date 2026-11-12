@@ -235,7 +235,7 @@ public enum ContentValidator {
     /// keep them in step with `ItemType` / `RecipeCategory` in `Swift/Models/`.
     private static let itemTypes: Set<String> = ["food", "material", "gear", "potion", "artifact"]
     private static let equipmentSlots: Set<String> = Set(EquipmentSlot.allCases.map(\.rawValue))
-    private static let recipeCategories: Set<String> = ["forge", "tannery", "kitchen", "tincture"]
+    private static let recipeCategories: Set<String> = ["forge", "tannery", "kitchen", "tincture", "furnace"]
 
     private static func validateEnums(_ bundle: ContentBundle) -> [ContentIssue] {
         var issues: [ContentIssue] = []
@@ -934,9 +934,7 @@ public enum ContentValidator {
         for enemy in bundle.enemies { for drop in enemy.loot { ids.insert(drop.itemId) } }
         for zone in bundle.zones?.zones ?? [] { for entry in zone.forage { ids.insert(entry.itemId) } }
         for type in bundle.plots?.types ?? [] {
-            guard let tuning = type.tuning else { continue }
-            ids.insert(tuning.producedItemId)
-            if let bonus = tuning.bonusOutput { ids.insert(bonus.producedItemId) }
+            for level in type.levels { for stream in level.yield { ids.insert(stream.itemId) } }
         }
         for recipe in bundle.recipes { ids.insert(recipe.output.itemId) }
         for listing in bundle.trader?.listings ?? [] { ids.insert(listing.itemId) }
@@ -1104,26 +1102,147 @@ public enum ContentValidator {
                 }
                 require(!row.icon.isEmpty, file: file, path: "\(path).icon", id: row.type,
                         rule: "plot.empty_icon", "icon must not be empty")
-                guard let tuning = row.tuning else { continue }
-                if !itemIds.contains(tuning.producedItemId) {
-                    issues.append(.init(severity: .error, file: file, path: "\(path).tuning", id: row.type,
-                                        rule: "reference.item.unknown",
-                                        message: "produces unknown item \"\(tuning.producedItemId)\""))
+                // A plot's levels (2026-11-11, `spec-progression.md` §9). Each
+                // level says what a FULL plot holds, stream by stream.
+                for (levelIndex, level) in row.levels.enumerated() {
+                    let levelPath = "\(path).levels[\(levelIndex)]"
+                    require(!level.yield.isEmpty, file: file, path: "\(levelPath).yield", id: row.type,
+                            rule: "plot.level_yields_nothing", "level \(levelIndex + 1) yields nothing")
+                    issues += duplicates(level.yield.map(\.itemId), file: file, collection: "\(levelPath).yield")
+                    for (streamIndex, stream) in level.yield.enumerated() {
+                        let streamPath = "\(levelPath).yield[\(streamIndex)]"
+                        if !itemIds.contains(stream.itemId) {
+                            issues.append(.init(severity: .error, file: file, path: streamPath, id: row.type,
+                                                rule: "reference.item.unknown",
+                                                message: "produces unknown item \"\(stream.itemId)\""))
+                        }
+                        require(stream.quantity >= 1, file: file, path: "\(streamPath).quantity", id: row.type,
+                                rule: "plot.capacity", "a full must hold at least 1, found \(stream.quantity)")
+                    }
+                    if let slug = level.name {
+                        require(!slug.isEmpty && slug.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" },
+                                file: file, path: "\(levelPath).name", id: row.type,
+                                rule: "plot.level_name_malformed",
+                                "\"\(slug)\" must be letters, digits and underscores — it names a locale key")
+                    }
                 }
-                require(tuning.ratePerInterval >= 1, file: file, path: "\(path).tuning.ratePerInterval", id: row.type,
-                        rule: "plot.rate", "ratePerInterval must be >= 1, found \(tuning.ratePerInterval)")
-                require(tuning.capacity >= 1, file: file, path: "\(path).tuning.capacity", id: row.type,
-                        rule: "plot.capacity", "capacity must be >= 1, found \(tuning.capacity)")
-                guard let bonus = tuning.bonusOutput else { continue }
-                if !itemIds.contains(bonus.producedItemId) {
-                    issues.append(.init(severity: .error, file: file, path: "\(path).tuning.bonusOutput", id: row.type,
-                                        rule: "reference.item.unknown",
-                                        message: "bonus output is unknown item \"\(bonus.producedItemId)\""))
+                // The owner's rule (2026-11-10): a stream never shrinks with a
+                // level, and the main stream — the one the ready push waits on
+                // and the list row leads with — stays the same item.
+                for (i, pair) in zip(row.levels, row.levels.dropFirst()).enumerated() {
+                    let higher = "\(path).levels[\(i + 1)].yield"
+                    if let lowMain = pair.0.yield.first?.itemId, let highMain = pair.1.yield.first?.itemId,
+                       lowMain != highMain {
+                        issues.append(.init(severity: .error, file: file, path: higher, id: row.type,
+                                            rule: "plot.level_main_stream_changes",
+                                            message: "level \(i + 2) leads with \"\(highMain)\" where level \(i + 1) led with \"\(lowMain)\""))
+                    }
+                    for stream in pair.0.yield {
+                        let above = pair.1.yield.first { $0.itemId == stream.itemId }?.quantity ?? 0
+                        require(above >= stream.quantity, file: file, path: higher, id: row.type,
+                                rule: "plot.level_stream_drops",
+                                "\"\(stream.itemId)\" falls from \(stream.quantity) to \(above) on level \(i + 2) — a level never takes a stream away")
+                    }
                 }
-                require(bonus.ratePerInterval >= 1, file: file, path: "\(path).tuning.bonusOutput.ratePerInterval",
-                        id: row.type, rule: "plot.rate", "bonus ratePerInterval must be >= 1")
-                require(bonus.capacity >= 1, file: file, path: "\(path).tuning.bonusOutput.capacity",
-                        id: row.type, rule: "plot.capacity", "bonus capacity must be >= 1")
+                // The step's own recipe and silver — the hazel's, which is never
+                // built. They get the build recipe's guards (2026-11-12, the
+                // audit): an item nothing yields is a step nobody can pay, a line
+                // listed twice passes the card's check and fails the drain
+                // halfway, and a silver table that does not price every step
+                // makes the rest free or one price (`stepCost` reads past the
+                // end as the last entry, and an empty table as 0).
+                let recipeSources = row.upgradeRecipe.isEmpty ? [] : Self.obtainableItemIds(bundle)
+                var recipeListed: Set<String> = []
+                for (i, cost) in row.upgradeRecipe.enumerated() {
+                    let costPath = "\(path).upgradeRecipe[\(i)]"
+                    if !itemIds.contains(cost.itemId) {
+                        issues.append(.init(severity: .error, file: file, path: costPath, id: row.type,
+                                            rule: "reference.item.unknown",
+                                            message: "references unknown item \"\(cost.itemId)\""))
+                    } else if !recipeSources.contains(cost.itemId) {
+                        issues.append(.init(severity: .error, file: file, path: costPath, id: row.type,
+                                            rule: "plot.upgrade_recipe_unobtainable",
+                                            message: "\"\(cost.itemId)\" is obtainable nowhere — the step could never be paid"))
+                    }
+                    require(cost.quantity >= 1, file: file, path: "\(costPath).quantity", id: row.type,
+                            rule: "ladder.quantity", "quantity must be >= 1, found \(cost.quantity)")
+                    require(recipeListed.insert(cost.itemId).inserted, file: file, path: costPath, id: row.type,
+                            rule: "plot.upgrade_recipe_duplicate", "\"\(cost.itemId)\" is listed twice")
+                }
+                if let table = row.upgradeSilver {
+                    let steps = max(0, PlotLevels.maxLevel(row) - 1)
+                    require(!table.isEmpty, file: file, path: "\(path).upgradeSilver", id: row.type,
+                            rule: "plot.upgrade_silver_empty", "an empty table would make every step free")
+                    require(table.isEmpty || table.count >= steps, .warning, file: file, path: "\(path).upgradeSilver",
+                            id: row.type, rule: "plot.upgrade_steps_short",
+                            "prices \(table.count) of \(steps) step(s) — past the end the last entry repeats")
+                }
+                for (i, silver) in (row.upgradeSilver ?? []).enumerated() {
+                    require(silver >= 1, file: file, path: "\(path).upgradeSilver[\(i)]", id: row.type,
+                            rule: "plot.upgrade_silver_non_positive", "a step's silver must be >= 1, found \(silver)")
+                }
+            }
+            require(plots.fillIntervals >= 1, file: file, path: "fillIntervals",
+                    rule: "plot.fill_intervals", "a full must take at least one interval, found \(plots.fillIntervals)")
+
+            // What a step up costs (2026-11-11). A ladder with a second level and
+            // no rule would be a step nothing prices.
+            let longest = plots.types.map(PlotLevels.maxLevel).max() ?? 0
+            if let upgrade = plots.upgrade {
+                for (name, table) in [("silverByStep", upgrade.silverByStep), ("recipesByStep", upgrade.recipesByStep)] {
+                    require(!table.isEmpty, file: file, path: "upgrade.\(name)",
+                            rule: "plot.upgrade_rule_empty", "\(name) is empty — no step could be priced")
+                    require(table.count >= longest - 1, .warning, file: file, path: "upgrade.\(name)",
+                            rule: "plot.upgrade_steps_short",
+                            "covers \(table.count) step(s) for a ladder of \(longest) levels — past the end the last entry repeats")
+                    for (i, value) in table.enumerated() {
+                        require(value >= 1, file: file, path: "upgrade.\(name)[\(i)]",
+                                rule: "plot.upgrade_non_positive", "every step must cost something, found \(value)")
+                    }
+                    for (i, pair) in zip(table, table.dropFirst()).enumerated() {
+                        require(pair.1 >= pair.0, .warning, file: file, path: "upgrade.\(name)[\(i + 1)]",
+                                rule: "plot.upgrade_cost_drops",
+                                "step \(i + 2) costs less than step \(i + 1) (\(pair.1) after \(pair.0))")
+                    }
+                }
+                for (index, row) in plots.types.enumerated() where PlotLevels.maxLevel(row) >= 2 {
+                    let recipe = row.upgradeRecipe.isEmpty ? row.buildCost : row.upgradeRecipe
+                    require(!recipe.isEmpty, file: file, path: "types[\(index)].upgradeRecipe", id: row.type,
+                            rule: "plot.upgrade_recipe_missing",
+                            "a type that is never built needs an upgradeRecipe — its steps would cost no materials")
+                }
+            } else if longest >= 2 {
+                issues.append(.init(severity: .error, file: file, path: "upgrade", id: nil,
+                                    rule: "plot.upgrade_rule_missing",
+                                    message: "plots have \(longest) levels and no upgrade rule — nothing prices a step"))
+            }
+
+            // The workshop's furnace (2026-11-11, `spec-progression.md` §9.6). Its
+            // inputs must be something a player can come to hold, and an input
+            // that only a plot yields — the mine's ore — is never the trader's
+            // to buy or sell (the owner, §9.2.12): its only way out is iron.
+            let furnaceSources = Self.obtainableItemIds(bundle)
+            var notPlotOnly: Set<String> = []
+            for enemy in bundle.enemies { for drop in enemy.loot { notPlotOnly.insert(drop.itemId) } }
+            for zone in bundle.zones?.zones ?? [] { for entry in zone.forage { notPlotOnly.insert(entry.itemId) } }
+            for recipe in bundle.recipes { notPlotOnly.insert(recipe.output.itemId) }
+            let plotYielded = Set(plots.types.flatMap { $0.levels.flatMap { $0.yield.map(\.itemId) } })
+            let traded = Set(bundle.trader?.listings.map(\.itemId) ?? [])
+            for (index, recipe) in bundle.recipes.enumerated() where recipe.category == "furnace" {
+                for (i, input) in recipe.inputs.enumerated() {
+                    let inputPath = "recipes[\(index)].inputs[\(i)]"
+                    if !furnaceSources.contains(input.itemId) {
+                        issues.append(.init(severity: .error, file: "recipes.json", path: inputPath, id: recipe.id,
+                                            rule: "furnace.input_unobtainable",
+                                            message: "no drop, forage, plot, recipe or shop yields \"\(input.itemId)\" — the furnace could never be lit"))
+                    }
+                    if plotYielded.contains(input.itemId), !notPlotOnly.contains(input.itemId),
+                       traded.contains(input.itemId) {
+                        issues.append(.init(severity: .error, file: "trader.json", path: "listings", id: input.itemId,
+                                            rule: "trader.lists_plot_only_furnace_input",
+                                            message: "\"\(input.itemId)\" only a plot yields and only the furnace takes — the trader neither buys nor sells it"))
+                    }
+                }
             }
 
             // What a plot costs to build (2026-10-24). Every way this can be
@@ -1174,7 +1293,7 @@ public enum ContentValidator {
                 require(row.buildCost.isEmpty, file: file, path: "types[\(index)].buildCost", id: row.type,
                         rule: "plot.granted_has_build_cost",
                         "a granted plot is never built, so its build cost would never be charged")
-                require(row.tuning != nil, file: file, path: "types[\(index)].tuning", id: row.type,
+                require(row.produces, file: file, path: "types[\(index)].levels", id: row.type,
                         rule: "plot.granted_produces_nothing",
                         "a granted plot takes slot 1 from every estate, so it must yield something")
             }
@@ -1572,6 +1691,23 @@ public enum ContentValidator {
                 issues.append(.init(severity: .error, file: "uk.json", path: path, id: row.type,
                                     rule: "locale.plot_gender_invalid",
                                     message: "\"\(genderKey)\" is \"\(declaredGender!)\" — expected m, f, n or pl"))
+            }
+
+            // A level that renames the plot (2026-11-11) names it on the list,
+            // the buttons, the card and the ready push, and the push agrees with
+            // the NEW name's gender: «Рудня заповнена», «Хутір заповнений». A
+            // missing gender here is an error, unlike the type's: there is no
+            // older copy that ever worked without it.
+            for (levelIndex, level) in row.levels.enumerated() {
+                guard let slug = level.name else { continue }
+                let levelPath = "\(path).levels[\(levelIndex)].name"
+                requireKey("plot.level.\(slug).name", file: "plots.json", path: levelPath, id: row.type)
+                let levelGender = locales.value("plot.level.\(slug).gender", locale: "uk")
+                if !["m", "f", "n", "pl"].contains(levelGender ?? "") {
+                    issues.append(.init(severity: .error, file: "uk.json", path: levelPath, id: row.type,
+                                        rule: "locale.plot_gender_invalid",
+                                        message: "\"plot.level.\(slug).gender\" is \(levelGender.map { "\"\($0)\"" } ?? "missing") — expected m, f, n or pl"))
+                }
             }
         }
 

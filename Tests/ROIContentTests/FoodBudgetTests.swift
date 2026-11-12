@@ -22,17 +22,17 @@ final class FoodBudgetTests: XCTestCase {
 
     // MARK: - Fixtures
 
+    /// One level holding `quantity` of `itemId` a full (2026-11-11: a level is
+    /// a quantity a full, filled in `PlotFileDTO.fillIntervals`).
+    private func level(_ itemId: String, _ quantity: Int) -> [PlotLevelDTO] {
+        [PlotLevelDTO(yield: [MaterialCostDTO(itemId: itemId, quantity: quantity)])]
+    }
+
     private func plots() -> PlotFileDTO {
         PlotFileDTO(types: [
-            PlotTypeDTO(type: "farm", icon: "🌾",
-                        tuning: PlotTuningDTO(producedItemId: "food.potato",
-                                              ratePerInterval: 4, capacity: 20)),
-            PlotTypeDTO(type: "forest", icon: "🪚",
-                        tuning: PlotTuningDTO(producedItemId: "mat.lumber",
-                                              ratePerInterval: 6, capacity: 30)),
-            PlotTypeDTO(type: "coop", icon: "🐔",
-                        tuning: PlotTuningDTO(producedItemId: "food.egg",
-                                              ratePerInterval: 2, capacity: 12)),
+            PlotTypeDTO(type: "farm", icon: "🌾", levels: level("food.potato", 20)),
+            PlotTypeDTO(type: "forest", icon: "🪚", levels: level("mat.lumber", 30)),
+            PlotTypeDTO(type: "coop", icon: "🐔", levels: level("food.egg", 12)),
             // Produces nothing — the training ground. Must never be picked.
             PlotTypeDTO(type: "training_ground", icon: "🥋")
         ])
@@ -45,12 +45,11 @@ final class FoodBudgetTests: XCTestCase {
 
     /// `nutVigor` plants a granted hazel (2026-11-01) yielding nuts worth that
     /// much each — one an hour, holding five, like the shipped one.
-    private func content(harvestInterval: Double = 3600, nutVigor: Int? = nil) -> GameContent {
-        var file = plots()
+    private func content(harvestInterval: Double = 3600, nutVigor: Int? = nil,
+                         plots override: PlotFileDTO? = nil) -> GameContent {
+        var file = override ?? plots()
         if let nutVigor, nutVigor > 0 {
-            file = PlotFileDTO(types: [PlotTypeDTO(type: "hazel", icon: "🌳",
-                                                   tuning: PlotTuningDTO(producedItemId: "food.nut",
-                                                                         ratePerInterval: 1, capacity: 5),
+            file = PlotFileDTO(types: [PlotTypeDTO(type: "hazel", icon: "🌳", levels: level("food.nut", 5),
                                                    granted: true)] + file.types)
         }
         let bundle = ContentBundle(
@@ -143,17 +142,40 @@ final class FoodBudgetTests: XCTestCase {
     /// Which ceiling binds is the mechanic: a plot fills to capacity and stops,
     /// so a rare visitor is capped by the harvest and a frequent one by the rate.
     func testProductionIsBoundedByWhicheverCeilingIsLower() {
-        // 4/hour for 24 hours = 96, but two visits can only carry 2 × 20.
-        XCTAssertEqual(FoodBudget.unitsPerDay(rate: 4, capacity: 20, harvestsPerDay: 2,
-                                              intervalHours: 1), 40)
+        // 20 a full every 5 hours is 96 a day, but two visits can only carry 2 × 20.
+        XCTAssertEqual(FoodBudget.unitsPerDay(quantity: 20, harvestsPerDay: 2, fillHours: 5), 40)
         // Ten visits cannot beat what the plot can grow.
-        XCTAssertEqual(FoodBudget.unitsPerDay(rate: 4, capacity: 20, harvestsPerDay: 10,
-                                              intervalHours: 1), 96)
+        XCTAssertEqual(FoodBudget.unitsPerDay(quantity: 20, harvestsPerDay: 10, fillHours: 5), 96)
     }
 
-    func testAZeroIntervalProducesNothingRatherThanDividingByIt() {
-        XCTAssertEqual(FoodBudget.unitsPerDay(rate: 4, capacity: 20, harvestsPerDay: 3,
-                                              intervalHours: 0), 0)
+    func testAZeroFillProducesNothingRatherThanDividingByIt() {
+        XCTAssertEqual(FoodBudget.unitsPerDay(quantity: 20, harvestsPerDay: 3, fillHours: 0), 0)
+    }
+
+    /// Plots raised in step with the estate (2026-11-11): one level below its
+    /// tier, never below 1 nor past the ladder's top.
+    func testTheInStepLevelTrailsTheEstateByOne() {
+        XCTAssertEqual(FoodBudget.inStepLevel(tier: 1, maxLevel: 6), 1)
+        XCTAssertEqual(FoodBudget.inStepLevel(tier: 2, maxLevel: 6), 1)
+        XCTAssertEqual(FoodBudget.inStepLevel(tier: 3, maxLevel: 6), 2)
+        XCTAssertEqual(FoodBudget.inStepLevel(tier: 7, maxLevel: 6), 6)
+        XCTAssertEqual(FoodBudget.inStepLevel(tier: 9, maxLevel: 6), 6)
+    }
+
+    /// A plot level reads its row; a level past a short ladder reads its top.
+    func testTheEstateReadsTheLevelItIsAsked() {
+        var file = plots()
+        file = PlotFileDTO(types: file.types.map { row in
+            guard row.type == "coop" else { return row }
+            return PlotTypeDTO(type: "coop", icon: "🐔", levels: level("food.egg", 12) + level("food.egg", 20))
+        })
+        let bundle = content(plots: file)
+        let one = FoodBudget.best(slots: 1, harvestsPerDay: 3, content: bundle, plotLevel: 1)
+        let two = FoodBudget.best(slots: 1, harvestsPerDay: 3, content: bundle, plotLevel: 2)
+        let past = FoodBudget.best(slots: 1, harvestsPerDay: 3, content: bundle, plotLevel: 9)
+        XCTAssertEqual(one.vigor, 36 * 7, accuracy: 0.001)
+        XCTAssertEqual(two.vigor, 60 * 7, accuracy: 0.001)
+        XCTAssertEqual(past.vigor, two.vigor, accuracy: 0.001)
     }
 
     // MARK: - The estate ladder

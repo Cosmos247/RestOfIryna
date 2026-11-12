@@ -15,6 +15,24 @@
       }
     },
     {
+      "category" : "furnace",
+      "id" : "recipe.smelt_iron",
+      "inputs" : [
+        {
+          "itemId" : "mat.iron_ore",
+          "quantity" : 4
+        },
+        {
+          "itemId" : "mat.pine_lumber",
+          "quantity" : 2
+        }
+      ],
+      "output" : {
+        "itemId" : "mat.iron",
+        "quantity" : 1
+      }
+    },
+    {
       "category" : "tannery",
       "id" : "recipe.forester_hood",
       "inputs" : [

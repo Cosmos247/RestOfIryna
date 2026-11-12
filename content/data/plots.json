@@ -13,16 +13,81 @@
       6
     ]
   },
+  "fillIntervals" : 5,
   "types" : [
     {
       "granted" : true,
       "icon" : "🌳",
-      "tuning" : {
-        "capacity" : 5,
-        "producedItemId" : "food.forest_nuts",
-        "ratePerInterval" : 1
-      },
-      "type" : "hazel"
+      "levels" : [
+        {
+          "yield" : [
+            {
+              "itemId" : "food.forest_nuts",
+              "quantity" : 5
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "food.forest_nuts",
+              "quantity" : 6
+            }
+          ]
+        },
+        {
+          "name" : "hazel_grove",
+          "yield" : [
+            {
+              "itemId" : "food.forest_nuts",
+              "quantity" : 7
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "food.forest_nuts",
+              "quantity" : 8
+            }
+          ]
+        },
+        {
+          "name" : "nut_orchard",
+          "yield" : [
+            {
+              "itemId" : "food.forest_nuts",
+              "quantity" : 9
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "food.forest_nuts",
+              "quantity" : 10
+            }
+          ]
+        }
+      ],
+      "type" : "hazel",
+      "upgradeRecipe" : [
+        {
+          "itemId" : "mat.pine_lumber",
+          "quantity" : 5
+        },
+        {
+          "itemId" : "mat.river_pebble",
+          "quantity" : 5
+        }
+      ],
+      "upgradeSilver" : [
+        10,
+        40,
+        90,
+        160,
+        250
+      ]
     },
     {
       "buildCost" : [
@@ -44,11 +109,58 @@
         }
       ],
       "icon" : "🌾",
-      "tuning" : {
-        "capacity" : 10,
-        "producedItemId" : "food.potato",
-        "ratePerInterval" : 2
-      },
+      "levels" : [
+        {
+          "yield" : [
+            {
+              "itemId" : "food.potato",
+              "quantity" : 5
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "food.potato",
+              "quantity" : 7
+            }
+          ]
+        },
+        {
+          "name" : "homestead",
+          "yield" : [
+            {
+              "itemId" : "food.potato",
+              "quantity" : 9
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "food.potato",
+              "quantity" : 11
+            }
+          ]
+        },
+        {
+          "name" : "manor_farm",
+          "yield" : [
+            {
+              "itemId" : "food.potato",
+              "quantity" : 13
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "food.potato",
+              "quantity" : 15
+            }
+          ]
+        }
+      ],
       "type" : "farm"
     },
     {
@@ -71,11 +183,58 @@
         }
       ],
       "icon" : "🪚",
-      "tuning" : {
-        "capacity" : 30,
-        "producedItemId" : "mat.pine_lumber",
-        "ratePerInterval" : 6
-      },
+      "levels" : [
+        {
+          "yield" : [
+            {
+              "itemId" : "mat.pine_lumber",
+              "quantity" : 15
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "mat.pine_lumber",
+              "quantity" : 18
+            }
+          ]
+        },
+        {
+          "name" : "sawmill",
+          "yield" : [
+            {
+              "itemId" : "mat.pine_lumber",
+              "quantity" : 21
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "mat.pine_lumber",
+              "quantity" : 24
+            }
+          ]
+        },
+        {
+          "name" : "carpentry",
+          "yield" : [
+            {
+              "itemId" : "mat.pine_lumber",
+              "quantity" : 27
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "mat.pine_lumber",
+              "quantity" : 30
+            }
+          ]
+        }
+      ],
       "type" : "forest"
     },
     {
@@ -98,16 +257,78 @@
         }
       ],
       "icon" : "⛏",
-      "tuning" : {
-        "bonusOutput" : {
-          "capacity" : 10,
-          "producedItemId" : "mat.iron",
-          "ratePerInterval" : 2
+      "levels" : [
+        {
+          "yield" : [
+            {
+              "itemId" : "mat.river_pebble",
+              "quantity" : 15
+            }
+          ]
         },
-        "capacity" : 40,
-        "producedItemId" : "mat.river_pebble",
-        "ratePerInterval" : 8
-      },
+        {
+          "name" : "bloomery",
+          "yield" : [
+            {
+              "itemId" : "mat.river_pebble",
+              "quantity" : 18
+            },
+            {
+              "itemId" : "mat.iron_ore",
+              "quantity" : 6
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "mat.river_pebble",
+              "quantity" : 21
+            },
+            {
+              "itemId" : "mat.iron_ore",
+              "quantity" : 12
+            }
+          ]
+        },
+        {
+          "name" : "shaft",
+          "yield" : [
+            {
+              "itemId" : "mat.river_pebble",
+              "quantity" : 24
+            },
+            {
+              "itemId" : "mat.iron_ore",
+              "quantity" : 18
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "mat.river_pebble",
+              "quantity" : 27
+            },
+            {
+              "itemId" : "mat.iron_ore",
+              "quantity" : 24
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "mat.river_pebble",
+              "quantity" : 30
+            },
+            {
+              "itemId" : "mat.iron_ore",
+              "quantity" : 30
+            }
+          ]
+        }
+      ],
       "type" : "mine"
     },
     {
@@ -130,12 +351,75 @@
         }
       ],
       "icon" : "🐔",
-      "tuning" : {
-        "capacity" : 5,
-        "producedItemId" : "food.duck_egg",
-        "ratePerInterval" : 1
-      },
+      "levels" : [
+        {
+          "yield" : [
+            {
+              "itemId" : "food.duck_egg",
+              "quantity" : 5
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "food.duck_egg",
+              "quantity" : 7
+            }
+          ]
+        },
+        {
+          "name" : "poultry_house",
+          "yield" : [
+            {
+              "itemId" : "food.duck_egg",
+              "quantity" : 9
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "food.duck_egg",
+              "quantity" : 11
+            }
+          ]
+        },
+        {
+          "name" : "poultry_yard",
+          "yield" : [
+            {
+              "itemId" : "food.duck_egg",
+              "quantity" : 13
+            }
+          ]
+        },
+        {
+          "yield" : [
+            {
+              "itemId" : "food.duck_egg",
+              "quantity" : 15
+            }
+          ]
+        }
+      ],
       "type" : "coop"
     }
-  ]
+  ],
+  "upgrade" : {
+    "recipesByStep" : [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "silverByStep" : [
+      50,
+      200,
+      450,
+      800,
+      1250
+    ]
+  }
 }

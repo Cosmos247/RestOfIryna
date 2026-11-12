@@ -129,27 +129,26 @@ final class PlotBuildCostTests: XCTestCase {
         XCTAssertEqual(PlotBuildCost.nextPlotNumber(ownedTypes: ["farm", "coop"], granted: []), 3)
     }
 
-    /// Ripe means a full fill back, rounded up to a whole interval — it can only
-    /// overshoot, and the yield is capped at the capacity.
-    func testARipePlotIsAFullFillBack() {
-        XCTAssertEqual(GrantedPlot.intervalsToFill(capacity: 5, ratePerInterval: 1), 5)
-        XCTAssertEqual(GrantedPlot.intervalsToFill(capacity: 5, ratePerInterval: 2), 3)
-        XCTAssertEqual(GrantedPlot.intervalsToFill(capacity: 10, ratePerInterval: 2), 5)
-        XCTAssertEqual(GrantedPlot.intervalsToFill(capacity: 5, ratePerInterval: 0), 0)
+    /// Ripe means a full fill back — `fillIntervals`, the same at every level
+    /// since 2026-11-11 — and a plot planted that far back reads full.
+    func testARipePlotIsAFullFillBack() throws {
+        let plots = try XCTUnwrap(try ContentLoader.load(from: Self.contentRoot).plots)
+        XCTAssertEqual(plots.fillIntervals, 5)
+        let fill = Double(plots.fillIntervals) * 3600
+        XCTAssertEqual(PlotLevels.grown(quantity: 5, elapsed: fill, fill: fill), 5)
+        XCTAssertEqual(PlotLevels.grown(quantity: 5, elapsed: fill - 1, fill: fill), 4)
     }
 
     /// The owner's picks (`spec-progression.md` §8): one granted type, the hazel,
-    /// one nut an hour holding five, nothing to build — and a slot for it at
+    /// five nuts a full (one an hour), nothing to build — and a slot for it at
     /// every tier on top of the 0…6 a player builds on.
     func testTheShippedHazelIsTheOwnersPick() throws {
         let bundle = try ContentLoader.load(from: Self.contentRoot)
         let plots = try XCTUnwrap(bundle.plots)
         XCTAssertEqual(plots.grantedTypes, ["hazel"])
         let hazel = try XCTUnwrap(plots.types.first { $0.type == "hazel" })
-        XCTAssertEqual(hazel.tuning?.producedItemId, "food.forest_nuts")
-        XCTAssertEqual(hazel.tuning?.ratePerInterval, 1)
-        XCTAssertEqual(hazel.tuning?.capacity, 5)
-        XCTAssertNil(hazel.tuning?.bonusOutput)
+        // Level 1 is the 11-01 pick: five nuts a full, one stream.
+        XCTAssertEqual(hazel.levels.first?.yield, [MaterialCostDTO(itemId: "food.forest_nuts", quantity: 5)])
         XCTAssertTrue(hazel.buildCost.isEmpty)
         XCTAssertEqual(bundle.estateUpgrades.plotSlotsByTier, [1, 2, 3, 4, 5, 6, 7])
         XCTAssertFalse(plots.buildableTypes.contains { $0.type == "hazel" })

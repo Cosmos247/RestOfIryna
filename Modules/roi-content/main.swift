@@ -49,7 +49,7 @@ private func usage() -> Never {
       --seed S        RNG seed — the same seed always gives the same report
       --levels L,L,…  levels to sweep (default 1,5,10,20,30,40)
 
-    spec <table>      progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · events
+    spec <table>      progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · events · plots
       --levels L,L,…  levels the table covers (default 1…25, the authored band)
       --runs / --seed opening only — it rolls the same fights `simulate` does,
                       at the same defaults, so the two cannot disagree
@@ -198,8 +198,9 @@ case "spec":
         case "wagon":       print(SpecTables.wagon(content: content))
         case "horse":       print(SpecTables.horse(content: content))
         case "events":      print(SpecTables.events(content: content))
+        case "plots":       print(SpecTables.plots(content: content))
         default:
-            print("spec: pick a table — progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · events")
+            print("spec: pick a table — progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · events · plots")
             exit(2)
         }
     } catch {

@@ -21,8 +21,18 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-11-11 — plot levels, the mine's ore, the workshop's furnace** (Swift + content schema **v34** + uk/en, no migration,
+COMMITTED, NOT LIVE, never run against Telegram; `spec-progression.md` §9, signed off and built the same day). Every plot has six
+levels; a full takes 5 hours at each, so a level is what a full holds: the hazel 5 → 10 🌰, the farm and the coop 5 → 15, the
+lumberyard 15 → 30 🪵, the mine «Каменярня» 15 🪨 → «Шахта» 30 🪨 + 30 🟤 `mat.iron_ore` (ore from level 2). A step costs the type's
+build recipe × 2 / 4 / 6 / 8 / 10 (the first without clay and iron) + 50 / 200 / 450 / 800 / 1,250 🪙, the hazel its own 5 🪵 + 5 🪨
+and a fifth of the silver; the yes names the level. Names change every two levels; a partial harvest keeps the part-grown unit. Ore
+becomes iron only in the workshop's «🔥 Піч» (4 🟤 + 2 🪵 → 1 🔩, T3, batched); the trader deals in no ore. Every plot standing today
+restarts at level 1 (the owner's pick), so a mine yields no iron until it is raised. The pace in step: 99–110 days (136–151 before).
+Open before a deploy: what stands on the plots at the restart (`spec-progression.md` §9.11). 648 tests.
+
 **2026-11-08 — the stable's wagon «🫏 Віз»** (Swift + content schema **v33** `stable.json` + uk/en + `CreateWagons`,
-COMMITTED, NOT LIVE; `spec-wagon.md`). The owner's ask (the horse parked): «🐎 Стайня» on Поділ hires a wagon for
+LIVE since the 2026-11-10 23:05 restart; `spec-wagon.md`). The owner's ask (the horse parked): «🐎 Стайня» on Поділ hires a wagon for
 anything the warehouse takes (gear a copy at a time, with its state; not the class weapon — amended on the test bot the same
 evening, with the road at 3 min instead of 2 while it rides along, stamped on each trip: `AddTravelCrossing`, `AddWagonCargoGear`), 200 places, for 1 год / 3 год / 1 день / 7 днів at 100 / 190 / 670 / 2,160 🪙 (the longest the cheapest per minute;
 the validator holds it). It rides with the player on the road and in town and waits in the yard in the forest. In town every
@@ -30,16 +40,16 @@ place that takes from the bag takes from it too — the trader, the Master's les
 jobs, the Базар, the guild's vault, a trade — the bag first, through `WagonService`; at home it trades with the warehouse alone and
 no estate service reads it; an ended hire sends its cargo to the warehouse up to the cap (the watchman), the rest waiting on it. The
 bag, the warehouse, the profile and the road card show «🫏 Віз: N/200»; `Countdown` prints days. The digest moves `records` alone.
-**The estate's door asks** (the same day, NOT LIVE, `AddWagonLeftHome`, §2.11): while a hire runs, «🐎 Верхи · 2хв» leaves the wagon at home and
+**The estate's door asks** (the same day, LIVE since 11-10 23:05, `AddWagonLeftHome`, §2.11): while a hire runs, «🐎 Верхи · 2хв» leaves the wagon at home and
 its cargo out of reach in town, «🫏 З возом · 3хв» brings it; the answer holds both ways. The bag's header prints the full line, «· чекає вдома» while
 the wagon is left behind. 599 tests.
-**2026-11-09 — the stable's Rysak «🐴 Рисак»** (Swift + `stable.json` → `horse` under schema v33 + uk/en + `CreateHorses`, NOT LIVE, ships with the wagon;
+**2026-11-09 — the stable's Rysak «🐴 Рисак»** (Swift + `stable.json` → `horse` under schema v33 + uk/en + `CreateHorses`, LIVE since 11-10 23:05 with the wagon;
 `spec-horse.md`). Every trip set out while its hire runs takes 1 min 30 s, for 1 год / 3 год / 1 день / 7 днів at 50 / 100 / 340 / 1,080 🪙; a wagon alongside
 keeps its 3 min; alone it asks nothing at the door. Its end is one notice from the watchman. A double tap on «✅ Найняти» pays once, the wagon's too (`WagonMath.hireStamp`). The digest moved `records` alone. 612 tests.
-**A double tap** (2026-11-09, later, NOT LIVE, Swift only): the Master's enchant, the estate upgrade and the Training Ground each pay once now; four other live buttons still can pay twice (`TODO.md` → Open).
-**The estate's rooms and plots wear their own pictures** (2026-11-10, NOT LIVE, built and never run against Telegram; `editScreen(_:art:…)`, `EstateController.screenArt`, nine files in `Assets/estate/`): the photo of the estate's one message is swapped in place and the manor put back on the way out.
+**A double tap** (2026-11-09, later, LIVE since 11-10 23:05, Swift only): the Master's enchant, the estate upgrade and the Training Ground each pay once now; four other live buttons still can pay twice (`TODO.md` → Open).
+**The estate's rooms and plots wear their own pictures** (2026-11-10, LIVE since 11-10 23:05, went live unwalked; `editScreen(_:art:…)`, `EstateController.screenArt`, nine files in `Assets/estate/`): the photo of the estate's one message is swapped in place and the manor put back on the way out.
 
-**«✅» after a button's name** (2026-11-09, night, NOT LIVE, Swift only; `ReadyMark`, `ReadyChecks`): when every line on the card behind it is green, on the recipes, the armour's enchant, the plot picker and the single upgrades. The tincture list has no 🧪.
+**«✅» after a button's name** (2026-11-09, night, LIVE since 11-10 23:05, Swift only; `ReadyMark`, `ReadyChecks`): when every line on the card behind it is green, on the recipes, the armour's enchant, the plot picker and the single upgrades. The tincture list has no 🧪.
 
 **2026-11-07 — every discard is asked** (Swift + uk/en, LIVE since the 2026-11-07 21:16 restart; no migration, the digest
 unchanged). The players' ask, the owner's pick: every item in both bags. «🗑 Викинути 1» and a lone «🗑 Викинути» draw «🥔 Картопля —
@@ -1333,6 +1343,7 @@ were superseded by Phases 4–6.
 - [ ] 5.3 Crafting (Recipe model, workshop/kitchen flows, blueprint learning) — will also raise backpack slot cap via upgrade
 - [ ] 5.4 Global estate placement + adjacency
 - [x] **2026-11-01 — the hazel** (`spec-progression.md` §8, LIVE since 2026-11-05 13:28:03, `PlantHazel` verified on the table): every estate starts with «🌳 Ліщина» in slot 1 — granted, never chosen or built, planted RIPE when the estate is named, 🌰 1 an hour holding 5. Slots by tier 1…7 (the hazel's + 0…6 built); the price's N and `claim_plot` count built plots only; `PlantHazel` moved every built plot down a slot and planted the estates that existed.
+- [x] **2026-11-11 — plot levels** (`spec-progression.md` §9, schema v34, COMMITTED, NOT LIVE): six levels a plot, a step = the build recipe × 2(L − 1) + silver, the yes naming the level; `PlotLevels` (ROIContent) the one reading; the mine's second stream is ore (`mat.iron_ore`), smelted in the workshop's «🔥 Піч» (`RecipeCategory.furnace`); every plot restarts at level 1 on the deploy. See the top of this file.
 
 ### Exploration (Phase 3 — started)
 - [x] 3.0 Backpack slot cap — was flat 50 rows; now per-user `InventoryEntry.slotCap(for:User)` reading `BagCatalog.capForTier(user.bagTier)` (T1=25 → T6=90 since the 2026-09-16 re-spread; per-unit since the 2026-05-12 pivot — slots count units, not stack rows). `add` throws `inventoryFull`; `canAccept` preflight; both bypass the cap when `user.isDeveloper`. `WarehouseService.withdraw` returns typed enum so UI can show precise "backpack full" toast. `/grant` catches the error. Inventory root shows `X/Y slots`.

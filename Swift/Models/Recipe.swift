@@ -38,6 +38,11 @@ public enum RecipeCategory: String, Codable, CaseIterable, Sendable {
     case tannery    // Leather and hide
     case kitchen    // Cooked food: starter set ∪ what an NPC has taught
     case tincture   // The fortune teller's: she brews, in the capital (`TinctureService`)
+    /// The workshop's furnace (2026-11-11, `spec-progression.md` §9.6): the
+    /// mine's ore and boards into iron. A screen of its own in the workshop —
+    /// the workshop's list leaves it out, as it leaves the kitchen out — made
+    /// through the craft funnel, in batches like the kitchen's.
+    case furnace
 
     /// Whether the player can MAKE this. False for the tannery since
     /// 2026-09-28, on the owner's call: armour comes from the Master alone, and
@@ -47,7 +52,7 @@ public enum RecipeCategory: String, Codable, CaseIterable, Sendable {
     /// `CraftingService.craft` itself, which is what the [Craft] callback reaches.
     public var isCraftable: Bool {
         switch self {
-        case .forge, .kitchen:    return true
+        case .forge, .kitchen, .furnace: return true
         // She brews them, from the bag, for a fee: `CraftingService.craft`
         // draws on the warehouse and charges nothing, so it refuses them.
         case .tannery, .tincture: return false
@@ -58,8 +63,8 @@ public enum RecipeCategory: String, Codable, CaseIterable, Sendable {
     /// the starter set or from an NPC — before they show up in the cooking UI.
     public var requiresLearning: Bool {
         switch self {
-        case .forge, .tannery, .tincture: return false
-        case .kitchen:                    return true
+        case .forge, .tannery, .tincture, .furnace: return false
+        case .kitchen:                              return true
         }
     }
 
@@ -67,9 +72,9 @@ public enum RecipeCategory: String, Codable, CaseIterable, Sendable {
     /// the player back to the list view of the right room (Workshop or Kitchen).
     public var backCallbackData: String {
         switch self {
-        case .forge, .tannery: return "estate:home:workshop"
-        case .kitchen:         return "estate:home:kitchen"
-        case .tincture:        return "tincture:open"
+        case .forge, .tannery, .furnace: return "estate:home:workshop"
+        case .kitchen:                   return "estate:home:kitchen"
+        case .tincture:                  return "tincture:open"
         }
     }
 
@@ -80,6 +85,7 @@ public enum RecipeCategory: String, Codable, CaseIterable, Sendable {
         case .forge, .tannery: return "workshop.detail.button.craft"
         case .kitchen:         return "kitchen.detail.button.cook"
         case .tincture:        return "tincture.button.brew"
+        case .furnace:         return "furnace.detail.button.smelt"
         }
     }
 
@@ -91,6 +97,7 @@ public enum RecipeCategory: String, Codable, CaseIterable, Sendable {
         case .forge, .tannery: return "workshop.alert.crafted"
         case .kitchen:         return "kitchen.alert.cooked"
         case .tincture:        return "tincture.brewed"
+        case .furnace:         return "furnace.alert.smelted"
         }
     }
 
@@ -104,7 +111,23 @@ public enum RecipeCategory: String, Codable, CaseIterable, Sendable {
         case .kitchen:         return "kitchen.alert.cooked_warehouse"
         // The capital has no warehouse: a tincture goes to the bag or not at all.
         case .tincture:        return "tincture.brewed"
+        case .furnace:         return "furnace.alert.smelted_warehouse"
         }
+    }
+
+    /// Whether a craft makes several at once from its card — the kitchen's
+    /// «🍳 ×5» / «🍳 Усі (N)» (2026-11-04) and the furnace's «🔥 ×5» / «🔥 Усі (N)»
+    /// (2026-11-11). The workshop makes one at a time.
+    public var batches: Bool { self == .kitchen || self == .furnace }
+
+    /// The icon a batch button leads with — prepended in Swift, because a
+    /// two-unit emoji ahead of `%{count}` breaks Lingo's interpolation.
+    public var batchIcon: String { self == .furnace ? "🔥" : "🍳" }
+
+    /// The banner of a batch that split between the bag and the warehouse —
+    /// the only craft that can.
+    public var craftedSplitAlertKey: String {
+        self == .furnace ? "furnace.alert.smelted_split" : "kitchen.alert.cooked_split"
     }
 }
 

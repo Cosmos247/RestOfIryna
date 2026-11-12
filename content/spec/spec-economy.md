@@ -401,6 +401,7 @@ the draft band lives and where content arrives after the rebalance.
 | enchant one armour piece to +5 | 2750 | ×4 armour slots = 11000 |
 | the Master's armour | 810 | one-off |
 | repair | 50% of value | per repair, ongoing |
+| raise one plot to its top level | 2750 | ×6 built plots = 16500; materials 2472–3772 a plot at buy prices; `hazel` 550 + 900 |
 | found a guild | 500 | one-off, level 30 |
 | market listing | 5 | per lot, up to 5 |
 | arena tithe | 10% of the stake | the only PvP drain |

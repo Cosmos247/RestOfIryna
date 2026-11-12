@@ -16,7 +16,8 @@
 //    stands there (`PlotService`);
 //  - the picker never offers it and the claim refuses it;
 //  - it is planted RIPE when the estate is named, its harvest clock one full
-//    fill back (`intervalsToFill`), with the ready push already marked sent;
+//    fill back (`PlotFileDTO.fillIntervals`), with the ready push already
+//    marked sent;
 //  - it never counts as a plot the player built — not for the price's N
 //    (`PlotBuildCost.nextPlotNumber`) and not for the King's `claim_plot`;
 //  - `estate_upgrades.json` → `plotSlotsByTier` counts its slot, so every tier
@@ -31,14 +32,9 @@ public enum GrantedPlot {
     /// The slot a granted plot stands in — «Ділянка 1» on every screen.
     public static let slotIndex = 0
 
-    /// Intervals a plot takes to fill from empty, rounded UP to a whole one —
-    /// how far back a ripe plot's harvest clock is set. Rounding up can only
-    /// overshoot, and the yield is capped at the capacity, so a plot planted
-    /// this far back always reads full. Zero for a rate that grows nothing.
-    public static func intervalsToFill(capacity: Int, ratePerInterval: Int) -> Int {
-        guard ratePerInterval > 0, capacity > 0 else { return 0 }
-        return (capacity + ratePerInterval - 1) / ratePerInterval
-    }
+    // `intervalsToFill(capacity:ratePerInterval:)` read a fill off the hourly
+    // rate until 2026-11-11. A full takes `PlotFileDTO.fillIntervals` at every
+    // level since plots have levels, so the ripe clock is set that far back.
 }
 
 extension PlotFileDTO {

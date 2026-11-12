@@ -4,11 +4,15 @@
 //
 //  Created by Dmytro Ihnatyuhin on 29.04.2026.
 //
-//  Phase 5.1 plot helpers. Pure functions: production accumulation is
-//  computed lazily from `Plot.lastHarvestedAt + ratePerSecond × elapsed`,
-//  capped at the type's capacity. Harvest moves the accumulated amount into
-//  the player's inventory, resets the timestamp, and clears the
-//  `notifiedFull` flag so the background ticker can pick the plot up again.
+//  Phase 5.1 plot helpers. Production is computed lazily from
+//  `Plot.lastHarvestedAt`: since plots have levels (2026-11-11,
+//  `spec-progression.md` §9) a stream holding N a full grows one unit every
+//  fill ÷ N (`PlotLevels.grown`), capped at N. Harvest moves every stream's
+//  standing yield into the bag or the warehouse, sets the clock back to keep
+//  the part-grown unit (`PlotLevels.leftover`), and clears the `notifiedFull`
+//  flag so the background ticker can pick the plot up again. `upgrade` raises
+//  a plot one level for its step's price (`PlotCatalog.stepCost`); `Plot.tier`
+//  is the plot's level.
 //
 //  `slotsForLevel(_:)` reads the ladder from `estate_upgrades.json` — 1 slot
 //  at T1, then one more per tier to 7 at T7; slot 1 is the hazel every estate
@@ -52,40 +56,43 @@ public enum PlotService {
 
     // MARK: - Production math
 
-    /// Accumulated yield since `lastHarvestedAt`, capped at the type's capacity.
-    /// Pure function — no DB writes. Returns 0 for unknown types.
+    /// What one stream of a plot holds right now, against its ceiling.
+    public struct StreamState: Sendable, Equatable {
+        public let itemId: String
+        public let amount: Int
+        public let capacity: Int
+    }
+
+    /// Every stream of the plot at its level, grown since `lastHarvestedAt` and
+    /// capped (2026-11-11): a stream holding N a full grows one unit every
+    /// fill ÷ N — `PlotLevels.grown`, never a whole rate an hour. Pure — no DB
+    /// writes. Empty for a type that grows nothing.
+    public static func streams(for plot: Plot, at now: Date = Date()) -> [StreamState] {
+        guard let tuning = PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier) else { return [] }
+        let elapsed = now.timeIntervalSince(plot.lastHarvestedAt)
+        return tuning.streams.map {
+            StreamState(itemId: $0.itemId,
+                        amount: PlotLevels.grown(quantity: $0.capacity, elapsed: elapsed, fill: tuning.fillSeconds),
+                        capacity: $0.capacity)
+        }
+    }
+
+    /// What the main stream holds — the number the list row leads with and the
+    /// ready push waits on. 0 for a type that grows nothing.
     public static func accumulated(for plot: Plot, at now: Date = Date()) -> Int {
-        guard let tuning = PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier) else { return 0 }
-        return accumulated(rate: tuning.ratePerInterval, capacity: tuning.capacity, since: plot.lastHarvestedAt, at: now)
+        streams(for: plot, at: now).first?.amount ?? 0
     }
 
-    /// Accumulated bonus yield since `lastHarvestedAt`, capped at the bonus
-    /// capacity. Returns 0 if the plot type has no `bonusOutput`. Same time
-    /// math as the primary — both share `lastHarvestedAt`.
-    public static func bonusAccumulated(for plot: Plot, at now: Date = Date()) -> Int {
-        guard let tuning = PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier),
-              let bonus = tuning.bonusOutput else { return 0 }
-        return accumulated(rate: bonus.ratePerInterval, capacity: bonus.capacity, since: plot.lastHarvestedAt, at: now)
-    }
-
-    private static func accumulated(rate: Int, capacity: Int, since: Date, at now: Date) -> Int {
-        let elapsed = max(0, now.timeIntervalSince(since))
-        let perSecond = Double(rate) / PlotCatalog.intervalSeconds
-        let raw = Int((elapsed * perSecond).rounded(.down))
-        return min(capacity, raw)
-    }
-
-    /// True when the plot has reached its cap.
+    /// True when the plot's main stream has reached its cap. Every stream fills
+    /// in the same time, so the others are full with it.
     public static func isFull(_ plot: Plot, at now: Date = Date()) -> Bool {
-        guard let tuning = PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier) else { return false }
-        return accumulated(for: plot, at: now) >= tuning.capacity
+        guard let main = streams(for: plot, at: now).first else { return false }
+        return main.amount >= main.capacity
     }
 
     // MARK: - Harvest
 
-    /// One harvest yields a primary item and (optionally) a bonus item.
-    /// Both are surfaced in the success case so UI can render a combined
-    /// status line like "✅ Slot 3 — +35 🪨, +3 🔩".
+    /// One stream's take, for the banner: "✅ Ділянка 3 — +18 🪨, +6 🟤".
     public struct HarvestYield: Sendable {
         public let itemId: String
         public let amount: Int
@@ -100,88 +107,70 @@ public enum PlotService {
 
     public enum HarvestResult: Sendable {
         case empty                                                                // nothing to take
-        case success(primary: HarvestYield, bonus: HarvestYield?, destination: HarvestDestination)
+        /// Every stream with something to take, the main one first.
+        case success(yields: [HarvestYield], destination: HarvestDestination)
         /// Bag was the destination but the per-unit slot cap would have been
         /// exceeded. Plot timestamp NOT reset — the yield stays on the plot
         /// so the player can free a slot or retry with warehouse.
-        case bagFull(primary: HarvestYield, bonus: HarvestYield?, free: Int, need: Int)
+        case bagFull(yields: [HarvestYield], free: Int, need: Int)
         /// Warehouse was the destination and the estate's per-unit cap would
         /// have been exceeded. Same contract as `bagFull`: nothing moved, the
         /// plot's timestamp untouched, so the whole yield keeps standing where
         /// it grew.
-        case warehouseFull(primary: HarvestYield, bonus: HarvestYield?, free: Int, need: Int)
+        case warehouseFull(yields: [HarvestYield], free: Int, need: Int)
     }
 
-    /// Move accumulated yield into the player's chosen destination. BOTH are
-    /// capped: the bag by `InventoryEntry.slotCap`, the warehouse by
-    /// `WarehouseService.capForLevel`. The warehouse branch used to write
-    /// straight through with no check at all — the estate cap was real
-    /// everywhere a player could deposit BY HAND and absent on the one path
-    /// that fills the warehouse by itself. On success resets `lastHarvestedAt
-    /// = now` and `notifiedFull = false`. If the bag can't fit the full
-    /// haul, returns `.bagFull` without touching the plot or moving any
-    /// items (atomic — partial deposits would be confusing). Caller doesn't
-    /// need to do extra saves — this method persists rows + the plot row
-    /// at its own level. If the plot type carries a `bonusOutput` (Mine →
-    /// iron), the bonus is also transferred when its accumulator is non-zero.
+    /// Move every stream's standing yield into the player's chosen destination.
+    /// BOTH stores are capped: the bag by `InventoryEntry.slotCap`, the
+    /// warehouse by `WarehouseService.capForLevel`. The harvest is all or
+    /// nothing — a partial haul would leave a half-emptied plot beside a full
+    /// store, and two streams share one clock, so a partial take could not be
+    /// expressed in it anyway.
+    ///
+    /// On success the clock is NOT simply reset to now (2026-11-11, the owner's
+    /// pick): it keeps the part-grown unit, set back by `PlotLevels.leftover` —
+    /// the time grown since the last whole unit, the shorter of two streams'.
+    /// A full plot grows nothing, so its clock restarts as it always did.
     @discardableResult
     public static func harvest(_ plot: Plot, to destination: HarvestDestination, for user: User, on db: any Database) async throws -> HarvestResult {
         guard let tuning = PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier) else { return .empty }
-        let primaryAmount = accumulated(for: plot)
-        let bonusAmount = bonusAccumulated(for: plot)
-        guard primaryAmount > 0 || bonusAmount > 0 else { return .empty }
-
-        let primaryYield = HarvestYield(itemId: tuning.producedItemId, amount: primaryAmount)
-        var bonusYield: HarvestYield? = nil
-        if let bonus = tuning.bonusOutput, bonusAmount > 0 {
-            bonusYield = HarvestYield(itemId: bonus.producedItemId, amount: bonusAmount)
-        }
+        // One clock for the amounts and for the leftover the clock keeps.
+        let now = Date()
+        let states = streams(for: plot, at: now)
+        let yields = states.filter { $0.amount > 0 }.map { HarvestYield(itemId: $0.itemId, amount: $0.amount) }
+        guard !yields.isEmpty else { return .empty }
+        let totalToAdd = yields.reduce(0) { $0 + $1.amount }
 
         switch destination {
         case .warehouse:
-            // Same atomic preflight the bag has had since Phase 5.1, and for
-            // the same reason: a partial haul would leave the player with a
-            // half-emptied plot and a full warehouse. The plot keeps the whole
-            // yield instead — it goes on accumulating up to its own cap, and
-            // nothing is destroyed by a store that had no room.
-            //
-            // Two streams share one `lastHarvestedAt` (the Mine's pebble and
-            // iron), which is the other reason this is all-or-nothing: a
-            // partial take cannot be expressed in one timestamp without
-            // over- or under-crediting the stream that was not taken.
-            let totalToAdd = primaryAmount + bonusAmount
+            // Same atomic preflight the bag has had since Phase 5.1: the plot
+            // keeps the whole yield rather than half-filling the warehouse.
             let used = try await WarehouseService.slotsUsed(for: user, on: db)
             let free = max(0, WarehouseService.capForLevel(user.estateLevel) - used)
             if free < totalToAdd {
-                return .warehouseFull(primary: primaryYield, bonus: bonusYield, free: free, need: totalToAdd)
+                return .warehouseFull(yields: yields, free: free, need: totalToAdd)
             }
-            if primaryAmount > 0 {
-                try await WarehouseEntry.add(tuning.producedItemId, quantity: primaryAmount, to: user, on: db)
-            }
-            if let bonus = tuning.bonusOutput, bonusAmount > 0 {
-                try await WarehouseEntry.add(bonus.producedItemId, quantity: bonusAmount, to: user, on: db)
+            for yield in yields {
+                try await WarehouseEntry.add(yield.itemId, quantity: yield.amount, to: user, on: db)
             }
         case .bag:
-            // Atomic preflight — bag is per-unit capped, so a partial yield
-            // landing would leave the player with a half-harvested plot AND
-            // a full bag, which is the worst of both worlds. Better to bail
-            // and let them empty a slot or pick warehouse.
-            let totalToAdd = primaryAmount + bonusAmount
+            // Bag is per-unit capped; a partial yield would leave a
+            // half-harvested plot AND a full bag.
             let used = try await InventoryEntry.slotsUsed(for: user, on: db)
             let cap = InventoryEntry.slotCap(for: user)
             let free = max(0, cap - used)
             if !user.isDeveloper, free < totalToAdd {
-                return .bagFull(primary: primaryYield, bonus: bonusYield, free: free, need: totalToAdd)
+                return .bagFull(yields: yields, free: free, need: totalToAdd)
             }
-            if primaryAmount > 0 {
-                try await InventoryEntry.add(tuning.producedItemId, quantity: primaryAmount, to: user, on: db)
-            }
-            if let bonus = tuning.bonusOutput, bonusAmount > 0 {
-                try await InventoryEntry.add(bonus.producedItemId, quantity: bonusAmount, to: user, on: db)
+            for yield in yields {
+                try await InventoryEntry.add(yield.itemId, quantity: yield.amount, to: user, on: db)
             }
         }
 
-        plot.lastHarvestedAt = Date()
+        let elapsed = now.timeIntervalSince(plot.lastHarvestedAt)
+        let kept = PlotLevels.leftover(quantities: tuning.streams.map(\.capacity), elapsed: elapsed,
+                                       fill: tuning.fillSeconds)
+        plot.lastHarvestedAt = now.addingTimeInterval(-kept)
         plot.notifiedFull = false
         try await plot.save(on: db)
         // A harvest leaves nothing behind that can be read later —
@@ -189,7 +178,81 @@ public enum PlotService {
         // reset by every harvest — so the King's decree has to be told here or
         // never.
         try? await KingService.record(.plotHarvested, for: user, on: db)
-        return .success(primary: primaryYield, bonus: bonusYield, destination: destination)
+        return .success(yields: yields, destination: destination)
+    }
+
+    // MARK: - Upgrade (2026-11-11, `spec-progression.md` §9.5)
+
+    public enum UpgradeResult: Sendable {
+        /// The plot is not at the level its card showed — a double tap, or a
+        /// card left in chat. Nothing is paid; the caller redraws.
+        case stale
+        /// The plot already stands at its type's top level.
+        case topLevel
+        /// The bag and the warehouse together hold less than the step costs.
+        case missingMaterials(shortages: [CraftingService.Shortage])
+        case notEnoughSilver(have: Int, need: Int)
+        case success(newLevel: Int)
+    }
+
+    /// Raise `plot` one level. `seenLevel` is the level its card showed: the yes
+    /// names it (`estate:plot:upok:<slot>:<level>`), so a second tap of the same
+    /// button finds the plot one level higher and pays nothing — the 11-09 rule
+    /// for every ladder. The price is `PlotCatalog.stepCost`; no player level or
+    /// estate tier is asked, the price is the gate (the owner's rule).
+    ///
+    /// Paid in ONE transaction with the level, from the bag first and the
+    /// warehouse for the rest — the claim's way — and the silver on a fresh row,
+    /// as the fortune teller's brew pays its fee. The plot's clock is kept: the
+    /// new level applies to the time already grown (§9.4).
+    public static func upgrade(_ plot: Plot, seenLevel: Int, for user: User, on db: any Database) async throws -> UpgradeResult {
+        let userId = try user.requireID()
+        guard plot.tier == seenLevel else { return .stale }
+        guard let type = PlotType(rawValue: plot.plotType),
+              let step = PlotCatalog.stepCost(for: type, toLevel: plot.tier + 1) else { return .topLevel }
+
+        let snapshot = try await CraftingService.stock(for: user, on: db)
+        let shortages: [CraftingService.Shortage] = step.inputs.compactMap { input in
+            let have = snapshot[input.itemId]?.total ?? 0
+            guard have < input.quantity else { return nil }
+            return CraftingService.Shortage(itemId: input.itemId, need: input.quantity, have: have)
+        }
+        if !shortages.isEmpty { return .missingMaterials(shortages: shortages) }
+        guard user.silver >= step.silver else { return .notEnoughSilver(have: user.silver, need: step.silver) }
+
+        let newLevel = plot.tier + 1
+        let left = try await db.transaction { tx -> Int in
+            for input in step.inputs {
+                let fromBag = min(input.quantity, snapshot[input.itemId]?.bag ?? 0)
+                if fromBag > 0, try await !InventoryEntry.remove(input.itemId, quantity: fromBag, from: user, on: tx) {
+                    throw ClaimError.stockMoved(input.itemId)
+                }
+                let fromWarehouse = input.quantity - fromBag
+                if fromWarehouse > 0, try await !WarehouseEntry.remove(input.itemId, quantity: fromWarehouse, from: user, on: tx) {
+                    throw ClaimError.stockMoved(input.itemId)
+                }
+            }
+            guard let row = try await User.find(userId, on: tx) else { throw ClaimError.stockMoved("silver") }
+            row.silver -= step.silver
+            try await row.save(on: tx)
+            plot.tier = newLevel
+            try await plot.save(on: tx)
+            return row.silver
+        }
+        user.silver = left
+        try await user.saveAndCache(in: db)
+        return .success(newLevel: newLevel)
+    }
+
+    /// The journal note for raising a plot of `type` to `level` (2026-11-11):
+    /// the type, the level, and how many plots of that type will stand at that
+    /// level or above once this one does. A THING, never a row — done when the
+    /// estate holds that many, whichever slots they are on.
+    public static func levelNoteKey(for type: PlotType, toLevel level: Int, user: User,
+                                    on db: any Database) async throws -> RecipeNote.Key {
+        let already = try await Plot.list(for: user, on: db)
+            .filter { $0.plotType == type.rawValue && $0.tier >= level }.count
+        return .plotLevel(type.rawValue, level: level, count: already + 1)
     }
 
     // MARK: - The plot the estate grants (2026-11-01)

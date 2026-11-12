@@ -2161,6 +2161,17 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-11-11 — plot levels, the mine's ore and the workshop's furnace (NOT LIVE; Swift + content schema v34 + uk/en, no migration; `spec-progression.md` §9). `swift test` reaches the ladder, the growth, a harvest's leftover, the step prices and every validator rule; the screens, the upgrade and the furnace have not run anywhere, so this block is the proof:**
+- [ ] «🌾 Ділянка»: every row reads «Ділянка N · <name>, рівень 1 — a/cap» with the new level-1 numbers — a farm /5, a lumberyard /15, the mine «Каменярня» /15 🪨 and no iron; a button is the level's name («⛏ Каменярня»), and a type standing twice still counts within the type («⛏ Каменярня (1)», «⛏ Рудня (2)» — does that read right?)
+- [ ] A plot's card: «Ділянка N · <name> · рівень N», one line a stream «… — <b>a/cap</b>», «Повна за 5год.», [⬆️ Покращити до рівня 2] with «✅» only when every line of its card is green
+- [ ] Growth at a non-whole rate: a lumberyard at level 2 (18 a full, one every 16 min 40 s) shows 3 after 50 min; a harvest at 70 min takes 4, and the next board shows about 13 min later, not 17 (the part-grown unit kept, not lost)
+- [ ] The step's card: the header (with «: Хутір» on the step to level 3), «За повну (5год):» and «🥔 Картопля 5 → <b>7</b>», «📜 Матеріали» by `RequirementLine`, the silver line; «📌 У нотатник» pins «🌾 Ферма, рівень 2 · Ділянка, маєток» in the journal; «🔙 Назад» goes back to the plot's card
+- [ ] «✅ Покращити» short of a material: the modal, the card redrawn; short of silver: «🪙 Бракує срібників…»; with everything: the plot's card at level 2 and «✅ Ділянка N — тепер 🌾 Ферма, рівень 2: 7 🥔 за повну.»; two fast taps: one level, one payment
+- [ ] The mine to level 2: «Рудня», a second line «🟤 Залізна руда — 0/6», the ready push «⛏ Рудня (ділянка N) заповнена. Готово до збору: 18 🪨 …, 6 🟤 …» (feminine), the harvest banner names both
+- [ ] The workshop: «🔥 Піч» (with «✅» when 4 🟤 + 2 🪵 are in hand) → «🔥 Піч», «4× 🟤 Залізна руда + 2× 🪵 Сосновий брус → 1× 🔩 Шматок заліза», «📜 Рецепт» with the two lines, then a column: «🔥 Виплавити», «🔥 ×5», «🔥 Усі (N)», «📌 У нотатник», «🔙 Назад» (to the workshop); a smelt's banner «✅ Виплавлено N× 🔩 Шматок заліза — у сумку 🎒»; the workshop's list shows no furnace recipe; the trader neither buys nor sells ore
+- [ ] A coop to level 3 renames it «Пташник» and the push reads «заповнений»; the hazel's step costs 10 🪵 10 🪨 + 10 🪙
+- [ ] `/content` reads schema v34 and hash `6bb11762`
+
 **Added 2026-11-10, night — pictures for the estate's rooms and plots (NOT LIVE; Swift + nine files in `Assets/estate/`, no copy, no migration, the digest unmoved). Built only: nothing here has run against Telegram.**
 - [ ] «🏠 Дім» → «📦 Склад»: the photo becomes the warehouse (the FIRST tap after a boot uploads the file — the new multipart path); a category, a card, the wagon and back keep it; «назад у дім» puts the manor back; a second visit swaps from the cache
 - [ ] the same for the kitchen, the workshop and the Training Ground (its build / upgrade card too)
@@ -3524,6 +3535,19 @@ in the capital, one challenging the other.
 
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
+
+**From the 2026-11-11 session (plot levels, `spec-progression.md` §9.11) — the owner: «Все що не вирішено також буде додано в наступній сесії»:**
+- **The iron ingot joins the furnace's screen** (10 🔩 → 1 🔳, today in the workshop's list); «🔥 Піч» then opens a list.
+- **What stands on the plots at the restart**: under the new level 1 a full mine's 40 🪨 + 10 🔩 reads as 15 🪨 and a lumberyard's 30 🪵
+  as 15 — a `/news` before the restart asking everyone to harvest, or a migration banking each plot's standing yield into the warehouse
+  at the old numbers, cap permitting. **Decide BEFORE the deploy.**
+- **«Оптовий день»** (sell 300 🪙 in a day; 49 of 53 finished in the week to 11-08): two full mines today, five full level-6 mines or
+  lumberyards, or twenty level-1 mines, after. Keep it, or lower the target.
+- **«Ковальська руда»** (the Master's job, 8 🔩) could ask for ore.
+- **The monochrome icons** — «Не зараз» (11-11): ⛏ 🗡 🍽 🕯 in the data and 50+ text-default symbols in the copy lack U+FE0F.
+- **A description per level name**, beyond the mine's and the lumberyard's rewritten ones.
+- **Boards in the mid-game** (measured 11-11, not a decision): at estate T5–T6 with ONE lumberyard the furnace and the steps leave
+  24–45 🪵 a day for dishes (63–74 today); a second lumberyard by T5 fixes it. Nothing in the game says so.
 
 **From the 2026-11-08 session (the wagon):**
 - **A separate zlatnyk wagon that rides faster** (the owner, 2026-11-09: «Потім буде окремий, донатний віз, який йде швидше»): not designed, build

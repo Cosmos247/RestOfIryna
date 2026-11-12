@@ -98,19 +98,16 @@ public enum PlotProductionService {
     /// effort; failures are swallowed so the ticker stays robust against a
     /// closed chat / blocked bot / etc.
     private static func sendReadyNotification(plot: Plot, at now: Date, bot: TGBot, lingo: Lingo) async throws {
-        guard let type = PlotType(rawValue: plot.plotType),
-              let tuning = PlotCatalog.tuning(for: type, tier: plot.tier) else { return }
+        guard let type = PlotType(rawValue: plot.plotType) else { return }
         let user = plot.user  // eager-loaded by `allUnfull`
         let locale = user.locale
         let icon = PlotCatalog.icon(for: type)
-        let plotName = lingo.localize(PlotCatalog.nameKey(for: type), locale: locale)
-        // Both streams, in the order the harvest screen lists them, so the
-        // player reads the same pair twice. The Mine used to announce 40 pebble
-        // and say nothing of the iron waiting beside it; since 2026-09-15 the
-        // two caps are reached at the same minute, which is what makes one
-        // sentence honest. The bonus amount is the LIVE accumulator, not its
-        // cap: the notification fires on the primary being full, and a future
-        // plot whose bonus fills slower must not be over-reported.
+        // The name the plot wears at its level (2026-11-11): «Рудня», «Хутір».
+        let plotName = lingo.localize(PlotCatalog.nameKey(for: type, level: plot.tier), locale: locale)
+        // Every stream, in the order the harvest screen lists them, so the
+        // player reads the same lines twice. The amounts are the LIVE ones: the
+        // push fires on the main stream being full, and every stream fills in
+        // the same time since plots have levels, so the others read full too.
         //
         // Icons are Optional — unwrap, never interpolate raw.
         func line(_ itemId: String, _ amount: Int) -> String {
@@ -119,17 +116,15 @@ public enum PlotProductionService {
             let name = item.map { lingo.localize($0.nameKey, locale: locale) } ?? itemId
             return "<b>\(amount)</b> \(itemIcon)\(name)"
         }
-        var yields = [line(tuning.producedItemId, tuning.capacity)]
-        if let bonus = tuning.bonusOutput {
-            let bonusAmount = PlotService.bonusAccumulated(for: plot, at: now)
-            if bonusAmount > 0 { yields.append(line(bonus.producedItemId, bonusAmount)) }
-        }
+        let yields = PlotService.streams(for: plot, at: now)
+            .filter { $0.amount > 0 }
+            .map { line($0.itemId, $0.amount) }
+        guard !yields.isEmpty else { return }
         // The sentence agrees with the PLOT's noun — «Шахта заповнена» but
-        // «Курник заповнений». It read «заповнена» for every type until
-        // 2026-09-15, which was right for three of the four producing plots.
-        // A missing declaration echoes the key back and falls through to
-        // masculine, exactly as it does for items.
-        let plotGender = lingo.localize(PlotCatalog.genderKey(for: type), locale: locale)
+        // «Курник заповнений» — and since 2026-11-11 with the noun of its level:
+        // «Рудня заповнена», «Хутір заповнений». A missing declaration echoes
+        // the key back and falls through to masculine, exactly as for items.
+        let plotGender = lingo.localize(PlotCatalog.genderKey(for: type, level: plot.tier), locale: locale)
         let body = lingo.localize("plot.ready.notification", agreeingWith: plotGender, locale: locale, interpolations: [
             "plot":   plotName,
             "slot":   "\(plot.slotIndex + 1)",

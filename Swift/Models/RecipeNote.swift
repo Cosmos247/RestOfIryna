@@ -58,6 +58,10 @@ public final class RecipeNote: Model, @unchecked Sendable {
         /// plots of that type the player owns once it stands. The type, never
         /// the slot: a slot is a row, and the same farm can be built on any.
         case plot
+        /// A plot to raise (2026-11-11) — `ref` "<type>:<level>", `target` how
+        /// many plots of that type stand at that level or above once this one
+        /// does. A thing, never a slot, as the build note is.
+        case plotLevel
     }
 
     /// What a note is about: the identity a card asks "am I pinned?" with, and
@@ -86,6 +90,18 @@ public final class RecipeNote: Model, @unchecked Sendable {
         /// `count` is the plots of `type` the player will own once this one is
         /// built — what `PlotService.noteKey` reads off their estate.
         public static func plot(_ type: String, count: Int) -> Key { Key(kind: .plot, ref: type, target: count) }
+        /// `count` is the plots of `type` at `level` or above once this one is
+        /// raised — what `PlotService.levelNoteKey` reads off the estate.
+        public static func plotLevel(_ type: String, level: Int, count: Int) -> Key {
+            Key(kind: .plotLevel, ref: "\(type):\(level)", target: count)
+        }
+    }
+
+    /// A plot-level note's type and level, read back off `ref`.
+    public var plotLevelRef: (type: PlotType, level: Int)? {
+        let parts = ref.split(separator: ":")
+        guard parts.count == 2, let type = PlotType(rawValue: String(parts[0])), let level = Int(parts[1]) else { return nil }
+        return (type, level)
     }
 
     @ID(key: .id)

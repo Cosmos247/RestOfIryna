@@ -263,22 +263,6 @@ extension EnchantStepDTO {
 
 // MARK: - Plot
 
-extension PlotBonusOutputDTO {
-    var domain: PlotBonusOutput {
-        PlotBonusOutput(producedItemId: producedItemId,
-                        ratePerInterval: ratePerInterval, capacity: capacity)
-    }
-}
-
-extension PlotTuningDTO {
-    var domain: PlotTuning {
-        PlotTuning(producedItemId: producedItemId,
-                   ratePerInterval: ratePerInterval,
-                   capacity: capacity,
-                   bonusOutput: bonusOutput?.domain)
-    }
-}
-
 extension PlotTypeDTO {
     /// Domain side of a plot type is the enum itself; the row carries what
     /// hangs off it. Throws on a raw value `PlotType` cannot represent —

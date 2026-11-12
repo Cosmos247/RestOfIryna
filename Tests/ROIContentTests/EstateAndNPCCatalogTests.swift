@@ -23,24 +23,28 @@ import XCTest
 
 final class EstateAndNPCCatalogTests: XCTestCase {
 
-    // MARK: - Plot tuning: absence is a value
+    // MARK: - Plot levels: absence is a value
 
-    func testPlotRowWithoutTuningDecodesAsNilRatherThanEmpty() throws {
+    func testPlotRowWithoutLevelsProducesNothing() throws {
         let json = Data(#"{"type":"shrine","icon":"⛩"}"#.utf8)
         let row = try JSONDecoder().decode(PlotTypeDTO.self, from: json)
-        XCTAssertNil(row.tuning, "a nil tuning is how a non-producing plot is recognised")
+        XCTAssertTrue(row.levels.isEmpty, "no levels is how a non-producing plot is recognised")
+        XCTAssertFalse(row.produces)
     }
 
-    func testPlotTuningNilSurvivesTheRoundTrip() throws {
+    func testPlotLevelsSurviveTheRoundTrip() throws {
         let original = PlotFileDTO(types: [
             PlotTypeDTO(type: "farm", icon: "🌾",
-                        tuning: PlotTuningDTO(producedItemId: "food.potato", ratePerInterval: 4, capacity: 20)),
+                        levels: level("food.potato", 20) + [PlotLevelDTO(yield: [MaterialCostDTO(itemId: "food.potato", quantity: 24)],
+                                                                          name: "homestead")]),
             PlotTypeDTO(type: "shrine", icon: "⛩")
-        ])
+        ], upgrade: PlotUpgradeRuleDTO(silverByStep: [50], recipesByStep: [2]), fillIntervals: 5)
         let encoder = ContentLoader.makeEncoder()
         let first = try encoder.encode(original)
         let decoded = try JSONDecoder().decode(PlotFileDTO.self, from: first)
-        XCTAssertNil(decoded.types[1].tuning)
+        XCTAssertTrue(decoded.types[1].levels.isEmpty)
+        XCTAssertEqual(decoded.types[0].levels[1].name, "homestead")
+        XCTAssertEqual(decoded.fillIntervals, 5)
         XCTAssertEqual(try encoder.encode(decoded), first)
     }
 
@@ -158,26 +162,23 @@ final class EstateAndNPCCatalogTests: XCTestCase {
         -> PlotFileDTO {
         PlotFileDTO(types: [
             hazel(),
-            PlotTypeDTO(type: "farm", icon: "🌾",
-                        tuning: PlotTuningDTO(producedItemId: "food.potato", ratePerInterval: 4, capacity: 20),
-                        buildCost: buildCost),
-            PlotTypeDTO(type: "forest", icon: "🪚",
-                        tuning: PlotTuningDTO(producedItemId: "mat.hide", ratePerInterval: 6, capacity: 30),
-                        buildCost: buildCost),
-            PlotTypeDTO(type: "mine", icon: "⛏",
-                        tuning: PlotTuningDTO(producedItemId: "mat.hide", ratePerInterval: 8, capacity: 40),
-                        buildCost: buildCost),
-            PlotTypeDTO(type: "coop", icon: "🐔",
-                        tuning: PlotTuningDTO(producedItemId: "food.potato", ratePerInterval: 2, capacity: 12),
-                        buildCost: buildCost)
+            PlotTypeDTO(type: "farm", icon: "🌾", levels: level("food.potato", 20), buildCost: buildCost),
+            PlotTypeDTO(type: "forest", icon: "🪚", levels: level("mat.hide", 30), buildCost: buildCost),
+            PlotTypeDTO(type: "mine", icon: "⛏", levels: level("mat.hide", 40), buildCost: buildCost),
+            PlotTypeDTO(type: "coop", icon: "🐔", levels: level("food.potato", 12), buildCost: buildCost)
         ], build: build)
+    }
+
+    /// One level holding `quantity` of `itemId` a full (2026-11-11).
+    private func level(_ itemId: String, _ quantity: Int) -> [PlotLevelDTO] {
+        [PlotLevelDTO(yield: [MaterialCostDTO(itemId: itemId, quantity: quantity)])]
     }
 
     /// The plot every estate starts with, as the shipped file writes it.
     private func hazel(granted: Bool = true, buildCost: [MaterialCostDTO] = [],
-                       tuning: PlotTuningDTO? = PlotTuningDTO(producedItemId: "food.potato",
-                                                              ratePerInterval: 1, capacity: 5)) -> PlotTypeDTO {
-        PlotTypeDTO(type: "hazel", icon: "🌳", tuning: tuning, buildCost: buildCost, granted: granted)
+                       levels: [PlotLevelDTO]? = nil) -> PlotTypeDTO {
+        PlotTypeDTO(type: "hazel", icon: "🌳", levels: levels ?? level("food.potato", 5),
+                    buildCost: buildCost, granted: granted)
     }
 
     private func rules(_ bundle: ContentBundle) -> Set<String> {
@@ -357,9 +358,7 @@ final class EstateAndNPCCatalogTests: XCTestCase {
     /// every estate for nothing — each refused.
     func testAGrantedPlotIsHeldToItsRules() {
         var two = allPlots().types
-        two[1] = PlotTypeDTO(type: "farm", icon: "🌾",
-                             tuning: PlotTuningDTO(producedItemId: "food.potato", ratePerInterval: 4, capacity: 20),
-                             granted: true)
+        two[1] = PlotTypeDTO(type: "farm", icon: "🌾", levels: level("food.potato", 20), granted: true)
         XCTAssertTrue(rules(bundle(plots: PlotFileDTO(types: two, build: allPlots().build), plotSlotsByTier: [2, 3, 4]))
             .contains("plot.granted_more_than_one"))
 
@@ -369,7 +368,7 @@ final class EstateAndNPCCatalogTests: XCTestCase {
             .contains("plot.granted_has_build_cost"))
 
         var barren = allPlots().types
-        barren[0] = hazel(tuning: nil)
+        barren[0] = hazel(levels: [])
         XCTAssertTrue(rules(bundle(plots: PlotFileDTO(types: barren, build: allPlots().build)))
             .contains("plot.granted_produces_nothing"))
     }

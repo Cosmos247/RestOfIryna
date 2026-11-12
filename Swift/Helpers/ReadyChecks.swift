@@ -51,6 +51,14 @@ enum ReadyChecks {
             && ReadyMark.covers(next.inputs.map { ($0.itemId, $0.quantity) }, held: held)
     }
 
+    /// A plot's step up to `level` (2026-11-11): its materials and its silver,
+    /// what the step's card prints. No level gate, so nothing else is asked.
+    static func plotUpgrade(_ type: PlotType, toLevel level: Int, held: [String: Int], silver: Int) -> Bool {
+        guard let step = PlotCatalog.stepCost(for: type, toLevel: level) else { return false }
+        return silver >= step.silver
+            && ReadyMark.covers(step.inputs.map { ($0.itemId, $0.quantity) }, held: held)
+    }
+
     /// The workshop's next rung of the worn weapon, from tier 2 up (tier 1 is
     /// the Master's lesson): the player's level and the materials.
     static func weaponUpgrade(_ user: User, held: [String: Int], on db: any Database) async throws -> Bool {

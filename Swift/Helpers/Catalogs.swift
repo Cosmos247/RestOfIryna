@@ -106,7 +106,13 @@ final class DomainContent: Sendable {
     let masterWeaponLessonSilver: Int
 
     let plotIcons: [PlotType: String]
-    let plotTunings: [PlotType: PlotTuning]
+    /// Each type's row as the content file holds it — its levels, recipes and
+    /// silver (2026-11-11). Read through `PlotCatalog`, which asks `PlotLevels`.
+    let plotRows: [PlotType: PlotTypeDTO]
+    /// Plot intervals a full takes, at every level of every type.
+    let plotFillIntervals: Int
+    /// What a step up costs; nil only in a bundle the validator refuses.
+    let plotUpgradeRule: PlotUpgradeRuleDTO?
     /// One recipe per type and the rule that multiplies it (2026-10-24); read
     /// only through `PlotCatalog.buildCost`, which asks `PlotBuildCost`.
     let plotBuildRecipes: [PlotType: [MaterialCostDTO]]
@@ -308,21 +314,23 @@ final class DomainContent: Sendable {
         // Built by parsing each row's `type`. A raw value the enum cannot
         // represent throws — a validator error too, so unreachable on install.
         var icons: [PlotType: String] = [:]
-        var tunings: [PlotType: PlotTuning] = [:]
+        var rows: [PlotType: PlotTypeDTO] = [:]
         var recipes: [PlotType: [MaterialCostDTO]] = [:]
         var granted: Set<PlotType> = []
         for row in plots.types {
             let type = try row.toPlotType()
             icons[type] = row.icon
-            // Absent stays absent. Every shipped type produces since the
-            // Training Ground left the plots (2026-09-27), but a row without
-            // tuning is still legal content and must not invent a yield.
-            if let tuning = row.tuning { tunings[type] = tuning.domain }
+            // A row without levels stays one: every shipped type produces since
+            // the Training Ground left the plots (2026-09-27), but such a row is
+            // still legal content and must not invent a yield.
+            rows[type] = row
             recipes[type] = row.buildCost
             if row.granted { granted.insert(type) }
         }
         self.plotIcons = icons
-        self.plotTunings = tunings
+        self.plotRows = rows
+        self.plotFillIntervals = plots.fillIntervals
+        self.plotUpgradeRule = plots.upgrade
         self.plotBuildRecipes = recipes
         self.plotGranted = granted
         // A missing rule is a validator error, so this default is never

@@ -670,8 +670,9 @@ public enum BalanceFormatter {
             out.append(String(format: "   a kill is %.1f rooms of walking (%.0f vigor) plus the fight, and the fight",
                               stepsPerEncounter, walkCost))
             out.append("   is priced at the strength of the estate that level can hold (the section above);")
-            out.append(String(format: "   a day is what a tended estate FEEDS you, at %.0f harvests a day.",
+            out.append(String(format: "   a day is what a tended estate FEEDS you, at %.0f harvests a day, with",
                               harvestsPerDay))
+            out.append("   its plots raised in step with it — one level below the estate's tier.")
             out.append("   Vigor stopped regenerating in Phase 8E, so the pool is a stock and the")
             out.append("   estate is the whole income. Two simplifications pull against each other")
             out.append("   here, which is why this is an estimate and not the floor it used to be:")
@@ -680,13 +681,24 @@ public enum BalanceFormatter {
             out.append("   meat, no food bought with silver (so it is slow).")
             out.append("")
             out.append("    what the estate can feed, per day:")
-            out.append("    level  estate  slots  vigor/day  portions  best mix")
+            out.append("    level  estate  plots at  slots  vigor/day  portions  best mix")
+            // Plot levels (2026-11-11, `spec-progression.md` §9): the pace is
+            // gated on plots raised in step with the estate; the two other
+            // schedules are printed under the class table, never gated.
+            let topLevel = FoodBudget.maxLevel(content: content)
+            func food(_ playerLevel: Int, plotLevel: (Int) -> Int) -> FoodBudget.DailyFood {
+                let tier = FoodBudget.estateTier(playerLevel: playerLevel, upgrades: content.estateUpgrades)
+                return FoodBudget.best(slots: FoodBudget.slots(tier: tier, upgrades: content.estateUpgrades),
+                                       harvestsPerDay: harvestsPerDay, content: content, plotLevel: plotLevel(tier))
+            }
+            let inStep = { (tier: Int) in FoodBudget.inStepLevel(tier: tier, maxLevel: topLevel) }
             var foodByLevel: [Int: FoodBudget.DailyFood] = [:]
+            var foodAtFirst: [Int: FoodBudget.DailyFood] = [:]
+            var foodAtTop: [Int: FoodBudget.DailyFood] = [:]
             for level in 1...progression.maxLevel {
-                let tier = FoodBudget.estateTier(playerLevel: level, upgrades: content.estateUpgrades)
-                foodByLevel[level] = FoodBudget.best(
-                    slots: FoodBudget.slots(tier: tier, upgrades: content.estateUpgrades),
-                    harvestsPerDay: harvestsPerDay, content: content)
+                foodByLevel[level] = food(level, plotLevel: inStep)
+                foodAtFirst[level] = food(level) { _ in 1 }
+                foodAtTop[level] = food(level) { _ in topLevel }
             }
             var shownTiers = Set<Int>()
             for level in 1...progression.maxLevel {
@@ -694,7 +706,7 @@ public enum BalanceFormatter {
                 guard !shownTiers.contains(tier) else { continue }
                 shownTiers.insert(tier)
                 let food = foodByLevel[level] ?? .none
-                out.append("    " + pad("\(level)", 7) + pad("T\(tier)", 8)
+                out.append("    " + pad("\(level)", 7) + pad("T\(tier)", 8) + pad("L\(inStep(tier))", 10)
                            + pad("\(FoodBudget.slots(tier: tier, upgrades: content.estateUpgrades))", 7)
                            + pad(String(format: "%.0f", food.vigor), 11)
                            + pad(String(format: "%.0f", food.portions), 10)
@@ -708,6 +720,7 @@ public enum BalanceFormatter {
             out.append("")
             out.append("    class     vigor/kill  kills to 40  taps to 40   days on the estate alone  taps/day")
             var daysByClass: [(String, Double)] = []
+            var otherSchedules: [(String, Double, Double)] = []
             for cls in run.classes {
                 let cells = run.levels.compactMap { run.cell(cls, $0, "normal", .basic, onCurve) }
                 guard !cells.isEmpty else { continue }
@@ -725,6 +738,7 @@ public enum BalanceFormatter {
                 }
 
                 var kills = 0.0, days = 0.0, taps = 0.0, foodTaps = 0.0, unfed = 0, spent = 0.0
+                var daysAtFirst = 0.0, daysAtTop = 0.0
                 for level in 1..<progression.maxLevel {
                     let needed = ProgressionMath.xpRequiredToReach(level + 1, curve: progression.xpCurve,
                                                                    maxLevel: progression.maxLevel)
@@ -749,6 +763,8 @@ public enum BalanceFormatter {
                     // granted plot still has them.
                     guard food.vigor > 0 else { unfed += 1; continue }
                     days += killsHere * vigorPerKill / food.vigor
+                    if let first = foodAtFirst[level], first.vigor > 0 { daysAtFirst += killsHere * vigorPerKill / first.vigor }
+                    if let top = foodAtTop[level], top.vigor > 0 { daysAtTop += killsHere * vigorPerKill / top.vigor }
                     // Every portion is a button: cook it, then eat it.
                     foodTaps += killsHere * vigorPerKill / food.vigor * food.portions * 2
                 }
@@ -770,6 +786,7 @@ public enum BalanceFormatter {
                         message: "\(cls): \(unfed) level(s) have no plot slots at all, so the estate feeds them nothing — the model excludes them here and the opening section above prices them against the trail instead"))
                 }
                 daysByClass.append((cls, days))
+                otherSchedules.append((cls, daysAtFirst, daysAtTop))
                 // The band moved with the model in Phase 8E. It used to sit on a
                 // FLOOR (one pool plus four regens, every point spent on
                 // combat) where 45 days was aggressive; the number is now an
@@ -807,6 +824,14 @@ public enum BalanceFormatter {
                         message: String(format: "days to the cap span %.0f%% — %@ needs %.0f where %@ needs %.0f, on the same Vigor budget",
                                         spread, slow.0, slow.1, fast.0, fast.1)))
                 }
+            }
+            // The two schedules the gate does not read (2026-11-11): a player who
+            // never raises a plot, and every plot at the top from the first day.
+            if !otherSchedules.isEmpty {
+                out.append("    the same days with every plot at level 1: "
+                           + otherSchedules.map { String(format: "%@ %.1f", $0.0, $0.1) }.joined(separator: " · "))
+                out.append("    the same days with every plot at level \(topLevel): "
+                           + otherSchedules.map { String(format: "%@ %.1f", $0.0, $0.2) }.joined(separator: " · "))
             }
             out.append("")
         }

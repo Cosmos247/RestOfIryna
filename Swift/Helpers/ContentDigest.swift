@@ -330,12 +330,25 @@ enum ContentDigest {
             digest.combine(PlotCatalog.icon(for: type))
             digest.combine(PlotCatalog.nameKey(for: type))
             digest.combine(PlotCatalog.descriptionKey(for: type))
-            // Every tier returns the T1 row today — a documented placeholder.
-            // Replaying the range pins that, so the day tiers become real it
-            // shows up as a digest move rather than a silent behaviour change.
-            for tier in 0...3 {
-                digest.combine(PlotCatalog.tuning(for: type, tier: tier).map(fingerprint) ?? "-")
+            // Every level, and the edges either side of the ladder (2026-11-11:
+            // a plot's level is real now — what each yields, the name it wears
+            // and what the step up to it costs, replayed through the accessors
+            // the card, the list, the push and the upgrade read).
+            for level in 0...8 {
+                digest.combine(PlotCatalog.tuning(for: type, tier: level).map(fingerprint) ?? "-")
+                digest.combine(PlotCatalog.nameKey(for: type, level: level))
+                digest.combine(PlotCatalog.genderKey(for: type, level: level))
+                digest.combine(PlotCatalog.stepCost(for: type, toLevel: level).map {
+                    $0.inputs.map { "\($0.itemId)x\($0.quantity)" }.joined(separator: ",") + " silver\($0.silver)"
+                } ?? "-")
             }
+            digest.combine("max\(PlotCatalog.maxLevel(for: type))")
+        }
+        digest.combine("fill\(PlotCatalog.fillSeconds)")
+        // The workshop's furnace (2026-11-11): its recipes, in file order.
+        for recipe in RecipeCatalog.recipes(in: .furnace) {
+            digest.combine(recipe.id + ":" + recipe.inputs.map { "\($0.itemId)x\($0.quantity)" }.joined(separator: ",")
+                           + "->\(recipe.output.itemId)x\(recipe.output.quantity)")
         }
         for raw in ["farm", "forest", "mine", "coop", "training_ground", "Farm", "nope", ""] {
             digest.combine(PlotCatalog.tuning(forRaw: raw).map(fingerprint) ?? "-")
@@ -1139,10 +1152,8 @@ enum ContentDigest {
     }
 
     private static func fingerprint(_ tuning: PlotTuning) -> String {
-        let bonus = tuning.bonusOutput.map {
-            "\($0.producedItemId)@\($0.ratePerInterval)/cap\($0.capacity)"
-        } ?? "-"
-        return "\(tuning.producedItemId)@\(tuning.ratePerInterval)/cap\(tuning.capacity) bonus[\(bonus)]"
+        "L\(tuning.level) " + tuning.streams.map { "\($0.itemId)/cap\($0.capacity)" }.joined(separator: "+")
+            + " fill\(tuning.fillSeconds)"
     }
 
     private static func fingerprint(_ card: FortuneCard) -> String {

@@ -225,6 +225,21 @@ enum RecipeNoteDisplay {
             lines += inputs.map { material($0.itemId, $0.quantity, have: held($0.itemId)) }
             return Entry(lines: lines, removeLabel: name)
 
+        case .plotLevel:
+            // The step's card read back (2026-11-11): the plot's name at the
+            // level it reaches, where it is raised, then what the step asks —
+            // the same for any plot of the type, counted in bag + warehouse as
+            // the upgrade pays, and its silver.
+            guard let (type, level) = note.plotLevelRef,
+                  let step = PlotCatalog.stepCost(for: type, toLevel: level) else { return nil }
+            let name = lingo.localize(PlotCatalog.nameKey(for: type, level: level), locale: locale)
+            let levelLabel = lingo.localize("estate.plot.level_label", locale: locale, interpolations: ["level": "\(level)"])
+            let place = lingo.localize("notes.place.plot", locale: locale)
+            var lines = ["\(PlotCatalog.icon(for: type)) <b>\(name), \(levelLabel)</b> · \(place)"]
+            lines += step.inputs.map { material($0.itemId, $0.quantity, have: held($0.itemId)) }
+            lines.append(silver(step.silver))
+            return Entry(lines: lines, removeLabel: "\(name), \(levelLabel)")
+
         case .estate:
             guard let step = EstateUpgradeCatalog.nextStep(from: note.target - 1) else { return nil }
             var lines = [

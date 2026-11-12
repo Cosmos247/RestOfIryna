@@ -11,7 +11,13 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-10)* **the seven manor pictures replaced, the 11-10 23:05 deploy record, and `487b6b0`'s hash fill** — seven files in `Assets/estate/` (`level_1.jpg` … `level_7.jpg`, the owner's, 1280×853) + records, no code: NOT live — a REPLACED asset keeps its cached `file_id` until `pm2 restart ROI` (no build needed). Placed by the order they were sent, not looked at.
+- *(this commit, 11-11)* **plot levels, the mine's ore and the workshop's furnace, and `2541f1a`'s hash fill** — Swift + content schema **v34**
+  (`plots.json` → `levels` / `fillIntervals` / `upgrade`, `mat.iron_ore`, `recipe.smelt_iron` in a `furnace` category) + uk/en, no migration (every
+  plot row already has `tier` 1), NOT deployed: six levels a plot, level 1 half the 11-10 base but the lumberyard's, the farm and the coop at ¾,
+  the mine 15 🪨 → 30 🪨 + 30 🟤, a step the build recipe × 2(L − 1) + 50…1,250 🪙 with the yes naming the level, a partial harvest keeping the
+  part-grown unit, names every two levels, the furnace 4 🟤 + 2 🪵 → 1 🔩 on a screen of the workshop, the trader dealing in no ore
+  (`spec-progression.md` §9). 648 tests; the digest moved `records` alone (`84900fd092488190`, content hash `6bb11762`, COMBINED `89ed00df91dfb17c`).
+- `2541f1a` (11-10) **the seven manor pictures replaced, the 11-10 23:05 deploy record, and `487b6b0`'s hash fill** — seven files in `Assets/estate/` (`level_1.jpg` … `level_7.jpg`, the owner's, 1280×853) + records, no code: NOT live — a REPLACED asset keeps its cached `file_id` until `pm2 restart ROI` (no build needed). Placed by the order they were sent, not looked at.
 - `487b6b0` (11-10) **the estate's rooms and plots wear their own pictures, and `b7955d5`'s hash fill** — Swift + nine files in `Assets/estate/`, NOT deployed, no copy, no migration, the digest unmoved: the warehouse, the kitchen, the workshop, the Training Ground and the five plot cards swap the photo of the estate's one message in place (`editScreen(_:art:…)`, `EstateController.screenArt`). **Built, never run against Telegram.**
 - `b7955d5` (11-09) **«✅» after a button's name, and `88c886f`'s hash fill** — Swift only, NOT deployed, no copy, no migration, the digest unmoved: on the recipes, the armour's enchant, the plot picker and the single upgrades; the tincture list without 🧪. 619 tests.
 - `88c886f` (11-09) **a double tap pays once on the enchant, the estate and the Training Ground, and `334ecc5`'s hash fill** — Swift only, NOT deployed, no migration, the digest unmoved: each
@@ -918,6 +924,10 @@ Moved here from `Prompt.md` on 2026-10-09, word for word: every superseded `--co
 baseline, newest first, with what moved it. The current baseline is kept in `Prompt.md` alone;
 what each restart carried is its `## Deploy —` entry below.
 
+**The baseline the Pi ran from 2026-11-07 21:16 to 2026-11-10 23:05 (`11d16bb`, schema v32):** `records 0b18fadaface5fa8` ·
+`tuning 3f1b3b14b94825c9` · `spawns fcd0d9e62756e83c` · `quests 30de20902006e3b9` · `king e3a492be1b017e81`, content hash `b6cb33a2`
+(COMBINED `c725c286799bc344`). The wagon and the Rysak (schema v33) moved `records` alone.
+
 **The baseline the Pi ran from 2026-11-05 13:28 to 2026-11-07 21:16 (`46437bf`, schema v30):** `records 4f4dcf860af8605f` · `tuning
 c0380e692986ba04` · `spawns 004c138c83fa9d1a` · `quests 30de20902006e3b9` · `king e3a492be1b017e81`, content hash `95421568` (COMBINED
 `d0b897ae80619502`). The trophies, the plants and the tinctures moved `records`, `tuning` and `spawns`.
@@ -1044,6 +1054,38 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-11-11 (plot levels: the analysis, the decisions, the build) — *(this commit)*
+
+**The ask:** «Перш за все хочу їх підрівняти по здобичі за цикл (в еквіваленті срібла). А також додати можливість піднімати рівень
+ділянки» — the 11-10 draft had not pleased; a detailed analysis with several variants, «можливо через додання нових матеріалів».
+
+**The analysis** (https://claude.ai/artifact/MnjsYfxFbSME5nsjez8hXR, then the tables in the chat on the owner's «Покажи мені таблиці і
+зразки екранів тут»): equal silver, iron at 10 🪙 and today's iron cannot all hold (an equal-silver top mine has room for 3 🔩), so four
+variants — А numbers only, Б ore + furnace, В the mine richer, Г a material per plot. Two side notes the owner forwarded shaped it: silver
+is not what limits players (Vigor and iron are), and boards become the busiest material. Measured with a scratch copy of the simulator
+printing the Vigor needed at each estate tier and a Python port of `FoodBudget` that matched it to the unit; a stricter model with a mine
+kept and every board counted (≈790 → ≈5,660 non-food boards over the game; the mid-game with one lumberyard 22–31% less Vigor than today).
+
+**Decided, over four quizzes:** Б; level 6 twice the 11-10 base; level 1 halved but the lumberyard's; the farm and coop at ¾; a step the
+build recipe × 2(L − 1); every plot from level 1; the part-grown unit kept; the furnace 4 🟤 + 2 🪵 on «руди як було»; the trader deals in
+no ore; the furnace a screen of the workshop; the ingot and everything still open next session. The spec (§9) was written, signed off
+(«Так, починай код») and built the same night.
+
+**Built:** `PlotLevels` (ROIContent) is the one reading — a level's yield, a step's price, the growth (`grown`) and a harvest's leftover
+(`leftover`, the shorter of two streams'). `plots.json` trades `tuning` for `levels` (+ `fillIntervals`, `upgrade`, the hazel's
+`upgradeRecipe` / `upgradeSilver`); `PlotTuning` is a level's streams. `PlotService.streams` / `harvest` (keeps the leftover) / `upgrade`
+(one transaction, the yes names the level) / `levelNoteKey`; the plot card and list name the level; the step's card, its yes and its «📌»
+(`estate:plot:up:` / `upok:` / `uppin:`); `RecipeCategory.furnace` through the craft funnel with batches; «🔥 Піч» on the workshop; the
+ready push names the level's name and gender; `RecipeNote.Kind.plotLevel`; `ReadyChecks.plotUpgrade`; the digest hashes levels, names,
+steps and the furnace; `FoodBudget` takes a plot level and the pace gates on plots raised in step; `roi-content spec plots`; a sink row in
+`spec economy`. The validator: `plot.level_*`, `plot.upgrade_*`, `plot.fill_intervals`, `furnace.input_unobtainable`,
+`trader.lists_plot_only_furnace_input`, the level names' keys and genders.
+
+**Verified:** `validate --strict` 0 issues; `simulate --strict` 0 broken bands, the same 15 warnings, pace 99–110 days in step (238–264
+never upgraded, 88–97 all at the top); 648 tests (27 new in `PlotLevelTests`, each new validator rule failing on a broken copy), mutation-checked; every generated spec block re-run. **NOT
+verified:** nothing has run against Telegram — `TODO.md`'s top block is the walk. **Before the deploy:** the standing yields at the restart
+(§9.11) need the owner's answer.
 
 ## Session — 2026-11-10, night (pictures for the estate's rooms and plots) — `487b6b0`
 

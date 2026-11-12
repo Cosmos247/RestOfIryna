@@ -233,6 +233,14 @@
       "type" : "material"
     },
     {
+      "icon" : "🟤",
+      "id" : "mat.iron_ore",
+      "rarity" : "common",
+      "stackable" : true,
+      "tier" : 1,
+      "type" : "material"
+    },
+    {
       "icon" : "🔩",
       "id" : "mat.iron",
       "rarity" : "common",

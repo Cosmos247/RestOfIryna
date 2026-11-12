@@ -128,7 +128,7 @@ final class KingChainTests: XCTestCase {
     func testADecreeAskingForTheGrantedPlotIsAnError() {
         let plots = PlotFileDTO(types: [
             PlotTypeDTO(type: "hazel", icon: "🌳",
-                        tuning: PlotTuningDTO(producedItemId: "mat.pine_lumber", ratePerInterval: 1, capacity: 5),
+                        levels: [PlotLevelDTO(yield: [MaterialCostDTO(itemId: "mat.pine_lumber", quantity: 5)])],
                         granted: true),
             PlotTypeDTO(type: "farm", icon: "🌾")
         ])
