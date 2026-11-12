@@ -11,7 +11,13 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-12)* **the ingot 10 🔩 + 2 🪵, bought by the trader at 120 🪙 and never sold, the smelt on the workshop's
+- *(this commit, 11-13)* **the forest yields ore, never iron, 2–4 a find; the standing yields' `/news` recorded; and `742bbc9`'s hash
+  fill** — Swift + content (schema v34 unchanged: `zones.json` → the ore in iron's row at its weights with a `quantity` of 2–4) + uk/en, no
+  migration, NOT deployed: `ForageEntryDTO.quantity` (absent = 1–2) rolled by `rollLoot` and counted by `OpeningLedger`;
+  `zone.forage_quantity_range`, `zone.herb_quantity_unread`; the trader's ore rule re-anchored on what takes the ore
+  (`trader.lists_furnace_only_input`); before the workshop iron is only bought — the trader's at 20 🪙 or another player's at the
+  Базар (`spec-bestiary.md` §13.6, `spec-progression.md` §9.2.20–22). 665 tests; the digest moved `spawns` alone (`4f775c420e668ab1`, content hash `f27d770f`, COMBINED `560130389fd644c5`).
+- `742bbc9` (11-12) **the ingot 10 🔩 + 2 🪵, bought by the trader at 120 🪙 and never sold, the smelt on the workshop's
   list, and `dc2ec61`'s hash fill** — Swift + content (schema v34 unchanged: `recipes.json`, `trader.json` with a row that has no buy
   side) + uk/en, no migration, NOT deployed: no furnace screen; `trader.buy_packet_half` and `trader.recipe_arbitrage`; `spec economy`
   prices an unsold ingot at its parts bought from him (`spec-progression.md` §9.2.16–19). 658 tests; rehearsed on a scratch Postgres
@@ -1065,7 +1071,68 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-12, later (the ingot, the workshop's smelt, the trader) — *(this commit)*
+## Session — 2026-11-13 (the forest's ore in place of iron) — *(this commit)*
+
+**The ask:** «Вчор ми робили масштабне оновлення ділянок. Продивись, що ми робили. Я думаю, що тепер дивно буде те, що в подорожі
+можна знайти шматкі заліза. Мені здається що залізна руда тепер тут буде краще». The review: §9 still said «Nothing in the forest
+yields it: the mine is its only source», so the idea reversed a recorded decision.
+
+**Shown before the quiz** (from `zones.json`, `tuning/exploration.json` and the roll's code): iron is one of eight finds, weights
+6 / 12 / 18 / 24 / 30, 1–2 a find; a walk there and back to km 10 / 20 / 30 / 49 brings 0.38 / 1.13 / 2.25 / 5.47 🔩, the passive run
+0.2 / 0.4 / 0.8 for 30 / 60 / 90 min. Ore is a quarter of iron after the smelt, so the options: ore at iron's weights (×1), twice,
+four times (iron as today, food −9% at km 10 and −21% at km 49), and 4–8 a find (code). The consequence asked on its own: before T3
+the ore can be neither smelted nor sold to the trader, so iron is only bought — «Камінь і залізо» (level 5) wants 10 🔩 in the warehouse,
+200 🪙 against its 120 back, and the step to T3 takes 8 of them (`warehouse_materials` only reads the warehouse).
+
+**Decided:** «Ваги заліза х1, але по 2-4 руди за знахідку» (a fifth option, between the four) and «Так, купувати». So a walk to km
+10 brings 0.76 🟤 (0.19 🔩), half the iron it did at twice the bag places; the food does not move.
+
+**Built:**
+- `ForageEntryDTO.quantity` (optional `IntRangeDTO`; `defaultQuantity` 1...2, `quantityRange`, `meanQuantity`); `ForageEntry.quantity`;
+  `ZoneCatalog.rollForage` returns the ENTRY and `rollLoot` rolls its range — the walk and the passive run alike.
+- The digest's `spawns` hashes every row's range as read; the id replay draws as before.
+- `OpeningLedger` counts each find at its own mean; `itemsPerForageEvent` is the default's mean, read from the same constant.
+- The validator: `zone.forage_quantity_range`, `zone.herb_quantity_unread`. The trader's ore rule read "only a plot yields it",
+  which the forest's ore switched off — `testATraderRowForTheOreIsRefused` failed on the old anchor — so it reads "no recipe but
+  the furnace's takes it" (`trader.lists_furnace_only_input`); the boards the smelt burns are every kitchen's, and he keeps them.
+- `zones.json`: the ore in iron's row, 2–4 (written by the house `json.dumps`, which reproduced the file byte for byte first).
+- Copy, as first built: the find line «✨ На краю болота, в іржавій воді — грудки бурої руди.», the ore's description adding «чи з
+  лісового болота», the iron's dropping «самородок… щойно вибитий з породи» for «щойно виплавлений з руди».
+- **The copy, reworked (later the same session).** The owner turned the bog line down («мені не дуже подобається»). Of four lines in
+  the house «ви…» sentence it took «✨ Під корінням вивернутого буревієм дуба ви знайшли кілька важких грудок бурої руди.». Then
+  the owner asked for an ore description «більш цікавий, не такий прямий». Of four, it took the first «але інша кінцівка», then the
+  fifth ending of five: «Бура, наче вкрита давньою іржею, і важча, ніж здається на око. Це ще не залізо, а лише його обіцянка,
+  що терпляче чекає свого вогню.» The card no longer names the trader or the workshop. Both quizzes were rejected to clarify; the
+  options listed in the chat were answered in a word («5»).
+- Records: §13.6 in `spec-bestiary.md` (and notes in §13.2 / §13.3), §9.2.21–22 and the §9.6 / §9.7 / §9.9 / §9.11 notes in
+  `spec-progression.md`, `spec-economy.md` §6's note, `CLAUDE.md`'s forage and plot rules, the live-ops FAQ's post-deploy answer,
+  `TODO.md`'s walk line, `status.md`, `file-map.md`, `INDEX.md`, the auto-memory.
+
+**Verified:** 665 tests (7 new). `validate --strict` clean, and with the ore's find line removed from a copy, 5 errors. The digest moved
+`spawns` alone (`fcd0d9e62756e83c` → `4f775c420e668ab1`; content hash `bbbe69b7` → `f27d770f`; COMBINED `560130389fd644c5`); the ore at 2–5
+in a copy moved it again (`66ebd2078ab4bea6`). `simulate --strict` unchanged (0 broken bands, 15 warnings, 109.9 / 105.1 / 99.3 days),
+20 of 20 spec blocks byte for byte. Mutation-checked: each quantity rule off, the trader rule on its old anchor and the ledger ignoring a
+row's quantity — each fails its test; the files were restored and checked by hash. **NOT verified:** the walk's roll and its message ran
+nowhere — no Telegram, no scratch Postgres (the 11-12 harness was not re-run for a three-line roll change).
+
+**The audit before the commits** (the owner: «Перед тим як ми продовжимо перевір всі зміни які були зроблені, перевір на коректність.
+Надай репорт і зроби коміти якщо не треба додаткових змін»):
+- a forced recompile of the 12 touched Swift files with the tests: 0 warnings. 665 tests, `validate --strict` clean, the digest identical
+  line for line to the one recorded after the ore change, 20 of 20 spec blocks verbatim in their generators' output, `simulate --strict`
+  unchanged;
+- the new lines rendered through the real Lingo (the game's checkout in a scratch package), uk and en: the find at +2 / +3 / +4, a full
+  bag, the card at 0 Vigor, the ore's card, the iron's description. No `%{…}` was left, and the removed keys resolve to nothing.
+
+Fixed, each in the commit it belongs to:
+- «before the workshop iron is the trader's alone» was not true. The Базар lists anything stackable, iron included, so before T3 iron
+  is only BOUGHT, from the trader or from another player. Every record and the FAQ's ready reply now say so;
+- §13.6 said no v34 binary had run anywhere, but the 11-12 rehearsal ran one on a scratch Postgres. It now says none is deployed;
+- `content/lore.md`'s material list lacked the ore, and it still made the ingot of 10 lumps at the forge (stale since 11-12);
+- the file map's v34 line gained the forage quantity.
+
+The work went in as two commits: the ore's, then «км».
+
+## Session — 2026-11-12, later (the ingot, the workshop's smelt, the trader) — `742bbc9`
 
 The owner: «Створення залізного злитку зроби з 10 🔩 та 2 🪵. Прибери екран Печі.
 Створення шматка заліза винеси на екран майстерні. Прибери продаж залізного злитку у Крамаря. Можна тільки продати йому.
@@ -1123,6 +1190,9 @@ Fixed, each in the commit it belongs to:
 - the older PlotService line in the file map;
 - `Prompt.md` said `2541f1a` was unpushed and `origin/main` was `487b6b0`. The reflog shows it was pushed on 11-10 at 23:25,
   so the pictures can be deployed alone while these commits stay unpushed.
+
+**After the commits (uncommitted):** the owner decided the standing yields — «Розіслати /news», no migration
+(`spec-progression.md` §9.2.20).
 
 Each new rule was mutation-checked. Left open: the smelt's batch double tap joins the materials-only double-tap item (`TODO.md`).
 

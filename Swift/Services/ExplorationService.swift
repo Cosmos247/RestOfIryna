@@ -309,12 +309,15 @@ public enum ExplorationService {
         // branch below that DID find something never did, so a starving player
         // who picked a berry lost 5% of max HP with the screen saying only
         // "found 2 berries".
-        guard let itemId = ZoneCatalog.rollForage(atDepth: kmDepth) else {
+        guard let entry = ZoneCatalog.rollForage(atDepth: kmDepth) else {
             return .nothing
         }
-        let quantity = Int.random(in: 1...2)
-        let taken = try await pickUp(itemId, quantity: quantity, for: user, on: db)
-        return .loot(itemId: itemId, quantity: quantity, taken: taken)
+        // How many is the entry's own (`zones.json` → `quantity`): 1–2 unless
+        // it names a range — the ore's 2–4 since 2026-11-13, `spec-bestiary.md`
+        // §13.6. `OpeningLedger` counts each entry at the mean of the same range.
+        let quantity = Int.random(in: entry.quantity)
+        let taken = try await pickUp(entry.itemId, quantity: quantity, for: user, on: db)
+        return .loot(itemId: entry.itemId, quantity: quantity, taken: taken)
     }
 
     /// One plant from the forest's herb pool (`ZoneCatalog.rollHerb`), into the

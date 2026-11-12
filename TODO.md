@@ -2174,8 +2174,13 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] The workshop (no «🔥 Піч» since 2026-11-12): its list reads «🔩 Шматок заліза» (with «✅» when 4 🟤 + 2 🪵 are in hand) then «🔳 Залізний злиток» → the iron's card: «🔩 Шматок заліза», «4× 🟤 Залізна руда + 2× 🪵 Сосновий брус → 1× 🔩 Шматок заліза», «📜 Рецепт» with the two lines, then a column: «🔥 Виплавити», «🔥 ×5», «🔥 Усі (N)», «📌 У нотатник», «🔙 Назад» (to the workshop); a smelt's banner «✅ Виплавлено N× 🔩 Шматок заліза — у сумку 🎒»; the trader neither buys nor sells ore
 - [ ] The ingot (2026-11-12): its card asks 10× 🔩 + 2× 🪵; «🔨 Створити» takes both; the trader's buy list shows no 🔳, an old «Купити» for one redraws his list, and he buys one for 120 🪙 («🧺 Продати»)
 - [ ] A coop to level 3 renames it «Пташник» and the push reads «заповнений»; the hazel's step costs 10 🪵 10 🪨 + 10 🪙
-- [ ] `/content` reads schema v34 and hash `bbbe69b7` (it read `6bb11762` before the ingot change of 2026-11-12)
-- [ ] After the deploy: rewrite the live-ops FAQ rows «Where iron drops» (the mine gives ore from level 2, iron is smelted in the workshop) and «Руки майстра» (two workshop recipes now; the ingot 10 🔩 + 2 🪵)
+- [ ] The forest's ore (2026-11-13, `spec-bestiary.md` §13.6): a find reads «✨ Під корінням вивернутого буревієм дуба ви знайшли кілька
+  важких грудок бурої руди.» and «+2…4 🟤 Залізна руда»; iron is never found; a bag with no room leaves the rest «на землі»; the 🏕 report
+  and the door's «Принесено:» list the ore; the ore's card reads «Бура, наче вкрита давньою іржею… що терпляче чекає свого вогню.» (fits
+  a phone?), the iron's «Шматок сирого заліза, щойно виплавлений з руди…»
+- [ ] `/content` reads schema v34 and hash `f27d770f` (it read `bbbe69b7` before the forest's ore of 2026-11-13, `6bb11762` before the
+  ingot change of 2026-11-12)
+- [ ] After the deploy: rewrite the live-ops FAQ rows «Where iron drops» (the mine gives ore from level 2, the forest ore 2–4 a find, iron is smelted in the workshop — the post-deploy text and its reply already sit in the row since 2026-11-13) and «Руки майстра» (two workshop recipes now; the ingot 10 🔩 + 2 🪵)
 - [ ] After the deploy, on the Pi: `AddPlotSecondClock` is in `_fluent_migrations`, `plots.second_harvested_at` exists and is NULL on every
   row until the first harvest of a two-stream plot
 
@@ -3547,12 +3552,13 @@ unrelated commit on purpose.
 - ~~**The iron ingot joins the furnace's screen** (10 🔩 → 1 🔳, today in the workshop's list); «🔥 Піч» then opens a list.~~
   Settled on 2026-11-12, another way: no furnace screen, the smelt and the ingot (10 🔩 + 2 🪵) on the workshop's list, the
   trader buying ingots only, at 120 🪙.
-- **What stands on the plots at the restart**: under the new level 1 a full mine's 40 🪨 + 10 🔩 reads as 15 🪨 and a lumberyard's 30 🪵
-  as 15 — a `/news` before the restart asking everyone to harvest, or a migration banking each plot's standing yield into the warehouse
-  at the old numbers, cap permitting. **Decide BEFORE the deploy.**
+- ~~**What stands on the plots at the restart**~~ — decided 2026-11-12, «Розіслати /news»: some hours before the restart a `/news` asks
+  everyone to harvest every plot; what still stands is cut to level 1 (`spec-progression.md` §9.2.20). No migration.
 - **«Оптовий день»** (sell 300 🪙 in a day; 49 of 53 finished in the week to 11-08): two full mines today, five full level-6 mines or
   lumberyards, or twenty level-1 mines, after. Keep it, or lower the target.
-- **«Ковальська руда»** (the Master's job, 8 🔩) could ask for ore.
+- **«Ковальська руда»** (the Master's job, 8 🔩) could ask for ore — which the forest yields too since 2026-11-13.
+- ~~**The forest's iron**~~ — decided 2026-11-13: the forest yields ore in iron's place, 2–4 a find, and before the workshop iron is
+  only bought — from the trader or at the Базар (`spec-bestiary.md` §13.6, `spec-progression.md` §9.2.21–22).
 - **The monochrome icons** — «Не зараз» (11-11): ⛏ 🗡 🍽 🕯 in the data and 50+ text-default symbols in the copy lack U+FE0F.
 - **A description per level name**, beyond the mine's and the lumberyard's rewritten ones.
 - **Boards in the mid-game** (measured 11-11, not a decision): at estate T5–T6 with ONE lumberyard the furnace and the steps leave

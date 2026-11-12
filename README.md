@@ -832,7 +832,7 @@ card, `266d28e`, went with it):
 - The estate's rooms and plots wear their own pictures: the warehouse, the kitchen, the workshop, the Training Ground and the five
   plot cards swap the photo of the estate's one message, and the manor comes back on the way out.
 
-**Built, NOT live** (2026-11-10/12, content schema v34 with the binary and one migration — a Pi build and a restart):
+**Built, NOT live** (2026-11-10/13, content schema v34 with the binary and one migration — a Pi build and a restart):
 - the seven manor pictures, replaced by the owner's new ones.
 - **Plot levels** (`content/spec/spec-progression.md` §9). Every plot has six levels, and a full takes 5 hours at each:
   - the hazel 5 → 10 🌰, the farm and the coop 5 → 15, the lumberyard 15 → 30 🪵;
@@ -841,6 +841,8 @@ card, `266d28e`, went with it):
   - names change every two levels, and every plot built before starts at level 1;
   - a harvest of a plot that is not full keeps each stream's part-grown unit, the ore on a clock of its own.
 - **Iron from ore.** The workshop smelts 4 🟤 + 2 🪵 into 1 🔩, beside the ingot on its list. The trader deals in no ore.
+- **The forest yields ore, never iron** (`spec-bestiary.md` §13.6): ore where iron was, 2–4 a find; before the workshop, iron is
+  only bought — from the trader or from other players at the market.
 - **The ingot is 10 🔩 + 2 🪵.** The trader buys ingots at 120 silver and sells none.
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

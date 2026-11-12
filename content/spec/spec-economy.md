@@ -648,6 +648,13 @@ shortens this problem rather than removing it: a player who walks to km 4 needs
 nine kills instead of ninety-two, but the mine is still three levels away, and
 they are the same first week.
 
+> *Amended 2026-11-13.* Both halves of the chain have moved. Since 2026-10-23 iron was foraged at
+> every km (`spec-bestiary.md` §13). Plot levels (`spec-progression.md` §9, built, not live at this
+> writing) make the mine yield ore from its level 2, and only the workshop at T3 smelts it. Since
+> 2026-11-13 the forest yields ore too, never iron (§13.6). So before T3 iron is only bought: from the
+> trader at 20 🪙 a piece, or from another player at the Базар. The decree «Камінь і залізо» (level 5) wants 10 in the warehouse: 200 🪙 against
+> the 120 it pays. The step to T3 then takes 8 of them.
+
 ---
 
 ## 7. Decisions (approved 2026-09-01)

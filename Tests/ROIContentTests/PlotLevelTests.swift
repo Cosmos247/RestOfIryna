@@ -457,6 +457,10 @@ final class PlotLevelTests: XCTestCase {
         XCTAssertTrue(rules(bundle).contains("plot.fill_intervals"))
     }
 
+    /// Since 2026-11-13 the forest yields the ore too, so the rule is anchored on
+    /// what TAKES it (no recipe but the furnace's) rather than on "only a plot
+    /// yields it", which the forest switched off. The boards the smelt burns are
+    /// every kitchen's too, and he keeps trading them — the shipped file is clean.
     func testATraderRowForTheOreIsRefused() throws {
         let bundle = try broken("trader.json") { object in
             var listings = object["listings"] as! [[String: Any]]
@@ -464,7 +468,8 @@ final class PlotLevelTests: XCTestCase {
                              "sellPacketQty": 1, "sellPacketSilver": 1])
             object["listings"] = listings
         }
-        XCTAssertTrue(rules(bundle).contains("trader.lists_plot_only_furnace_input"))
+        XCTAssertTrue(rules(bundle).contains("trader.lists_furnace_only_input"))
+        XCTAssertFalse(rules(try shipped()).contains("trader.lists_furnace_only_input"))
     }
 
     /// What the trader pays for the ingot may reach, never pass, what its
@@ -494,15 +499,33 @@ final class PlotLevelTests: XCTestCase {
         XCTAssertTrue(rules(bundle).contains("trader.buy_packet_half"))
     }
 
+    /// The ore has two sources since 2026-11-13 — the mine and the forest — so
+    /// the furnace goes cold only when both are gone. Either one alone lights it.
     func testAFurnaceInputNothingYieldsIsRefused() throws {
-        let bundle = try brokenPlot("mine") { row in
-            var levels = row["levels"] as! [[String: Any]]
+        func withoutOre(_ object: inout [String: Any]) {
+            var types = object["types"] as! [[String: Any]]
+            let index = types.firstIndex { $0["type"] as? String == "mine" }!
+            var levels = types[index]["levels"] as! [[String: Any]]
             for i in levels.indices {
                 let yield = levels[i]["yield"] as! [[String: Any]]
                 levels[i]["yield"] = yield.filter { $0["itemId"] as? String != "mat.iron_ore" }
             }
-            row["levels"] = levels
+            types[index]["levels"] = levels
+            object["types"] = types
         }
-        XCTAssertTrue(rules(bundle).contains("furnace.input_unobtainable"))
+        func forestWithoutOre(_ object: inout [String: Any]) {
+            var zones = object["zones"] as! [[String: Any]]
+            for i in zones.indices {
+                let forage = zones[i]["forage"] as! [[String: Any]]
+                zones[i]["forage"] = forage.filter { $0["itemId"] as? String != "mat.iron_ore" }
+            }
+            object["zones"] = zones
+        }
+        let neither = try broken(["plots.json": withoutOre, "zones.json": forestWithoutOre])
+        XCTAssertTrue(rules(neither).contains("furnace.input_unobtainable"))
+        XCTAssertFalse(rules(try broken("plots.json", withoutOre)).contains("furnace.input_unobtainable"),
+                       "the forest alone still yields the ore")
+        XCTAssertFalse(rules(try broken("zones.json", forestWithoutOre)).contains("furnace.input_unobtainable"),
+                       "the mine alone still yields the ore")
     }
 }

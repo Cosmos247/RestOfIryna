@@ -401,8 +401,12 @@ so far only to enter a Governor under another class.
 - 🌲 **Pine Lumber** — squared timber from felled pines, every craft starts here
 - 🧱 **Clay** — pale plastic clay dug from damp banks, for plaster and tile
 - 🦴 **Hide** — tanned beast skin, ready for the leather workbench
-- 🔩 **Iron Lump** — raw iron, fist-sized, dull grey with rust streaks
-- 🔳 **Iron Ingot** — refined iron, hand-length, hammered smooth (10 lumps → 1 ingot at the forge)
+- 🟤 **Iron Ore** — brown lumps crusted as if with old rust, heavier than they look; from the mine's lower
+  seam (its level 2 up) and, since 2026-11-13, from under the roots of storm-felled oaks in the forest
+  (4 ore + 2 boards → 1 lump in the workshop)
+- 🔩 **Iron Lump** — raw iron, fist-sized, dull grey with rust streaks; smelted from ore since 2026-11-11, never found
+- 🔳 **Iron Ingot** — refined iron, hand-length, hammered smooth (10 lumps + 2 boards → 1 ingot in the workshop
+  since 2026-11-12; it was 10 lumps at the forge)
 - 💧 🪶 🦷 📯 🐾 **Trophies** — venom, feather, fang, horn and claw, taken from a kill now and then (§8); the Fortune Teller brews with some of them (§6)
 - 🌿 🌼 🌱 🌸 **Plants** — thyme, St John's wort, wormwood and pasque flower, picked on a step (§7); for the Fortune Teller's tinctures (§6)
 

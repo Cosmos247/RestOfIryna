@@ -342,7 +342,9 @@ final class DomainContent: Sendable {
             Zone(id: dto.id,
                  depthRange: (dto.depth.closedRange ?? 0...0),
                  beyondHorizon: dto.beyondHorizon,
-                 forage: dto.forage.map { ForageEntry(itemId: $0.itemId, weight: $0.weight) })
+                 forage: dto.forage.map {
+                     ForageEntry(itemId: $0.itemId, weight: $0.weight, quantity: $0.quantityRange)
+                 })
         }
         self.herbs = (content.zones?.herbs ?? []).map { ForageEntry(itemId: $0.itemId, weight: $0.weight) }
 

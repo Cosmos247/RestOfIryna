@@ -40,7 +40,7 @@ final class OpeningLedgerTests: XCTestCase {
     /// 4–10, which is what gives the row-per-spawn-set rule something to do.
     private func content(estateGate: Int = 4, bigRecipeVigor: Int = 20,
                          shallowXP: Int = 10, dropsBerries: Bool = false,
-                         abyss: Bool = false) -> GameContent {
+                         abyss: Bool = false, berryQuantity: IntRangeDTO? = nil) -> GameContent {
         let bundle = ContentBundle(
             manifest: ManifestDTO(schemaVersion: ContentSchema.current),
             items: [item("food.berries", vigor: 4),
@@ -93,7 +93,8 @@ final class OpeningLedgerTests: XCTestCase {
                 // so a wrong "everything forageable is food" would double the
                 // trail income and show up immediately.
                 ZoneDTO(id: "zone.test", depth: IntRangeDTO(min: 1, max: 20),
-                        forage: [ForageEntryDTO(itemId: "food.berries", weight: 10),
+                        forage: [ForageEntryDTO(itemId: "food.berries", weight: 10,
+                                                quantity: berryQuantity),
                                  ForageEntryDTO(itemId: "mat.lumber", weight: 10)])
             ]),
             tuning: tuning(),
@@ -213,6 +214,17 @@ final class OpeningLedgerTests: XCTestCase {
         // 1.5 items per event × 45/40 events per encounter × (½ × 4 vigor).
         let perEncounter = OpeningLedger.itemsPerForageEvent * (45.0 / 40.0) * 2.0
         XCTAssertEqual(shallow.foraged, shallow.kills * perEncounter, accuracy: 0.01)
+    }
+
+    /// A find hands over its entry's own quantity (2026-11-13, the ore's 2–4),
+    /// and the ledger counts it at that range's mean — the roll the game makes.
+    /// Berries at 2–4 (mean 3) feed exactly twice what they do at 1–2 (mean 1.5).
+    func testAFindIsCountedAtItsOwnQuantity() {
+        guard let plain = measure(content())?.depths.first,
+              let rich = measure(content(berryQuantity: IntRangeDTO(min: 2, max: 4)))?.depths.first
+        else { return XCTFail("no ledger") }
+        XCTAssertEqual(rich.kills, plain.kills, accuracy: 0.01)
+        XCTAssertEqual(rich.foraged, plain.foraged * 2, accuracy: 0.01)
     }
 
     /// Raw meat is not income during the opening — it restores nothing as found

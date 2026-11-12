@@ -1280,14 +1280,17 @@ public enum ContentValidator {
 
             // The workshop's furnace (2026-11-11, `spec-progression.md` §9.6). Its
             // inputs must be something a player can come to hold, and an input
-            // that only a plot yields — the mine's ore — is never the trader's
-            // to buy or sell (the owner, §9.2.12): its only way out is iron.
+            // that no recipe but the furnace's takes — the ore — is never the
+            // trader's to buy or sell (the owner, §9.2.12): its only way out is
+            // iron. Anchored on what TAKES the item since 2026-11-13. Until then
+            // it read "only a plot yields it", which the forest's ore (§9.2.21)
+            // would have switched off without a word. The boards the smelt
+            // burns are every kitchen's too, so he keeps trading them.
             let furnaceSources = Self.obtainableItemIds(bundle)
-            var notPlotOnly: Set<String> = []
-            for enemy in bundle.enemies { for drop in enemy.loot { notPlotOnly.insert(drop.itemId) } }
-            for zone in bundle.zones?.zones ?? [] { for entry in zone.forage { notPlotOnly.insert(entry.itemId) } }
-            for recipe in bundle.recipes { notPlotOnly.insert(recipe.output.itemId) }
-            let plotYielded = Set(plots.types.flatMap { $0.levels.flatMap { $0.yield.map(\.itemId) } })
+            var takenElsewhere: Set<String> = []
+            for recipe in bundle.recipes where recipe.category != "furnace" {
+                for input in recipe.inputs { takenElsewhere.insert(input.itemId) }
+            }
             let traded = Set(bundle.trader?.listings.map(\.itemId) ?? [])
             for (index, recipe) in bundle.recipes.enumerated() where recipe.category == "furnace" {
                 for (i, input) in recipe.inputs.enumerated() {
@@ -1297,11 +1300,10 @@ public enum ContentValidator {
                                             rule: "furnace.input_unobtainable",
                                             message: "no drop, forage, plot, recipe or shop yields \"\(input.itemId)\" — the furnace could never be lit"))
                     }
-                    if plotYielded.contains(input.itemId), !notPlotOnly.contains(input.itemId),
-                       traded.contains(input.itemId) {
+                    if !takenElsewhere.contains(input.itemId), traded.contains(input.itemId) {
                         issues.append(.init(severity: .error, file: "trader.json", path: "listings", id: input.itemId,
-                                            rule: "trader.lists_plot_only_furnace_input",
-                                            message: "\"\(input.itemId)\" only a plot yields and only the furnace takes — the trader neither buys nor sells it"))
+                                            rule: "trader.lists_furnace_only_input",
+                                            message: "no recipe but the furnace's takes \"\(input.itemId)\" — the trader neither buys nor sells it"))
                     }
                 }
             }
@@ -2129,6 +2131,15 @@ public enum ContentValidator {
                          "weight must be positive, found \(entry.weight) — a zero-weight entry can never be found and is content nobody will ever see",
                          id: zone.id)
                 }
+                // What one find hands over (2026-11-13, the ore's 2–4). Absent is
+                // the default 1–2; a range the roll cannot draw from, or one that
+                // could hand over nothing, the game would quietly read as 1–2
+                // (`ForageEntryDTO.quantityRange`) — so it is refused here.
+                if let quantity = entry.quantity, quantity.min < 1 || quantity.max < quantity.min {
+                    fail("\(entryPath).quantity", "zone.forage_quantity_range",
+                         "a find would hand over \(quantity.min)...\(quantity.max) — both ends must be at least 1, the lower first",
+                         id: zone.id)
+                }
                 total += Swift.max(0, entry.weight)
             }
             if !zone.forage.isEmpty && total <= 0 {
@@ -2154,6 +2165,13 @@ public enum ContentValidator {
             if entry.weight <= 0 {
                 fail("\(entryPath).weight", "zone.herb_weight_range",
                      "weight must be positive, found \(entry.weight) — a zero-weight plant can never be found")
+            }
+            // A herb entry shares the forage entry's shape since 2026-11-13, but
+            // the herb event hands over one plant (`ExplorationService.rollHerb`,
+            // the owner's sample): a range here would be a number nothing reads.
+            if let quantity = entry.quantity {
+                fail("\(entryPath).quantity", "zone.herb_quantity_unread",
+                     "a plant is picked one at a time — \(quantity.min)...\(quantity.max) here would be read by nothing")
             }
         }
         issues += duplicates(file.herbs.map(\.itemId), file: name, collection: "herbs")

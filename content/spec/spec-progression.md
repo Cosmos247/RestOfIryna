@@ -593,7 +593,8 @@ build:* the trader does not deal in ore, and the furnace is a screen of the work
 *Amended 2026-11-12, after a review of the build:* the ore keeps a clock of its own (§9.2.15, §9.4), one
 migration (`AddPlotSecondClock`). *Amended later that day (§9.2.16–19):* the ingot is 10 🔩 + 2 🪵, the
 furnace has no screen of its own (the smelt is on the workshop's list), and the trader buys ingots at
-120 🪙 and sells none.
+120 🪙 and sells none. *Amended 2026-11-13 (§9.2.21–22):* the forest yields ore in iron's place, 2–4 a
+find (`spec-bestiary.md` §13.6), so before the workshop iron is only bought — from the trader or at the Базар.
 
 ### 9.1 What was asked
 
@@ -660,6 +661,18 @@ In the order they were made, each with what it was picked over:
 19. **He pays 120 🪙 an ingot** (2026-11-12, «120 🪙»). Its parts are worth 104 at the prices he pays,
     and they cost 208 to buy from him, which is the ceiling. Not taken: 130 (the furnace's +25%), 150
     and 180.
+20. **What stands on the plots at the restart is the players' to harvest** (2026-11-12, «Розіслати /news»).
+    A `/news` some hours before the restart asks everyone to harvest. Whatever still stands is cut to level
+    1's numbers: up to 25 🪨 + 10 🔩 a full mine, 15 🪵 a lumberyard and 5 🥔 a farm. Not taken: a migration
+    banking it into the warehouse at the old numbers, both together, and nothing.
+21. **The forest yields ore, never iron** (2026-11-13, «Ваги заліза х1, але по 2-4 руди за знахідку»).
+    The ore takes iron's row in every band at iron's weights and hands over 2–4 a find; the rest stay
+    1–2 (`spec-bestiary.md` §13.6). A walk to km 10 brings 0.76 🟤 (0.19 🔩) where it brought 0.38 🔩.
+    Not taken: iron's weights at 1–2 a find, twice or four times the weights, and 4–8 a find.
+22. **Before the workshop (estate T3), iron is only bought** (2026-11-13, «Так, купувати»): from the trader at
+    20 🪙, or from another player at the Базар. The
+    10 🔩 for «Камінь і залізо» (level 5) cost 200 🪙, against the 120 🪙 the decree pays back; the step
+    to T3 then takes 8 of them. Not taken: some iron kept in the forest beside the ore.
 
 ### 9.3 The ladder
 
@@ -765,8 +778,9 @@ to +5 costs 11,000.
 ### 9.6 The furnace and the ore
 
 - **A new material:** 🟤 «Залізна руда» (`mat.iron_ore`), feminine, tier 1, stackable. **The trader
-  neither buys nor sells it** (§9.2.12). Nothing in the forest yields it: the mine is its only source
-  and the furnace its only use.
+  neither buys nor sells it** (§9.2.12). ~~Nothing in the forest yields it: the mine is its only source
+  and the furnace its only use.~~ Since 2026-11-13 the forest yields it too, 2–4 a find in iron's old
+  row (§9.2.21); the furnace is still its only use.
 - **One recipe:** 4 🟤 + 2 🪵 → 1 🔩, in a category of its own (`furnace`), made through the craft funnel
   the kitchen uses, with its batches (§9.12). **Since 2026-11-12 it is on the workshop's list** (§9.2.17),
   before the ingot; until then the list left it out and only the furnace's screen made it.
@@ -784,8 +798,9 @@ to +5 costs 11,000.
   estate T4), the weapon's t4 and the Training Ground's level 2.
 - **The workshop opens at estate tier 3, so until then the mine's ore waits in the warehouse.** The
   step to tier 3 asks for 8 🔩, and the decree «Камінь і залізо» (player level 5) for 10 🔩 in the
-  warehouse. Before tier 3 a player's iron therefore comes from the forest and from the trader
-  (20 🪙 a piece), not from the mine.
+  warehouse. Before tier 3 a player's iron therefore comes ~~from the forest and~~ from the trader
+  (20 🪙 a piece), not from the mine — and since 2026-11-13 not from the forest either, whose ore
+  waits in the warehouse like the mine's (§9.2.22).
 - **It draws ore and boards from the bag first and the warehouse for the rest**, and puts the iron
   into the bag while it fits and into the warehouse after that — `CraftMath`, like the kitchen:
   «🔥 Виплавити», «🔥 ×5», «🔥 Усі (N)».
@@ -824,8 +839,8 @@ to +5 costs 11,000.
 | the workshop | ~~a button «🔥 Піч» beside its lists~~ — since 2026-11-12 «🔩 Шматок заліза» and «🔳 Залізний злиток» on its list, no furnace button | |
 | the smelt's card | «🔩 <b>Шматок заліза</b>» (it read «🔥 <b>Піч</b>» until 2026-11-12) · «4× 🟤 Залізна руда + 2× 🪵 Сосновий брус → 1× 🔩 Шматок заліза» · `RequirementLine` rows · [🔥 Виплавити] [🔥 ×5] [🔥 Усі (N)] [🔙 Назад] | "🔩 <b>Iron Lump</b>" |
 | the furnace's banner | «✅ Виплавлено 6 🔩 Шматок заліза (−24 🟤, −12 🪵)» and where it landed, as the kitchen's banner says it | "✅ Smelted 6 🔩 Iron Lump (−24 🟤, −12 🪵)" |
-| the ore | «Залізна руда» · «Бура руда з нижнього шару кар'єру. Крамар її не бере — залізо з неї виплавляють у майстерні.» (2026-11-12: «у печі» dropped with the screen) | "Iron Ore" · "Brown ore from the quarry's lower seam. The trader won't take it; the workshop smelts iron from it." |
-| the iron (2026-11-12) | «… Переплавте десять разом із двома брусами в майстерні, щоб викувати один Залізний злиток.» (it read «Переплавте десять у майстерні, …») | "… Smelt ten with two boards in the workshop to forge a single Iron Ingot." |
+| the ore | «Залізна руда» · since 2026-11-13, with the forest's ore: «Бура, наче вкрита давньою іржею, і важча, ніж здається на око. Це ще не залізо, а лише його обіцянка, що терпляче чекає свого вогню.» (the owner's pick, `spec-bestiary.md` §13.6). It read «Бура руда з нижнього шару кар'єру. Крамар її не бере — залізо з неї виплавляють у майстерні.»; «у печі» was dropped with the screen on 2026-11-12 | "Iron Ore" · "Brown, as if crusted with old rust, and heavier than it looks. Not iron yet — only its promise, patiently waiting for its fire." |
+| the iron (2026-11-12) | «… Переплавте десять разом із двома брусами в майстерні, щоб викувати один Залізний злиток.» (it read «Переплавте десять у майстерні, …»). 2026-11-13, with the forest's ore: «Шматок сирого заліза, щойно виплавлений з руди. …» (it read «Маленький шматок сирого заліза — самородок завбільшки з ніготь, щойно вибитий з породи. …») | "A lump of raw iron, fresh from the smelt. Smelt ten with two boards in the workshop to forge a single Iron Ingot." |
 | the mine's description | «Кар'єр на березі: галька для фундаменту і стін, а глибше — бура залізна руда.» | "A quarry on the riverbank: pebble for foundations and walls, and deeper down, brown iron ore." |
 | the lumberyard's description | «Лісопилка на узліссі — переробляє сосну на стабільний потік брусу.» (today's reads «Тартак на узліссі», and «Тартак» becomes level 3's name) | unchanged |
 
@@ -899,7 +914,9 @@ The other descriptions stay one per type; a description per name can come later.
     the build recipe's (2026-11-12)*;
   - the furnace's ore is yielded by some plot level, and its output is `mat.iron` — *built as: every
     furnace input obtainable (`furnace.input_unobtainable`); the output is pinned in `PlotLevelTests`*;
-  - no trader row lists the ore (§9.2.12);
+  - no trader row lists the ore (§9.2.12) — *built as "only a plot yields it"; re-anchored on
+    2026-11-13 on what takes it, no recipe but the furnace's (`trader.lists_furnace_only_input`),
+    because the forest's ore (§9.2.21) would have switched the first reading off*;
   - no level yields more than two streams — a plot has two clocks (2026-11-12, §9.4).
 - **The digest:** `records` hashes the levels, the step rule and the furnace.
 - **No migration for the levels.** Every plot row already has `tier = 1`, which is the owner's seat
@@ -936,13 +953,13 @@ The other descriptions stay one per type; a description per name can come later.
 - ~~**The iron ingot on the furnace's screen** (§9.2.13).~~ Settled on 2026-11-12, but not that way: there
   is no furnace screen; the ingot is 10 🔩 + 2 🪵 on the workshop's list, and the trader buys it at 120
   only (§9.2.16–19).
-- **What stands on the plots at the restart.** A full mine's 40 🪨 + 10 🔩 will read as 15 🪨
-  under the new level 1. Either a `/news` before the restart asks everyone to harvest, or a migration
-  banks every plot's standing yield into the warehouse at the old numbers, cap permitting.
+- ~~**What stands on the plots at the restart.**~~ Decided 2026-11-12 (§9.2.20): a `/news` before the
+  restart asks everyone to harvest, and no migration banks what is left.
 - **«Оптовий день»** (sell 300 🪙 in a day; finished 49 times in the week to 11-08). Today it takes
   two full mines. After the change it takes five full level-6 mines or lumberyards, or twenty level-1
   mines. Keep it, or lower the target.
-- **The Master's daily job «Ковальська руда»** asks for 8 🔩. It could ask for ore.
+- **The Master's daily job «Ковальська руда»** asks for 8 🔩. It could ask for ore — which the forest
+  yields too since 2026-11-13 (§9.2.21).
 - **The monochrome icons:** not now (§9.2.11).
 - **A description per name**, beyond the mine's and the lumberyard's.
 

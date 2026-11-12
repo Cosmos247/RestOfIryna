@@ -1179,6 +1179,8 @@ never foraged clay, potato, an egg or iron.
    the owner picked the last, so the deep stays the hungriest part of the forest.
 3. **Clay is the rarest material at every depth — exactly half of iron.** Of three
    (half of iron; one point under iron; flat everywhere) the owner picked half.
+   *Since 2026-11-13 the ore stands in iron's row at iron's weights (§13.6), so clay is half
+   of the ore.*
 4. **Iron and clay at 1.5 times the first proposal** ("збільши трохи"), over doubling them.
 5. **Meat and hide stay kill-only.** The beasts' tables (§10) were never zones.
 6. **The clay price stays 4 / 2 for now.** A raise to 24 / 12 was weighed and postponed: a
@@ -1192,7 +1194,8 @@ with all eight materials; the weights are the file's, not this document's. No co
 changed and the schema did not move. `ZoneTests.testTheShippedForestForagesEveryMaterialAtEveryDepth`
 pins the decision on the shipped bundle — all eight in every band, clay half of iron and
 alone the rarest, both rising band on band — and fails on clay as common as iron and on
-berries taken out of 41–49. The coverage rules of §12.3 are unchanged.
+berries taken out of 41–49. The coverage rules of §12.3 are unchanged. *Since 2026-11-13 it
+reads the ore where it read iron (§13.6).*
 
 ### 13.4 What moved
 
@@ -1226,6 +1229,81 @@ of five shown.
   per cut: the Feast's 72 / 3 before, this dish's 54 / 2 now), `simulate`'s portion list,
   and the digest's `records` with the content hash. No band, no warning and no other spec
   table moved. Nothing is migrated: a portion already cooked restores the new numbers.
+
+### 13.6 Ore in place of iron (2026-11-13)
+
+**Built, NOT live: it ships with plot levels (`spec-progression.md` §9), because the ore exists only in
+content schema v34.**
+
+**What was asked.** Plot levels made the mine yield ore, which only the workshop smelts into iron
+(4 🟤 + 2 🪵 → 1 🔩). The owner, the next day: «тепер дивно буде те, що в подорожі можна знайти шматки
+заліза. Мені здається що залізна руда тепер тут буде краще».
+
+**Decided (the owner, 2026-11-13):**
+1. **The forest yields ore, never iron.** `mat.iron_ore` takes iron's row in every band, at iron's
+   weights (6 / 12 / 18 / 24 / 30), and hands over **2–4 a find**. Everything else stays at 1–2
+   («Ваги заліза х1, але по 2-4 руди за знахідку»). Four options were shown: iron's weights at 1–2 a
+   find, twice the weights, four times the weights, and 4–8 a find. The owner picked a fifth, between
+   them.
+2. **Before the workshop (estate T3), iron is only bought** («Так, купувати»): from the trader at 20 🪙,
+   or from another player at the Базар, which lists anything stackable. Not taken: some iron kept in
+   the forest beside the ore. The decree «Камінь і залізо» (level 5) wants
+   10 🔩 in the warehouse. That is 200 🪙, and the decree pays back 120 🪙 and 3 roasted meat. At
+   level 7 the step to T3 takes 8 of those 10. Ore found before T3 waits in the warehouse.
+
+**What a walk brings.** There and back, one step a km, finding on 48% of fresh steps and 33% of the
+steps home. In brackets, the iron the ore smelts into:
+
+| to km | iron until 2026-11-13 | ore since |
+|---|---|---|
+| 10 | 0.38 🔩 | 0.76 🟤 (0.19 🔩) |
+| 20 | 1.13 🔩 | 2.26 🟤 (0.56 🔩) |
+| 30 | 2.25 🔩 | 4.50 🟤 (1.13 🔩) |
+| 49 | 5.47 🔩 | 10.95 🟤 (2.74 🔩) |
+
+The passive run brings 0.4 / 0.8 / 1.6 🟤 for 30 / 60 / 90 minutes (0.1 / 0.2 / 0.4 🔩), where it
+brought 0.2 / 0.4 / 0.8 🔩.
+
+So the forest gives half the iron it did, at twice the bag places. Its food does not move, because no
+weight did. For scale, a level-6 mine fills 30 🟤 in 5 hours: up to 22.5 🔩 a day.
+
+**The data and what checks it:**
+- **`zones.json`.** The ore's row carries `"quantity" : { "max" : 4, "min" : 2 }`. A row without one
+  hands over 1–2 (`ForageEntryDTO.defaultQuantity`).
+- **The game** rolls the entry's own range (`ExplorationService.rollLoot`) for the walk and the
+  passive run alike. `OpeningLedger` counts each entry at its range's mean.
+- **The validator** has two new rules:
+  - `zone.forage_quantity_range`: an inverted range, or one that can hand over nothing;
+  - `zone.herb_quantity_unread`: a plant is picked one at a time, so a range there is read by nothing.
+- **The trader's ore rule is re-anchored** (`spec-progression.md` §9.2.12). It read "only a plot
+  yields it", which the forest would have switched off without a word. It now reads "no recipe but
+  the furnace's takes it" (`trader.lists_furnace_only_input`). The boards the smelt burns are every
+  kitchen's too, so he keeps trading them.
+- **`ZoneTests`** pin three things on the shipped bundle:
+  - iron is foraged nowhere;
+  - the ore stands at 6 / 12 / 18 / 24 / 30 and 2–4 in every band, and no other row names a quantity;
+  - clay is half of the ore.
+- **The digest** hashes every row's range in `spawns`.
+- **The schema stays v34.** The field is optional, and no deployed binary reads v34: the Pi runs v33, and
+  the only v34 binary so far ran the 11-12 rehearsal on a scratch Postgres.
+
+**What moved:**
+- **The digest.** `spawns` went `fcd0d9e62756e83c` → `4f775c420e668ab1` and the content hash `bbbe69b7`
+  → `f27d770f` (COMBINED `709475cebdf790ce` → `560130389fd644c5`). `records`, `tuning`, `quests` and
+  `king` did not move.
+- **No spec table and no `simulate` line.** All 20 blocks reproduce byte for byte. The ore is no food,
+  so `spec opening` stays, and the simulator never counted the forest's iron.
+- **The copy (the owner's picks, 2026-11-13):**
+  - the find line «✨ Під корінням вивернутого буревієм дуба ви знайшли кілька важких грудок бурої
+    руди.» replaces the iron's («✨ Між коренів блиснуло…»). It was picked of four. The first draft,
+    «✨ На краю болота, в іржавій воді — грудки бурої руди.», was turned down;
+  - the ore's description is «Бура, наче вкрита давньою іржею, і важча, ніж здається на око. Це ще не
+    залізо, а лише його обіцянка, що терпляче чекає свого вогню.» The owner asked for one «більш
+    цікавий, не такий прямий» than «…Крамар її не бере — залізо з неї виплавляють у майстерні.»,
+    took the first of four and its fifth ending of five. The card no longer names the trader or
+    the workshop;
+  - the iron's description drops «самородок… щойно вибитий з породи» for «щойно виплавлений з руди».
+- **Nothing is migrated.** Iron already in bags and warehouses stays iron.
 
 ## 14. Stronger beasts — №5–14 a level up (2026-10-30)
 

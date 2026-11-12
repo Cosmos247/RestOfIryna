@@ -421,9 +421,19 @@ enum ContentDigest {
         // what the wilderness hands out at a given km.
         for km in 1...maxDepth {
             for _ in 0..<drawsPerDepth {
-                let found = ZoneCatalog.rollForage(atDepth: km, using: &rng) ?? "-"
+                let found = ZoneCatalog.rollForage(atDepth: km, using: &rng)?.itemId ?? "-"
                 spawns.combine("forage:\(found)")
                 counts["forage:\(found)", default: 0] += 1
+            }
+        }
+        // What one find hands over (2026-11-13: the ore 2–4, the rest 1–2). A
+        // range is data, not a draw the replay needs, so it is hashed as read —
+        // a changed quantity moves `spawns` the way a reweighted pool does,
+        // and the id replay above consumes the same draws it always has.
+        for zone in ZoneCatalog.all {
+            for entry in zone.forage {
+                spawns.combine("forage-qty:\(zone.id):\(entry.itemId):"
+                               + "\(entry.quantity.lowerBound)-\(entry.quantity.upperBound)")
             }
         }
         // The herb pool on the same principle (2026-11-05): one pool for the

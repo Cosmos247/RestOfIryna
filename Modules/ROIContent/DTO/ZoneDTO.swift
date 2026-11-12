@@ -20,21 +20,47 @@ import Foundation
 
 public struct ForageEntryDTO: Codable, Sendable, Equatable {
     public let itemId: String
-    /// Relative chance inside the zone. Higher is commoner; `mat.iron` sits at
-    /// a fifth of the staples, which is what makes it read as a find.
+    /// Relative chance inside the zone. Higher is commoner; the ore sits at
+    /// the weights iron had until 2026-11-13, a fraction of the staples, which
+    /// is what makes it read as a find.
     public let weight: Int
+    /// How many units one find hands over, both ends inclusive (2026-11-13,
+    /// `spec-bestiary.md` §13.6: the ore 2–4). Absent means `defaultQuantity`.
+    /// A herb entry may not carry one: the herb event hands over a single
+    /// plant, so the validator refuses a number nothing would read.
+    public let quantity: IntRangeDTO?
 
-    public init(itemId: String, weight: Int) {
-        self.itemId = itemId
-        self.weight = weight
+    /// What a find hands over when its entry names no quantity — the roll
+    /// `ExplorationService.rollLoot` made for every find until 2026-11-13.
+    public static let defaultQuantity: ClosedRange<Int> = 1...2
+
+    /// The range a find rolls in: the entry's own, or `defaultQuantity`. An
+    /// inverted range or one below 1 is a validator error
+    /// (`zone.forage_quantity_range`), so a refused bundle never reaches the
+    /// game; read here anyway, it falls back to the default rather than trap.
+    public var quantityRange: ClosedRange<Int> {
+        guard let range = quantity?.closedRange, range.lowerBound >= 1 else { return Self.defaultQuantity }
+        return range
     }
 
-    private enum CodingKeys: String, CodingKey { case itemId, weight }
+    /// What one find hands over on average — the mean of `quantityRange`.
+    public var meanQuantity: Double {
+        Double(quantityRange.lowerBound + quantityRange.upperBound) / 2
+    }
+
+    public init(itemId: String, weight: Int, quantity: IntRangeDTO? = nil) {
+        self.itemId = itemId
+        self.weight = weight
+        self.quantity = quantity
+    }
+
+    private enum CodingKeys: String, CodingKey { case itemId, quantity, weight }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         itemId = try c.decode(String.self, forKey: .itemId)
         weight = try c.decode(Int.self, forKey: .weight)
+        quantity = try c.decodeIfPresent(IntRangeDTO.self, forKey: .quantity)
     }
 }
 

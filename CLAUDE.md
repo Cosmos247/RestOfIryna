@@ -403,9 +403,10 @@ spawnable band, km 49) only rows marked `beyondHorizon` answer, through `ForestH
 marked, 93% of steps there read «Лише тиша». `spec-bestiary.md` §12, auto-memory `project-forest-past-the-horizon`.
 
 **Every material is foraged at every km** (2026-10-23, the owner's call): `zones.json` is five 10-km bands,
-each holding all eight, the weights shifting with depth; clay is the rarest everywhere, half of iron. Never
-lock a material out of a band again — `ZoneTests` pins it. `spec-bestiary.md` §13, auto-memory
-`project-forage-without-zones`.
+each holding all eight, the weights shifting with depth; clay is the rarest everywhere, half of the ore. Never
+lock a material out of a band again — `ZoneTests` pins it. **The forest yields ore, never iron** (2026-11-13):
+2–4 a find (its row's `quantity`; a row without one hands over 1–2), so before the workshop iron is only
+bought (the trader, the Базар). `spec-bestiary.md` §13, auto-memory `project-forage-without-zones`.
 
 **The manor door names what an active walk brought** (2026-10-23; a death under Сонна настоянка prints it too): «Принесено:» — what went into the bag less
 what was eaten of it (`ExpeditionHaul`), then 🪙 silver; what the bag refused is not listed (the passive report
@@ -629,8 +630,9 @@ is the one reading for the card, the step, the validator, the simulator and `spe
 `upgrade.recipesByStep` + its silver, and its yes names the level (`estate:plot:upok:<slot>:<level>`). A stream never shrinks with a
 level; a harvest keeps every stream's part-grown unit on its OWN clock (`PlotLevels.kept`; the ore's is `plots.second_harvested_at`,
 2026-11-12) — **never put two streams on one clock**: the slower one lost its unit at every harvest, and none came at all
-when the plot was harvested every 20 minutes, so the validator refuses a third stream. The mine's ore becomes iron only in the workshop
-(the smelt, category `furnace`, on the workshop's list — no furnace screen since 2026-11-12), and the trader never deals in it.
+when the plot was harvested every 20 minutes, so the validator refuses a third stream. The ore — the mine's and the forest's — becomes iron
+only in the workshop (the smelt, category `furnace`, on the workshop's list — no furnace screen since 2026-11-12), and the trader never
+deals in it (`trader.lists_furnace_only_input`: no recipe but the furnace's takes it).
 **The ingot (10 🔩 + 2 🪵) the trader only BUYS** (120 🪙, 2026-11-12): a `trader.json` row without a buy side is one he never sells,
 and **`trader.recipe_arbitrage` refuses any price above what a recipe's parts cost bought from him** — never relax it to raise a price.
 Auto-memory `project-plot-rework`.

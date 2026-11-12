@@ -33,9 +33,11 @@ becomes iron only in the workshop (4 🟤 + 2 🪵 → 1 🔩, T3, batched; on i
 restarts at level 1 (the owner's pick), so a mine yields no iron until it is raised. The pace in step: 99–110 days (136–151 before).
 Later on 2026-11-12 (the owner): the ingot is 10 🔩 + 2 🪵, the furnace has no screen (the smelt is on the workshop's list),
 and the trader buys ingots at 120 🪙 and sells none (a `trader.json` row without a buy side; `trader.recipe_arbitrage` keeps any
-such price under what the parts cost from him, 208). Open before a deploy: what stands on the plots at the restart
-(`spec-progression.md` §9.11). 658 tests; the harvest, the step, the furnace, the ingot and the trader rehearsed on a scratch
-Postgres on 2026-11-12 (63 of 63), nothing walked in Telegram.
+such price under what the parts cost from him, 208). What stands on the plots at the restart is the players' to harvest: a
+`/news` some hours before it (§9.2.20, decided 2026-11-12). **On 2026-11-13 (the owner) the forest yields ore, never iron** —
+2–4 a find in iron's row at its weights, the rest 1–2 (`zones.json` → `quantity`) — so before the workshop iron is the trader's
+alone (`spec-bestiary.md` §13.6, §9.2.21–22). 665 tests; the harvest, the step, the furnace, the ingot and the trader rehearsed on
+a scratch Postgres on 2026-11-12 (63 of 63), nothing walked in Telegram.
 
 **2026-11-08 — the stable's wagon «🫏 Віз»** (Swift + content schema **v33** `stable.json` + uk/en + `CreateWagons`,
 LIVE since the 2026-11-10 23:05 restart; `spec-wagon.md`). The owner's ask (the horse parked): «🐎 Стайня» on Поділ hires a wagon for
@@ -231,7 +233,7 @@ before the restart. The passive report is unchanged.
 **2026-10-23 — every material is foraged at every km** (content only, `8308be6`, live since 2026-10-23
 22:46). The three zones' pools are gone: `zones.json` is five 10-km bands, each
 with all eight materials, the weights shifting with depth; clay is the rarest at every depth, half of iron
-(`spec-bestiary.md` §13). Meat and hide stay kill-only; the clay price stayed 4 / 2 that day (raised to
+(`spec-bestiary.md` §13) — half of the ore since 2026-11-13, when the ore took iron's row (§13.6). Meat and hide stay kill-only; the clay price stayed 4 / 2 that day (raised to
 24 / 12 the same night, above).
 
 **2026-10-22 — the forest edge names armour a death would take** (Swift + locales, `4ebc80b`, live since
