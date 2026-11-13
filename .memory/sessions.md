@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-13)* **«км» on the walk's status card, and `844a536`'s hash fill** — Swift + uk/en, no content, the digest unmoved, NOT deployed: the
+- *(this commit, 11-13)* **the records synced after the forest's ore, the dead `itemsPerForageEvent` removed, and `f511fdf`'s
+  hash fill** — records + `ROISim` and a test, no content, the digest unmoved, NOT deployed: `OpeningLedger.itemsPerForageEvent` had
+  no production reader after `844a536` (`spec opening` identical before and after its removal); the forest's ore research and a
+  plot-levels pointer in `rebalance.md`; CLAUDE.md's «a unit is copy» rule; stale lines older than the session fixed (`Prompt.md`'s
+  deploy recipe and walk line, `status.md`'s digest trail, an 11-07 walk item). 665 tests.
+- `f511fdf` (11-13) **«км» on the walk's status card, and `844a536`'s hash fill** — Swift + uk/en, no content, the digest unmoved, NOT deployed: the
   card under every step and after every fight read «🌲 Глибина: 7 km», a Latin unit on the Ukrainian screen. It reads
   `exploration.depth_line` («Глибина: %{km} км» / "Depth: %{km} km") instead of `exploration.depth_label` + a Swift «km». The fight's
   hand-back drew its own copy of the card; it calls `ExplorationController.renderStatusCard` now. 665 tests.
@@ -1075,7 +1080,7 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-13 (the forest's ore in place of iron; «км») — `844a536` · *(this commit)*
+## Session — 2026-11-13 (the forest's ore in place of iron; «км»; the records sync) — `844a536` · `f511fdf` · *(this commit)*
 
 **The ask:** «Вчор ми робили масштабне оновлення ділянок. Продивись, що ми робили. Я думаю, що тепер дивно буде те, що в подорожі
 можна знайти шматкі заліза. Мені здається що залізна руда тепер тут буде краще». The review: §9 still said «Nothing in the forest
@@ -1145,6 +1150,30 @@ Ukrainian screens reads «%{km} км» from its locale line. Now one card reads 
 %{km} km"; `exploration.depth_label` is gone), and the fight's hand-back calls it. 🌲 stays outside the template (Lingo's emoji rule).
 Built, 665 tests, `validate --strict` clean; «🌲 Глибина: 7 км» and "Depth: 7 km" rendered through the real Lingo; not run in
 Telegram.
+
+**The records sync** (the owner's long-form audit after the two commits: «Analyse all current changes… Ensure that all *.md files…
+are in sync… Review if some dead code left…»). Found and fixed:
+- **Dead code.** `OpeningLedger.itemsPerForageEvent` (1.5) had no production reader after `844a536` — the ledger counts each row at its
+  own mean. It was removed and its one test reads `ForageEntryDTO.meanQuantity` (pinned at 1.5). `spec opening` was byte-identical
+  built before and after; 665 tests; 0 warnings in the two files.
+- **Stale before this session.**
+  - `Prompt.md`'s deploy recipe still named a v32/v33 handshake and the Pi's binary as `11d16bb`;
+  - its walk line expected `/content` at v32 / `b6cb33a2`, and its 11-12 paragraph said «the ingot's commit»;
+  - `status.md`'s digest trail began with «the tree since 2026-11-08 (the wagon, v33, not deployed)»;
+  - the 11-07 tinctures walk item quoted v32 / `b6cb33a2` without a note.
+- **This session's own.** `status.md` still said «the trader's alone» across a line break. Both of the first audit's absence checks
+  missed it: a per-line grep, and Python's `glob('**')`, which skips hidden folders such as `.memory/`. A scan with `os.walk` and a
+  `\s+` regex over all 179 Markdown files found it, and the file map's note on the constant this sync removed; nothing else of the
+  session's phrases stood outside history and quotes.
+- **Not yet written down.**
+  - `rebalance.md`: the forest's ore research (the model, the five options with their food, a step's chance by band, iron before T3,
+    the recipe) and a pointer to where plot levels' research lives;
+  - `CLAUDE.md`'s «A unit is copy too» line, its story in `.memory/localization.md`, and the forage `quantity` in
+    `content-pipeline.md`;
+  - the «км» line in README's built-not-live list and in `status.md`;
+  - INDEX's `rebalance.md` and live-ops descriptions;
+  - `TODO.md` → Open: the older compiler warning in `BudgetTests.swift:169`;
+  - the auto-memory: the audit memory gained this false clean and the Базар's overclaim.
 
 ## Session — 2026-11-12, later (the ingot, the workshop's smelt, the trader) — `742bbc9`
 

@@ -843,6 +843,7 @@ card, `266d28e`, went with it):
 - **Iron from ore.** The workshop smelts 4 🟤 + 2 🪵 into 1 🔩, beside the ingot on its list. The trader deals in no ore.
 - **The forest yields ore, never iron** (`spec-bestiary.md` §13.6): ore where iron was, 2–4 a find; before the workshop, iron is
   only bought — from the trader or from other players at the market.
+- The walk's status card reads «Глибина: 7 км» in Ukrainian, where it printed a Latin «km».
 - **The ingot is 10 🔩 + 2 🪵.** The trader buys ingots at 120 silver and sells none.
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

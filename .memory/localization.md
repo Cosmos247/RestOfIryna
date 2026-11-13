@@ -204,6 +204,15 @@ defense, crit and dodge agree today by luck rather than by anything mechanical.
 
 Rule: English stat tokens stay only in `en.json`; never copy them into `uk.json`. Numeric units use the abbreviation (`ОЗ`/`АТК`/`ЗАХ`) except XP which the user wants spelled out (`досвіду`); vigor has no abbreviation (`Снага`/`снаги`). Labels and "fully restored" status lines use full words. Mind case agreement (`здобич` is feminine → `яку`, not `який`).
 
+### A unit is copy (2026-11-13)
+
+A unit of measure belongs to the locale line with its number — «%{km} км» / "%{km} km" — never to a Swift
+literal beside an interpolated count. The walk's status card built «🌲 <b>Глибина: 7 km</b>» from
+`exploration.depth_label` + `"\(state.stepsDeep) km"`, in two copies (the walk and the fight's hand-back),
+so every Ukrainian step showed a Latin unit while every other depth (the passive report, the duration
+picker, the leaderboard's `leaderboard.unit.km`) read «км». It is `exploration.depth_line` now, one card
+(`ExplorationController.renderStatusCard`), with 🌲 still prepended in Swift (the emoji rule above).
+
 ### ⚠️ Callback-toast keys must be plain text (no HTML)
 
 `answerCallbackQuery(text:)` (both the narrow top-strip toast AND the modal `showAlert: true` popup) renders the `text:` field as **plain text only** — Telegram does not parse HTML / Markdown there. Locale keys that feed callback-answer text must therefore be HTML-free. Affected keys today: `equip.success`, `unequip.success`, `inventory.full`, `inventory.use.unavailable`, `inventory.category.empty`, `inventory.info.placeholder`, `consume.not_raw_edible`, `consume.no_effect`, `estate.warehouse.{deposited,withdrawn,nothing_to_deposit,nothing_to_withdraw}`, `vigor.restored`, `hp.restored`. If a key is shared between a sendMessage-style render (where HTML is OK) and a callback-answer (where HTML is not), prefer plain text — the few extra emoji or numeric formatting can be added in Swift before passing to sendMessage. An audit script (Python over both `.json` files) can verify all interpolated keys are emoji-free at the start AND that every send/edit-message callsite that references an HTML-tagged key has `parseMode: .html` in scope.

@@ -385,7 +385,11 @@ floor of 15 moved `records` alone. `spawns` covers foraging too since 8E — the
 zone pools are picked by a weighted walk in declaration order, so a reordered
 pool changes every draw while leaving each entry byte-identical. 8E's own three:
 a forage weight of 2 → 3 moved `spawns` alone, while the plot-slot ladder (T7
-6 → 5) and a farm capacity (6 → 7) each moved `records` alone. The enemy half of
+6 → 5) and a farm capacity (6 → 7) each moved `records` alone. **2026-11-13:** a forage row may
+carry a `quantity` range (the ore's 2–4; absent = `ForageEntryDTO.defaultQuantity`, 1–2), read by
+`rollLoot`, `OpeningLedger` (each row at its mean) and the digest, which hashes every row's range
+as read — the ore at 2–5 moved `spawns` alone, and the id replay draws as before. A herb row may
+not carry one (`zone.herb_quantity_unread`). The enemy half of
 the spawn replay is unchanged across the phase, which the printed distribution
 shows directly — the same seven counts as before, with the forage rows appended.
 

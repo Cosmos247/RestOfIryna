@@ -2259,7 +2259,8 @@ so this block is the only proof:**
 wipe, so this block is the only proof. The test bot last ran `4bdfb78` (stopped since 19:03), both migrations ran on `roi_test`,
 and the developer account holds all five tinctures there:**
 - [ ] `/content` reads schema v32, hash `b6cb33a2`, 42 items, 19 recipes; `users.sleep_ward` and `users.vigor_thrift_percent` exist
-      after the boot.
+      after the boot. *(The schema and hash are superseded: v33, `0b82dc59` since the 2026-11-10 23:05 restart; v34, `f27d770f`
+      after plot levels. The two columns still apply.)*
 - [ ] The capital → «🏘 Поділ»: the caption ends «…за таємничим пророцтвом або настоянкою.»
 - [ ] «🔮 Ворожка»: the description ends «…вона вміє варити настоянки.», on a male and a female account; «🧪 Настоянки»
       sits under «🔮 Тягнути карту», and while a card runs under «🕯 Відчарувати» / «🔮 Друга карта»; a card's reveal
@@ -3549,6 +3550,11 @@ in the capital, one challenging the other.
 
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
+
+**From the 2026-11-13 session (the forest's ore, «км»):**
+- **A compiler warning older than this work:** `Tests/ROIContentTests/BudgetTests.swift:169` interpolates an Optional into an
+  assertion message («string interpolation produces a debug description for an optional value»). It shows in every clean build;
+  not fixed unasked.
 
 **From the 2026-11-11 session (plot levels, `spec-progression.md` §9.11) — the owner: «Все що не вирішено також буде додано в наступній сесії»:**
 - ~~**The iron ingot joins the furnace's screen** (10 🔩 → 1 🔳, today in the workshop's list); «🔥 Піч» then opens a list.~~

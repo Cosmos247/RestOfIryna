@@ -27,15 +27,15 @@ each item's own (`bf15669`) and the armour's ladder through the Master's enchant
 shipped WITHOUT the bestiary re-solve, which holds only at its price — a cheaper enchant or
 anything stronger still needs the re-solve (auto-memory `project-post-rebalance-package`).
 
-### Where things stand right now (the Pi and git as read 2026-11-10 23:07)
+### Where things stand right now (git as read 2026-11-13; the Pi as read 2026-11-10 23:07)
 
 | | |
 |---|---|
-| HEAD | **this commit** («км» on the walk's status card, and `844a536`'s hash fill), unpushed. Under it, unpushed: **`844a536`** (the forest yields ore 2–4 a find, never iron; the standing yields' `/news` recorded; and `742bbc9`'s hash fill), **`742bbc9`** (the ingot 10 🔩 + 2 🪵 bought by the trader at 120 and never sold, the smelt on the workshop's list), **`dc2ec61`** (the ore's own clock, `AddPlotSecondClock`) and **`bb1d339`** (plot levels, the mine's ore — schema v34 — and `2541f1a`'s hash fill). Under them everything is pushed: `origin/main` is **`2541f1a`** (the seven manor pictures replaced, the 11-10 23:05 deploy record; pushed 2026-11-10 23:25 — the 11-11 records called it unpushed), and the Pi runs **`487b6b0`** (the estate's rooms and plots wear their own pictures). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
+| HEAD | **this commit** (the records synced, the dead `OpeningLedger.itemsPerForageEvent` removed, and `f511fdf`'s hash fill), unpushed. Under it, unpushed: **`f511fdf`** («км» on the walk's status card, and `844a536`'s hash fill), **`844a536`** (the forest yields ore 2–4 a find, never iron; the standing yields' `/news` recorded; and `742bbc9`'s hash fill), **`742bbc9`** (the ingot 10 🔩 + 2 🪵 bought by the trader at 120 and never sold, the smelt on the workshop's list), **`dc2ec61`** (the ore's own clock, `AddPlotSecondClock`) and **`bb1d339`** (plot levels, the mine's ore — schema v34 — and `2541f1a`'s hash fill). Under them everything is pushed: `origin/main` is **`2541f1a`** (the seven manor pictures replaced, the 11-10 23:05 deploy record; pushed 2026-11-10 23:25 — the 11-11 records called it unpushed), and the Pi runs **`487b6b0`** (the estate's rooms and plots wear their own pictures). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
 | pushed | `origin/main` is at **`2541f1a`** (pushed 2026-11-10 23:25:22, after the 23:05 restart — the local reflog, read 2026-11-12); the Pi runs **`487b6b0`**. Push is the owner's |
 | running on the Pi | **`487b6b0`**, online since **2026-11-10 23:05:22** (pm2 restarts 4; the binary built on the Pi in 149 s). Content schema **v33**, content hash **`0b82dc59`**, COMBINED `40f970baec4a21ce` — the digest matched the Mac in all 72 lines before the restart; `CreateWagons`, `AddTravelCrossing`, `AddWagonCargoGear`, `AddWagonLeftHome` and `CreateHorses` verified on the tables (91 migrations, 52 users). Still ONE `[WATCHDOG]` line (10-08 11:47:53). The SDK's rate limiter is OFF, `PollWatchdog` runs. The untracked `core` and `pgweb/` in the Pi's checkout are old and known. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | access | **The door is OPEN** since 2026-10-07 18:34 — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. `allowed_users` at 10-11 02:57: open 14 · invite 6 · seed 4 · manual 1 (one new open-door account since 10-09 01:47); 15,605 forest fights in `fight_log` since the door opened (read 10-22: 72% at km 1–10). Close it by removing the line and restarting; nobody already in is locked out |
-| waiting for a restart | **Plot levels** (2026-11-11 → 11-13, `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` (the forest's ore) · this commit («км»), schema v34, ONE migration — `AddPlotSecondClock`, a nullable column): content and binary together, a build on the Pi, the column verified on the table after the restart — and some hours BEFORE the restart a `/news` asking every player to harvest their plots (the owner's pick of 2026-11-12, `spec-progression.md` §9.2.20; no migration). **The seven new manor pictures** (`Assets/estate/level_1…7.jpg`, 2026-11-10, `2541f1a`, already pushed): a pull on the Pi and `pm2 restart ROI` — no build while the plot-level commits are not pushed (after them a pull brings schema v34 and needs the build); the restart is what drops the old cached `file_id`s. Before them, Everything from `f5f90b6` to `487b6b0` went live at the 2026-11-10 23:05:22 restart — the wagon, the door's question, the Rysak, the double-tap fix on three ladders, «✅» after a button's name and the estate's pictures (`.memory/sessions.md` → the deploy entry). **The estate's pictures went live unwalked**: their `editMessageMedia` upload had never run against Telegram; watch the log for `[SCREEN] … refused its picture`. Their walk blocks in `TODO.md` stay open until someone plays them |
+| waiting for a restart | **Plot levels** (2026-11-11 → 11-13, `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` (the forest's ore) · `f511fdf` («км») · this commit (records and a dead constant), schema v34, ONE migration — `AddPlotSecondClock`, a nullable column): content and binary together, a build on the Pi, the column verified on the table after the restart — and some hours BEFORE the restart a `/news` asking every player to harvest their plots (the owner's pick of 2026-11-12, `spec-progression.md` §9.2.20; no migration). **The seven new manor pictures** (`Assets/estate/level_1…7.jpg`, 2026-11-10, `2541f1a`, already pushed): a pull on the Pi and `pm2 restart ROI` — no build while the plot-level commits are not pushed (after them a pull brings schema v34 and needs the build); the restart is what drops the old cached `file_id`s. Before them, Everything from `f5f90b6` to `487b6b0` went live at the 2026-11-10 23:05:22 restart — the wagon, the door's question, the Rysak, the double-tap fix on three ladders, «✅» after a button's name and the estate's pictures (`.memory/sessions.md` → the deploy entry). **The estate's pictures went live unwalked**: their `editMessageMedia` upload had never run against Telegram; watch the log for `[SCREEN] … refused its picture`. Their walk blocks in `TODO.md` stay open until someone plays them |
 
 ### Where the last sessions stopped (2026-10-24 → 11-13)
 
@@ -48,6 +48,9 @@ only bought — from the trader or at the Базар (`spec-bestiary.md` §13.6,
 owner: the find «✨ Під корінням вивернутого буревієм дуба ви знайшли кілька важких грудок бурої руди.», the description «Бура, наче
 вкрита давньою іржею… обіцянка, що терпляче чекає свого вогню.» **Separately** (its own commit): the walk's status card reads «Глибина:
 7 км» where it printed a Swift «km» (`exploration.depth_line`; the fight's hand-back draws the same card). Not run in Telegram.
+Audited (iron before T3 is also sold at the Базар; the copy picked by the owner in prose after two rejected quizzes) and committed as
+`844a536` (the ore) and `f511fdf` («км»); then a records sync removed the dead `itemsPerForageEvent` and put the research into
+`rebalance.md`. Next: the deploy of plot levels and the ore (00 below), or what the owner brings.
 
 **11-12 — the review after the 11-11 compaction; the ore's own clock (NOT live).** The owner asked whether the code still matched the
 decisions after the auto-compact: it did, every one (transcript, data, code, §9, all re-run). The review's open items wait on the owner
@@ -59,7 +62,7 @@ the ingot 10 🔩 + 2 🪵, no furnace screen (the smelt on the workshop's list)
 (the owner's pick of 120 over 130 / 150 / 180; `trader.recipe_arbitrage` holds any such price under the parts' 208), and the
 live game's iron sources shown in the chat (the mine 20–30 a day, the forest ≈0.4–5.5 a walk, the passive run 1.2–1.6 a day,
 the trader 20 🪙). 658 tests, 63 of 63 on the scratch Postgres. Committed in three: `bb1d339` (plot levels), `dc2ec61` (the ore's
-clock) and the ingot's commit; before them an audit (an independent code review, the screens rendered, ten fixes folded into their commits).
+clock) and `742bbc9` (the ingot); before them an audit (an independent code review, the screens rendered, ten fixes folded into their commits).
 
 **11-11 — plot levels, the mine's ore, the workshop's furnace (NOT live, NEVER RUN against Telegram, schema v34).** The owner re-asked the
 11-10 plot rework; an analysis (four variants, the iron trilemma, the boards) and four quizzes decided it: six levels a plot, level 1 half the
@@ -237,7 +240,7 @@ the dead `walkRoomDoubleSpeed` knob (deleting it moves the digest a restart is c
 
 ### Next action
 
-**00 — Plot levels and the forest's ore (2026-11-11 → 11-13; `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` · this commit, all unpushed).** The
+**00 — Plot levels and the forest's ore (2026-11-11 → 11-13; `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` · `f511fdf` · this commit, all unpushed).** The
 standing yields are decided (a `/news` some hours before the restart, §9.2.20); the rest of §9.11 does not block a deploy. Walk
 `TODO.md`'s top block on the test bot (ask first) and deploy: v34 content and the binary together, a build on the Pi, the digest
 `fda5230610ebb6be` / `4f775c420e668ab1` (spawns) / `f27d770f` / `560130389fd644c5` before the restart, `SELECT tier, count(*) FROM plots GROUP BY tier` (every row 1, or the levels need a
@@ -257,7 +260,7 @@ account (no 🧱 / 🔩 asked) and a second with one material short (the modal, 
 «закладений»; a few fights — the kit loses a point in about half the wins, a flee one, a death two; «🔧 Як зношується»
 on «🛡 Спорядження»; at the Master a hood missing 10 points costs 10 🪙; in a forest fight «🛡 Парирувати» strikes ~40%
 of a clean hit, «💨 Ухилитися» ~45%, «🌀 Магічний бар'єр» lets 70% of a blow through and sparks ~30%; the moose on a T1
-estate shows ❤️ 102; the road card is the autumn forest; `/content` on the Pi reads schema v32 and hash `b6cb33a2` (since the 2026-11-07 21:16 restart). Under them the
+estate shows ❤️ 102; the road card is the autumn forest; `/content` on the Pi reads schema v33 and hash `0b82dc59` (since the 2026-11-10 23:05 restart). Under them the
 twelve blocks live since 10-23 22:46, the four since 10-17 17:40, the five since 10-13 18:54, the six since 10-11 13:21
 and the 10-09 ones. For the Chancellery, credit a test account in DBeaver first (`.memory/live-ops.md` → "Crediting
 zlatnyks"). No human has seen the whole King's chain, and `/reload` has never run against a real database. The
@@ -275,6 +278,9 @@ since the 10-26 03:10 burst as read 10-31. A new one in `~/.pm2/logs/ROI-out.log
 summer road back or the owner's winter one (`TODO.md` → "Added 2026-10-31 — the autumn road"), then restart.
 
 **5 — Questions waiting on the owner** — `TODO.md` → "Open, decided but not done":
+- **the 11-11 plot-levels block** (`spec-progression.md` §9.11): «Оптовий день»'s 300 🪙 target; «Ковальська руда» could ask for
+  ore (the forest yields it since 11-13); a description per level name; the monochrome icons are «не зараз». The 11-13 block adds
+  only an older compiler warning in `BudgetTests.swift:169`;
 - **the 10-30 night block:** is the 90-minute 🏕 run a trap for L1–5 (a model says 40–60% deaths a run today; read
   real reports first) — raised in the stronger-beasts audit, not asked;
 - **the 10-30 block, AFTER THE HOLIDAY:** «Принесено:» undercounted Ліліт's walk (🌰 × 1 for 🫐 ×1 + 🌰 ×2), cause NOT
@@ -328,10 +334,10 @@ and still open:
 detached debug build, then the free pre-flight
 `ROI_PROJECT_PATH=/home/rpi5/RestOfIryna ./.build/debug/RestOfIryna --content-digest`, which must
 match the Mac BEFORE the restart is ordered — then **ASK before `pm2 restart ROI`**. A content or
-schema change ships `content/data` and the binary TOGETHER (the handshake — **v32** on the Pi, **v33** in the tree since the wagon —
+schema change ships `content/data` and the binary TOGETHER (the handshake — **v33** on the Pi, **v34** in the tree since plot levels —
 refuses a mismatch, a `/reload` included). After a migration, verify the TABLE, not the log line. Recipe and
 traps: auto-memory `linux-build-gap`, `project-pi-deploy-swiftenv`, `reference-deploy-rehearsal`. The Pi's
-binary is `11d16bb`'s (built 2026-11-07), and a change with no Swift needs no build there. Restart with
+binary is `487b6b0`'s (built on the Pi 2026-11-10), and a change with no Swift needs no build there. Restart with
 plain `pm2 restart ROI` (no `--update-env`).
 
 ### The baseline and the simulator

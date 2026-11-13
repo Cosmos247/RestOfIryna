@@ -47,17 +47,6 @@ import ROIContent
 
 public enum OpeningLedger {
 
-    /// Expected items one forage event hands over when its entry names no
-    /// quantity.
-    ///
-    /// `ExplorationService.rollLoot` draws ONE entry from the zone's weighted
-    /// pool and awards `Int.random(in:)` of the entry's own range — 1–2 unless
-    /// it names one (`ForageEntryDTO.defaultQuantity`; the ore's 2–4 since
-    /// 2026-11-13). This is the default's mean, read from the same constant the
-    /// game rolls; `forageVigor` counts every entry at its own mean.
-    public static let itemsPerForageEvent: Double =
-        Double(ForageEntryDTO.defaultQuantity.lowerBound + ForageEntryDTO.defaultQuantity.upperBound) / 2
-
     /// The win rate below which a depth is not a path at all. Same line the
     /// report's own `balance.win_rate` band draws — a loss is a wiped backpack,
     /// so a depth the player cannot hold is not a cheaper opening, it is a
@@ -204,8 +193,13 @@ public enum OpeningLedger {
             guard total > 0 else { return 0 }
             // Only what is edible AS FOUND. A raw potato restores nothing and
             // needs the same locked kitchen the meat does, so it counts for
-            // exactly as much here as the meat does: nothing. Each entry at
-            // the mean of its own quantity (2026-11-13), the range the game rolls.
+            // exactly as much here as the meat does: nothing.
+            //
+            // `ExplorationService.rollLoot` draws ONE entry and hands over
+            // `Int.random(in:)` of the entry's own range — 1–2 unless it names
+            // one (`ForageEntryDTO.defaultQuantity`; the ore's 2–4 since
+            // 2026-11-13) — so each entry counts at that range's mean. The flat
+            // `itemsPerForageEvent` (1.5) that stood for the roll went with it.
             let perFind = zone.forage.reduce(0.0) {
                 $0 + Double(Swift.max(0, $1.weight)) / Double(total) * restore($1.itemId) * $1.meanQuantity
             }

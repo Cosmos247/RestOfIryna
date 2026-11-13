@@ -35,8 +35,9 @@ Later on 2026-11-12 (the owner): the ingot is 10 🔩 + 2 🪵, the furnace has 
 and the trader buys ingots at 120 🪙 and sells none (a `trader.json` row without a buy side; `trader.recipe_arbitrage` keeps any
 such price under what the parts cost from him, 208). What stands on the plots at the restart is the players' to harvest: a
 `/news` some hours before it (§9.2.20, decided 2026-11-12). **On 2026-11-13 (the owner) the forest yields ore, never iron** —
-2–4 a find in iron's row at its weights, the rest 1–2 (`zones.json` → `quantity`) — so before the workshop iron is the trader's
-alone (`spec-bestiary.md` §13.6, §9.2.21–22). 665 tests; the harvest, the step, the furnace, the ingot and the trader rehearsed on
+2–4 a find in iron's row at its weights, the rest 1–2 (`zones.json` → `quantity`) — so before the workshop iron is only
+bought — the trader's or another player's at the Базар (`spec-bestiary.md` §13.6, §9.2.21–22). Separately (`f511fdf`), the walk's status card reads «Глибина: 7 км» from
+`exploration.depth_line`, one card for the step and the fight's hand-back, where Swift printed a Latin «km». 665 tests; the harvest, the step, the furnace, the ingot and the trader rehearsed on
 a scratch Postgres on 2026-11-12 (63 of 63), nothing walked in Telegram.
 
 **2026-11-08 — the stable's wagon «🫏 Віз»** (Swift + content schema **v33** `stable.json` + uk/en + `CreateWagons`,
@@ -1220,9 +1221,12 @@ the player touches changed in Phase 5 and every item's stats in Phase 6; **`/rel
 still untested against a real database**, and it is now the cheapest way to ship a content
 edit. **The bot runs on the Raspberry Pi** under pm2 (app `ROI`, debug build, `pm2 save`
 so it survives a reboot); deployment steps are in README's Deployment section, and the
-rule about never restarting it without asking is in `CLAUDE.md`. **Changes are checked first on the TEST bot** (2026-10-31): `@artania_gamebot`, run from the Mac only, on its own database `roi_test` — auto-memory `project-test-bot`. Digest baseline (its one home is `Prompt.md`; this is the trail) — the tree since 2026-11-08 (the wagon, schema **v33**, not
-deployed): `records 44ac628c24ed47be`, content hash `0b82dc59`, COMBINED `40f970baec4a21ce`, the other four lines unchanged (the wagon's and the Rysak's, 2026-11-09). The
-Pi since the 2026-11-07 21:16 restart (`11d16bb`, schema v32): `records 0b18fadaface5fa8`, content hash `b6cb33a2`, COMBINED
+rule about never restarting it without asking is in `CLAUDE.md`. **Changes are checked first on the TEST bot** (2026-10-31): `@artania_gamebot`, run from the Mac only, on its own database `roi_test` — auto-memory `project-test-bot`. Digest baseline (its one home is `Prompt.md`; this is the trail) — the tree since 2026-11-13 (plot levels, the ingot
+and the forest's ore, schema **v34**, not deployed): `records fda5230610ebb6be`, `spawns 4f775c420e668ab1`, content hash `f27d770f`,
+COMBINED `560130389fd644c5` (plot levels alone `84900fd092488190` / `6bb11762` / `89ed00df91dfb17c`; with the ingot, before the
+forest's ore, `bbbe69b7` / `709475cebdf790ce`). The Pi since the 2026-11-10 23:05 restart (`487b6b0`, schema v33, the wagon and the
+Rysak): `records 44ac628c24ed47be`, content hash `0b82dc59`, COMBINED `40f970baec4a21ce`, the other four lines unchanged. Before it,
+the Pi since the 2026-11-07 21:16 restart (`11d16bb`, schema v32): `records 0b18fadaface5fa8`, content hash `b6cb33a2`, COMBINED
 `c725c286799bc344`. Before it, the Pi since the 2026-11-05 13:28 restart (`46437bf`, schema v30): `records 4f4dcf860af8605f`,
 content hash `95421568`, COMBINED `d0b897ae80619502`. Before it, the Pi since the 2026-11-01 09:56 restart (`b0c0d9c`):
 `records c2e645e984e10916`, content hash `6e734f14`, COMBINED `f613c07ef73b320b`, the other four lines as below. Before it, the Pi since

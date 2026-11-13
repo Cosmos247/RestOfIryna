@@ -16,7 +16,7 @@ index — one line per entry.** Narrative belongs in `sessions.md` (what happene
 - [Localization](localization.md) — Lingo setup, JSON structure, «ви», player gender, item gender, the UA glossary
 
 ## Operations
-- [Live ops — the public test](live-ops.md) — **since 2026-10-07**: the open door, crediting zlatnyks by hand in DBeaver (2026-10-11), changing one player's gender or wiping one character (2026-10-12), telling a frozen poll loop from a dead network, the player-activity snapshot SQL and its reading traps, what the first evening showed, day two's starving play, day four's repair complaint with its wear SQL (2026-10-10), and a verified player FAQ with sources and ready replies (the expedition there and back added 2026-10-12, the vanishing keyboard 2026-10-21, lost armour 2026-10-22, where iron drops amended and when the expedition report comes 2026-10-23, the stronger beasts 2026-10-30, the repair's fixed ÷ 50 and a plot's build order 2026-10-31, the hazel in slot 1 2026-11-01, the trophies and the plants 2026-11-05, a discard that cannot be undone 2026-11-07), and how to read Велесова ніч (the board, the notices, the flasks, who is inside, what shows when)
+- [Live ops — the public test](live-ops.md) — **since 2026-10-07**: the open door, crediting zlatnyks by hand in DBeaver (2026-10-11), changing one player's gender or wiping one character (2026-10-12), telling a frozen poll loop from a dead network, the player-activity snapshot SQL and its reading traps, what the first evening showed, day two's starving play, day four's repair complaint with its wear SQL (2026-10-10), and a verified player FAQ with sources and ready replies (the expedition there and back added 2026-10-12, the vanishing keyboard 2026-10-21, lost armour 2026-10-22, where iron drops amended and when the expedition report comes 2026-10-23, the stronger beasts 2026-10-30, the repair's fixed ÷ 50 and a plot's build order 2026-10-31, the hazel in slot 1 2026-11-01, the trophies and the plants 2026-11-05, a discard that cannot be undone 2026-11-07, where iron comes from after the plot-levels deploy — the forest's ore, iron before T3 bought from the trader or at the Базар — 2026-11-13), and how to read Велесова ніч (the board, the notices, the flasks, who is inside, what shows when)
 
 ## Game Design
 - [Game Core](game-core.md) — GDD summary: classes, vigor, exploration, combat, estates, rest
@@ -61,7 +61,9 @@ index — one line per entry.** Narrative belongs in `sessions.md` (what happene
   stronger beasts, measured and parked (2026-10-27, night: the re-levels, the level shift, the estate step, the
   harness), then re-read and decided (2026-10-30: №5–14 a level up, the shift kept, the lines keeping their share
   of the contract, and why not the 10-02 method), and the tinctures (2026-11-07: why a multiplier on DEF barely
-  registers, what a walk costs, the supply, the thrift's rounding, the harness).
+  registers, what a walk costs, the supply, the thrift's rounding, the harness), a pointer to where plot levels' research lives
+  (2026-11-11 → 12: `spec-progression.md` §9.8), and the forest's ore in place of iron (2026-11-13: the model, the five options with
+  the food they cost, a step's chance of ore by band, iron before T3, the rebuild recipe).
 - **The rules all of it produced: `CLAUDE.md`** — the rule and the trap; the story lives here or in
   the auto-memory bank, and every "never do X" guard stays in the repo doc
   (`feedback-docs-keep-the-rule`).

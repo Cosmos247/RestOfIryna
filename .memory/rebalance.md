@@ -1635,6 +1635,75 @@ the bitter tincture, which was not picked.)
 0.25 and free, hence the floor of 1 in `MealMath.thriftedCost`. Stacked, a flee falls 3 → 1 and a technique 4–5 → 1, a step and a blow stay
 at 1. `simulate` sees no tincture; the effect on the pace to L40 is unmeasured.
 
+### Plot levels — where the research lives (2026-11-10 → 11-12, `bb1d339` · `dc2ec61` · `742bbc9`)
+
+Not repeated here, to keep one copy. The four variants, the iron trilemma, the boards' squeeze, the pace for each schedule and the
+harness are in `content/spec/spec-progression.md` §9.8 and the auto-memory `project-plot-rework`. The harness was a scratch
+`ROIContent` + `ROISim` that printed the Vigor needed at each estate tier, plus a Python port of `FoodBudget` that matched it to the unit.
+The ore's own clock (the starvation table at 20 / 30 / 40 minutes) is in §9.4.
+
+### The forest's ore in place of iron, measured and decided (2026-11-13, `844a536`)
+
+What was decided is `content/spec/spec-bestiary.md` §13.6 and `spec-progression.md` §9.2.21–22; this is the research behind it and
+how to rebuild it.
+
+**The question.** Plot levels made the mine's iron into ore that only the workshop smelts (4 🟤 + 2 🪵 → 1 🔩). Beside that, a lump of
+iron found in the forest read wrong to the owner, who asked for ore instead.
+
+**The model.** One step a km, there and back. A step finds on the loot share of its weight row:
+- 48 of 100 on fresh ground and 33 on the way home (`tuning/exploration.json` → `weightTiers`);
+- on a passive run, the first stride at 48 and the rest at 43 (`passive.weights`). The run strides out and back, 30 / 60 / 90
+  minutes reaching km 5 / 10 / 15 (`PassiveRoute`).
+
+A find draws one row of the band's pool by weight and hands over that row's `quantity` (1–2 by default). Ore is a quarter of iron
+after the smelt and burns half a board an ore. Fights, the tarot's loot multiplier and the third visit's bare tier are left out, so
+the result is an average, not one walk.
+
+**Before** (iron, 1–2 a find): a fresh km found iron on 1.49% of steps at km 1–10, 2.97% at 11–20, 4.43% at 21–30, 5.88% at 31–40 and
+7.62% from km 41 on. A walk there and back to km 10 / 20 / 30 / 49 brought 0.38 / 1.13 / 2.25 / 5.47 🔩, the passive run
+0.2 / 0.4 / 0.8 for 30 / 60 / 90 minutes. The live game's other iron (11-12): the mine's 20–30 a day, the trader at 20 🪙, 1–2 🔩
+from a salvage.
+
+**The options shown.** A walk there and back; in brackets the iron after the smelt; then the food the forest feeds on the same walk:
+
+| option | to km 10 | to km 49 | food, km 10 / 49 |
+|---|---|---|---|
+| iron's weights, 1–2 a find | 0.38 🟤 (0.09 🔩) | 5.47 🟤 (1.37 🔩) | unchanged |
+| twice the weights | 0.73 🟤 (0.18 🔩) | 9.85 🟤 (2.46 🔩) | −3% / −8% |
+| four times the weights | 1.38 🟤 (0.35 🔩) | 16.49 🟤 (4.12 🔩) | −9% / −21%; ore 43% of the finds at 41–49 |
+| 4–8 a find (needed code) | 1.51 🟤 (0.38 🔩) | 21.9 🟤 (5.47 🔩) | unchanged |
+| **picked: iron's weights, 2–4 a find** | **0.76 🟤 (0.19 🔩)** | **10.95 🟤 (2.74 🔩)** | **unchanged** |
+
+The pick's passive run brings 0.4 / 0.8 / 1.6 🟤 (0.1 / 0.2 / 0.4 🔩). It is half the forest's iron at twice the bag places.
+
+**A step's chance of ore by band.** Each of 2, 3 and 4 is a third of it:
+
+| km | fresh step | the way home | passive stride |
+|---|---|---|---|
+| 1–10 | 1.49% (1 in 67) | 1.03% | 1.34% |
+| 11–20 | 2.97% (1 in 34) | 2.04% | 2.66% |
+| 21–30 | 4.43% (1 in 23) | 3.05% | 3.97% |
+| 31–40 | 5.88% (1 in 17) | 4.04% | 5.27% |
+| 41–49 and past | 7.62% (1 in 13) | 5.24% | 6.83% |
+
+**Before the workshop.** No ore can be smelted before estate T3, and the trader buys none, so iron there is bought:
+- the trader's at 20 🪙;
+- another player's at the Базар, which lists anything stackable. The first records missed this; the audit caught it.
+
+The first decree that wants iron, «Камінь і залізо» (level 5), only READS 10 🔩 in the warehouse (`warehouse_materials`), and it pays
+120 🪙 and 3 roasted meat. The step to T3 (level 7) then takes 8 of the 10. A player at km ≤ 10 used to find 1–3 🔩 a day on walks and
+passive runs; now that comes as ore, which waits in the warehouse.
+
+**What the simulator sees.** `FoodBudget` never read the forest, and `OpeningLedger` counts only what is edible as found. So neither
+the pace nor `spec opening` moves with the ore: `simulate --strict` is unchanged and all 20 spec blocks match. The ladders' iron
+(≈900 🔩 to level 20) was always charged to the furnace.
+
+**The rebuild recipe.** Python over `content/data/zones.json` and `tuning/exploration.json`:
+1. For each km, take the ore row's share of its band's weights × the mean of its `quantity`.
+2. Multiply by the loot share of the step's row.
+3. Sum over km 1…K at 48% and back at 33%, or over the passive strides.
+4. Iron after the smelt is ore ÷ 4. Food is the four food rows' share × 1.5, at the same loot shares.
+
 ### The 2026-09-07 quest rebalance (the balance half of the pre-push pass)
 
 Two faults with one cause — a flat reward and an unfiltered pool.

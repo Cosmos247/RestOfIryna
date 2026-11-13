@@ -211,8 +211,11 @@ final class OpeningLedgerTests: XCTestCase {
     func testOnlyForageThatIsEdibleAsFoundCounts() {
         guard let result = measure(content()), let shallow = result.depths.first
         else { return XCTFail("no ledger") }
-        // 1.5 items per event × 45/40 events per encounter × (½ × 4 vigor).
-        let perEncounter = OpeningLedger.itemsPerForageEvent * (45.0 / 40.0) * 2.0
+        // 1.5 items per event (a row naming no quantity hands over 1–2) ×
+        // 45/40 events per encounter × (½ × 4 vigor).
+        let perFind = ForageEntryDTO(itemId: "food.berries", weight: 10).meanQuantity
+        XCTAssertEqual(perFind, 1.5)
+        let perEncounter = perFind * (45.0 / 40.0) * 2.0
         XCTAssertEqual(shallow.foraged, shallow.kills * perEncounter, accuracy: 0.01)
     }
 

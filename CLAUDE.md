@@ -904,6 +904,8 @@ overload, or phrase around the noun.
 Ukrainian has three noun forms, so `uk.json` carries `.one`/`.few`/`.many` and English keeps
 the plain key. The rule is `UkrainianPlural.form(for:)` in `ROIContent`, and its one trap is that
 **11–14 take `many` despite ending in 1–4**: «21 срібник» but «11 срібників».
+**A unit is copy too:** «%{km} км» lives in the locale line, never as a Swift literal beside the number — the walk's
+card printed «7 km» on the Ukrainian screen until 2026-11-13 (`exploration.depth_line`).
 
 Key lists, the three-way sweep that catches a missed mid-sentence imperative, and the full
 rationale: `.memory/localization.md`; auto-memory `feedback-formal-address-vy`,
