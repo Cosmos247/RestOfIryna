@@ -1340,23 +1340,30 @@ public struct GearEconomyDTO: Codable, Sendable, Equatable {
     }
 }
 
-/// How a daily job's authored reward grows with the player's level. The XP and
-/// Vigor sides need no constant of their own: XP rides the `mobXP` exponent so
-/// a job stays worth the same number of kills at every level, and Vigor rides
-/// the pool it refills.
+/// How a daily job's authored reward grows with the player's level. Vigor needs
+/// no constant of its own: it rides the pool it refills.
 public struct QuestRewardTuningDTO: Codable, Sendable, Equatable {
     /// Silver multiplier per level above 1: `base × (1 + rate × (L − 1))`.
     public let silverPerLevel: Double
+    /// XP grows as `base × L^xpExponent` (2026-11-14). Until then it rode
+    /// `mobXP`'s exponent (1.55), so a job was worth the same number of kills at
+    /// every level; the owner found the climb too steep in the Master's numbers
+    /// («Випробування клинка» 40 → 4,156 📖 at L20) and picked 1.25: level 1
+    /// unchanged, about 59% less at L20, and the job's worth in kills easing
+    /// from 3 at L1 to 1 at L40.
+    public let xpExponent: Double
 
-    public init(silverPerLevel: Double) {
+    public init(silverPerLevel: Double, xpExponent: Double) {
         self.silverPerLevel = silverPerLevel
+        self.xpExponent = xpExponent
     }
 
-    private enum CodingKeys: String, CodingKey { case silverPerLevel }
+    private enum CodingKeys: String, CodingKey { case silverPerLevel, xpExponent }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         silverPerLevel = try c.decode(Double.self, forKey: .silverPerLevel)
+        xpExponent = try c.decode(Double.self, forKey: .xpExponent)
     }
 }
 

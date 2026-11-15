@@ -1003,8 +1003,11 @@ public enum ContentValidator {
     // joined it on 2026-11-01 — the plot every estate starts with, granted
     // rather than built (`spec-progression.md` §8).
     private static let plotTypes: Set<String> = ["farm", "forest", "mine", "coop", "hazel"]
-    private static let questNPCs: Set<String> = ["trader", "master", "tavern"]
-    private static let questCounters: Set<String> = ["beastKill", "ironIngotForged", "gambleWin", "traderSilver"]
+    // `fortune` joined on 2026-11-14 (`spec-tinctures.md` §7), the fourth board.
+    // `ironIngotForged` left the counters the same day: «Виплавка» counts the
+    // furnace's iron (`ironSmelted`) and no job counted the ingot any more.
+    private static let questNPCs: Set<String> = ["trader", "master", "tavern", "fortune"]
+    private static let questCounters: Set<String> = ["beastKill", "ironSmelted", "tinctureBrewed", "gambleWin", "traderSilver"]
 
     private static func validateEstateAndNPCs(_ bundle: ContentBundle) -> [ContentIssue] {
         var issues: [ContentIssue] = []
@@ -2896,6 +2899,17 @@ public enum ContentValidator {
                     "tuning.economy.flee_costlier_than_defeat",
                     "fleeing wears \(wear.flee) durability against \(wear.defeat) for a defeat — running away costs more than dying",
                     .warning)
+            // The jobs' XP curve (2026-11-14). Below 0 a job pays less XP the
+            // higher the player; above the kills' own exponent a job outgrows a
+            // kill at every level, the opposite of why it was slowed.
+            let xpExponent = tuning.economy.questRewards.xpExponent
+            require(xpExponent >= 0, file, "questRewards.xpExponent",
+                    "tuning.economy.quest_xp_exponent_negative",
+                    "a job's XP would shrink as the player levels up (xpExponent \(xpExponent))")
+            require(xpExponent <= tuning.progression.mobXP.exponent, file, "questRewards.xpExponent",
+                    "tuning.economy.quest_xp_outgrows_kills",
+                    "a job's XP grows as L^\(xpExponent), faster than a kill's L^\(tuning.progression.mobXP.exponent)",
+                    .warning)
         }
 
         // MARK: time.json
@@ -3407,6 +3421,19 @@ public enum ContentValidator {
         let groundLevels = (bundle.trainingGround?.levels ?? []).sorted { $0.level < $1.level }
         let buildFloor = groundLevels.first.flatMap { techniqueFloors[$0.technique] }
         let learnFloor = groundLevels.compactMap { techniqueFloors[$0.technique] }.min()
+        // `plot_level` (2026-11-14): a plot's ladder is its `levels`, one row a
+        // level, so a type's top level is how many it has. Untyped, the decree
+        // reads BUILT plots only, so the longest built ladder is the ceiling.
+        let plotLadders = Dictionary((bundle.plots?.types ?? []).map { ($0.type, $0.levels.count) },
+                                     uniquingKeysWith: { first, _ in first })
+        let builtTop = (bundle.plots?.types ?? []).filter { !$0.granted }.map(\.levels.count).max() ?? 0
+        // `smelt_iron` and `brew_tincture` ask for a thing one category of
+        // recipe makes; without such a recipe the decree waits forever.
+        let recipeCategories = Set(bundle.recipes.map(\.category))
+        // The workshop is where the smelt stands (`EstateTierGates.workshop`,
+        // the number the estate screen gates on); the player level that buys
+        // that tier is the floor of a smelt decree.
+        let workshopFloor = estateGates[EstateTierGates.workshop]
 
         var previousLevel = 0
         for (index, decree) in king.decrees.enumerated() {
@@ -3572,17 +3599,65 @@ public enum ContentValidator {
                                             rule: "king.plot_type_granted",
                                             message: "\"\(type)\" is granted to every estate — the decree would complete itself"))
                     }
-                default:
-                    if condition.plotType != nil {
+                case .plotLevel:
+                    if let type = condition.plotType, !plotTypes.isEmpty, !plotTypes.contains(type) {
                         issues.append(.init(severity: .error, file: file, path: "\(conditionPath).plotType", id: decree.id,
-                                            rule: "king.plot_type_unused",
-                                            message: "\"\(condition.kind.rawValue)\" never reads a plot type"))
+                                            rule: "king.plot_type_unknown",
+                                            message: "no plot type \"\(type)\" — known: \(sorted(plotTypes))"))
                     }
-                    if !condition.materials.isEmpty {
-                        issues.append(.init(severity: .error, file: file, path: "\(conditionPath).materials", id: decree.id,
-                                            rule: "king.materials_unused",
-                                            message: "\"\(condition.kind.rawValue)\" never reads materials"))
+                    // `plot_level` counts the plots a player BUILT (`king.md`
+                    // §6.4): named, the granted hazel would be counted after all,
+                    // and it grows up the ladder with no building at all.
+                    if let type = condition.plotType, grantedPlotTypes.contains(type) {
+                        issues.append(.init(severity: .error, file: file, path: "\(conditionPath).plotType", id: decree.id,
+                                            rule: "king.plot_type_granted",
+                                            message: "\"\(type)\" is granted to every estate — `plot_level` counts the plots a player built"))
                     }
+                    // Level 1 is where every plot starts, so it asks nothing a
+                    // claim does not; above the ladder it can never be met. A
+                    // named type is held to its own ladder.
+                    let ladder = condition.plotType.map { plotLadders[$0] ?? 0 } ?? builtTop
+                    if let target = condition.target, ladder > 0, target < 2 || target > ladder {
+                        issues.append(.init(severity: .error, file: file, path: "\(conditionPath).target", id: decree.id,
+                                            rule: "king.plot_level_out_of_range",
+                                            message: "level \(target) is outside 2…\(ladder) — a plot starts at 1 and \(condition.plotType.map { "\"\($0)\"" } ?? "no built type") climbs no higher than \(ladder)"))
+                    }
+                case .smeltIron:
+                    if !bundle.recipes.isEmpty, !recipeCategories.contains("furnace") {
+                        issues.append(.init(severity: .error, file: file, path: conditionPath, id: decree.id,
+                                            rule: "king.ask_without_a_recipe",
+                                            message: "\"smelt_iron\" counts the furnace's iron, and no recipe is in the \"furnace\" category — it could never be completed"))
+                    }
+                    // The twin of `king.technique_before_its_floor`: the smelt
+                    // stands in the workshop, and the workshop in an estate tier
+                    // a player buys at a level.
+                    if let workshopFloor, decree.level < workshopFloor {
+                        issues.append(.init(severity: .error, file: file, path: conditionPath, id: decree.id,
+                                            rule: "king.smelt_before_the_workshop",
+                                            message: "\"smelt_iron\" needs the workshop (estate T\(EstateTierGates.workshop), player level \(workshopFloor)) but the decree is filed at level \(decree.level) — it could never be completed there"))
+                    }
+                case .brewTincture:
+                    if !bundle.recipes.isEmpty, !recipeCategories.contains("tincture") {
+                        issues.append(.init(severity: .error, file: file, path: conditionPath, id: decree.id,
+                                            rule: "king.ask_without_a_recipe",
+                                            message: "\"brew_tincture\" counts a tincture brewed, and no recipe is in the \"tincture\" category — it could never be completed"))
+                    }
+                default:
+                    break
+                }
+
+                // A field another kind reads (2026-11-14: checked for every
+                // kind; until then only the kinds without a case of their own
+                // were asked, so a `claim_plot` carrying materials passed).
+                if condition.plotType != nil, !KingConditionDTO.plotTypedKinds.contains(condition.kind) {
+                    issues.append(.init(severity: .error, file: file, path: "\(conditionPath).plotType", id: decree.id,
+                                        rule: "king.plot_type_unused",
+                                        message: "\"\(condition.kind.rawValue)\" never reads a plot type"))
+                }
+                if !condition.materials.isEmpty, condition.kind != .warehouseMaterials {
+                    issues.append(.init(severity: .error, file: file, path: "\(conditionPath).materials", id: decree.id,
+                                        rule: "king.materials_unused",
+                                        message: "\"\(condition.kind.rawValue)\" never reads materials"))
                 }
             }
         }

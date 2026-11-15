@@ -117,3 +117,70 @@ where its feather is the bottleneck) and, from km 12, 8 at km 20 and 6 at km 30 
 the wipe live in the bot target, which that suite cannot reach**: `TODO.md` → the walk block carries them.
 
 The digest names the fee and the three effect kinds in `records`.
+
+## 7. Her job board (2026-11-14, decided, not built)
+
+**Status: DECIDED 2026-11-14 by quiz — not built, not live.** The owner: «Також запропонуй квести які б можна було
+додати до ворожки.» She had cards and the cauldron; the trader, the Master and the tavern each had a board of daily
+jobs and she had none. She becomes the fourth quest NPC, under the same rules as the other three (`CLAUDE.md` →
+Quests and the daily cycle): one job a game day from her pool, taken by hand, one open at a time, rewards authored
+at level 1 and scaled at payout by `ProgressionMath.questReward`.
+
+### 7.1 What she asks for — what she brews with
+
+Shown before the quiz, from `zones.json`, `tuning/exploration.json` and `enemies.json`:
+- **Plants**: the herb event, 3 steps of 100 at every km and on every kind of step, one plant a find. Any plant about
+  once in 33 steps; thyme once in 83, St John's wort 111, wormwood 167, pasque flower 333.
+- **Trophies**: 💧 venom from the viper (km 1–4) and 🪶 feather from the eagle (km 3–7) at 5%; 🦷 fang 5% at km
+  6–13 and 15% deeper; 📯 horn from the moose on (km 12+) at 15%; 🐾 claw from the lynx (km 21–25) and the bears at
+  15% — still with no recipe (§5).
+- **The pull against her own cauldron**: a delivery takes the plants and trophies her tinctures are brewed from. So
+  a counter that takes nothing was offered beside the deliveries.
+
+### 7.2 Decided (the owner, 2026-11-14)
+
+1. **Four jobs, three of the four offered** — the herbs, the venom and the feather (offered as one option, two
+   jobs), and the brew. Not taken: 2 🐾 claws from L12 (the claw's first use). Raised and left: 📯 horn from L6,
+   🌸 pasque flower from L5, a counter of rabid kills.
+2. **She pays 🪙 + 🍖, as the tavern does** — 25 🪙 + 20 Vigor authored for every job. Not taken: 🪙 + 📖 (the
+   Master's), 🪙 alone (the trader's).
+3. **The copy**, picked by quiz with a preview of her board (the recommended option every time).
+
+| job | from L | asks | pays (authored) | at its level |
+|---|---|---|---|---|
+| «Трави для ворожки» | 1 | deliver 2 of `mat.herb_thyme` / `mat.herb_st_johns_wort` / `mat.herb_wormwood` / `mat.herb_pasque_flower`, any mix | 25 🪙 + 20 🍖 | 25 🪙 + 20 🍖 |
+| «Гадюча отрута» | 1 | deliver 1 `mat.trophy_venom` | 25 🪙 + 20 🍖 | 25 🪙 + 20 🍖 |
+| «Орлине перо» | 2 | deliver 1 `mat.trophy_feather` | 25 🪙 + 20 🍖 | 25 🪙 + 21 🍖 |
+| «Варево» | 3 | counter `tinctureBrewed` 1 | 25 🪙 + 20 🍖 | 26 🪙 + 22 🍖 |
+
+The last column is `questReward` at the job's own level, as the quiz's previews showed it; the build re-prints the
+faucet (`spec economy`), which the fourth board raises by about one small job a day (≈+25 🪙 at L1 against the
+three boards' ≈98).
+
+| key | uk |
+|---|---|
+| the board's title | «🔮 Ворожка · замовлення» (the other three's pattern) |
+| the herbs | «Трави для ворожки» — «Казан порожніє швидше, ніж росте трава. Принесіть 2 будь-які лісові трави.» |
+| the venom | «Гадюча отрута» — «Крапля отрути в казані важить більше за жменю трав. Принесіть 1 отруту гадюки.» |
+| the feather | «Орлине перо» — «Перо, що бачило небо, гострить зір. Принесіть 1 орлине перо.» |
+| the brew | «Варево» — «Ворожка хоче знати, чи тверда у вас рука. Зваріть у неї будь-яку настоянку.» |
+| the counter | «🧪 Зварено настоянок» (the pattern of «🔥 Виплавлено злитків») |
+
+The English lines are written at the build from these. The venom's line was kept apart from the King's L9 decree
+«Отрута на ліки» («Пуща лікує тим самим, чим і ранить», `king.md` §6.6), which says the other half of the thought.
+
+### 7.3 What the build needs — BUILT 2026-11-14, not live (`king.md` §6.8 records what the build decided)
+
+- `QuestNPC.fortune` (its board title key and its back callback, `fortune:show`), a «📜 Замовлення» row on her screen
+  in both of its states (`fortuneEntryKeyboard`), and her pool in `quests.json` (the validator's rule that a pool's
+  cheapest job starts at level 1 holds: two jobs open at L1).
+- `QuestCounter.tinctureBrewed`: the validator's counter list, `quest.counter.tinctureBrewed` in both locales, ticked
+  by `TinctureService.brew` beside the King's `tinctureBrewed` event (`king.md` §6.4) — one brew can tick both.
+- Her board is a caption edit over her photo (1,024 characters, `CLAUDE.md` → photos): measure the worst job in
+  Ukrainian, the herbs' four-name requirement line included.
+- Every reader that walks `QuestNPC.allCases` takes her by itself — the journal, the noon rollover, the ready
+  notice, the digest's `quests` line (which therefore moves); check each against a fourth NPC rather than assume.
+- Records: `CLAUDE.md`'s quest rules name three NPCs in places; README; the live-ops FAQ after the deploy.
+
+Measured by the build: her worst board (the herbs taken, carried, its four-name line) is 335 UTF-16 units in
+Ukrainian and 366 in English, against the caption's 1,024; the journal, a text message, gains one block.

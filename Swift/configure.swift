@@ -335,6 +335,13 @@ public func configure(logger: Logger) async throws {
     // mine's ore) gets a clock of its own — one nullable column, no rows
     // touched; NULL follows the main clock.
     migrations.add(AddPlotSecondClock())
+    // 2026-11-14, `king.md` §6: four decrees inserted into the King's chain. A
+    // player past an insertion keeps the decree they hold and skips the new one
+    // (rows re-seated by decree, the ready marker with them); then the Master's
+    // «Виплавка» rows done under the old ask (an ingot) stay done under the new
+    // (iron smelted). Both rewrite rows, each in one transaction.
+    migrations.add(ShiftDecreesPastInserts())
+    migrations.add(KeepSmeltJobsDone())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

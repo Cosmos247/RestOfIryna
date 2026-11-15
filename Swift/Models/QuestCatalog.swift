@@ -5,8 +5,8 @@
 //  Created by Dmytro Ihnatyuhin on 23.08.2026.
 //
 //  Façade over `content/data/quests.json` (Phase 3C — was a Swift dictionary).
-//  Three capital NPCs (Trader / Master / Innkeeper) each hold a small pool of
-//  daily jobs. Exactly one job per NPC
+//  Four capital NPCs (Trader / Master / Innkeeper, and the Fortune Teller since
+//  2026-11-14) each hold a small pool of daily jobs. Exactly one job per NPC
 //  is live per game day; the player never picks from a list — the system
 //  assigns it (see `QuestCatalog.daily`).
 //
@@ -18,29 +18,35 @@
 //
 //  Reward shape (design call, 2026-08-23): every job pays silver; each NPC
 //  layers its own accent on top — Trader pays *more* silver, Master adds XP,
-//  the Innkeeper adds Vigor.
+//  the Innkeeper adds Vigor, and the Fortune Teller too (the owner's pick,
+//  2026-11-14).
 //
 
 import Foundation
 
 // MARK: - NPC
 
-/// The three quest-giving capital NPCs of v1. Raw values double as the
-/// callback-data token (`quest:<npc>`) and the localization-key infix.
+/// The quest-giving capital NPCs. Raw values double as the callback-data token
+/// (`quest:<npc>`) and the localization-key infix. Three in v1; the fortune
+/// teller joined on 2026-11-14 (`spec-tinctures.md` §7) — every reader that
+/// walks `allCases` (the journal, the noon notice, the digest) takes her by itself.
 public enum QuestNPC: String, CaseIterable, Sendable {
     case trader
     case master
     case tavern
+    case fortune
 
     /// Screen title of the NPC's quest board.
     public var boardTitleKey: String { "quest.\(rawValue).board_title" }
 
-    /// The `capital:` sub-screen the [🔙 Back] button returns to.
+    /// The `capital:` sub-screen the [🔙 Back] button returns to. Hers is the
+    /// in-place redraw of her screen, as the dispel's «back» is.
     public var backCallback: String {
         switch self {
-        case .trader: return "trader:menu"
-        case .master: return "master:menu"
-        case .tavern: return "tavern:menu"
+        case .trader:  return "trader:menu"
+        case .master:  return "master:menu"
+        case .tavern:  return "tavern:menu"
+        case .fortune: return "fortune:show"
         }
     }
 }
@@ -48,13 +54,18 @@ public enum QuestNPC: String, CaseIterable, Sendable {
 // MARK: - Objectives
 
 /// Event kinds that feed a `counter` objective. Deliberately concrete rather
-/// than a generic (event, itemId) pair — v1 has exactly four counted things,
-/// and naming them keeps every hook site unambiguous.
+/// than a generic (event, itemId) pair — five counted things, and naming them
+/// keeps every hook site unambiguous.
 public enum QuestCounter: String, Sendable {
     /// Any beast slain — active combat or a passive-expedition kill.
     case beastKill
-    /// `mat.iron_ingot` produced at the forge.
-    case ironIngotForged
+    /// Iron smelted from ore in the workshop, in units (2026-11-14) — the
+    /// Master's «Виплавка». It replaced `ironIngotForged`, which counted the
+    /// ingot: the game's «Виплавити» makes iron since plot levels, and no job
+    /// counted the ingot afterwards.
+    case ironSmelted
+    /// A tincture brewed at the fortune teller (2026-11-14) — her «Варево».
+    case tinctureBrewed
     /// A tavern dice/darts round won outright (a tie doesn't count).
     case gambleWin
     /// Silver earned selling to the capital trader (accumulates the amount).

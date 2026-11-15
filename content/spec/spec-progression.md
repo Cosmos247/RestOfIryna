@@ -955,11 +955,12 @@ The other descriptions stay one per type; a description per name can come later.
   only (§9.2.16–19).
 - ~~**What stands on the plots at the restart.**~~ Decided 2026-11-12 (§9.2.20): a `/news` before the
   restart asks everyone to harvest, and no migration banks what is left.
-- **«Оптовий день»** (sell 300 🪙 in a day; finished 49 times in the week to 11-08). Today it takes
+- ~~**«Оптовий день»** (sell 300 🪙 in a day; finished 49 times in the week to 11-08). Today it takes
   two full mines. After the change it takes five full level-6 mines or lumberyards, or twenty level-1
-  mines. Keep it, or lower the target.
-- **The Master's daily job «Ковальська руда»** asks for 8 🔩. It could ask for ore — which the forest
-  yields too since 2026-11-13 (§9.2.21).
+  mines. Keep it, or lower the target.~~ Decided 2026-11-14 (`king.md` §6.2.4): 150 🪙 for 15 🪙 authored.
+- ~~**The Master's daily job «Ковальська руда»** asks for 8 🔩. It could ask for ore — which the forest
+  yields too since 2026-11-13 (§9.2.21).~~ Decided 2026-11-14 (`king.md` §6.2.3): 8 🟤 from player level
+  5, for 23 🪙 + 20 XP authored. «Виплавка» and the King's decrees that read iron changed with it (§6).
 - **The monochrome icons:** not now (§9.2.11).
 - **A description per name**, beyond the mine's and the lumberyard's.
 

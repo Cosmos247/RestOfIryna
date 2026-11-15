@@ -45,12 +45,13 @@ final class KingChainTests: XCTestCase {
     /// out, so the ground's rule stays silent.
     private func bundle(_ decrees: [KingDecreeDTO], withTuning: Bool = true,
                         withGround: Bool = false, weaponGate: Int? = nil,
-                        plots: PlotFileDTO = PlotFileDTO(types: [PlotTypeDTO(type: "farm", icon: "🌾")]))
+                        plots: PlotFileDTO = PlotFileDTO(types: [PlotTypeDTO(type: "farm", icon: "🌾")]),
+                        recipes: [RecipeDTO] = [])
         -> ContentBundle {
         ContentBundle(
             manifest: ManifestDTO(schemaVersion: ContentSchema.current),
             items: [roast(), lumber()],
-            enemies: [], recipes: [], starterRecipeIds: [],
+            enemies: [], recipes: recipes, starterRecipeIds: [],
             weaponLadders: [WeaponLadderDTO(
                 itemId: "gear.rusty_sword",
                 tiers: [WeaponUpgradeStepDTO(tier: 2, requiredPlayerLevel: weaponGate,
@@ -248,6 +249,148 @@ final class KingChainTests: XCTestCase {
                        materials: [MaterialCostDTO(itemId: "mat.pine_lumber", quantity: 0)])])])
     }
 
+    // MARK: - Iron, ore and plot levels (2026-11-14, `king.md` §6)
+
+    private func ladder(_ levels: Int) -> [PlotLevelDTO] {
+        (1...levels).map { _ in PlotLevelDTO(yield: [MaterialCostDTO(itemId: "mat.pine_lumber", quantity: 5)]) }
+    }
+
+    /// A built farm of three levels beside a granted hazel of six, so an
+    /// untyped decree is held to the BUILT ladder and a named one to its own.
+    private var leveledPlots: PlotFileDTO {
+        PlotFileDTO(types: [PlotTypeDTO(type: "farm", icon: "🌾", levels: ladder(3)),
+                            PlotTypeDTO(type: "hazel", icon: "🌳", levels: ladder(6), granted: true)])
+    }
+
+    private func recipe(_ category: String) -> RecipeDTO {
+        RecipeDTO(id: "recipe.\(category)", category: category,
+                  inputs: [RecipeIngredientDTO(itemId: "mat.pine_lumber", quantity: 1)],
+                  output: RecipeIngredientDTO(itemId: "mat.pine_lumber", quantity: 1))
+    }
+
+    private func chainRules(_ decrees: [KingDecreeDTO], plots: PlotFileDTO? = nil,
+                            recipes: [RecipeDTO] = []) -> [String] {
+        ContentValidator.validate(bundle(decrees, plots: plots ?? leveledPlots, recipes: recipes))
+            .errors.map(\.rule).filter { $0.hasPrefix("king.") }
+    }
+
+    /// Level 1 is where every plot starts, so it asks nothing; above the
+    /// ladder it can never be met. Untyped, the ceiling is the BUILT ladder —
+    /// the granted hazel's six levels do not lift it.
+    func testAPlotLevelOutsideItsLadderIsAnError() {
+        let rule = "king.plot_level_out_of_range"
+        for target in [1, 4] {
+            XCTAssertTrue(chainRules([decree(conditions: [KingConditionDTO(kind: .plotLevel, target: target)])])
+                .contains(rule), "untyped target \(target)")
+        }
+        for target in [2, 3] {
+            XCTAssertFalse(chainRules([decree(conditions: [KingConditionDTO(kind: .plotLevel, target: target)])])
+                .contains(rule), "untyped target \(target)")
+        }
+        // A named type is held to its own ladder.
+        XCTAssertFalse(chainRules([decree(conditions: [KingConditionDTO(kind: .plotLevel, target: 3, plotType: "farm")])])
+            .contains(rule))
+        XCTAssertTrue(chainRules([decree(conditions: [KingConditionDTO(kind: .plotLevel, target: 4, plotType: "farm")])])
+            .contains(rule))
+    }
+
+    /// `plot_level` counts BUILT plots (`king.md` §6.4): named, the granted hazel
+    /// would be counted after all — refused, as `claim_plot` refuses it.
+    func testAPlotLevelOnTheGrantedTypeIsAnError() {
+        let rule = "king.plot_type_granted"
+        XCTAssertTrue(chainRules([decree(conditions: [KingConditionDTO(kind: .plotLevel, target: 2, plotType: "hazel")])])
+            .contains(rule))
+        XCTAssertFalse(chainRules([decree(conditions: [KingConditionDTO(kind: .plotLevel, target: 2, plotType: "farm")])])
+            .contains(rule))
+        XCTAssertFalse(chainRules([decree(conditions: [KingConditionDTO(kind: .plotLevel, target: 2)])])
+            .contains(rule), "untyped already leaves the hazel out")
+    }
+
+    /// `plot_level` reads a plot type, so naming one is not a foreign field —
+    /// but an unknown one is still an error.
+    func testAPlotLevelDecreeMayNameItsType() {
+        let named = chainRules([decree(conditions: [KingConditionDTO(kind: .plotLevel, target: 2, plotType: "farm")])])
+        XCTAssertFalse(named.contains("king.plot_type_unused"), "got \(named)")
+        XCTAssertTrue(chainRules([decree(conditions: [KingConditionDTO(kind: .plotLevel, target: 2, plotType: "orchard")])])
+            .contains("king.plot_type_unknown"))
+    }
+
+    /// The smelt stands in the workshop, and the fixture's workshop (estate T3,
+    /// `EstateTierGates.workshop`) is bought at player level 7.
+    func testASmeltDecreeBelowTheWorkshopIsAnError() {
+        let smelt = [KingConditionDTO(kind: .smeltIron, target: 5)]
+        let furnace = [recipe("furnace")]
+        XCTAssertTrue(chainRules([decree(level: 6, conditions: smelt)], recipes: furnace)
+            .contains("king.smelt_before_the_workshop"))
+        XCTAssertFalse(chainRules([decree(level: 7, conditions: smelt)], recipes: furnace)
+            .contains("king.smelt_before_the_workshop"))
+    }
+
+    /// A smelt or a brew counts what one category of recipe makes; with none of
+    /// that category the decree waits forever.
+    func testAnAskNoRecipeMakesIsAnError() {
+        let kitchenOnly = [recipe("kitchen")]
+        XCTAssertTrue(chainRules([decree(level: 8, conditions: [KingConditionDTO(kind: .smeltIron, target: 5)])],
+                                 recipes: kitchenOnly).contains("king.ask_without_a_recipe"))
+        XCTAssertTrue(chainRules([decree(level: 9, conditions: [KingConditionDTO(kind: .brewTincture)])],
+                                 recipes: kitchenOnly).contains("king.ask_without_a_recipe"))
+        XCTAssertFalse(chainRules([decree(level: 8, conditions: [KingConditionDTO(kind: .smeltIron, target: 5)])],
+                                  recipes: [recipe("furnace")]).contains("king.ask_without_a_recipe"))
+        XCTAssertFalse(chainRules([decree(level: 9, conditions: [KingConditionDTO(kind: .brewTincture)])],
+                                  recipes: [recipe("tincture")]).contains("king.ask_without_a_recipe"))
+    }
+
+    /// The smelt is counted, the brew is a one-shot — and the counted kinds
+    /// need their target as every other counted kind does.
+    func testTheNewKindsCountAsTheyShould() {
+        XCTAssertTrue(chainRules([decree(level: 8, conditions: [KingConditionDTO(kind: .smeltIron)])],
+                                 recipes: [recipe("furnace")]).contains("king.condition_target_missing"))
+        XCTAssertTrue(chainRules([decree(conditions: [KingConditionDTO(kind: .plotLevel)])])
+            .contains("king.condition_target_missing"))
+        XCTAssertTrue(chainRules([decree(level: 9, conditions: [KingConditionDTO(kind: .brewTincture, target: 1)])],
+                                 recipes: [recipe("tincture")]).contains("king.condition_target_unused"))
+    }
+
+    /// Since 2026-11-14 a field another kind reads is refused on EVERY kind; a
+    /// `claim_plot` carrying materials used to pass, because only the kinds
+    /// without a case of their own were asked.
+    func testAClaimCarryingMaterialsIsAnError() {
+        XCTAssertTrue(chainRules([decree(conditions: [KingConditionDTO(
+            kind: .claimPlot, materials: [MaterialCostDTO(itemId: "mat.pine_lumber", quantity: 1)])])])
+            .contains("king.materials_unused"))
+    }
+
+    func testEncodingKeepsAPlotLevelsType() throws {
+        let data = try JSONEncoder().encode(KingConditionDTO(kind: .plotLevel, target: 4, plotType: "farm"))
+        let text = String(decoding: data, as: UTF8.self)
+        XCTAssertTrue(text.contains("farm") && text.contains("4"), text)
+    }
+
+    // MARK: - Re-seating a chain that gained decrees (2026-11-14)
+
+    /// `a b c d` → `a x b c y d`: every player keeps the decree they hold, so a
+    /// player past an insertion skips it, and nobody walks a passed decree again.
+    func testAnInsertionKeepsEveryPlayerOnTheirOwnDecree() {
+        let old = ["a", "b", "c", "d"], new = ["a", "x", "b", "c", "y", "d"]
+        XCTAssertEqual((0..<old.count).map { KingChainReseat.positionKeepingDecree($0, oldOrder: old, newOrder: new) },
+                       [0, 2, 3, 5])
+        XCTAssertEqual(KingChainReseat.skipped(0, oldOrder: old, newOrder: new), [])
+        XCTAssertEqual(KingChainReseat.skipped(1, oldOrder: old, newOrder: new), ["x"])
+        XCTAssertEqual(KingChainReseat.skipped(3, oldOrder: old, newOrder: new), ["x", "y"])
+        // Finished stays finished, whatever was added.
+        XCTAssertEqual(KingChainReseat.positionKeepingDecree(4, oldOrder: old, newOrder: new), 6)
+        // The other shape would have walked the same player through b and c again.
+        XCTAssertEqual(KingChainReseat.position(3, oldOrder: old, newOrder: new), 1)
+    }
+
+    /// A decree the new order dropped falls back to `position`, which never
+    /// skips one.
+    func testADroppedDecreeFallsBackToTheNoSkipSeat() {
+        let old = ["a", "b", "c"], new = ["a", "x", "c"]
+        XCTAssertEqual(KingChainReseat.positionKeepingDecree(1, oldOrder: old, newOrder: new),
+                       KingChainReseat.position(1, oldOrder: old, newOrder: new))
+    }
+
     // MARK: - Re-seating a reordered chain
 
     /// `a b c d e` → `a c d b e`: `b` moved later. Nobody skips a decree, and a
@@ -430,7 +573,7 @@ final class KingChainTests: XCTestCase {
             economy: EconomyTuningDTO(
                 gear: GearEconomyDTO(repairMaxShave: 1, salvageFraction: 0.5,
                                      wearBudget: WearBudgetDTO(victory: 1, defeat: 3, flee: 2)),
-                questRewards: QuestRewardTuningDTO(silverPerLevel: 0.015)),
+                questRewards: QuestRewardTuningDTO(silverPerLevel: 0.015, xpExponent: 1.25)),
             time: TimeTuningDTO(
                 scale: 1,
                 gameTime: GameTimeDTO(

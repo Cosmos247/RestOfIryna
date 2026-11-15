@@ -11,7 +11,17 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-13)* **the records synced after the forest's ore, the dead `itemsPerForageEvent` removed, and `f511fdf`'s
+- *(this commit, 11-14)* **the iron package: the King's chain to 43 decrees, the iron jobs, the fortune teller's board, the jobs' XP
+  curve, and `c3c7786`'s hash fill** — Swift + content (schema v34 unchanged: `king.json` with `smelt_iron` / `plot_level` /
+  `brew_tincture`, `quests.json` with her pool, `tuning/economy.json` → `questRewards.xpExponent` 1.25) + uk/en + two migrations
+  (`ShiftDecreesPastInserts`, `KeepSmeltJobsDone`), NOT deployed: a player past an inserted decree skips it, done «Виплавка» rows
+  stay done, `EstateTierGates` moved into `ROIContent`, validator rules for the new kinds and the exponent (`king.md` §6,
+  `spec-tinctures.md` §7); the 11-15 review's three fixes before the commit (the content checks only with rows, «Руки майстра»
+  done under its old ask stays done, a granted type refused on `plot_level`). 679 tests; rehearsed on a scratch Postgres (107 of
+  107, then 55 of 55, and a fresh database with a 42-decree chain boots); the digest moved `records` /
+  `quests` / `king` / `tuning` (`6771a3174556dff3` · `dbc5fbf1c8f887f3` · `274b31695b6c84f1` · `3c0cde1786885b5b`, content hash
+  `58430cf4`, COMBINED `fa25bd84d5d463ff`).
+- `c3c7786` (11-13) **the records synced after the forest's ore, the dead `itemsPerForageEvent` removed, and `f511fdf`'s
   hash fill** — records + `ROISim` and a test, no content, the digest unmoved, NOT deployed: `OpeningLedger.itemsPerForageEvent` had
   no production reader after `844a536` (`spec opening` identical before and after its removal); the forest's ore research and a
   plot-levels pointer in `rebalance.md`; CLAUDE.md's «a unit is copy» rule; stale lines older than the session fixed (`Prompt.md`'s
@@ -1080,7 +1090,95 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-13 (the forest's ore in place of iron; «км»; the records sync) — `844a536` · `f511fdf` · *(this commit)*
+## Session — 2026-11-14 (the iron package for the King's chain and the jobs — decided, then built) — *(this commit)*
+
+**The ask:** «Ми останнім часом зробили багато змін. Продивись на що впливають зміни та запропонуй мені вирішення дивних
+ситуацій. Особливо мене цікавлять поддії які можна додати в квести від палацу та зміна квестів повʼязаних із залізом.»
+
+**Read:** `king.json` (39 decrees), `quests.json`, `KingDTO` (18 kinds), `KingService` (the seven events and `resolve`;
+`warehouse_materials` only reads the shelf, a turn-in takes nothing), `CraftingService.craft` (the furnace ticks `.crafted` and so
+«Руки майстра»; `ironIngotForged` counts the ingot only), `KingChainReseat` (an insertion would seat everyone past it on the new
+decree and re-ask every decree after it), the validator's king rules, every iron sink (estate, bag, weapon, Training Ground) and
+every uk line naming iron or ore. A read-only snapshot of `king_progress` / `quest_progress` on the Pi was refused by the session's
+permission classifier («Production Reads») and was not worked around.
+
+**Found — eight things that read wrong once plot levels and the forest's ore go live:** «Камінь і залізо» (10 🔩, 200 🪙 bought
+against 120 back, the ore not counted); ore before T3 with no use and a description naming no workshop; «Руки майстра» closed by the
+smelt under «Викувати»; «Виплавка» counting ingots beside «🔥 Виплавити»; «Ковальська руда» asking 🔩; «Оптовий день» sized on the
+old mine; and two left alone — «Дефіцит заліза» (break-even by the 10-11 rule) and the workshop's description.
+
+**Decided in three quiz rounds** (`content/spec/king.md` §6.2, each with what it was picked over): «Камінь і руда» — 20 🪨 + 8 🟤 for
+160 🪙 + 3 🍗; «Виплавка» — 2 🔩 smelted for 30 🪙 + 15 XP (the owner: fewer iron, then a smaller reward, the half); «Ковальська руда» —
+8 🟤 from L5 for 23 🪙 + 20 XP (an ore at 3 🪙, its worth inside the trader's iron); «Оптовий день» — 150 🪙 for 15 🪙; new kinds
+`smelt_iron` («Руки майстра» 5 🔩, in place), `plot_level` (built plots at level 2 / 4 / 6 on L6 / L14 / L22) and `brew_tincture`
+(L9), the enchant left out; a player past a new decree skips it (a shift migration, not `ReseatDecreesById`); the new decrees'
+rewards as offered; next — the spec, the copy, the build after a yes, the deploy with plot levels.
+
+**Written:** `king.md` §6; `spec-progression.md` §9.11's two job items struck through with pointers; `TODO.md` → the King's Phase 3
+block and the two «Open» items struck; `Prompt.md`'s 11-14 paragraph, the 00 action and item 5. No code, no content, no commit.
+
+**Two slips in the quizzes, recorded:** the XP of «Ковальська руда» at L5 was shown as 243 and is 242 (20 × 5^1.55); the reward
+question named `king.third_step` «Третій крок» and `king.the_wildwood` «Дика пуща» — their names are «Третя сходинка» and «Пуща».
+
+**Then, the same session:** «Тексти запропонуй у форматі кквізу. Також запропонуй квести які б можна було додати до ворожки.»
+- **The copy by quiz** (it had been offered as numbered text): two rounds of four, each option with a preview of the card as
+  the player sees it; the recommended option every time — `king.md` §6.6.
+- **The fortune teller's job board.** Shown first: the herb rate (3 steps of 100, one a find), each trophy's creature, band and
+  chance, the claw with no use, and the pull of deliveries against her own cauldron. Picked: herbs (2 any, L1), venom (1, L1),
+  feather (1, L2) and «Варево» (a brew counter, L3), the claws left out; paid in 🪙 + 🍖 like the tavern (25 + 20 authored); then
+  the four jobs' copy by quiz, recommended each time — `spec-tinctures.md` §7.
+- **Written:** `king.md` §6.6–6.7, `spec-tinctures.md` §7, the TODO block (the copy ticked, the board added), `INDEX.md`'s two
+  spec lines, `Prompt.md`, the auto-memory. Still no code, no content, no commit.
+
+**Then the Pi, with the owner's permission** («Я даю дозвіл, подивись сам»): two read-only snapshots of `ArtaniaDB` (scp of a SQL
+file to `/tmp`, `sudo -n -u postgres psql -p 5433 -f -`, the file removed after). Found (`king.md` §6.5): 50 registered, 17 fighting
+that week; nobody on #15, one player on #21; 15 rows to shift (2 / 8 / 4 / 1 by old band); every plot at tier 1 (120 rows); herbs
+and trophies held in plenty; two open «Виплавка» rows already DONE under the old ask, two open «Ковальська руда», two «Оптовий
+день» at 0; the changed jobs paid 3,394 🪙 that week (12 / 12 / 15 turn-ins at L9–19) against 1,016 under §6, while the three
+boards took 222 turn-ins (a fourth board would add ≈2,200). **Decided on it:** the done «Виплавка» rows stay done (the deploy's
+migration sets them to 2/2); the open «Ковальська руда» rows are left alone; «Руки майстра» stays at 5 🔩.
+
+**Then the code, on «Так, роби код».** Built (`king.md` §6.8 is what the build decided on its own):
+- `KingConditionDTO`: `smelt_iron` (counted, event), `plot_level` (counted, state, optional type; untyped reads BUILT plots), `brew_tincture`
+  (one-shot event); `plotTypedKinds`. Validator: `king.plot_level_out_of_range`, `king.smelt_before_the_workshop` (`EstateTierGates` moved
+  into `ROIContent` for it), `king.ask_without_a_recipe`; the foreign-field checks now run on every kind. `KingChainReseat.positionKeepingDecree`
+  and `skipped`. `spec king` describes the three kinds.
+- `KingService`: the plot-level read and the two events; `CraftingService` (the furnace → `ironSmelted`, King and job; the ingot's hook gone)
+  and `TinctureService.brew` (→ `tinctureBrewed`, King and job). `QuestNPC.fortune` (back `fortune:show`), `QuestCounter.ironSmelted` /
+  `.tinctureBrewed`, `ironIngotForged` removed; «📜 Замовлення» on her screen.
+- `ShiftDecreesPastInserts` and `KeepSmeltJobsDone`, registered before `WipeForRebalance`, each in one transaction and refusing content that
+  is not this change. The old-order literal checked equal to the 39 ids of `king.json` before the edit.
+- Content: `king.json` (two in place, four inserted, 43), `quests.json` (three jobs, her pool of four), both locales (the copy of §6.6 and
+  `spec-tinctures.md` §7, English written from it; the two lines that list the boards now name «Ворожки»; `quest.counter.ironIngotForged`
+  removed). Schema kept at v34 (the Rysak's precedent).
+- Verified: a clean build with no warning; `validate --strict` clean (43 decrees, 19 quests); 676 tests (665 + 11), four rules
+  mutation-checked; `simulate --strict` 0 broken bands, 15 warnings, the pace unmoved; the digest moved `king` / `quests` / `records` alone
+  (`274b31695b6c84f1` / `dbc5fbf1c8f887f3` / `6771a3174556dff3`, hash `4380e205`, COMBINED `ade0ede196fb4257`); two generated blocks
+  re-printed and a scratchpad checker found 20 of 20 reproducing; the prose numbers beside them fixed (`king.md` §1, `spec-economy.md`'s
+  faucet amendment); her worst board 335 / 366 UTF-16 against the 1,024 caption.
+- Records: `CLAUDE.md` (four boards, 43 decrees, three more rules, the third migration shape, 12 of 21 kinds), `README.md`, `status.md`,
+  `file-map.md`, `TODO.md` (Phase 3 ticked, a walk block), `Prompt.md` (the baseline), the auto-memory.
+- **Rehearsed** with `41dc5f1d…`'s harness (its `dryrun-src` re-synced, the hook after the bot's init, a new `DryRunScenarios.swift`; the
+  old plots one kept aside in this session's scratchpad as `old_DryRunScenarios_plots.swift`). The harness build took 1,063 s (the
+  dependencies rebuilt), then ~20 s. The `/tmp` sweep had emptied its `pgbin/share`, so zonky's 15.19.0 jar was fetched again into
+  this session's scratchpad. Four boots: empty; the Pi's state seeded (13 decree rows, 6 job rows) with the two migrations' records
+  deleted; the migrations over it plus the scenarios, 93 of 93; once more, 47 of 47. Both migrations mutated: 9 FAILs each.
+
+**Then the four boards as tables** (every job, what it asks, from which level, the reward at its level, at L10 and at L20), and the owner:
+«Мені не подобається великий скачок по досвіду у нагородах майстра. Запропонуй зменшений варіант». Shown first: a job's XP rode the kills'
+`L^1.55`, so it was always ~1.5–3 kills, falling in a share of the level from 17–33% at L1 to 0.3–0.6% at L40. Offered: half (data only),
+`L^1.25`, `× L`, as it was. Picked `L^1.25`. Built: `QuestRewardTuningDTO.xpExponent` (required), `ProgressionMath.questReward` reading it,
+`economy.json` 1.25, the digest hashing it, `tuning.economy.quest_xp_exponent_negative` / `quest_xp_outgrows_kills`, two tests (678), both
+mutation-checked; `validate --strict` clean, `simulate --strict` unchanged, only `tuning` moved (`3c0cde1786885b5b`, hash `58430cf4`,
+COMBINED `fa25bd84d5d463ff`), 20 of 20 blocks reproduce. `king.md` §6.9, `CLAUDE.md`'s quest rule, `spec-economy.md` and `rebalance.md`
+amended.
+
+**Then the full list of all quests** (the 43 decrees and the four boards, generated from `content/data`), and a proposal to make a job's
+silver and Vigor flat, keeping only the Master's XP growth: three sets offered (the average to L20 recommended, to L40, today's L1
+numbers with the break-even floors), with a day's silver from the four boards for each. The owner rejected the quiz to clarify, then:
+«Залишаю все як є, з приростом» — nothing built; recorded in `king.md` §6.9 so it is not re-proposed.
+
+## Session — 2026-11-13 (the forest's ore in place of iron; «км»; the records sync) — `844a536` · `f511fdf` · `c3c7786`
 
 **The ask:** «Вчор ми робили масштабне оновлення ділянок. Продивись, що ми робили. Я думаю, що тепер дивно буде те, що в подорожі
 можна знайти шматкі заліза. Мені здається що залізна руда тепер тут буде краще». The review: §9 still said «Nothing in the forest

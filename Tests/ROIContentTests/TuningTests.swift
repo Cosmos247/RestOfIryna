@@ -21,6 +21,7 @@
 
 import XCTest
 @testable import ROIContent
+import ROISim
 
 final class TuningTests: XCTestCase {
 
@@ -171,10 +172,12 @@ final class TuningTests: XCTestCase {
     }
 
     private func economy(shave: Int = 1, salvage: Double = 0.5,
-                         victory: Double = 1, defeat: Double = 3, flee: Double = 3) -> EconomyTuningDTO {
+                         victory: Double = 1, defeat: Double = 3, flee: Double = 3,
+                         questXPExponent: Double = 1.25) -> EconomyTuningDTO {
         EconomyTuningDTO(gear: GearEconomyDTO(
             repairMaxShave: shave, salvageFraction: salvage,
-            wearBudget: WearBudgetDTO(victory: victory, defeat: defeat, flee: flee)), questRewards: QuestRewardTuningDTO(silverPerLevel: 0.015))
+            wearBudget: WearBudgetDTO(victory: victory, defeat: defeat, flee: flee)),
+            questRewards: QuestRewardTuningDTO(silverPerLevel: 0.015, xpExponent: questXPExponent))
     }
 
     private func time(scale: Double = 1.0,
@@ -275,6 +278,35 @@ final class TuningTests: XCTestCase {
 
     /// A wear budget is a fraction since 2026-10-24 — a chance per fight — so
     /// the shipped ½ is clean and only a negative number is refused.
+    // MARK: - The jobs' XP curve (2026-11-14)
+
+    /// Below 0 a job pays less XP the higher the player; above the kills' own
+    /// exponent (the fixture's 1.55) it outgrows a kill — the opposite of why the
+    /// curve was slowed. The shipped 1.25 sits between and is clean.
+    func testTheJobsXPCurveIsHeldBetweenFlatAndAKill() {
+        assertRule("tuning.economy.quest_xp_exponent_negative", bundle(economy: economy(questXPExponent: -0.5)))
+        assertRule("tuning.economy.quest_xp_outgrows_kills", bundle(economy: economy(questXPExponent: 1.6)),
+                   severity: .warning)
+        let clean = ContentValidator.validate(bundle(economy: economy(questXPExponent: 1.25)))
+        XCTAssertFalse((clean.errors + clean.warnings).contains { $0.rule.hasPrefix("tuning.economy.quest_xp") },
+                       "\((clean.errors + clean.warnings).map(\.rule))")
+    }
+
+    /// The payout's own numbers: level 1 is the authored reward under any curve,
+    /// and the owner's 1.25 pays «Випробування клинка» (40 authored) 1,692 XP at
+    /// level 20 where the kills' 1.55 paid 4,156.
+    func testTheJobsXPGrowsOnItsOwnCurve() {
+        func xp(_ level: Int, _ exponent: Double) -> Int {
+            ProgressionMath.questReward(silver: 25, xp: 40, vigor: 0, level: level, silverPerLevel: 0.015,
+                                        xpExponent: exponent, pool: VigorPoolDTO(base: 100, perLevel: 5)).xp
+        }
+        XCTAssertEqual(xp(1, 1.25), 40)
+        XCTAssertEqual(xp(5, 1.25), 299)
+        XCTAssertEqual(xp(10, 1.25), 711)
+        XCTAssertEqual(xp(20, 1.25), 1692)
+        XCTAssertEqual(xp(20, 1.55), 4156)
+    }
+
     func testAFractionalWearBudgetIsCleanAndANegativeOneIsRefused() {
         let soft = ContentValidator.validate(bundle(economy: economy(victory: 0.5, defeat: 2, flee: 1)))
         XCTAssertFalse(soft.issues.contains { $0.rule.hasPrefix("tuning.economy") },

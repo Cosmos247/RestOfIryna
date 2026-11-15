@@ -194,7 +194,12 @@ offer sits on the board until the player accepts it at the NPC (`QuestProgress.a
 STARTS the count and never backfills the day. Each job carries a `minLevel` and the pool is
 filtered before the hash; the validator refuses a pool whose cheapest job starts above level
 1. Rewards are authored at level 1 and scaled at payout by `ProgressionMath.questReward`, so
-**the board must quote `Status.reward`, never `def.reward`**.
+**the board must quote `Status.reward`, never `def.reward`**. **A job's XP grows as
+L^`economy.questRewards.xpExponent`** — 1.25 since 2026-11-14 (the owner found the kills' 1.55 too
+steep in the Master's numbers); the validator holds it between 0 and the kills' own exponent. **Four boards since 2026-11-14** —
+the trader, the Master, the tavern and the fortune teller (`QuestNPC.fortune`, `spec-tinctures.md`
+§7); every reader that walks `QuestNPC.allCases` takes a new NPC by itself, and the copy that names
+the boards (`tutorial.capital_hint`, `quest.rollover.notification`) names her too.
 
 **A taken job does not burn at noon** (2026-09-19, the owner's call). It stays open until it is
 turned in, and while it is open that NPC offers nothing new: **one open job per NPC**, which
@@ -222,32 +227,43 @@ Auto-memory `project-npcs-teach-recipes`, `project-food-is-priced-not-picked`,
 `feedback-a-checker-that-cannot-fail`.
 
 **The King's decree chain is ONE linear list, and its array order is the game.**
-`content/data/king.json` holds 39 decrees from level 1 to 25; the player holds exactly one,
-and turning it in opens the next. The validator enforces six rules, each first broken by a
-draft or a live change: **no decree pays more Vigor than the pool at its level** (`100 + 5·L`;
+`content/data/king.json` holds 43 decrees from level 1 to 25 (39 until 2026-11-14, `king.md` §6);
+the player holds exactly one, and turning it in opens the next. The validator enforces six rules,
+each first broken by a draft or a live change: **no decree pays more Vigor than the pool at its level** (`100 + 5·L`;
 the grant clamps to it), **every decree pays something**, **food is a named item and a count**,
 never "portions", **a `player_level` decree's target must equal its own `level`**, **a Training
 Ground or technique decree may not sit below its first technique's floor**
 (`king.technique_before_its_floor`), and **a weapon decree may not sit below its rung's gate**
 (`king.weapon_tier_before_its_gate`). A decree's kind is DERIVED — it is a level decree when one
 of its conditions is `player_level` — because a second discriminator beside the conditions is a
-field that can disagree with them. No screen shows "decree N of 39". The chain is printed by
+field that can disagree with them. Three more since 2026-11-14 hold the new kinds: a `plot_level`
+within its ladder, **a `smelt_iron` decree not below the workshop** (`EstateTierGates`, moved into
+`ROIContent` so the validator reads the number the estate screen gates on) and a smelt or a brew
+some recipe actually makes. No screen shows "decree N of 43". The chain is printed by
 `roi-content spec king` and hashed by the fifth digest line, `king`. Auto-memory
 `project-king-decree-chain`.
 
 **A player's place in the chain is a POSITION** (`KingProgress.decreeIndex`), so reordering or
 inserting decrees moves everyone standing in or past the change. Read `king_progress` off the
-machine first, and ship a migration with the edit. Two shapes exist, both because a second
-payout is recoverable and a skipped decree is not:
+machine first, and ship a migration with the edit. Three shapes exist:
 - `RewalkReorderedDecrees` sends anyone inside a reordered window back to its start. It is safe
   only when the window holds nothing but live state reads.
-- `ReseatDecreesById` (`KingChainReseat`) re-seats each row on the first decree of the new order
-  it had not passed. Use it when the window holds events.
+- `ReseatDecreesById` (`KingChainReseat.position`) re-seats each row on the first decree of the new
+  order it had not passed. Use it for a REORDER that holds events — a second payout is recoverable
+  and a skipped decree is not.
+- `ShiftDecreesPastInserts` (`KingChainReseat.positionKeepingDecree`) keeps each row on the decree
+  it holds. Use it for an INSERTION: **a player past a new decree skips it** (the owner, 2026-11-14),
+  because the second shape would seat them on the new decree and walk every passed one again. It
+  moves `ready_notified_index` the same way and refuses to run against a chain that is not the old
+  one with decrees added.
 
-Verify the TABLE afterwards.
+A decree whose ASK changes in place keeps its position but not its meaning: the counter and the ready
+marker it carries lie (`ShiftDecreesPastInserts` sets «Руки майстра» done under the old ask to the new
+target and lets «Камінь і залізо»'s marker go, 2026-11-15). Verify the TABLE afterwards.
 
-**Eleven of the eighteen condition kinds are live state reads; seven are events that leave
-no trace.** `KingService.record` is the one funnel for those seven, and it ticks
+**Twelve of the twenty-one condition kinds are live state reads; nine are events that leave
+no trace** (2026-11-14 added `plot_level`, a state, and `smelt_iron` / `brew_tincture`, events).
+`KingService.record` is the one funnel for those nine, and it ticks
 `KingProgress.counter` ONLY when the open decree is the one asking — nothing accumulates
 ahead of time, so "defeat five beasts" counts from when the decree opens. Each hook sits
 beside the counter that already passes through that site. **A harvest is an event, not a
@@ -1074,7 +1090,9 @@ Optional:
   migration only after `prepare` returns and wraps nothing in a transaction, so a throw halfway
   leaves it half-applied AND unrecorded, and the next boot applies it again — and a shift or a
   re-seat is not idempotent. Rehearse a deploy's migrations off the Pi before the restart
-  (auto-memory `reference-deploy-rehearsal`).
+  (auto-memory `reference-deploy-rehearsal`). **A content check inside a data migration asks only
+  when there are rows to rewrite**: a fresh database runs every migration at its first boot, and a
+  later content edit must not stop it (the review of 2026-11-15).
 - Keep Telegram callback_data under 64 bytes
 - Hand-edit `content/data/*.json` in the house style already there (`"key" : value`, keys
   sorted, 2-space indent) — a default python re-emit reformats every line and buries the real

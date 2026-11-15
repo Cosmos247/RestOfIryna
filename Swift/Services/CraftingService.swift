@@ -231,11 +231,15 @@ public enum CraftingService {
         try? await KingService.record(recipe.category == .kitchen ? .dishCooked : .crafted,
                                       amount: times, for: user, on: db)
 
-        // Phase 9.2 — the Master's "Виплавка" job counts forge output. Only the
-        // ingot is tracked in v1; best-effort so a quest hiccup can't eat a craft.
+        // The furnace's iron (2026-11-14, `king.md` §6): «Руки майстра» and the
+        // Master's «Виплавка» count the iron smelted from ore, in units. Until
+        // then «Виплавка» counted the forged ingot — the word «Виплавити» has
+        // belonged to the furnace since plot levels. Best-effort, so a decree or
+        // a job can never eat a craft.
         let made = plan.toBag + plan.toWarehouse
-        if recipe.output.itemId == "mat.iron_ingot" {
-            try? await QuestService.record(.ironIngotForged, amount: made, for: user, on: db)
+        if recipe.category == .furnace {
+            try? await KingService.record(.ironSmelted, amount: made, for: user, on: db)
+            try? await QuestService.record(.ironSmelted, amount: made, for: user, on: db)
         }
 
         // A recipe pinned to the journal is done once it is made (2026-10-10).

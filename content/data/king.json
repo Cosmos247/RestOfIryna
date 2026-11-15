@@ -207,8 +207,12 @@
           "kind" : "warehouse_materials",
           "materials" : [
             {
-              "itemId" : "mat.iron",
-              "quantity" : 10
+              "itemId" : "mat.river_pebble",
+              "quantity" : 20
+            },
+            {
+              "itemId" : "mat.iron_ore",
+              "quantity" : 8
             }
           ]
         }
@@ -220,7 +224,7 @@
           "itemId" : "food.roasted_meat",
           "quantity" : 3
         },
-        "silver" : 120
+        "silver" : 160
       }
     },
     {
@@ -260,6 +264,20 @@
       "level" : 6,
       "reward" : {
         "vigor" : 60
+      }
+    },
+    {
+      "conditions" : [
+        {
+          "kind" : "plot_level",
+          "target" : 2
+        }
+      ],
+      "id" : "king.good_ground",
+      "level" : 6,
+      "reward" : {
+        "silver" : 50,
+        "vigor" : 30
       }
     },
     {
@@ -308,13 +326,26 @@
     {
       "conditions" : [
         {
-          "kind" : "craft_any"
+          "kind" : "smelt_iron",
+          "target" : 5
         }
       ],
       "id" : "king.hands_of_a_master",
       "level" : 8,
       "reward" : {
         "silver" : 100
+      }
+    },
+    {
+      "conditions" : [
+        {
+          "kind" : "brew_tincture"
+        }
+      ],
+      "id" : "king.venom_to_cure",
+      "level" : 9,
+      "reward" : {
+        "vigor" : 50
       }
     },
     {
@@ -434,6 +465,20 @@
     {
       "conditions" : [
         {
+          "kind" : "plot_level",
+          "target" : 4
+        }
+      ],
+      "id" : "king.full_granaries",
+      "level" : 14,
+      "reward" : {
+        "silver" : 150,
+        "vigor" : 75
+      }
+    },
+    {
+      "conditions" : [
+        {
           "kind" : "bag_tier",
           "target" : 4
         }
@@ -547,6 +592,20 @@
       "level" : 20,
       "reward" : {
         "vigor" : 85
+      }
+    },
+    {
+      "conditions" : [
+        {
+          "kind" : "plot_level",
+          "target" : 6
+        }
+      ],
+      "id" : "king.model_holding",
+      "level" : 22,
+      "reward" : {
+        "silver" : 500,
+        "xp" : 46020
       }
     },
     {

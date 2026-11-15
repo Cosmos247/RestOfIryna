@@ -1721,7 +1721,8 @@ Fixed as: `minLevel` per job, filtered BEFORE the daily hash (the pool is conten
 filter is not a difficulty dial — a daily that cannot be done is a day with one fewer
 job); authored rewards halved; and payout scaled by `ProgressionMath.questReward`, each
 currency on the curve it belongs to — **XP on the `mobXP` exponent** so a job stays worth
-the same NUMBER OF KILLS, **Vigor on the pool it refills**, **silver linearly at 1.5% a
+the same NUMBER OF KILLS *(until 2026-11-14: since then on `economy.questRewards.xpExponent`
+= 1.25, the owner's pick — `king.md` §6.9)*, **Vigor on the pool it refills**, **silver linearly at 1.5% a
 level**. The silver rate came from arithmetic: at the 4% first written, the level-40 daily
 came to 282 against the old flat 220 — a cut that raises the number where the surplus
 already is.

@@ -13,6 +13,14 @@
 //  (`estate_upgrades.json` → `plotSlotsByTier`, `tuning/progression.json` →
 //  `warehouseCapByEstateLevel`) and are read through their own façades.
 //
+//  Moved into `ROIContent` on 2026-11-14 (it lived in `Swift/Helpers`): the
+//  validator became a third reader. A decree asking for iron smelted
+//  (`smelt_iron`, `king.md` §6) can be done only once the workshop stands, so
+//  `king.smelt_before_the_workshop` compares the decree's level with the
+//  player level that buys THIS tier — the same number the estate screen gates
+//  on, not a copy of it. The game still reaches it unchanged, through
+//  `configure.swift`'s `@_exported import ROIContent`.
+//
 
 import Foundation
 

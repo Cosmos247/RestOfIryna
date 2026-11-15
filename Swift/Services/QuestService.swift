@@ -275,7 +275,7 @@ public enum QuestService {
             silver: base.silver, xp: base.xp, vigor: base.vigor,
             level: level,
             silverPerLevel: Catalogs.current.tuningEconomy.questRewards.silverPerLevel,
-            mobXP: progression.mobXP,
+            xpExponent: Catalogs.current.tuningEconomy.questRewards.xpExponent,
             pool: progression.vigorPool
         )
         return QuestReward(silver: scaled.silver, xp: scaled.xp, vigor: scaled.vigor)

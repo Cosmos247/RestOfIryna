@@ -37,6 +37,31 @@ public enum KingChainReseat {
         return newOrder.firstIndex { !done.contains($0) } ?? newOrder.count
     }
 
+    /// Where a player standing at `position` of `oldOrder` stands in `newOrder`
+    /// when the new order ADDED decrees (2026-11-14, `king.md` §6.2.6): on the
+    /// decree they hold, wherever it sits now. A new decree placed before it is
+    /// skipped — the owner's call — so nobody is walked through decrees they
+    /// already passed, which `position` would do: it seats a player on the
+    /// first decree they never had, and an insertion is exactly that.
+    ///
+    /// A finished chain stays finished, whatever was added. A decree the new
+    /// order no longer has falls back to `position`, which never skips one.
+    public static func positionKeepingDecree(_ position: Int, oldOrder: [String], newOrder: [String]) -> Int {
+        guard position < oldOrder.count else { return newOrder.count }
+        guard position >= 0 else { return 0 }
+        return newOrder.firstIndex(of: oldOrder[position])
+            ?? self.position(position, oldOrder: oldOrder, newOrder: newOrder)
+    }
+
+    /// The new decrees a player seated by `positionKeepingDecree` will never
+    /// meet: before the new seat, and absent from the old order. The migration
+    /// logs them.
+    public static func skipped(_ position: Int, oldOrder: [String], newOrder: [String]) -> [String] {
+        let old = Set(oldOrder)
+        let seat = positionKeepingDecree(position, oldOrder: oldOrder, newOrder: newOrder)
+        return newOrder.prefix(seat).filter { !old.contains($0) }
+    }
+
     /// The decrees a player re-seated from `position` will be asked again —
     /// passed under the old order, still ahead of them under the new one. The
     /// migration logs this. A non-empty answer is the known cost of moving a

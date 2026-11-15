@@ -2133,6 +2133,55 @@ backlog one decree at a time.
 found a guild" (the owner's cut — the guild is now the only shipped system the chain never
 points at). Auto-memory `project-king-decrees-deferred`.
 
+**Phase 3 — iron, ore and plot levels in the chain and the jobs. DECIDED and BUILT 2026-11-14, NOT live; ships
+with plot levels.** Spec: `content/spec/king.md` §6 (what read wrong, the owner's picks and what each was
+picked over, the build's list). In short: «Камінь і залізо» asks 20 🪨 + 8 🟤 for 160 🪙 + 3 🍗;
+«Руки майстра» asks 5 🔩 smelted; four new decrees — a built plot at level 2 / 4 / 6 (L6 / L14 / L22) and a
+tincture brewed (L9); a player past a new decree skips it; «Виплавка» 2 🔩 smelted for 30 🪙 + 15 XP,
+«Ковальська руда» 8 🟤 from L5 for 23 🪙 + 20 XP, «Оптовий день» 150 🪙 for 15 🪙 (all authored).
+- [x] The copy (2026-11-14, by quiz at the owner's request — `king.md` §6.6): the four new decrees' names and
+      descriptions, «Камінь і залізо»'s description, three condition lines, the jobs' descriptions and counter,
+      the workshop's description naming the smelt. The English lines are written at the build
+- [x] **With it, the fortune teller's job board** (`spec-tinctures.md` §7, decided the same day): `QuestNPC.fortune`,
+      «📜 Замовлення» on her screen, her pool — «Трави для ворожки» (2 herbs, L1), «Гадюча отрута» (1 💧, L1),
+      «Орлине перо» (1 🪶, L2), «Варево» (counter `tinctureBrewed` 1, L3), each 25 🪙 + 20 🍖 authored — and the
+      counter's hook in `TinctureService.brew`; her board measured against the 1,024-character caption
+- [x] `KingConditionDTO` + validator + `KingService`: `smelt_iron`, `plot_level` (built plots only),
+      `brew_tincture`; the two hooks (the furnace, `TinctureService.brew`); a failing test for every rule (+11 tests,
+      four rules mutation-checked; `EstateTierGates` moved into `ROIContent` for the smelt rule — `king.md` §6.8)
+- [x] `QuestCounter.ironSmelted` (validator list, label in both locales, the furnace's hook); `quests.json`
+      (`ironIngotForged` removed with its hook and labels)
+- [x] `king.json` (two in place, four inserted) and the shift migration — a pure function beside
+      `KingChainReseat` (`positionKeepingDecree`), tests, one transaction (`ShiftDecreesPastInserts`)
+- [x] Rehearsed on a scratch Postgres (2026-11-14, the 41dc5f1d harness with fresh binaries): 13 decree rows and 6 job rows seeded at
+      the Pi's OLD state, then the two migrations over them — 10 of 13 moved with the right skips, 2 «Виплавка» rows kept done; the
+      scenarios through the real services 93 of 93, a fourth boot 47 of 47 (nothing moves twice); both migrations mutated (the marker
+      left behind, the done rows left at 1) fail 9 checks each
+- [x] ~~Schema v35~~ rides v34 (`king.md` §6.8); `spec king` and `spec economy` blocks re-printed, 20 of 20 reproduce;
+      the digest moved `king` / `quests` / `records` alone, as predicted
+- [x] Read off the Pi (2026-11-14, `king.md` §6.5): nobody on #15, one player on #21, 15 rows to shift; two
+      open «Виплавка» rows already done under the old ask, two open «Ковальська руда», two «Оптовий день» at 0;
+      every plot at tier 1; the changed jobs paid 3,394 🪙 in the week, 1,016 under §6
+- [x] The deploy's migration also sets open `master.smelt` rows with progress ≥ 1 to 2 (the owner: done stays done;
+      `KeepSmeltJobsDone`); the open «Ковальська руда» rows are left alone; «Руки майстра» stays at 5 🔩
+- [ ] Read `king_progress` and the open rows again right before the restart — players move
+- [x] Records: `CLAUDE.md` (39 → 43, the condition count, the third migration shape, four boards), auto-memory,
+      `status.md`, `file-map.md`; after the deploy, the live-ops FAQ (the iron jobs, her board)
+- [x] **The review before the commit** (2026-11-15, an independent read; `king.md` §6.8): both migrations check the
+      content only when there are rows; «Руки майстра» done under its old ask stays done at 5/5 (the owner's pick) and
+      «Камінь і залізо»'s old marker is let go; `king.plot_type_granted` on `plot_level`. Rehearsed again: 107 of 107,
+      55 of 55, and a fresh database with a 42-decree chain boots
+- [ ] **Walk it on the test bot** (ask before starting it), with plot levels:
+  - the palace: «Камінь і залізо» reads «❌ 20× 🪨 Річкова галька» and «❌ 8× 🟤 Залізна руда»; the description «Хто
+    викидає руду, той купує залізо…»; turned in, the stone and ore stay on the shelf, 160 🪙 + 3 🍗 paid
+  - «Добра земля» (L6): the hazel at level 3 leaves «⬆️ Рівень ділянки (0/2)»; a lumberyard raised to 2 closes it
+  - «Руки майстра»: «🔥 Виплавлено заліза (0/5)», five smelted close it; «Отрута на ліки»: one tincture closes it
+  - the Master: «Виплавка» «🔥 Виплавлено заліза (0/2)», «Ковальська руда» offered from L5 asking 8 🟤
+  - the fortune teller: «📜 Замовлення» under the cards in both states; her board «🔮 Ворожка · замовлення»; the herbs'
+    four-name line; «🔙» back to her screen; a turn-in pays 🪙 + 🍖; the journal shows a fourth block
+  - the noon notice and the capital hint name «Ворожки»; the workshop's description names the ore
+  - `/content`: 43 decrees, 19 quests, hash `58430cf4` (`4380e205` was before the jobs' XP curve)
+
 ## Walk list — shipped surfaces nobody has opened
 
 Moved here from `Prompt.md` on 2026-09-20: it had reached 261 lines, 53% of the session
@@ -3562,9 +3611,11 @@ unrelated commit on purpose.
   trader buying ingots only, at 120 🪙.
 - ~~**What stands on the plots at the restart**~~ — decided 2026-11-12, «Розіслати /news»: some hours before the restart a `/news` asks
   everyone to harvest every plot; what still stands is cut to level 1 (`spec-progression.md` §9.2.20). No migration.
-- **«Оптовий день»** (sell 300 🪙 in a day; 49 of 53 finished in the week to 11-08): two full mines today, five full level-6 mines or
-  lumberyards, or twenty level-1 mines, after. Keep it, or lower the target.
-- **«Ковальська руда»** (the Master's job, 8 🔩) could ask for ore — which the forest yields too since 2026-11-13.
+- ~~**«Оптовий день»** (sell 300 🪙 in a day; 49 of 53 finished in the week to 11-08): two full mines today, five full level-6 mines or
+  lumberyards, or twenty level-1 mines, after. Keep it, or lower the target.~~ Decided 2026-11-14: 150 🪙 for 15 🪙 authored — the
+  King's decrees' Phase 3 (`content/spec/king.md` §6), not built.
+- ~~**«Ковальська руда»** (the Master's job, 8 🔩) could ask for ore — which the forest yields too since 2026-11-13.~~ Decided
+  2026-11-14: 8 🟤 from player level 5, 23 🪙 + 20 XP authored — the same Phase 3, not built.
 - ~~**The forest's iron**~~ — decided 2026-11-13: the forest yields ore in iron's place, 2–4 a find, and before the workshop iron is
   only bought — from the trader or at the Базар (`spec-bestiary.md` §13.6, `spec-progression.md` §9.2.21–22).
 - **The monochrome icons** — «Не зараз» (11-11): ⛏ 🗡 🍽 🕯 in the data and 50+ text-default symbols in the copy lack U+FE0F.

@@ -9,6 +9,7 @@
     }
   },
   "questRewards" : {
-    "silverPerLevel" : 0.015
+    "silverPerLevel" : 0.015,
+    "xpExponent" : 1.25
   }
 }

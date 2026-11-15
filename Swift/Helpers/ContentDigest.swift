@@ -1040,6 +1040,9 @@ enum ContentDigest {
         // hashed. This one was added and the half held, which is exactly the
         // blind spot the digest exists to close.
         d.combine("\(Catalogs.current.tuningEconomy.questRewards.silverPerLevel)")
+        // 2026-11-14: the jobs' XP curve became a knob of its own (it rode
+        // `mobXP`'s exponent, which the progression half already hashes).
+        d.combine("\(Catalogs.current.tuningEconomy.questRewards.xpExponent)")
 
         // MARK: time.json
         //

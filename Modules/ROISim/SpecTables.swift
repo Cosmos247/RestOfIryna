@@ -610,6 +610,10 @@ public enum SpecTables {
         case .learnTechnique:     return "learn a technique"
         case .buildTrainingGround: return "build the training ground"
         case .winDuel:            return "win a duel"
+        case .smeltIron:          return "smelt \(condition.target ?? 0) `mat.iron`"
+        case .plotLevel:
+            return (condition.plotType.map { "`\($0)`" } ?? "a built plot") + " at level \(condition.target ?? 0)"
+        case .brewTincture:       return "brew a tincture"
         }
     }
 
@@ -1102,7 +1106,8 @@ public enum SpecTables {
                             silver: def.reward.silver, xp: def.reward.xp, vigor: def.reward.vigor,
                             level: level,
                             silverPerLevel: economy.questRewards.silverPerLevel,
-                            mobXP: progression.mobXP, pool: progression.vigorPool).silver)
+                            xpExponent: economy.questRewards.xpExponent,
+                            pool: progression.vigorPool).silver)
                     } / Double(offered.count)
                     perDay[i] += avg
                     cells.append(String(format: "%.0f", avg))

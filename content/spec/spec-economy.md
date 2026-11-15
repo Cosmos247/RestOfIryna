@@ -416,17 +416,20 @@ the draft band lives and where content arrives after the rebalance.
 
 | NPC | jobs | offered from | L1 | L8 | L20 | L40 |
 |---|---|---|---|---|---|---|
-| trader | 5 | 1 / 1 / 1 / 6 / 8 | 37 | 51 | 59 | 73 |
-| master | 5 | 1 / 1 / 1 / 7 / 10 | 25 | 38 | 71 | 88 |
+| trader | 5 | 1 / 1 / 1 / 6 / 8 | 37 | 48 | 55 | 69 |
+| master | 5 | 1 / 1 / 1 / 5 / 7 | 25 | 28 | 33 | 41 |
 | tavern | 5 | 1 / 1 / 1 / 4 / 5 | 37 | 39 | 45 | 56 |
-| **per day** | | | **98** | **128** | **175** | **217** |
+| fortune | 4 | 1 / 1 / 2 / 3 | 25 | 28 | 32 | 40 |
+| **per day** | | | **123** | **143** | **165** | **205** |
 <!-- /generated -->
 
 *AMENDED 2026-09-07 — the faucet was retuned by the finding below.* The authored
 rewards were halved, a job is now offered only from its own level band and taken
 by hand at the NPC, and what it pays grows with the player: silver linearly at
 1.5% a level, XP on the `mobXP` exponent so a job stays worth the same number of
-kills, Vigor on the pool it refills. Read off the four columns above, the daily
+kills, Vigor on the pool it refills. *(2026-11-14: XP on an exponent of its own,
+`economy.questRewards.xpExponent` = 1.25 — level 1 unchanged, about 59% less at
+level 20; `king.md` §6.9.)* Read off the four columns above, the daily
 take runs **78 → 153** across the arc where it used to be a flat **220** — never
 above the old number at any level, and roughly **10,000 over ~90 days** against
 the ~19,800 the old table implied. Six early jobs were authored alongside the
@@ -443,6 +446,14 @@ a new player the same job every day until level 6.
 > where the paragraph above reads 78 → 153, still under the old flat 220 at every column; the
 > ~10,000-over-90-days figure was not re-derived. Against SELLING, those items now fetch double
 > at the job: 10 hides are 30 at the trader and 60 at the board.
+>
+> *Amended 2026-11-14 (`king.md` §6, `spec-tinctures.md` §7).* The iron jobs were re-cut for plot
+> levels and the forest's ore, and the fortune teller became the fourth board: the take now runs
+> **123 / 143 / 165 / 205** at L1 / 8 / 20 / 40. Her board adds a job a day (+25 at L1); the
+> Master's column falls at L20 and L40 (71 → 33, 88 → 41), because «Ковальська руда» asks 8 ore
+> from level 5 at 3 🪙 an ore where it asked 8 iron from level 10 at the trader's 20. Read off
+> the Pi the same day: the three changed jobs paid 3,394 🪙 in their last week, 1,016 under the
+> new rewards, and a fourth board used as much as the others would pay about 2,200.
 
 Against that, **the mandatory spend is 1,600 silver** (2,950 with the Training Ground since 2026-09-27), every other silver cost in
 the game is optional, and the largest optional one is enchanting at 1,660 an

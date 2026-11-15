@@ -7,16 +7,18 @@
 //  The King's decree chain: where a player stands, whether the open decree is
 //  done, and what turning it in pays.
 //
-//  **Ten of the seventeen condition kinds are reads of state the game already
-//  keeps** — depth banked, level, estate / weapon / bag tier, what is on the
-//  warehouse shelf, whether a plot has been claimed, a technique learned or a
-//  duel won. Those need no bookkeeping: the answer is recomputed every time the
-//  screen is drawn, so a decree cannot drift out of step with the thing it is
-//  about, and a player who satisfied it long ago simply finds it already done.
+//  **Twelve of the twenty-one condition kinds are reads of state the game
+//  already keeps** — depth banked, level, estate / weapon / bag tier, what is on
+//  the warehouse shelf, whether a plot has been claimed, a technique learned or
+//  a duel won, the capital reached, and since 2026-11-14 a built plot's level.
+//  Those need no bookkeeping: the answer is recomputed every time the screen is
+//  drawn, so a decree cannot drift out of step with the thing it is about, and
+//  a player who satisfied it long ago simply finds it already done.
 //
-//  **The other seven are events nothing records.** Defeating a beast, selling
+//  **The other nine are events nothing records.** Defeating a beast, selling
 //  to the trader, turning in an NPC job, cooking, crafting, sending a passive
-//  expedition and harvesting a plot all leave no readable trace afterwards —
+//  expedition, harvesting a plot, and since 2026-11-14 smelting iron and
+//  brewing a tincture all leave no readable trace afterwards —
 //  `Plot.lastHarvestedAt` in particular starts at the moment the plot is
 //  claimed and is reset by every harvest, so it can never answer "has this
 //  player ever harvested". Those tick `KingProgress.counter` through
@@ -44,7 +46,7 @@ import Foundation
 
 enum KingService {
 
-    /// The seven things the chain cannot read off state. One funnel per event,
+    /// The nine things the chain cannot read off state. One funnel per event,
     /// called from the site the event already passes through.
     enum Event: String, Sendable {
         case beastKill
@@ -54,6 +56,10 @@ enum KingService {
         case crafted
         case passiveSent
         case plotHarvested
+        /// The furnace's iron, in units (2026-11-14) — `CraftingService.craft`.
+        case ironSmelted
+        /// A tincture brewed at the fortune teller (2026-11-14) — `TinctureService.brew`.
+        case tinctureBrewed
 
         /// The condition kind this event feeds. A `record` call ticks nothing
         /// unless the open decree asks for exactly this.
@@ -66,6 +72,8 @@ enum KingService {
             case .crafted:       return .craftAny
             case .passiveSent:   return .sendPassive
             case .plotHarvested: return .harvestPlot
+            case .ironSmelted:    return .smeltIron
+            case .tinctureBrewed: return .brewTincture
             }
         }
     }
@@ -224,7 +232,7 @@ enum KingService {
                       xpResult: xpResult)
     }
 
-    // MARK: - The seven events
+    // MARK: - The nine events
 
     /// Tick the open decree's counter, if this event is what it is waiting for.
     ///
@@ -335,9 +343,24 @@ enum KingService {
             }
             return out
 
-        // The seven the counter answers for.
+        case .plotLevel:
+            // The highest level among the plots the decree counts: a named type,
+            // or every plot the player BUILT — the hazel every estate is granted
+            // left out, as `claim_plot` leaves it out (2026-11-14, `king.md` §6).
+            let query = Plot.query(on: db).filter(\.$user.$id, .equal, user.id ?? UUID())
+            if let type = condition.plotType {
+                query.filter(\.$plotType, .equal, type)
+            } else {
+                let granted = Array(PlotCatalog.grantedRawValues)
+                if !granted.isEmpty { query.filter(\.$plotType !~ granted) }
+            }
+            let top = try await query.all().map(\.tier).max() ?? 0
+            let typedKey = condition.plotType.map { "king.cond.plot_level.\($0)" } ?? key
+            return view(top, target, key: typedKey)
+
+        // The nine the counter answers for.
         case .beastKills, .sellToTrader, .finishNpcQuest, .cookDish,
-             .craftAny, .sendPassive, .harvestPlot:
+             .craftAny, .sendPassive, .harvestPlot, .smeltIron, .brewTincture:
             return view(min(counter, target), target, key: key)
         }
     }

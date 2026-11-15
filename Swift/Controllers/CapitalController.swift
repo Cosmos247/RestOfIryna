@@ -1405,7 +1405,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
 
     // MARK: - Daily quests (Phase 9.2)
     //
-    // Each of the three quest-giving NPCs carries a [📜 Замовлення] button on
+    // Each of the four quest-giving NPCs carries a [📜 Замовлення] button on
     // its menu. The board is a single screen — one job, its progress, its
     // reward — edited in place over the NPC's own message, same as every other
     // sub-screen here. There's no picking and no journal: the system assigns
@@ -3980,6 +3980,10 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         // on this screen alone — not the reveal, whose photo stays in chat.
         let tincturesRow = [TGInlineKeyboardButton(text: lingo.localize("tincture.button.open", locale: locale),
                                                    callbackData: "tincture:open")]
+        // Her job board (2026-11-14, `spec-tinctures.md` §7) — the fourth, under
+        // the same «📜 Замовлення» the trader, the Master and the tavern carry.
+        let questRow = [TGInlineKeyboardButton(text: lingo.localize("quest.button.open", locale: locale),
+                                               callbackData: "quest:board:\(QuestNPC.fortune.rawValue)")]
 
         // No draw button while on cooldown — but the [🔙 Back] button is
         // always present so the player can never be stuck on the fortune
@@ -3997,6 +4001,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                                                     callbackData: "fortune:second")])
             }
             rows.append(tincturesRow)
+            rows.append(questRow)
             rows.append(backRow)
             return TGInlineKeyboardMarkup(inlineKeyboard: rows)
         }
@@ -4004,6 +4009,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         return TGInlineKeyboardMarkup(inlineKeyboard: [
             [TGInlineKeyboardButton(text: drawLabel, callbackData: "fortune:draw")],
             tincturesRow,
+            questRow,
             backRow
         ])
     }

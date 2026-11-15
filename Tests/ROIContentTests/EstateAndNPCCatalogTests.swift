@@ -471,7 +471,7 @@ final class EstateAndNPCCatalogTests: XCTestCase {
     }
 
     private func allPools(_ overrides: [String: [String]] = [:]) -> QuestFileDTO {
-        QuestFileDTO(pools: ["trader", "master", "tavern"].map {
+        QuestFileDTO(pools: ["trader", "master", "tavern", "fortune"].map {
             pool($0, overrides[$0] ?? ["\($0).one", "\($0).two"])
         })
     }
@@ -534,5 +534,35 @@ final class EstateAndNPCCatalogTests: XCTestCase {
 
     func testWellFormedQuestsAreClean() {
         XCTAssertTrue(rules(bundle(quests: allPools())).isEmpty)
+    }
+
+    /// The fortune teller is the fourth board since 2026-11-14
+    /// (`spec-tinctures.md` §7): a file without her pool would leave her
+    /// «📜 Замовлення» offering a synthetic job that pays nothing.
+    func testTheFortuneTellerNeedsAPool() {
+        let three = QuestFileDTO(pools: ["trader", "master", "tavern"].map { pool($0, ["\($0).one"]) })
+        let found = ContentValidator.validate(bundle(quests: three)).errors
+        XCTAssertTrue(found.contains { $0.rule == "quest.npc_missing" && $0.id == "fortune" },
+                      "got \(found.map(\.rule))")
+    }
+
+    /// «Виплавка» counts the furnace's iron since 2026-11-14 and no job counts
+    /// the ingot, so the old counter is a name no hook ticks any more; the two
+    /// new ones are names a hook does tick.
+    func testTheIngotCounterIsGoneAndTheNewOnesAreKnown() {
+        func pools(counter: String) -> QuestFileDTO {
+            QuestFileDTO(pools: [
+                QuestPoolDTO(npc: "master", quests: [
+                    QuestDefDTO(id: "master.one",
+                                objective: QuestObjectiveDTO(kind: .counter, counter: counter, target: 2),
+                                reward: QuestRewardDTO(silver: 30))
+                ]),
+                pool("trader", ["trader.one"]), pool("tavern", ["tavern.one"]), pool("fortune", ["fortune.one"])
+            ])
+        }
+        XCTAssertTrue(rules(bundle(quests: pools(counter: "ironIngotForged"))).contains("enum.quest_counter.unknown"))
+        for counter in ["ironSmelted", "tinctureBrewed"] {
+            XCTAssertFalse(rules(bundle(quests: pools(counter: counter))).contains("enum.quest_counter.unknown"), counter)
+        }
     }
 }

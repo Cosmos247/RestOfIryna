@@ -206,5 +206,9 @@ public enum ContentSchema {
     /// decode a v34 plot as producing nothing at all, and a v33 bundle on a v34
     /// binary would stop on the missing `fillIntervals`; the handshake names the
     /// cause either way.
+    /// The iron package (2026-11-14, `king.md` §6) joined v34 under the same
+    /// number, as the Rysak joined v33: three decree conditions (`smelt_iron`,
+    /// `plot_level`, `brew_tincture`) and the fortune teller's quest pool. No
+    /// binary that reads v34 had been deployed yet — the Pi still ran v33.
     public static let current: Int = 34
 }

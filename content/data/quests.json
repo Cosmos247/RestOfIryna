@@ -37,10 +37,10 @@
           "objective" : {
             "counter" : "traderSilver",
             "kind" : "counter",
-            "target" : 300
+            "target" : 150
           },
           "reward" : {
-            "silver" : 30
+            "silver" : 15
           }
         },
         {
@@ -78,16 +78,16 @@
       "quests" : [
         {
           "id" : "master.ore",
-          "minLevel" : 10,
+          "minLevel" : 5,
           "objective" : {
             "itemIds" : [
-              "mat.iron"
+              "mat.iron_ore"
             ],
             "kind" : "deliver",
             "target" : 8
           },
           "reward" : {
-            "silver" : 141,
+            "silver" : 23,
             "xp" : 20
           }
         },
@@ -95,13 +95,13 @@
           "id" : "master.smelt",
           "minLevel" : 7,
           "objective" : {
-            "counter" : "ironIngotForged",
+            "counter" : "ironSmelted",
             "kind" : "counter",
-            "target" : 1
+            "target" : 2
           },
           "reward" : {
-            "silver" : 60,
-            "xp" : 30
+            "silver" : 30,
+            "xp" : 15
           }
         },
         {
@@ -220,6 +220,72 @@
             ],
             "kind" : "deliver",
             "target" : 6
+          },
+          "reward" : {
+            "silver" : 25,
+            "vigor" : 20
+          }
+        }
+      ]
+    },
+    {
+      "npc" : "fortune",
+      "quests" : [
+        {
+          "id" : "fortune.herbs",
+          "minLevel" : 1,
+          "objective" : {
+            "itemIds" : [
+              "mat.herb_thyme",
+              "mat.herb_st_johns_wort",
+              "mat.herb_wormwood",
+              "mat.herb_pasque_flower"
+            ],
+            "kind" : "deliver",
+            "target" : 2
+          },
+          "reward" : {
+            "silver" : 25,
+            "vigor" : 20
+          }
+        },
+        {
+          "id" : "fortune.venom",
+          "minLevel" : 1,
+          "objective" : {
+            "itemIds" : [
+              "mat.trophy_venom"
+            ],
+            "kind" : "deliver",
+            "target" : 1
+          },
+          "reward" : {
+            "silver" : 25,
+            "vigor" : 20
+          }
+        },
+        {
+          "id" : "fortune.feather",
+          "minLevel" : 2,
+          "objective" : {
+            "itemIds" : [
+              "mat.trophy_feather"
+            ],
+            "kind" : "deliver",
+            "target" : 1
+          },
+          "reward" : {
+            "silver" : 25,
+            "vigor" : 20
+          }
+        },
+        {
+          "id" : "fortune.brew",
+          "minLevel" : 3,
+          "objective" : {
+            "counter" : "tinctureBrewed",
+            "kind" : "counter",
+            "target" : 1
           },
           "reward" : {
             "silver" : 25,

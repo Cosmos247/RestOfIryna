@@ -48,11 +48,13 @@ public enum ProgressionMath {
     /// What a daily job actually pays a player of `level`, from the reward the
     /// content authors at level 1.
     ///
-    /// Each of the three currencies rides the curve it belongs to, which is
-    /// what stops a reward from rotting the way a flat number does:
-    ///   • **XP** rides `mobXP`'s exponent, so a job is worth the same NUMBER
-    ///     OF KILLS at every level. A flat 80 XP was two thirds of a level at 1
-    ///     and 0.04% of one at 20 — the same reward, 1,800× the value.
+    /// Each of the three currencies grows on a curve of its own, which is what
+    /// stops a reward from rotting the way a flat number does:
+    ///   • **XP** grows as `L^xpExponent` (`economy.questRewards.xpExponent`). A
+    ///     flat 80 XP was two thirds of a level at 1 and 0.04% of one at 20 —
+    ///     the same reward, 1,800× the value. Until 2026-11-14 it rode `mobXP`'s
+    ///     exponent (1.55), a job worth the same number of kills at every level;
+    ///     since then a slower 1.25, level 1 unchanged, the high levels cut.
     ///   • **Vigor** rides the pool it refills (100 + 5L), so a portion stays
     ///     the same share of the bar it tops up.
     ///   • **Silver** grows linearly, and slowly: prices climb over a lifetime
@@ -62,12 +64,12 @@ public enum ProgressionMath {
         silver: Int, xp: Int, vigor: Int,
         level: Int,
         silverPerLevel: Double,
-        mobXP: MobXPDTO,
+        xpExponent: Double,
         pool: VigorPoolDTO
     ) -> (silver: Int, xp: Int, vigor: Int) {
         let steps = Double(Swift.max(0, level - 1))
         let scaledSilver = Double(silver) * (1 + silverPerLevel * steps)
-        let scaledXP = Double(xp) * pow(Double(Swift.max(1, level)), mobXP.exponent)
+        let scaledXP = Double(xp) * pow(Double(Swift.max(1, level)), xpExponent)
         let poolNow = Double(maxVigor(at: level, pool: pool))
         let poolAtOne = Double(Swift.max(1, maxVigor(at: 1, pool: pool)))
         let scaledVigor = Double(vigor) * poolNow / poolAtOne

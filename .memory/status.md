@@ -21,6 +21,15 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-11-14 — the iron package and the fortune teller's board** (Swift + content, riding schema **v34** + uk/en + two data
+migrations, BUILT, NOT LIVE — ships with plot levels; `king.md` §6, `spec-tinctures.md` §7). The King's chain 39 → 43: «Камінь і
+залізо» asks 20 🪨 + 8 🟤 on the shelf for 160 🪙 + 3 🍗, «Руки майстра» 5 🔩 smelted (`smelt_iron`), and four new decrees — a BUILT
+plot at level 2 / 4 / 6 (`plot_level`, L6 / L14 / L22) and a tincture brewed (`brew_tincture`, L9). A player past a new decree
+skips it (`ShiftDecreesPastInserts`); «Виплавка» rows done under the old ask stay done (`KeepSmeltJobsDone`). The Master's
+«Виплавка» counts iron smelted (2 🔩, 30 🪙 + 15 XP), «Ковальська руда» asks 8 🟤 from L5 (23 🪙 + 20 XP), the trader's «Оптовий
+день» 150 🪙 (15 🪙). The fortune teller is the fourth quest NPC: herbs, venom, feather and «Варево» (a brew), 25 🪙 + 20 🍖 each.
+`EstateTierGates` moved into `ROIContent`. 676 tests; rehearsed on a scratch Postgres (see `.memory/sessions.md`).
+
 **2026-11-11 — plot levels, the mine's ore, the workshop's furnace** (Swift + content schema **v34** + uk/en + `AddPlotSecondClock`,
 COMMITTED, NOT LIVE, never run against Telegram; `spec-progression.md` §9, signed off and built the same day). Every plot has six
 levels; a full takes 5 hours at each, so a level is what a full holds: the hazel 5 → 10 🌰, the farm and the coop 5 → 15, the
@@ -1222,8 +1231,10 @@ still untested against a real database**, and it is now the cheapest way to ship
 edit. **The bot runs on the Raspberry Pi** under pm2 (app `ROI`, debug build, `pm2 save`
 so it survives a reboot); deployment steps are in README's Deployment section, and the
 rule about never restarting it without asking is in `CLAUDE.md`. **Changes are checked first on the TEST bot** (2026-10-31): `@artania_gamebot`, run from the Mac only, on its own database `roi_test` — auto-memory `project-test-bot`. Digest baseline (its one home is `Prompt.md`; this is the trail) — the tree since 2026-11-13 (plot levels, the ingot
-and the forest's ore, schema **v34**, not deployed): `records fda5230610ebb6be`, `spawns 4f775c420e668ab1`, content hash `f27d770f`,
-COMBINED `560130389fd644c5` (plot levels alone `84900fd092488190` / `6bb11762` / `89ed00df91dfb17c`; with the ingot, before the
+and the forest's ore, schema **v34**, not deployed; since 2026-11-14 with the iron package): `records 6771a3174556dff3`, `spawns
+4f775c420e668ab1`, `quests dbc5fbf1c8f887f3`, `king 274b31695b6c84f1`, `tuning 3c0cde1786885b5b` (the jobs' XP curve, 11-14), content
+hash `58430cf4`, COMBINED `fa25bd84d5d463ff` (before the XP curve `tuning 3f1b3b14b94825c9`, `4380e205`, `ade0ede196fb4257`; before
+the iron package `records fda5230610ebb6be`, `quests 30de20902006e3b9`, `king e3a492be1b017e81`, `f27d770f`, `560130389fd644c5`; plot levels alone `84900fd092488190` / `6bb11762` / `89ed00df91dfb17c`; with the ingot, before the
 forest's ore, `bbbe69b7` / `709475cebdf790ce`). The Pi since the 2026-11-10 23:05 restart (`487b6b0`, schema v33, the wagon and the
 Rysak): `records 44ac628c24ed47be`, content hash `0b82dc59`, COMBINED `40f970baec4a21ce`, the other four lines unchanged. Before it,
 the Pi since the 2026-11-07 21:16 restart (`11d16bb`, schema v32): `records 0b18fadaface5fa8`, content hash `b6cb33a2`, COMBINED

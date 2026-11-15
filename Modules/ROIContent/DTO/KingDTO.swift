@@ -85,14 +85,27 @@ public struct KingConditionDTO: Codable, Sendable, Equatable {
         case buildTrainingGround = "build_training_ground"
         /// Won an arena duel.
         case winDuel = "win_duel"
+        /// Iron smelted from ore in the workshop, counted in units of iron from
+        /// the moment the decree opens — an event (2026-11-14, `king.md` §6).
+        /// The furnace's output, not "anything crafted": since plot levels the
+        /// forest and the mine yield ore, and the smelt is what turns it into
+        /// the iron every ladder asks for.
+        case smeltIron = "smelt_iron"
+        /// The highest level among the player's plots — a live read
+        /// (2026-11-14). `plotType` narrows it to one kind; without one only
+        /// BUILT plots count, as in `claim_plot`, so the hazel every estate is
+        /// granted cannot answer it.
+        case plotLevel = "plot_level"
+        /// Brewed any tincture at the fortune teller — an event (2026-11-14).
+        case brewTincture = "brew_tincture"
     }
 
     public let kind: Kind
-    /// Counted kinds only — km, kills, level, tier.
+    /// Counted kinds only — km, kills, level, tier, iron smelted, a plot's level.
     public let target: Int?
     /// `warehouse_materials` only.
     public let materials: [MaterialCostDTO]
-    /// `claim_plot` only; nil means any plot type.
+    /// `claim_plot` and `plot_level` only; nil means any plot the player built.
     public let plotType: String?
 
     public init(kind: Kind, target: Int? = nil,
@@ -105,8 +118,11 @@ public struct KingConditionDTO: Codable, Sendable, Equatable {
 
     /// The kinds that carry a `target`; everything else is a one-shot event.
     public static let countedKinds: Set<Kind> = [
-        .reachKm, .beastKills, .playerLevel, .estateTier, .weaponTier, .bagTier
+        .reachKm, .beastKills, .playerLevel, .estateTier, .weaponTier, .bagTier, .smeltIron, .plotLevel
     ]
+
+    /// The kinds that may name a plot type.
+    public static let plotTypedKinds: Set<Kind> = [.claimPlot, .plotLevel]
 
     private enum CodingKeys: String, CodingKey { case kind, target, materials, plotType }
 
@@ -125,7 +141,7 @@ public struct KingConditionDTO: Codable, Sendable, Equatable {
         try c.encode(kind, forKey: .kind)
         if Self.countedKinds.contains(kind) { try c.encodeIfPresent(target, forKey: .target) }
         if kind == .warehouseMaterials { try c.encode(materials, forKey: .materials) }
-        if kind == .claimPlot { try c.encodeIfPresent(plotType, forKey: .plotType) }
+        if Self.plotTypedKinds.contains(kind) { try c.encodeIfPresent(plotType, forKey: .plotType) }
     }
 }
 

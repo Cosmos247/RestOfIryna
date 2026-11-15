@@ -193,6 +193,8 @@ RestOfIryna/
 │   │   ├── AddWagonCargoGear.swift # 2026-11-08 — the wagon's cargo carries a piece's tier, wear and enchant; one row per copy
 │   │   ├── AddWagonLeftHome.swift # 2026-11-08 — the player rode off without the wagon, which waits at home
 │   │   ├── AddPlotSecondClock.swift # 2026-11-12 — nullable `plots.second_harvested_at`: the mine's ore keeps its own clock, so a harvest keeps its part-grown unit; no row touched
+│   │   ├── ShiftDecreesPastInserts.swift # 2026-11-14 — data: four decrees inserted into the King's chain; every `king_progress` row keeps the decree it holds (a player past a new decree skips it), the ready marker moved with it
+│   │   ├── KeepSmeltJobsDone.swift # 2026-11-14 — data: open «Виплавка» rows done under the old ask (an ingot) set to the new target (iron smelted)
 │   │   ├── CreateWagons.swift # 2026-11-08 — `wagons` and `wagon_cargo`, two new tables; listed in `WipeForRebalance.playerTables`, the cargo in `LiveReferenceQuery`
 │   │   ├── CreateHorses.swift # 2026-11-09 — `horses`, one new table; listed in `WipeForRebalance.playerTables`
 │   │   ├── CreateZlatnykPurchases.swift # 2026-10-11 — `zlatnyk_purchases`, the Treasury's purchase log (who, what, price, what it did, the balance after); a new table, listed in `WipeForRebalance.playerTables`
@@ -279,7 +281,7 @@ RestOfIryna/
 │   │   ├── PassiveExpeditionService.swift # the passive run there and back (2026-10-12): duration picker, a stride-by-stride Task.sleep runner over `PassiveRoute` (the turn, the meals), report push
 │   │   ├── CombatService.swift   # Phase 4.1 + 4.2 + 4.3.1 + 5.1 — applyAttack hit/miss/crit + chipDamage; AttackModifiers / StanceModifiers; per-class special-atk/def tunings; Flee chances; trainingDummyEnemyId
 │   │   ├── PlotService.swift     # Phase 5.1 + 2026-05-18 destination picker — pure plot helpers: streams (every stream of the plot's level), harvest(to:HarvestDestination — `.bag` / `.warehouse`, the part-grown unit kept), upgrade (2026-11-11, the yes names the level), claim, slotsForLevel. Two atomic-failure cases — `bagFull` and (2026-09-09) `warehouseFull` — preserve the yield on the plot so the player can retry elsewhere. The warehouse branch used to write with NO cap check at all, which made the estate's own income the one way to overflow the store; it is all-or-nothing so a full store never leaves a half-emptied plot. **2026-11-12:** the second stream (the Mine's ore) keeps its own clock, `second_harvested_at`, so a harvest keeps both part-grown units.
-│   │   ├── KingService.swift    # 2026-09-21 — the King's decree chain engine. 11 of the 18 condition kinds are LIVE STATE READS (`build_training_ground` joined them 2026-09-27) (depth, level, estate/weapon/bag tier, warehouse shelf, plot claimed, technique learned, duel won), so a decree cannot drift out of step with the thing it is about; the other 7 are events nothing records and tick `KingProgress.counter` through `record`, which fires ONLY when the open decree is the one asking. A harvest is an event, not a state — `Plot.lastHarvestedAt` starts at claim time and resets on every harvest. Turn-in is all-or-nothing and predicts the food's bag fit in the WRITER's units before mutating anything; the counter tick is a targeted guarded UPDATE, because it also runs from the passive expedition's detached sweep Since 2026-10-04 `Payout.vigorLost`, and `readyUnannounced` / `markAnnounced` for the watchman's task-ready notice.
+│   │   ├── KingService.swift    # 2026-09-21 — the King's decree chain engine. 12 of the 21 condition kinds are LIVE STATE READS (`plot_level` joined them 2026-11-14; `smelt_iron` and `brew_tincture` are events) (`build_training_ground` joined them 2026-09-27) (depth, level, estate/weapon/bag tier, warehouse shelf, plot claimed, technique learned, duel won), so a decree cannot drift out of step with the thing it is about; the other 7 are events nothing records and tick `KingProgress.counter` through `record`, which fires ONLY when the open decree is the one asking. A harvest is an event, not a state — `Plot.lastHarvestedAt` starts at claim time and resets on every harvest. Turn-in is all-or-nothing and predicts the food's bag fit in the WRITER's units before mutating anything; the counter tick is a targeted guarded UPDATE, because it also runs from the passive expedition's detached sweep Since 2026-10-04 `Payout.vigorLost`, and `readyUnannounced` / `markAnnounced` for the watchman's task-ready notice.
 │   │   ├── TrainingGroundService.swift # 2026-09-27 — build/raise the house's Training Ground: T4 gate → level → player floor → silver → materials → teach → catch up
 │   │   ├── WagonService.swift # 2026-11-08 — the wagon: hire, the capital's second store (bag first, all or nothing), the yard's moves with the warehouse, the end of a hire
 │   │   ├── HorseService.swift # 2026-11-09 — the Rysak: whether a hire runs, the hire, the ended hires still to announce
@@ -832,7 +834,7 @@ card, `266d28e`, went with it):
 - The estate's rooms and plots wear their own pictures: the warehouse, the kitchen, the workshop, the Training Ground and the five
   plot cards swap the photo of the estate's one message, and the manor comes back on the way out.
 
-**Built, NOT live** (2026-11-10/13, content schema v34 with the binary and one migration — a Pi build and a restart):
+**Built, NOT live** (2026-11-10/14, content schema v34 with the binary and three migrations — a Pi build and a restart):
 - the seven manor pictures, replaced by the owner's new ones.
 - **Plot levels** (`content/spec/spec-progression.md` §9). Every plot has six levels, and a full takes 5 hours at each:
   - the hazel 5 → 10 🌰, the farm and the coop 5 → 15, the lumberyard 15 → 30 🪵;
@@ -845,6 +847,14 @@ card, `266d28e`, went with it):
   only bought — from the trader or from other players at the market.
 - The walk's status card reads «Глибина: 7 км» in Ukrainian, where it printed a Latin «km».
 - **The ingot is 10 🔩 + 2 🪵.** The trader buys ingots at 120 silver and sells none.
+- **The King's chain follows the iron** (`content/spec/king.md` §6): «Камінь і залізо» asks stone and ore to be kept on the
+  shelf (20 🪨 + 8 🟤, for 160 🪙 + 3 🍗), «Руки майстра» five iron smelted, and four new decrees — a plot of the player's own
+  raised to level 2 (L6), 4 (L14) and 6 (L22), and a tincture brewed at the fortune teller (L9). The chain is 43 decrees; a
+  player already past a new one skips it.
+- **The iron jobs follow it too.** The Master's «Виплавка» counts iron smelted (2), «Ковальська руда» takes 8 ore from level 5,
+  and the trader's «Оптовий день» asks 150 silver of sales.
+- **The fortune teller gives jobs** (`content/spec/spec-tinctures.md` §7): «📜 Замовлення» under her cards — two herbs, a viper's
+  venom, an eagle's feather or a tincture brewed with her, each for silver and Vigor.
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed
 commit, the digest baseline and the next step are kept in [Prompt.md](./Prompt.md).

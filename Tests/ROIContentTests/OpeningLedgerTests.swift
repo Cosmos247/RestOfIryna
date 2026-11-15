@@ -164,7 +164,7 @@ final class OpeningLedgerTests: XCTestCase {
                 warehouseCapByEstateLevel: [200]),
             economy: EconomyTuningDTO(gear: GearEconomyDTO(
                 repairMaxShave: 1, salvageFraction: 0.5,
-                wearBudget: WearBudgetDTO(victory: 1, defeat: 3, flee: 2)), questRewards: QuestRewardTuningDTO(silverPerLevel: 0.015)),
+                wearBudget: WearBudgetDTO(victory: 1, defeat: 3, flee: 2)), questRewards: QuestRewardTuningDTO(silverPerLevel: 0.015, xpExponent: 1.25)),
             time: TimeTuningDTO(
                 scale: 1,
                 gameTime: GameTimeDTO(

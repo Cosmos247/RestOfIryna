@@ -31,13 +31,31 @@ anything stronger still needs the re-solve (auto-memory `project-post-rebalance-
 
 | | |
 |---|---|
-| HEAD | **this commit** (the records synced, the dead `OpeningLedger.itemsPerForageEvent` removed, and `f511fdf`'s hash fill), unpushed. Under it, unpushed: **`f511fdf`** («км» on the walk's status card, and `844a536`'s hash fill), **`844a536`** (the forest yields ore 2–4 a find, never iron; the standing yields' `/news` recorded; and `742bbc9`'s hash fill), **`742bbc9`** (the ingot 10 🔩 + 2 🪵 bought by the trader at 120 and never sold, the smelt on the workshop's list), **`dc2ec61`** (the ore's own clock, `AddPlotSecondClock`) and **`bb1d339`** (plot levels, the mine's ore — schema v34 — and `2541f1a`'s hash fill). Under them everything is pushed: `origin/main` is **`2541f1a`** (the seven manor pictures replaced, the 11-10 23:05 deploy record; pushed 2026-11-10 23:25 — the 11-11 records called it unpushed), and the Pi runs **`487b6b0`** (the estate's rooms and plots wear their own pictures). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
+| HEAD | **this commit** (the iron package: the King's chain to 43 decrees with a shift migration, the iron jobs, the fortune teller's board, the jobs' XP curve — and `c3c7786`'s hash fill), unpushed. Under it, unpushed: **`c3c7786`** (the records synced, the dead `OpeningLedger.itemsPerForageEvent` removed, and `f511fdf`'s hash fill), **`f511fdf`** («км» on the walk's status card, and `844a536`'s hash fill), **`844a536`** (the forest yields ore 2–4 a find, never iron; the standing yields' `/news` recorded; and `742bbc9`'s hash fill), **`742bbc9`** (the ingot 10 🔩 + 2 🪵 bought by the trader at 120 and never sold, the smelt on the workshop's list), **`dc2ec61`** (the ore's own clock, `AddPlotSecondClock`) and **`bb1d339`** (plot levels, the mine's ore — schema v34 — and `2541f1a`'s hash fill). Under them everything is pushed: `origin/main` is **`2541f1a`** (the seven manor pictures replaced, the 11-10 23:05 deploy record; pushed 2026-11-10 23:25 — the 11-11 records called it unpushed), and the Pi runs **`487b6b0`** (the estate's rooms and plots wear their own pictures). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
 | pushed | `origin/main` is at **`2541f1a`** (pushed 2026-11-10 23:25:22, after the 23:05 restart — the local reflog, read 2026-11-12); the Pi runs **`487b6b0`**. Push is the owner's |
 | running on the Pi | **`487b6b0`**, online since **2026-11-10 23:05:22** (pm2 restarts 4; the binary built on the Pi in 149 s). Content schema **v33**, content hash **`0b82dc59`**, COMBINED `40f970baec4a21ce` — the digest matched the Mac in all 72 lines before the restart; `CreateWagons`, `AddTravelCrossing`, `AddWagonCargoGear`, `AddWagonLeftHome` and `CreateHorses` verified on the tables (91 migrations, 52 users). Still ONE `[WATCHDOG]` line (10-08 11:47:53). The SDK's rate limiter is OFF, `PollWatchdog` runs. The untracked `core` and `pgweb/` in the Pi's checkout are old and known. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | access | **The door is OPEN** since 2026-10-07 18:34 — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. `allowed_users` at 10-11 02:57: open 14 · invite 6 · seed 4 · manual 1 (one new open-door account since 10-09 01:47); 15,605 forest fights in `fight_log` since the door opened (read 10-22: 72% at km 1–10). Close it by removing the line and restarting; nobody already in is locked out |
-| waiting for a restart | **Plot levels** (2026-11-11 → 11-13, `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` (the forest's ore) · `f511fdf` («км») · this commit (records and a dead constant), schema v34, ONE migration — `AddPlotSecondClock`, a nullable column): content and binary together, a build on the Pi, the column verified on the table after the restart — and some hours BEFORE the restart a `/news` asking every player to harvest their plots (the owner's pick of 2026-11-12, `spec-progression.md` §9.2.20; no migration). **The seven new manor pictures** (`Assets/estate/level_1…7.jpg`, 2026-11-10, `2541f1a`, already pushed): a pull on the Pi and `pm2 restart ROI` — no build while the plot-level commits are not pushed (after them a pull brings schema v34 and needs the build); the restart is what drops the old cached `file_id`s. Before them, Everything from `f5f90b6` to `487b6b0` went live at the 2026-11-10 23:05:22 restart — the wagon, the door's question, the Rysak, the double-tap fix on three ladders, «✅» after a button's name and the estate's pictures (`.memory/sessions.md` → the deploy entry). **The estate's pictures went live unwalked**: their `editMessageMedia` upload had never run against Telegram; watch the log for `[SCREEN] … refused its picture`. Their walk blocks in `TODO.md` stay open until someone plays them |
+| waiting for a restart | **Plot levels** (2026-11-11 → 11-13, `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` (the forest's ore) · `f511fdf` («км») · `c3c7786` (records and a dead constant), and the iron package riding with them (this commit), schema v34, THREE migrations — `AddPlotSecondClock` (a nullable column), `ShiftDecreesPastInserts` and `KeepSmeltJobsDone` (rows rewritten, one transaction each, rehearsed 11-14)): content and binary together, a build on the Pi, the column verified on the table after the restart — and some hours BEFORE the restart a `/news` asking every player to harvest their plots (the owner's pick of 2026-11-12, `spec-progression.md` §9.2.20; no migration). **The seven new manor pictures** (`Assets/estate/level_1…7.jpg`, 2026-11-10, `2541f1a`, already pushed): a pull on the Pi and `pm2 restart ROI` — no build while the plot-level commits are not pushed (after them a pull brings schema v34 and needs the build); the restart is what drops the old cached `file_id`s. Before them, Everything from `f5f90b6` to `487b6b0` went live at the 2026-11-10 23:05:22 restart — the wagon, the door's question, the Rysak, the double-tap fix on three ladders, «✅» after a button's name and the estate's pictures (`.memory/sessions.md` → the deploy entry). **The estate's pictures went live unwalked**: their `editMessageMedia` upload had never run against Telegram; watch the log for `[SCREEN] … refused its picture`. Their walk blocks in `TODO.md` stay open until someone plays them |
 
-### Where the last sessions stopped (2026-10-24 → 11-13)
+### Where the last sessions stopped (2026-10-24 → 11-14)
+
+**11-14 — the iron package for the King's chain and the jobs, DECIDED, not built.** The owner asked what the recent changes do
+and for fixes, above all new events for the King's decrees and the iron jobs. Eight things read wrong once plot levels and the
+forest's ore go live (iron before T3 only bought, ore of no use before the workshop, «Виплавка» counting ingots beside «🔥
+Виплавити», «Ковальська руда» asking iron, «Оптовий день» sized on the old mine); three rounds of quizzes decided all of it —
+`content/spec/king.md` §6, `TODO.md` → the King's Phase 3. Then, at the owner's request, the copy by quiz (§6.6) and **a job
+board for the fortune teller** — herbs, venom, feather and a brew, paid in 🪙 + 🍖 (`spec-tinctures.md` §7). Next: the build after
+the owner's yes; it ships with plot levels. Then, with the owner's permission, a read-only snapshot of the Pi (`king.md`
+§6.5): nobody on «Камінь і залізо», one player on «Руки майстра» (kept at 5 🔩), 15 rows to shift, every plot at tier 1, and
+two «Виплавка» rows already done under the old ask — the deploy's migration keeps them done (set to 2/2); the two open
+«Ковальська руда» rows are left alone. The changed jobs paid 3,394 🪙 that week and would pay 1,016; her board, used like the
+others, would add ≈2,200. **Then BUILT on the owner's «Так, роби код»** (uncommitted when this was written): three condition kinds,
+the fortune teller as `QuestNPC.fortune`, `ShiftDecreesPastInserts` + `KeepSmeltJobsDone`, `EstateTierGates` moved into
+`ROIContent`, schema kept at v34; 676 tests, `validate --strict` clean, `simulate --strict` unchanged, the digest moved `king` /
+`quests` / `records` alone; what the build decided on its own is `king.md` §6.8. Rehearsed on a scratch Postgres with the Pi's
+state seeded: both migrations right (10 of 13 rows moved, 2 «Виплавка» rows kept done), the scenarios 93 of 93, a second pass 47 of 47.
+Then the owner found the Master's XP climbing too steeply and picked `L^1.25` for a job's XP (it rode the kills' 1.55):
+`economy.questRewards.xpExponent`, built and tested (678), only `tuning` moved in the digest — `king.md` §6.9.
 
 **11-13 — the forest yields ore, never iron (NOT live, ships with plot levels).** The owner: after plot levels a lump of iron found
 in the forest reads wrong, ore would fit. Shown first: iron's weights and a walk's iron (0.38 🔩 to km 10, 5.47 to km 49), ore a
@@ -240,11 +258,15 @@ the dead `walkRoomDoubleSpeed` knob (deleting it moves the digest a restart is c
 
 ### Next action
 
-**00 — Plot levels and the forest's ore (2026-11-11 → 11-13; `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` · `f511fdf` · this commit, all unpushed).** The
+**00 — Plot levels and the forest's ore (2026-11-11 → 11-13; `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` · `f511fdf` · `c3c7786` and the iron package after them, all unpushed).** The
 standing yields are decided (a `/news` some hours before the restart, §9.2.20); the rest of §9.11 does not block a deploy. Walk
 `TODO.md`'s top block on the test bot (ask first) and deploy: v34 content and the binary together, a build on the Pi, the digest
-`fda5230610ebb6be` / `4f775c420e668ab1` (spawns) / `f27d770f` / `560130389fd644c5` before the restart, `SELECT tier, count(*) FROM plots GROUP BY tier` (every row 1, or the levels need a
-migration after all), and after it `AddPlotSecondClock` verified on the table.
+`6771a3174556dff3` / `3c0cde1786885b5b` (tuning) / `4f775c420e668ab1` (spawns) / `dbc5fbf1c8f887f3` (quests) / `274b31695b6c84f1`
+(king) / `58430cf4` / `fa25bd84d5d463ff` before the restart (since the iron package and the jobs' XP curve of 11-14), `SELECT tier, count(*) FROM plots GROUP BY tier` (every row 1, or the levels need a
+migration after all — read 11-14: all 120 rows at 1), and after it `AddPlotSecondClock` verified on the table. **Before that deploy, the iron package decided on
+11-14** (`king.md` §6: two decrees changed in place, four inserted with a shift migration, three jobs, the copy picked, schema
+v35) and the fortune teller's job board (`spec-tinctures.md` §7) — their build and rehearsal, after the owner's yes; the digest
+figures above then move and must be re-read.
 
 **0 — (done 11-10 23:05, kept for its walk) Walk the check marks, the double-tap fix, the Rysak and the wagon on the test bot, then deploy them together.** `TODO.md`'s top blocks, on the test bot (STOPPED by the owner on 11-09 after 22:12; ask before starting it, the tunnel on 5433 may need reopening; `roi_test` holds all five migrations). «Ребекка» shows the purchase
 spilling onto the wagon — `jj`'s developer bag has no ceiling. The end of a hire: offer to move `wagons.ends_at` on `roi_test` to now.
@@ -278,9 +300,9 @@ since the 10-26 03:10 burst as read 10-31. A new one in `~/.pm2/logs/ROI-out.log
 summer road back or the owner's winter one (`TODO.md` → "Added 2026-10-31 — the autumn road"), then restart.
 
 **5 — Questions waiting on the owner** — `TODO.md` → "Open, decided but not done":
-- **the 11-11 plot-levels block** (`spec-progression.md` §9.11): «Оптовий день»'s 300 🪙 target; «Ковальська руда» could ask for
-  ore (the forest yields it since 11-13); a description per level name; the monochrome icons are «не зараз». The 11-13 block adds
-  only an older compiler warning in `BudgetTests.swift:169`;
+- **the 11-11 plot-levels block** (`spec-progression.md` §9.11): a description per level name; the monochrome icons are «не
+  зараз» («Оптовий день» and «Ковальська руда» decided 11-14, `king.md` §6). The 11-13 block adds only an older compiler warning in
+  `BudgetTests.swift:169`;
 - **the 10-30 night block:** is the 90-minute 🏕 run a trap for L1–5 (a model says 40–60% deaths a run today; read
   real reports first) — raised in the stronger-beasts audit, not asked;
 - **the 10-30 block, AFTER THE HOLIDAY:** «Принесено:» undercounted Ліліт's walk (🌰 × 1 for 🫐 ×1 + 🌰 ×2), cause NOT
@@ -344,9 +366,11 @@ plain `pm2 restart ROI` (no `--update-env`).
 
 **The current baseline — on the Pi since 2026-11-10 23:05 (`487b6b0`, schema v33):** `records 44ac628c24ed47be` ·
 `tuning 3f1b3b14b94825c9` · `spawns fcd0d9e62756e83c` · `quests 30de20902006e3b9` · `king e3a492be1b017e81`, content
-hash `0b82dc59` (COMBINED `40f970baec4a21ce`). **The tree since plot levels, the ingot and the forest's ore (2026-11-11 → 11-13, schema v34, not deployed):** `records
-fda5230610ebb6be` · `spawns 4f775c420e668ab1`, the other three lines unchanged, content hash `f27d770f` (COMBINED `560130389fd644c5`) —
-what the Pi's pre-flight must print after the pull (before the forest's ore: `spawns fcd0d9e62756e83c`, `bbbe69b7`, `709475cebdf790ce`;
+hash `0b82dc59` (COMBINED `40f970baec4a21ce`). **The tree since plot levels, the ingot, the forest's ore and the iron package (2026-11-11 → 11-14, schema v34, not deployed):**
+`records 6771a3174556dff3` · `tuning 3c0cde1786885b5b` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king
+274b31695b6c84f1`, content hash `58430cf4` (COMBINED `fa25bd84d5d463ff`) — what the Pi's pre-flight must print after the pull (the
+iron package before the jobs' XP curve: `tuning 3f1b3b14b94825c9`, `4380e205`, `ade0ede196fb4257`; before the iron package:
+`records fda5230610ebb6be`, `quests 30de20902006e3b9`, `king e3a492be1b017e81`, `f27d770f`, `560130389fd644c5`; before the forest's ore: `spawns fcd0d9e62756e83c`, `bbbe69b7`, `709475cebdf790ce`;
 plot levels alone read `84900fd092488190` / `6bb11762` / `89ed00df91dfb17c`). **This is the one
 place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines — superseded", and the
 tree's steps in the Commit index.

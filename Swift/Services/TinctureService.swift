@@ -141,6 +141,10 @@ enum TinctureService {
         // A note on this recipe is done once it is made; best-effort, like the
         // craft funnel's own hook.
         try? await RecipeNoteService.recipeMade(recipe.id, for: user, on: db)
+        // The King's «Отрута на ліки» and her own «Варево» (2026-11-14): one
+        // brew can tick both. Best-effort, so neither can eat a brew.
+        try? await KingService.record(.tinctureBrewed, for: user, on: db)
+        try? await QuestService.record(.tinctureBrewed, for: user, on: db)
         return .brewed(itemId: recipe.output.itemId, quantity: recipe.output.quantity, fee: recipe.silverFee)
     }
 }
