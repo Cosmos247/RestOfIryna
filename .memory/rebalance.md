@@ -453,6 +453,29 @@ warrior (204 HP) against a L10 archer (150), ten rounds — 27/25, riposte 17 / 
 26 / Vital Shot cut off, guard broken / Vital Shot crit 37, Cleave 28 / guard broken, both cut
 off, chip 8/7, riposte 14 / 8, 26/28, then a Cleave crit 38 into the archer's guard at 4 HP.
 
+### The arena's parry, measured (2026-11-15)
+
+The owner: «атака найпрофітніша» — make Defend parry the attack and strike back. The same setup as
+10-03 (`ReferenceCharacter.build` at `gearOffset` −10, stationary mixes on the 1/8 grid, 600 duels a
+cell, fictitious play over 60,000 iterations, seed `20261115`), in a scratch package that copies
+`ROIContent` + `ROISim`; the harness's "now" variant reproduced the shipped resolver first (always-Attack
+against a random chooser 88% vs 89%, a 50/36/14 mirror 50%), and after the build the shipped resolver
+reproduced the picked variant (44% vs 44%). "Always-Attack" is a player who only attacks, against one
+who picks each round at random:
+
+| variant (technique ×1.0, chip 30%) | always-Attack wins, L10 warrior · archer · mage · L25 warrior | equilibrium A/D/T (L10 warrior) | rounds (always-attack 9.3) |
+|---|---|---|---|
+| shipped until 11-15: block 65%, riposte 60% | 89 · 80 · 81 · 88% | 50/36/14 | 14.8 |
+| a whole parry, riposte 60% | 71 · 64 · 67 · 71% | 41/34/24 | 17.1 |
+| a whole parry, riposte 80% | 56 · 53 · 56 · 57% | 39/32/29 | 16.4 |
+| **a whole parry, riposte 100% (picked)** | **44 · 44 · 47 · 46%** | **37/30/33** | **16.0** |
+| a whole parry, the riposte a sure blow that may crit | 43 · 42 · 44 · 45% | 37/30/33 | 15.9 |
+
+A cycle is played for what each choice beats: the parry made Attack rarer (50 → 37%) and the
+TECHNIQUE commoner (14 → 33%), while Defend fell too (36 → 30%) — success shows as more techniques
+in duels, not more guards. The forced Defend (a missed timer) parries and answers nothing (the owner's
+pick), so silence still never beats a chosen Defend. Class imbalance (the warrior's HP) is untouched.
+
 ### The weapon ladder, measured (2026-10-03/04, shipped as `9ab349c`)
 
 Why the weapon left the estate, and every variant the owner was shown before choosing. The decision

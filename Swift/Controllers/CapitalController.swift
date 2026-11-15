@@ -1418,9 +1418,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     // tap, nothing to mis-tap.
 
     /// The board as a scroll (2026-10-03): the job's name under a quill, its
-    /// words in quotes, then the SAME requirement line a royal decree uses and
-    /// a progress bar under it — the bar only here, never in the journal (the
-    /// owner's call: the journal stays a compact record).
+    /// words in quotes, then the SAME requirement line a royal decree uses. Its
+    /// `(have/need)` is the progress: the 8-cell bar that stood under it left on
+    /// 2026-11-15 (the owner: off every screen, and this was the only one).
     private func renderQuestBoardBody(status: QuestService.Status, npc: QuestNPC, session: User, lingo: Lingo) -> String {
         let locale = session.locale
         let title = lingo.localize(npc.boardTitleKey, locale: locale)
@@ -1432,15 +1432,14 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             // Done for today — the requirement would just restate the target.
             lines.append("✅ " + lingo.localize("quest.done_today", locale: locale))
         } else if !status.accepted {
-            // An offer, not a job: no requirement line and no bar, because the
-            // counter is not running yet and an empty bar would say it is.
+            // An offer, not a job: no requirement line, because the counter is
+            // not running yet and a `(0/N)` would say it is.
             lines.append("📜 " + lingo.localize("quest.not_taken", locale: locale))
             lines.append("💰 " + lingo.localize("quest.reward.board", locale: locale, interpolations: [
                 "reward": Self.rewardPhrase(status.reward, lingo: lingo, locale: locale)
             ]))
         } else {
             lines.append(Self.questRequirementLine(status, lingo: lingo, locale: locale))
-            lines.append(RequirementLine.blockIndent + Self.questProgressBar(done: status.done, target: status.target))
             lines.append("💰 " + lingo.localize("quest.reward.board", locale: locale, interpolations: [
                 "reward": Self.rewardPhrase(status.reward, lingo: lingo, locale: locale)
             ]))
@@ -1481,15 +1480,6 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             return RequirementLine.render(label: lingo.localize("quest.counter." + counter.rawValue, locale: locale),
                                           have: status.done, need: target)
         }
-    }
-
-    /// `▰▰▰▱▱▱▱▱` — eight cells whatever the target, filled in proportion and
-    /// rounded down, so a bar is never full before the job is. A current-
-    /// against-maximum picture, not a requirement: it carries no ✅/❌.
-    static func questProgressBar(done: Int, target: Int) -> String {
-        let cells = 8
-        let filled = target > 0 ? min(cells, max(0, done) * cells / target) : cells
-        return String(repeating: "▰", count: filled) + String(repeating: "▱", count: cells - filled)
     }
 
     /// "🪙 100 · 📖 40 Досвіду · 🍖 25 Снаги" — only the non-zero parts. Unit

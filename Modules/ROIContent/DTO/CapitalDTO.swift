@@ -230,18 +230,22 @@ public struct ArenaLeagueDTO: Codable, Sendable, Equatable {
 }
 
 /// How one round of the duel plays (2026-10-03). The duel is a cycle — Attack
-/// beats a technique, a technique breaks a Defend, a Defend turns an Attack —
+/// beats a technique, a technique breaks a Defend, a Defend parries an Attack —
 /// because with two blind choices one of them always dominates whatever the
 /// numbers: every brace that was measured was either never worth taking or
 /// always worth taking. These are the arena's OWN numbers: the forest's Defend
 /// reads `combat.json` → `defendChipFraction` — the parry, the knife and the
 /// spark all scale it, and Iron Bulwark is sized against it — so the arena
 /// could not tune it without moving them.
+///
+/// A Defend parries an Attack WHOLE since 2026-11-15 (the owner: Attack was the
+/// most profitable choice), chosen or forced, so the old `blockFraction` — the
+/// share it stopped, 0.65 — is gone from the file: a parry is a rule of the
+/// cycle, like a technique that cannot miss a defender, not a number.
 public struct ArenaDuelDTO: Codable, Sendable, Equatable {
-    /// Share of an Attack a Defend stops — chosen or forced by the clock.
-    public let blockFraction: Double
-    /// A chosen Defend's answer to an Attack, as a fraction of a clean hit
-    /// through armour. A forced Defend blocks and answers nothing.
+    /// A chosen Defend's answer to the Attack it parried, as a fraction of a
+    /// clean hit through armour — 1.0 since 2026-11-15, a whole ordinary blow.
+    /// A forced Defend parries and answers nothing.
     public let riposteFraction: Double
     /// A chosen Defend's chip when the other side defended too.
     public let chipFraction: Double
@@ -249,21 +253,18 @@ public struct ArenaDuelDTO: Codable, Sendable, Equatable {
     /// It can crit, so above 1 its crit would out-hit an ordinary one.
     public let techniqueMultiplier: Double
 
-    public init(blockFraction: Double, riposteFraction: Double, chipFraction: Double,
-                techniqueMultiplier: Double) {
-        self.blockFraction = blockFraction
+    public init(riposteFraction: Double, chipFraction: Double, techniqueMultiplier: Double) {
         self.riposteFraction = riposteFraction
         self.chipFraction = chipFraction
         self.techniqueMultiplier = techniqueMultiplier
     }
 
     private enum CodingKeys: String, CodingKey {
-        case blockFraction, riposteFraction, chipFraction, techniqueMultiplier
+        case riposteFraction, chipFraction, techniqueMultiplier
     }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        blockFraction       = try c.decode(Double.self, forKey: .blockFraction)
         riposteFraction     = try c.decode(Double.self, forKey: .riposteFraction)
         chipFraction        = try c.decode(Double.self, forKey: .chipFraction)
         techniqueMultiplier = try c.decode(Double.self, forKey: .techniqueMultiplier)

@@ -30,6 +30,18 @@
 //  roughly 47% Attack / 37% Defend / 15% technique on every class and level.
 //  The numbers are the arena's own (`arena.json` → `duel`).
 //
+//  On 2026-11-15 a Defend became a whole PARRY (the owner: Attack was the
+//  most profitable choice). It used to stop 65% of an Attack and answer 60% of
+//  a clean hit, so attacking into a guard cost little and attacking into a
+//  technique paid a whole blow: an always-Attack player won 80–89% of duels
+//  against one who chose at random, and the equilibrium played 50/36/14. Now
+//  an Attack into a Defend deals nothing and a chosen Defend answers a whole
+//  ordinary blow (`riposteFraction` 1.0), so every edge of the cycle pays about
+//  one hit: always-Attack wins 44–47% against a random player and the
+//  equilibrium is ~37/30/33 on every class. What grows is the technique, not
+//  the Defend — in a cycle a choice is played for what it beats, and the
+//  technique is the answer to a guard.
+//
 //  It lives here rather than in `ArenaStore` for the reason `CombatMath` does:
 //  the bot and the tests have to execute the same lines.
 //
@@ -41,7 +53,7 @@ public enum DuelMath {
 
     /// What a fighter does with a round. A missed timer is not a fourth
     /// action: the caller resolves it as `.defend` and passes `forced`, because
-    /// a forced Defend blocks like a chosen one but answers nothing — silence
+    /// a forced Defend parries like a chosen one but answers nothing — silence
     /// must never be worth more than a choice.
     public enum Action: Sendable, Equatable {
         case attack
@@ -54,22 +66,19 @@ public enum DuelMath {
 
     /// The arena's numbers for a round — `arena.json` → `duel`.
     public struct Rules: Sendable, Equatable {
-        public let blockFraction: Double
         public let riposteFraction: Double
         public let chipFraction: Double
         public let techniqueMultiplier: Double
 
-        public init(blockFraction: Double, riposteFraction: Double, chipFraction: Double,
-                    techniqueMultiplier: Double) {
-            self.blockFraction = blockFraction
+        public init(riposteFraction: Double, chipFraction: Double, techniqueMultiplier: Double) {
             self.riposteFraction = riposteFraction
             self.chipFraction = chipFraction
             self.techniqueMultiplier = techniqueMultiplier
         }
 
         public init(_ dto: ArenaDuelDTO) {
-            self.init(blockFraction: dto.blockFraction, riposteFraction: dto.riposteFraction,
-                      chipFraction: dto.chipFraction, techniqueMultiplier: dto.techniqueMultiplier)
+            self.init(riposteFraction: dto.riposteFraction, chipFraction: dto.chipFraction,
+                      techniqueMultiplier: dto.techniqueMultiplier)
         }
     }
 
@@ -80,11 +89,14 @@ public enum DuelMath {
         public enum Kind: Sendable, Equatable {
             /// An Attack; `outcome` has the roll.
             case strike
-            /// A chosen Defend answering an Attack.
+            /// An Attack into a Defend, chosen or forced: parried whole, it is
+            /// not rolled and deals nothing (2026-11-15).
+            case parried
+            /// A chosen Defend answering the Attack it parried.
             case riposte
             /// A chosen Defend meeting a Defend.
             case chip
-            /// A forced Defend: it blocked what came, and answered nothing.
+            /// A forced Defend: it stopped what came, and answered nothing.
             case braced
             /// A Defend — chosen or forced — that a technique went through.
             case guardBroken
@@ -98,15 +110,11 @@ public enum DuelMath {
 
         public let action: Action
         public let kind: Kind
-        /// The roll of a strike or a technique, its damage after the block;
-        /// nil for every kind that does not roll to hit.
+        /// The roll of a strike or a technique; nil for every kind that does
+        /// not roll to hit.
         public let outcome: CombatMath.AttackOutcome?
         /// What this blow took off the other fighter.
         public let damage: Int
-        /// An Attack that landed on a fighter who defended this round — said
-        /// on the screen, because it is the only reason a hit comes out
-        /// smaller than the one before it.
-        public let throughBrace: Bool
     }
 
     public enum Verdict: Sendable, Equatable {
@@ -167,10 +175,10 @@ public enum DuelMath {
         return Round(a: blowA, b: blowB, aHP: aHP, bHP: bHP, verdict: verdict, bothFell: bothFell)
     }
 
-    /// The cycle, from one side. A block applies to an Attack whether the
-    /// Defend was chosen or forced; only a chosen Defend answers. A chip always
-    /// lands and never crits, read against the other fighter's DEF as it
-    /// stands — a block guards against attacks, not against another chip.
+    /// The cycle, from one side. A Defend parries an Attack whole whether it
+    /// was chosen or forced; only a chosen Defend answers. A riposte and a chip
+    /// always land and never crit, read against the other fighter's DEF as it
+    /// stands — a parry guards against attacks, not against another chip.
     private static func blow<G: RandomNumberGenerator>(
         by attacker: CombatantStats, action: Action, forced: Bool,
         on defender: CombatantStats, facing other: Action,
@@ -183,30 +191,27 @@ public enum DuelMath {
                                   rules: rules, using: &rng)
         }
         func quiet(_ kind: Blow.Kind) -> Blow {
-            Blow(action: action, kind: kind, outcome: nil, damage: 0, throughBrace: false)
+            Blow(action: action, kind: kind, outcome: nil, damage: 0)
         }
 
         switch (action, other) {
         case (.attack, .defend):
-            let rolled = CombatMath.applyAttack(attacker: attacker, defender: defender,
-                                                rules: rules, using: &rng)
-            let outcome = scaled(rolled, by: 1 - duel.blockFraction)
-            return Blow(action: .attack, kind: .strike, outcome: outcome, damage: outcome.damage,
-                        throughBrace: outcome.damage > 0)
+            // Not rolled: a parried attack must never read as a miss, and
+            // nothing it could roll would land.
+            return quiet(.parried)
         case (.attack, _):
             let outcome = CombatMath.applyAttack(attacker: attacker, defender: defender,
                                                  rules: rules, using: &rng)
-            return Blow(action: .attack, kind: .strike, outcome: outcome, damage: outcome.damage,
-                        throughBrace: false)
+            return Blow(action: .attack, kind: .strike, outcome: outcome, damage: outcome.damage)
 
         case (.defend, .attack):
             if forced { return quiet(.braced) }
             let damage = chip(duel.riposteFraction)
-            return Blow(action: .defend, kind: .riposte, outcome: nil, damage: damage, throughBrace: false)
+            return Blow(action: .defend, kind: .riposte, outcome: nil, damage: damage)
         case (.defend, .defend):
             if forced { return quiet(.braced) }
             let damage = chip(duel.chipFraction)
-            return Blow(action: .defend, kind: .chip, outcome: nil, damage: damage, throughBrace: false)
+            return Blow(action: .defend, kind: .chip, outcome: nil, damage: damage)
         case (.defend, .technique):
             return quiet(.guardBroken)
 
@@ -218,8 +223,7 @@ public enum DuelMath {
             let rolled = CombatMath.applyAttack(attacker: attacker, defender: defender,
                                                 modifiers: sure, rules: rules, using: &rng)
             let outcome = scaled(rolled, by: duel.techniqueMultiplier)
-            return Blow(action: .technique, kind: .technique, outcome: outcome, damage: outcome.damage,
-                        throughBrace: false)
+            return Blow(action: .technique, kind: .technique, outcome: outcome, damage: outcome.damage)
         case (.technique, .attack):
             return quiet(.interrupted)
         case (.technique, .technique):

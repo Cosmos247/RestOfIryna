@@ -661,7 +661,8 @@ schema v17 and two data migrations; spec `content/spec/spec-items.md` §9):
 **2026-10-03 — the arena duel is a cycle of three** (`f0c1749`, deployed 2026-10-06 21:39; it needed
 `pm2 restart ROI` — code, locale strings and content schema v16, no migration):
 - **The rule.** Attack beats the class special attack, the technique breaks Defend (it cannot
-  miss a defender), Defend turns Attack (65% blocked, 60% riposte). Free and unlimited in the
+  miss a defender), Defend turns Attack (65% blocked, 60% riposte — a whole parry and a whole riposte
+  since 2026-11-15, not deployed). Free and unlimited in the
   arena; two techniques fizzle; the clock's Defend blocks and answers nothing. The arena admits
   only those who have learned the special attack.
 - **Why.** With two blind choices no brace made Defend a choice — it measured 0% or 100%.
@@ -1231,9 +1232,10 @@ still untested against a real database**, and it is now the cheapest way to ship
 edit. **The bot runs on the Raspberry Pi** under pm2 (app `ROI`, debug build, `pm2 save`
 so it survives a reboot); deployment steps are in README's Deployment section, and the
 rule about never restarting it without asking is in `CLAUDE.md`. **Changes are checked first on the TEST bot** (2026-10-31): `@artania_gamebot`, run from the Mac only, on its own database `roi_test` — auto-memory `project-test-bot`. Digest baseline (its one home is `Prompt.md`; this is the trail) — the tree since 2026-11-13 (plot levels, the ingot
-and the forest's ore, schema **v34**, not deployed; since 2026-11-14 with the iron package): `records 6771a3174556dff3`, `spawns
-4f775c420e668ab1`, `quests dbc5fbf1c8f887f3`, `king 274b31695b6c84f1`, `tuning 3c0cde1786885b5b` (the jobs' XP curve, 11-14), content
-hash `58430cf4`, COMBINED `fa25bd84d5d463ff` (before the XP curve `tuning 3f1b3b14b94825c9`, `4380e205`, `ade0ede196fb4257`; before
+and the forest's ore, schema **v34**, not deployed; since 2026-11-14 with the iron package, since 11-15 with the arena's parry):
+`records 28cec7acf497402b`, `spawns 4f775c420e668ab1`, `quests dbc5fbf1c8f887f3`, `king 274b31695b6c84f1`, `tuning 3c0cde1786885b5b`
+(the jobs' XP curve, 11-14), content hash `a06463ff`, COMBINED `2531818c4db9b5e7` (before the parry `records 6771a3174556dff3`,
+`58430cf4`, `fa25bd84d5d463ff`; before the XP curve `tuning 3f1b3b14b94825c9`, `4380e205`, `ade0ede196fb4257`; before
 the iron package `records fda5230610ebb6be`, `quests 30de20902006e3b9`, `king e3a492be1b017e81`, `f27d770f`, `560130389fd644c5`; plot levels alone `84900fd092488190` / `6bb11762` / `89ed00df91dfb17c`; with the ingot, before the
 forest's ore, `bbbe69b7` / `709475cebdf790ce`). The Pi since the 2026-11-10 23:05 restart (`487b6b0`, schema v33, the wagon and the
 Rysak): `records 44ac628c24ed47be`, content hash `0b82dc59`, COMBINED `40f970baec4a21ce`, the other four lines unchanged. Before it,

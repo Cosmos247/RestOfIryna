@@ -918,11 +918,11 @@ public enum ContentValidator {
             require(arena.dailyFightCap >= 1, file: file, path: "dailyFightCap",
                     rule: "arena.daily_cap", "dailyFightCap must be >= 1, found \(arena.dailyFightCap)")
 
-            // The duel's cycle. A block of 0 or 1 is not a Defend: it either
-            // stops nothing or makes the defender untouchable.
+            // The duel's cycle. A Defend parries an Attack whole (2026-11-15) —
+            // it does not make the defender untouchable, because a technique
+            // breaks it — so what wins a Defend that pairing is its answer
+            // alone, and an answer of nothing would tie the Attack it parried.
             let duel = arena.duel
-            require(duel.blockFraction > 0 && duel.blockFraction < 1, file: file, path: "duel.blockFraction",
-                    rule: "arena.duel_block_range", "blockFraction must lie strictly between 0 and 1, found \(duel.blockFraction)")
             require(duel.riposteFraction > 0, file: file, path: "duel.riposteFraction",
                     rule: "arena.duel_non_positive", "riposteFraction must be positive")
             require(duel.chipFraction > 0, file: file, path: "duel.chipFraction",
@@ -933,13 +933,16 @@ public enum ContentValidator {
             require(duel.techniqueMultiplier > 0 && duel.techniqueMultiplier <= 1, file: file,
                     path: "duel.techniqueMultiplier", rule: "arena.duel_technique_above_crit",
                     "techniqueMultiplier must be in (0, 1], found \(duel.techniqueMultiplier) — its crit would out-hit an ordinary crit")
-            // The cycle's third edge: a Defend has to come out ahead of the
-            // Attack it meets, or the duel is two choices again and Attack
-            // dominates. Per clean hit the defender answers `riposte` and takes
-            // `1 − block` — before misses and crits, so it is a warning.
-            require(duel.riposteFraction > 1 - duel.blockFraction, .warning, file: file,
-                    path: "duel.riposteFraction", rule: "arena.duel_defend_loses",
-                    "riposteFraction \(duel.riposteFraction) does not exceed the \(1 - duel.blockFraction) of a hit that gets through the block — Defend would lose to Attack and the cycle breaks")
+            // The cycle's edges have to pay alike, or the cheap one is played
+            // most. A technique wins a Defend by a sure blow × its multiplier;
+            // a Defend wins an Attack by its riposte alone. Measured
+            // 2026-11-15 (`.memory/rebalance.md`): with the technique at 1.0, a
+            // riposte of 0.6 let an always-Attack player win 64–71% of duels
+            // against one who chose at random, 1.0 brought it to 44–47%. Before
+            // misses and crits, so it is a warning.
+            require(duel.riposteFraction >= duel.techniqueMultiplier, .warning, file: file,
+                    path: "duel.riposteFraction", rule: "arena.duel_riposte_below_technique",
+                    "riposteFraction \(duel.riposteFraction) is below techniqueMultiplier \(duel.techniqueMultiplier) — a Defend wins less off an Attack than a technique wins off a Defend, and Attack out-earns the cycle")
 
             // The league table replaces a `switch`, so its shape has to carry
             // the guarantees the switch got from the compiler: total coverage

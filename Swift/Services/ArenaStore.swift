@@ -24,7 +24,7 @@
 //  Since 2026-10-03 a duel is played in SIMULTANEOUS rounds: both fighters
 //  choose blind, the first tap locks the choice, and the round is played the
 //  moment the second choice arrives — or when the round's clock runs out, with
-//  every missing choice played as a forced Defend, which blocks and answers
+//  every missing choice played as a forced Defend, which parries and answers
 //  nothing. The alternating duel it replaced gave the challenger the first
 //  blow, which was worth 60–66% of mirror duels; the choices themselves are a
 //  cycle of three — Attack, Defend, the class special attack (`DuelMath` has

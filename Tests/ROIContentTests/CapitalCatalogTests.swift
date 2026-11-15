@@ -55,7 +55,7 @@ final class CapitalCatalogTests: XCTestCase {
             {"stakeTiers":[25],"tithePercent":10,"startingHonor":1000,"honorKFactor":32,
              "minHonor":0,"turnSeconds":\#(turn),"maxMissedTurns":2,"challengeTTL":120,
              "lobbyTTL":180,"sweepInterval":10,"dailyFightCap":20,
-             "duel":{"blockFraction":0.65,"riposteFraction":0.6,"chipFraction":0.3,"techniqueMultiplier":1},
+             "duel":{"riposteFraction":1,"chipFraction":0.3,"techniqueMultiplier":1},
              "leagues":[{"fromHonor":0,"key":"arena.league.novice"}]}
             """#.utf8)
             return try JSONDecoder().decode(ArenaFileDTO.self, from: json)
@@ -95,8 +95,8 @@ final class CapitalCatalogTests: XCTestCase {
 
     private func validArena(leagues: [ArenaLeagueDTO]? = nil, minHonor: Int = 0,
                             sweepInterval: Double = 10,
-                            duel: ArenaDuelDTO = ArenaDuelDTO(blockFraction: 0.65, riposteFraction: 0.6,
-                                                              chipFraction: 0.3, techniqueMultiplier: 1.0)) -> ArenaFileDTO {
+                            duel: ArenaDuelDTO = ArenaDuelDTO(riposteFraction: 1.0, chipFraction: 0.3,
+                                                              techniqueMultiplier: 1.0)) -> ArenaFileDTO {
         ArenaFileDTO(
             stakeTiers: [25, 100, 500], tithePercent: 10, startingHonor: 1000,
             honorKFactor: 32, minHonor: minHonor, turnSeconds: 45, maxMissedTurns: 2,
@@ -259,30 +259,30 @@ final class CapitalCatalogTests: XCTestCase {
         XCTAssertThrowsError(try JSONDecoder().decode(ArenaFileDTO.self, from: json))
     }
 
-    func testArenaDuelBlockMustBeAShareOfTheHit() {
-        for block in [0.0, 1.0, 1.2] {
-            let duel = ArenaDuelDTO(blockFraction: block, riposteFraction: 0.6, chipFraction: 0.3,
-                                    techniqueMultiplier: 1)
-            XCTAssertTrue(rules(bundle(arena: validArena(duel: duel))).contains("arena.duel_block_range"),
-                          "block \(block)")
+    /// A Defend parries an Attack whole (2026-11-15), so its answer is all that
+    /// wins it the pairing: a riposte of nothing ties the Attack it parried.
+    func testArenaRiposteMustBePositive() {
+        for riposte in [0.0, -0.5] {
+            let duel = ArenaDuelDTO(riposteFraction: riposte, chipFraction: 0.3, techniqueMultiplier: 1)
+            XCTAssertTrue(rules(bundle(arena: validArena(duel: duel))).contains("arena.duel_non_positive"),
+                          "riposte \(riposte)")
         }
     }
 
     /// The technique crits at the standard multiplier, so above ×1 its crit
     /// out-hits an ordinary one — the forest's rule, held in the arena too.
     func testArenaTechniqueAboveAnOrdinaryCritIsAnError() {
-        let duel = ArenaDuelDTO(blockFraction: 0.65, riposteFraction: 0.6, chipFraction: 0.3,
-                                techniqueMultiplier: 1.5)
+        let duel = ArenaDuelDTO(riposteFraction: 1.5, chipFraction: 0.3, techniqueMultiplier: 1.5)
         XCTAssertTrue(rules(bundle(arena: validArena(duel: duel))).contains("arena.duel_technique_above_crit"))
     }
 
-    /// A riposte that does not outweigh what gets through the block hands the
-    /// duel back to Attack — the shape every two-choice brace had.
-    func testArenaDefendThatLosesToAttackIsAWarning() {
-        let duel = ArenaDuelDTO(blockFraction: 0.5, riposteFraction: 0.3, chipFraction: 0.3,
-                                techniqueMultiplier: 1)
+    /// A riposte below the technique's blow makes a Defend win less off an
+    /// Attack than a technique wins off a Defend, and Attack out-earns the
+    /// cycle — the shipped 0.6 did exactly that (measured 2026-11-15).
+    func testArenaRiposteBelowTheTechniqueIsAWarning() {
+        let duel = ArenaDuelDTO(riposteFraction: 0.6, chipFraction: 0.3, techniqueMultiplier: 1)
         let report = ContentValidator.validate(bundle(arena: validArena(duel: duel)))
-        XCTAssertTrue(report.warnings.contains { $0.rule == "arena.duel_defend_loses" })
+        XCTAssertTrue(report.warnings.contains { $0.rule == "arena.duel_riposte_below_technique" })
         XCTAssertFalse(report.hasErrors)
     }
 

@@ -210,8 +210,9 @@ Auto-memory `project-quests-taken-by-hand`.
 
 **A job is phrased once** (2026-10-03): the NPC board and the journal both print a taken job through
 `CapitalController.questRequirementLine` — the decree's `RequirementLine`, a delivery's items or a
-counter's `quest.counter.<c>` label (validator-required). The 8-cell bar (`questProgressBar`) is
-the BOARD's only, and an untaken offer carries neither line nor bar. Досвід is 📖 on every screen,
+counter's `quest.counter.<c>` label (validator-required). **No screen draws a progress bar** (2026-11-15,
+the owner: the board's 8-cell `▰▱` was the only one) — the line's `(have/need)` is the progress, an untaken
+offer carries no line, and a bar does not come back unasked. Досвід is 📖 on every screen,
 Снага 🍖, and whatever the player GETS — a job's or a decree's reward, the claim button, a tarot
 card's loot — 💰. Auto-memory `project-quest-board-scroll`.
 
@@ -533,20 +534,24 @@ played on the second choice, or when the clock (`arena.json` → `turnSeconds`) 
 missing choice played as a forced Defend, and both blows are rolled against the state the round
 STARTED with — **never resolve one side's blow before the other's**. The round is
 `DuelMath.resolveRound` in `ROISim`, reached only through `CombatService.resolveDuelRound`: a
-Defend braces against the same round's attack, and when both fall the heavier blow wins (equal
+Defend parries the same round's attack, and when both fall the heavier blow wins (equal
 blows draw). `sweepInterval` is the clock's precision and must stay far below the round. Every
 ending goes through `ArenaController.finish`, and settlement takes the session-cached `User`
 (`ArenaService.liveUser`). Auto-memory `project-arena-simultaneous-rounds`.
 
 **The duel's choices are a cycle of three, and must stay one**: Attack beats the class special
-attack, the technique breaks a Defend (it cannot miss a defender), a Defend turns an Attack.
+attack, the technique breaks a Defend (it cannot miss a defender), a Defend parries an Attack.
 With two blind choices one always dominates whatever the numbers, so **never fix Defend by
-tuning a two-choice duel**. The technique is free and unlimited in the arena (a use limit
-breaks the cycle once spent); a clock-forced Defend blocks and answers nothing; two techniques
-both fizzle. The numbers are the arena's own (`arena.json` → `duel`) — **never move
-`combat.json` → `defendChipFraction` for the arena**: the forest's Defend and Iron Bulwark
-share it. `arena.duel_defend_loses` warns when a riposte no longer outweighs what
-gets through the block. The arena admits only those who have LEARNED the special attack
+tuning a two-choice duel**. **The parry is whole** (2026-11-15, the owner: Attack was the most
+profitable choice — a 65% block let an always-Attack player win 80–89% against a random chooser):
+the attack deals nothing and a chosen Defend answers a whole blow (`riposteFraction` 1.0), so the
+three edges pay alike; what grows is the technique, not the Defend. The technique is free and
+unlimited in the arena (a use limit breaks the cycle once spent); a clock-forced Defend parries and
+answers nothing; two techniques both fizzle. The numbers are the arena's own (`arena.json` →
+`duel`) — **never move `combat.json` → `defendChipFraction` for the arena**: the forest's Defend
+and Iron Bulwark share it. `arena.duel_riposte_below_technique` warns when the riposte falls below
+the technique's blow. The arena's home prints these rules from the same numbers
+(`ArenaController.rulesBlock`). The arena admits only those who have LEARNED the special attack
 (`ArenaService.isAdmitted`, at the capital's door and again at the arena's home), and **the
 stake picker and the challenge refuse a player off the arena's router**
 (`challengeAllowedHere`): a picker stays in the chat and `acceptChallenge` moves only the side

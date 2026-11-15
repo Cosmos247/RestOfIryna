@@ -13,7 +13,7 @@
 //    • hub  → [⚔️ Виклик] [🏆 Честь] / [🔙 Столиця]   (browse + challenge)
 //    • duel → [⚔️ Атака] [🛡 Оборона] / [🪓 прийом] [🏳 Здатися]   (simultaneous rounds)
 //  The third button is the fighter's class special attack — the duel is a cycle
-//  of three (Attack beats it, it breaks Defend, Defend turns Attack), so the
+//  of three (Attack beats it, it breaks Defend, Defend parries Attack), so the
 //  arena admits only those who have learned it (`ArenaCatalog.admissionTechnique`).
 //  The live fight is a two-party in-memory object in `ArenaStore`; `ArenaService`
 //  does the DB work (stake transfer, Honor/ELO, HP carry-over). Round clocks +
@@ -141,7 +141,8 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
         let lingo = context.lingo, locale = context.session.locale
         guard let userId = context.session.id else { return }
         let profile = try await ArenaProfile.forUser(userId, on: context.db)
-        let text = Self.hubBody(profile: profile, lingo: lingo, locale: locale)
+        let cls = CharacterClass(rawValue: context.session.characterClass ?? "") ?? .warrior
+        let text = Self.hubBody(profile: profile, cls: cls, lingo: lingo, locale: locale)
         try await context.bot.sendMessage(session: context.session, text: text, parseMode: .html, replyMarkup: generateControllerKB(session: context.session, lingo: lingo))
     }
 
@@ -523,14 +524,44 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
 
     // MARK: - Render helpers (shared with the sweeper)
 
-    static func hubBody(profile: ArenaProfile, lingo: Lingo, locale: String) -> String {
+    static func hubBody(profile: ArenaProfile, cls: CharacterClass, lingo: Lingo, locale: String) -> String {
         let league = lingo.localize(ArenaCatalog.leagueKey(forHonor: profile.honor), locale: locale)
         var body = "<b>\(lingo.localize("arena.hub.title", locale: locale))</b>\n\n"
         body += lingo.localize("arena.hub.body", locale: locale, interpolations: [
             "honor": "\(profile.honor)", "league": league,
             "today": "\(profile.fightsSpentToday())", "cap": "\(ArenaCatalog.dailyFightCap)"
         ])
+        body += "\n\n" + rulesBlock(cls, lingo: lingo, locale: locale)
+        body += "\n\n" + lingo.localize("arena.hub.cta", locale: locale)
         return body
+    }
+
+    /// The duel's rules on the arena's home (2026-11-15, the owner; cut to ten
+    /// lines the same day, «коротшим», keeping that the technique is free).
+    /// Every number is printed from `arena.json` and the technique from the
+    /// reader's class, so a retune cannot leave the text behind; the icons are
+    /// prepended here because a template may not lead with one before a `%{}`.
+    /// A text message, not a caption: its ceiling is 4,096 and the screen ~700.
+    static func rulesBlock(_ cls: CharacterClass, lingo: Lingo, locale: String) -> String {
+        let duel = ArenaCatalog.duelRules
+        let missed = ArenaCatalog.maxMissedTurns
+        func percent(_ share: Double) -> String { "\(Int((share * 100).rounded()))" }
+        func line(_ key: String, _ slots: [String: Any]? = nil) -> String {
+            lingo.localize(key, locale: locale, interpolations: slots)
+        }
+        return [
+            "<b>📜 " + line("arena.rules.title") + "</b>",
+            line("arena.rules.choice", ["time": Countdown.format(Int(ArenaCatalog.turnSeconds), lingo: lingo, locale: locale)]),
+            "⚔️ " + line("arena.rules.attack"),
+            technique(cls, lingo: lingo, locale: locale).icon + " " + line("arena.rules.technique"),
+            "🛡 " + line("arena.rules.defend", ["riposte": percent(duel.riposteFraction)]),
+            line("arena.rules.mirrors", ["chip": percent(duel.chipFraction)]),
+            line("arena.rules.yours", ["technique": techniqueLabel(cls, lingo: lingo, locale: locale)]),
+            "⏳ " + lingo.localize("arena.rules.timeout", count: missed, locale: locale,
+                                   interpolations: ["count": "\(missed)"]),
+            "❤️ " + line("arena.rules.wounds"),
+            "🪙 " + line("arena.rules.stake", ["tithe": "\(ArenaCatalog.tithePercent)"]),
+        ].joined(separator: "\n")
     }
 
     /// «❤️ Ви 118/150 · Petro 124/150» — the viewer first, as in every line
@@ -590,7 +621,8 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
 
     /// ⚔️ is the viewer's own hit and 🩸 a hit on them, as in a forest fight;
     /// a crit is 💥 and a miss 💨 whoever threw it, so the name carries the
-    /// side. A technique leads with its own icon, 💢 when it came to nothing.
+    /// side. A technique leads with its own icon, 💢 when it came to nothing —
+    /// and so does a parried attack (2026-11-15).
     private static func blowLine(_ blow: DuelMath.Blow, forced: Bool, mine: Bool, cls: CharacterClass,
                                  who: String, lingo: Lingo, locale: String) -> String {
         let tech = technique(cls, lingo: lingo, locale: locale)
@@ -605,10 +637,12 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
             case .miss?, nil:
                 return "💨 " + line("arena.round.miss")
             case .hit?:
-                return (mine ? "⚔️ " : "🩸 ") + line(blow.throughBrace ? "arena.round.hit_braced" : "arena.round.hit")
+                return (mine ? "⚔️ " : "🩸 ") + line("arena.round.hit")
             case .crit?:
-                return "💥 " + line(blow.throughBrace ? "arena.round.crit_braced" : "arena.round.crit")
+                return "💥 " + line("arena.round.crit")
             }
+        case .parried:
+            return "💢 " + line("arena.round.parried")
         case .riposte:
             return "🛡 " + line("arena.round.riposte")
         case .chip:

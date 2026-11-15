@@ -225,7 +225,6 @@ enum ContentDigest {
         digest.combine("\(ArenaCatalog.sweepInterval)")
         digest.combine(ArenaCatalog.dailyFightCap)
         // The duel's round (2026-10-03) — a knob is invisible until hashed.
-        digest.combine("\(ArenaCatalog.duelRules.blockFraction)")
         digest.combine("\(ArenaCatalog.duelRules.riposteFraction)")
         digest.combine("\(ArenaCatalog.duelRules.chipFraction)")
         digest.combine("\(ArenaCatalog.duelRules.techniqueMultiplier)")

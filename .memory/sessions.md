@@ -11,7 +11,15 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-14)* **the iron package: the King's chain to 43 decrees, the iron jobs, the fortune teller's board, the jobs' XP
+- *(this commit, 11-15)* **the arena's Defend parries an attack whole and answers a whole blow, the duel's rules on the arena's
+  home, the ▰▱ bar off the job boards, and `5ea1c2b`'s hash fill** — Swift + content (`arena.json` → `duel`: `blockFraction`
+  gone, `riposteFraction` 1.0; schema v34 unchanged) + uk/en, no migration, NOT deployed: `DuelMath` `Blow.Kind.parried`, a
+  missed timer's Defend parries without answering, `arena.duel_riposte_below_technique` in place of the block rules,
+  «📜 Правила герцю» (`ArenaController.rulesBlock`, every number from `arena.json`), «💢 X: атаку парировано»; the bar and
+  `questProgressBar` gone; the 11-10 23:27:38 restart and the live wagon, Rysak, double-tap fixes and «✅» recorded. 680 tests;
+  measured in a scratch copy of `ROIContent` + `ROISim` (`rebalance.md` → "The arena's parry, measured"); the digest moved
+  `records` alone (`28cec7acf497402b`, content hash `a06463ff`, COMBINED `2531818c4db9b5e7`).
+- `5ea1c2b` (11-14) **the iron package: the King's chain to 43 decrees, the iron jobs, the fortune teller's board, the jobs' XP
   curve, and `c3c7786`'s hash fill** — Swift + content (schema v34 unchanged: `king.json` with `smelt_iron` / `plot_level` /
   `brew_tincture`, `quests.json` with her pool, `tuning/economy.json` → `questRewards.xpExponent` 1.25) + uk/en + two migrations
   (`ShiftDecreesPastInserts`, `KeepSmeltJobsDone`), NOT deployed: a player past an inserted decree skips it, done «Виплавка» rows
@@ -1090,7 +1098,43 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-14 (the iron package for the King's chain and the jobs — decided, then built) — *(this commit)*
+## Session — 2026-11-15 (the arena's buttons explained; what is not deployed; the progress bar removed; the arena's parry and its rules on the home) — *(this commit)*
+
+- **The arena, answered from the code** (`DuelMath.blow`): ⚔️ beats the technique, the technique breaks 🛡 (cannot miss), 🛡 turns ⚔️
+  (65% blocked, a 60% riposte); a clock-forced Defend blocks and answers nothing; three missed rounds forfeit.
+- **What is live, read off the Pi (no database):** HEAD `2541f1a`, its binary built 23:04:42 from `487b6b0`, a pull at 23:27:28 and a
+  restart at 23:27:38 on 11-10 (that second restart was recorded nowhere; added to the 11-10 deploy entry). `origin/main` = `2541f1a`:
+  six commits unpushed (`bb1d339` … `c3c7786`) plus the uncommitted iron package. Four auto-memory notes still called the wagon, the
+  Rysak, the double-tap fixes and «✅» NOT live — corrected.
+- **The progress bar removed** on the owner's word («Хочу прибрати це взагалі з усіх екранів: "▰▰▰▰▰▰▰▰"»): the NPC board was the
+  only screen that drew one — `questProgressBar` and its line in `renderQuestBoardBody` deleted, the comments in both controllers,
+  `CLAUDE.md`, `TODO.md` (a walk line), auto-memory `project-quest-board-scroll`. Swift only, no copy, the digest unmoved.
+- `TODO.md`'s walk line quoted the `/content` hash from before the jobs' XP curve (`4380e205`); now `58430cf4`.
+- **The arena's rules on its home** (the owner: «додати опис правил бою на головний екран ристалища»): a mockup first, then
+  the owner reworked the mechanic before the text — «атака найпрофітніша», Defend must parry the attack and strike back.
+  Measured in a scratch copy of `ROIContent` + `ROISim` (`.memory/rebalance.md` → "The arena's parry, measured"); the quiz picked
+  a whole riposte (always-Attack 89% → 44–47% against a random chooser, equilibrium 50/36/14 → 37/30/33) and a forced Defend that
+  parries without answering. A side note the owner forwarded — a stronger Defend makes the TECHNIQUE commoner, not the Defend —
+  matched the measurement (Defend 36 → 30%, technique 14 → 33%).
+- **Built:** `DuelMath` — `Blow.Kind.parried` (not rolled, 0 damage), `blockFraction` and `throughBrace` removed; `arena.json` riposte
+  1.0 (schema v34 unchanged, no v34 binary deployed); the validator's `arena.duel_block_range` gone and `arena.duel_defend_loses`
+  replaced by `arena.duel_riposte_below_technique` (riposte ≥ the technique's multiplier, a warning); the round's lines «💢 X: атаку
+  парировано» / «🛡 X: парирування й відповідь — N ОЗ», the cycle hint «🛡 парирує ⚔️», `hit_braced` / `crit_braced` deleted;
+  «📜 Правила герцю» on the arena's home (`ArenaController.rulesBlock`: every number from `arena.json`, the technique's icon by
+  class), the hub's call to action split into `arena.hub.cta`; cut to ten lines on the owner's «Зроби опис правил коротшим»
+  (the screen ~700 of a text message's 4,096) — both falling, the draw, a surrender's stake and «без промаху» left out; the free
+  technique's line put back on the owner's word («Поверни рядок, що прийом безкоштовний»). 679 tests (a new one pins always-Attack
+  under half against a random chooser); mutants — the riposte back at 0.6 (the validator and two tests) and the parry removed
+  (five tests) — caught. Digest: `records` → `28cec7acf497402b`, content hash `a06463ff`, COMBINED `2531818c4db9b5e7`.
+- **The review before the commit** (the owner: «перевір всі зміни … зроби коміти якщо не треба додаткових змін»): mechanical
+  checks clean (680 tests, `validate --strict`, 20 of 20 spec blocks, `simulate --strict` 0 broken bands and the same 15 warnings,
+  locale parity); two independent reviewers. Today's changes: no defect, three stale descriptions fixed (`ArenaCatalog`,
+  `ArenaStore`, `file-map.md`) and the cycle test renamed for what it pins. The iron package: three defects, fixed before its commit
+  (`king.md` §6.8) — the migrations' content checks only with rows, «Руки майстра» done under its old ask stays done (the owner's
+  pick by quiz) and «Камінь і залізо»'s marker let go, `king.plot_type_granted` on `plot_level`; rehearsed again (107 of 107, 55 of
+  55; a fresh database with a 42-decree chain boots). Committed in two: the iron package, then this day's changes.
+
+## Session — 2026-11-14 (the iron package for the King's chain and the jobs — decided, then built) — `5ea1c2b`
 
 **The ask:** «Ми останнім часом зробили багато змін. Продивись на що впливають зміни та запропонуй мені вирішення дивних
 ситуацій. Особливо мене цікавлять поддії які можна додати в квести від палацу та зміна квестів повʼязаних із залізом.»
@@ -1534,6 +1578,8 @@ enchant_level), `horses`, `travel_state.crossing_seconds` (nullable; the trip be
 0 wagons, 0 horses, 52 users. The 403s after boot are the restart notice to players who blocked the bot. **Not verified:** the estate's
 pictures went live WITHOUT a walk on the test bot — no `[SCREEN] … refused its picture` line in the first minute, but nobody is known to have
 opened a room yet; the first tap on a room after this boot is the first run of the `editMessageMedia` upload.
+**A second restart at 23:27:38** followed a pull to `2541f1a` at 23:27:28, so the seven replaced manor pictures are live too; recorded
+nowhere that night, read off the Pi's reflog and `pm2 jlist` on 2026-11-15 (the boot: schema v33, hash `0b82dc59`).
 
 ## Deploy — 2026-11-07 21:16 (`46437bf` → `11d16bb`) — the trophies, the plants, the tinctures, every discard asked
 

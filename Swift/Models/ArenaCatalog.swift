@@ -71,8 +71,9 @@ public enum ArenaCatalog {
 
     // MARK: - The duel's round
 
-    /// Block, riposte, chip and the technique's blow — the arena's own
-    /// numbers, never the forest's Defend (`DuelMath` has why).
+    /// Riposte, chip and the technique's blow — the arena's own numbers, never
+    /// the forest's Defend (`DuelMath` has why). The parry itself is whole
+    /// since 2026-11-15: a rule of the cycle, not a number.
     public static var duelRules: DuelMath.Rules { DuelMath.Rules(Catalogs.current.arena.duel) }
 
     /// The arena admits those who know this technique: it is the duel's third

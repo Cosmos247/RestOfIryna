@@ -1777,7 +1777,7 @@ Full plan: `~/.claude/plans/roi-session-primer-eventual-wirth.md`
   - [x] **The quest board as a scroll** *(2026-10-03, `95e8492`, deployed 2026-10-06 21:39)* — the owner saw a
         similar layout in another game and asked for a different look with different emoji.
         Three played mockups (scroll / bar / status tags); the owner took the scroll with a
-        progress bar, the bar on the NPC board only.
+        progress bar, the bar on the NPC board only. *(The bar removed 2026-11-15, the owner: off every screen.)*
         - Board: «🛠 Майстер · замовлення», «🪶 <b>title</b>», the description in «», then the
           decree's own `RequirementLine` (`❌ 8× 🔩 Шматок заліза  (3/8)`, a counter as
           `❌ ⚔️ Переможено звірів  (2/5)`), an 8-cell bar `▰▰▰▱▱▱▱▱` (rounded down, never full
@@ -2171,6 +2171,15 @@ tincture brewed (L9); a player past a new decree skips it; «Виплавка» 
       content only when there are rows; «Руки майстра» done under its old ask stays done at 5/5 (the owner's pick) and
       «Камінь і залізо»'s old marker is let go; `king.plot_type_granted` on `plot_level`. Rehearsed again: 107 of 107,
       55 of 55, and a fresh database with a 42-decree chain boots
+- [x] **The arena's Defend parries an Attack whole and answers a whole blow** (2026-11-15, the owner: «атака
+      найпрофітніша»; picked by quiz from measured variants — `.memory/rebalance.md` → "The arena's parry, measured"):
+      `DuelMath` (`.parried`, no `blockFraction`, no `throughBrace`), `arena.json` riposte 1.0, a forced Defend parries and
+      answers nothing; `arena.duel_block_range` gone, `arena.duel_riposte_below_technique` in place of `duel_defend_loses`;
+      «📜 Правила герцю» on the arena's home (`rulesBlock`, every number from `arena.json`); the round's lines; 679 tests,
+      both rules and the parry mutation-checked; `records` → `28cec7acf497402b`, content hash `a06463ff`
+- [x] **The progress bar off every screen** (2026-11-15, the owner: «Хочу прибрати це взагалі з усіх екранів»):
+      `questProgressBar` and its line on the NPC boards — the only screen that drew `▰▱` — removed; the requirement
+      line's `(have/need)` is the progress. Swift only, no copy, the digest unmoved; rides this deploy
 - [ ] **Walk it on the test bot** (ask before starting it), with plot levels:
   - the palace: «Камінь і залізо» reads «❌ 20× 🪨 Річкова галька» and «❌ 8× 🟤 Залізна руда»; the description «Хто
     викидає руду, той купує залізо…»; turned in, the stone and ore stay on the shelf, 160 🪙 + 3 🍗 paid
@@ -2179,8 +2188,12 @@ tincture brewed (L9); a player past a new decree skips it; «Виплавка» 
   - the Master: «Виплавка» «🔥 Виплавлено заліза (0/2)», «Ковальська руда» offered from L5 asking 8 🟤
   - the fortune teller: «📜 Замовлення» under the cards in both states; her board «🔮 Ворожка · замовлення»; the herbs'
     four-name line; «🔙» back to her screen; a turn-in pays 🪙 + 🍖; the journal shows a fourth block
+  - every board (the four NPCs): no `▰▱` bar under the requirement line, «💰 За роботу» right below it
   - the noon notice and the capital hint name «Ворожки»; the workshop's description names the ore
-  - `/content`: 43 decrees, 19 quests, hash `58430cf4` (`4380e205` was before the jobs' XP curve)
+  - `/content`: 43 decrees, 19 quests, hash `a06463ff` (`58430cf4` before the arena's parry, `4380e205` before the jobs' XP curve)
+  - the arena (11-15): its home prints «📜 Правила герцю» under the stats in ten lines, the technique named by the class and free,
+    «на 100% сили», «3 пропуски»; in a duel an Attack into a Defend reads «💢 X: атаку парировано» beside «🛡 Y: парирування й відповідь —
+    N ОЗ», a missed timer's Defend parries and answers nothing, the opening's cycle line ends «🛡 парирує ⚔️»
 
 ## Walk list — shipped surfaces nobody has opened
 
@@ -3157,7 +3170,7 @@ tester above level 5 at estate T3+, and a fresh account taken to level 5.
 **Added 2026-10-03 — the quest board as a scroll (`95e8492`, deployed 2026-10-06 21:39):** any account, at the three
 NPCs and in the journal.
 - **an offer**: «📜 Замовлення ще не взяте…» and «💰 За роботу: …», no bar.
-- **a taken delivery**: «❌ 8× 🔩 Шматок заліза  (3/8)», the bar «▰▰▰▱▱▱▱▱» under it; the
+- **a taken delivery**: «❌ 8× 🔩 Шматок заліза  (3/8)» ~~with the bar «▰▰▰▱▱▱▱▱» under it~~ (removed 2026-11-15); the
   innkeeper's cook job names both dishes «3× 🍗 Смажене мʼясо / 🍲 Юшка мисливця».
 - **a counter job**: «⚔️ Переможено звірів», «🔥 Виплавлено злитків», «🎲 Виграно раундів»,
   «🪙 Виторг у крамаря» with the count in brackets.

@@ -8,7 +8,7 @@
 //  reaches `DuelMath.resolveRound` through `CombatService.resolveDuelRound`,
 //  so what is pinned here is the round the bot plays — since the same day a
 //  cycle of three: Attack beats a technique, a technique breaks a Defend, a
-//  Defend turns an Attack.
+//  Defend parries an Attack — whole since 2026-11-15, and answers it.
 //
 //  Chips carry the knockout cases: a Defend's chip always lands and is never
 //  below 1, so a fighter on 1 HP falls to it whatever the generator draws —
@@ -63,36 +63,35 @@ final class DuelMathTests: XCTestCase {
         }
     }
 
-    /// A Defend braces against the attack of the SAME round: with the same
-    /// draws, the attack that meets a brace does less. `a` rolls first, so
-    /// swapping `b`'s action leaves `a`'s draws untouched.
-    func testABraceBluntsTheSameRoundsAttack() throws {
+    /// A Defend parries the attack of the SAME round whole (2026-11-15): the
+    /// attack is not rolled, deals nothing and reads as parried, never as a
+    /// miss; the answer is a whole ordinary blow — the chip at the shipped
+    /// `riposteFraction`, which is 1. `a`'s parried blow draws nothing, so a
+    /// generator on the same seed rolls `b`'s riposte exactly.
+    func testADefendParriesTheSameRoundsAttackWhole() throws {
         let rules = try shippedRules(), duel = try shippedDuel()
-        let a = fighter(hp: 1_000, attack: 100), b = fighter(hp: 1_000, attack: 10, defense: 60)
-        var compared = 0
+        XCTAssertEqual(duel.riposteFraction, 1.0, "the owner's whole blow")
+        let a = fighter(hp: 1_000, attack: 100), b = fighter(hp: 1_000, attack: 70, defense: 60)
         for seed in UInt64(1)...200 {
-            var open = SplitMix64(seed: seed), braced = SplitMix64(seed: seed)
-            let plain = DuelMath.resolveRound(a: a, aAction: .attack, b: b, bAction: .attack,
-                                              rules: rules, duel: duel, using: &open)
+            var rng = SplitMix64(seed: seed), bare = SplitMix64(seed: seed)
             let guarded = DuelMath.resolveRound(a: a, aAction: .attack, b: b, bAction: .defend,
-                                                rules: rules, duel: duel, using: &braced)
-            XCTAssertEqual(plain.a.outcome == .miss, guarded.a.outcome == .miss, "seed \(seed)")
-            guard plain.a.damage > 0 else {
-                XCTAssertFalse(guarded.a.throughBrace, "a miss went through nothing")
-                continue
-            }
-            XCTAssertLessThan(guarded.a.damage, plain.a.damage, "seed \(seed)")
-            XCTAssertTrue(guarded.a.throughBrace)
-            XCTAssertFalse(plain.a.throughBrace)
-            compared += 1
+                                                rules: rules, duel: duel, using: &rng)
+            XCTAssertEqual(guarded.a.kind, .parried, "seed \(seed)")
+            XCTAssertNil(guarded.a.outcome, "a parried attack is not rolled")
+            XCTAssertEqual(guarded.a.damage, 0)
+            XCTAssertEqual(guarded.bHP, b.hp)
+            let riposte = CombatMath.chipDamage(attackerATK: b.attack, defenderDEF: a.defense,
+                                                defenderLevel: a.level, fraction: duel.riposteFraction,
+                                                rules: rules, using: &bare)
+            XCTAssertEqual(guarded.b.kind, .riposte)
+            XCTAssertEqual(guarded.b.damage, riposte, "seed \(seed)")
         }
-        XCTAssertGreaterThan(compared, 100, "most seeds should land a hit")
     }
 
-    /// A block guards against attacks, not against another chip: when both
+    /// A parry guards against attacks, not against another chip: when both
     /// defend, each chip is read against the other's DEF as it stands — the
     /// same number `CombatMath` gives at the arena's chip fraction.
-    func testABlockDoesNotBluntAChip() throws {
+    func testAParryDoesNotBluntAChip() throws {
         let rules = try shippedRules(), duel = try shippedDuel()
         let a = fighter(hp: 1_000, attack: 100), b = fighter(hp: 1_000, attack: 10, defense: 60)
         for seed in UInt64(1)...50 {
@@ -105,7 +104,6 @@ final class DuelMathTests: XCTestCase {
             XCTAssertEqual(braced.a.damage, chip, "seed \(seed)")
             XCTAssertEqual(braced.a.kind, .chip)
             XCTAssertNil(braced.a.outcome, "a Defend has no roll to show")
-            XCTAssertFalse(braced.a.throughBrace)
         }
     }
 
@@ -132,12 +130,13 @@ final class DuelMathTests: XCTestCase {
             XCTAssertEqual(broke.b.kind, .guardBroken)
             XCTAssertEqual(broke.b.damage, 0)
 
-            // A Defend turns an Attack: blocked, and answered.
+            // A Defend parries an Attack whole, and answers it.
             let turned = DuelMath.resolveRound(a: a, aAction: .defend, b: b, bAction: .attack,
                                                rules: rules, duel: duel, using: &rng)
             XCTAssertEqual(turned.a.kind, .riposte)
             XCTAssertGreaterThan(turned.a.damage, 0)
-            XCTAssertEqual(turned.b.throughBrace, turned.b.damage > 0)
+            XCTAssertEqual(turned.b.kind, .parried)
+            XCTAssertEqual(turned.b.damage, 0)
 
             // Two techniques meet and neither lands.
             let clash = DuelMath.resolveRound(a: a, aAction: .technique, b: b, bAction: .technique,
@@ -161,10 +160,9 @@ final class DuelMathTests: XCTestCase {
         }
     }
 
-    /// The clock's Defend blocks like a chosen one and answers nothing, so
-    /// silence is never worth more than a choice. `a` rolls first, so the
-    /// attack's draws are the same against either Defend.
-    func testAForcedDefendBlocksButNeverAnswers() throws {
+    /// The clock's Defend parries like a chosen one and answers nothing, so
+    /// silence is never worth more than a choice (the owner, 2026-11-15).
+    func testAForcedDefendParriesButNeverAnswers() throws {
         let rules = try shippedRules(), duel = try shippedDuel()
         let a = fighter(hp: 1_000, attack: 80), b = fighter(hp: 1_000, attack: 80, defense: 10)
         for seed in UInt64(1)...100 {
@@ -173,7 +171,10 @@ final class DuelMathTests: XCTestCase {
                                                  rules: rules, duel: duel, using: &chosen)
             let vsSilent = DuelMath.resolveRound(a: a, aAction: .attack, b: b, bAction: .defend, bForced: true,
                                                  rules: rules, duel: duel, using: &silent)
-            XCTAssertEqual(vsSilent.a.damage, vsChosen.a.damage, "the block is the same, seed \(seed)")
+            XCTAssertEqual(vsChosen.a.kind, .parried, "seed \(seed)")
+            XCTAssertEqual(vsSilent.a.kind, .parried, "the parry is the same, seed \(seed)")
+            XCTAssertEqual(vsSilent.a.damage, 0)
+            XCTAssertGreaterThan(vsChosen.b.damage, 0, "a chosen Defend answers")
             XCTAssertEqual(vsSilent.b.kind, .braced)
             XCTAssertEqual(vsSilent.b.damage, 0)
 
@@ -191,12 +192,15 @@ final class DuelMathTests: XCTestCase {
         }
     }
 
-    /// The whole point: with the shipped numbers no single choice is safe.
-    /// Played out on the reference archer, each pure choice loses most duels
-    /// to the one that beats it — Defend to a technique, the technique to
-    /// Attack, Attack to Defend. A dominated edge would make the duel two
-    /// choices again, which is what every two-choice brace measured as.
-    func testTheShippedNumbersCloseTheCycle() throws {
+    /// No single choice is safe: played out on the reference archer, each pure
+    /// choice loses most duels to the one that beats it — Defend to a
+    /// technique, the technique to Attack, Attack to Defend. A dominated edge
+    /// would make the duel two choices again, which is what every two-choice
+    /// brace measured as. Since the whole parry (2026-11-15) these three hold
+    /// by the rules for any positive riposte and technique, so this pins the
+    /// cycle's SHAPE; the numbers are pinned by
+    /// `testAlwaysAttackNoLongerPaysAgainstARandomChooser`.
+    func testEachPureChoiceLosesToTheOneThatBeatsIt() throws {
         let content = try shippedContent()
         let tuning = try XCTUnwrap(content.tuning)
         let budget = try XCTUnwrap(content.budget)
@@ -226,6 +230,41 @@ final class DuelMathTests: XCTestCase {
         XCTAssertGreaterThan(share(.technique, beats: .defend), 0.9)
         XCTAssertGreaterThan(share(.attack, beats: .technique), 0.9)
         XCTAssertGreaterThan(share(.defend, beats: .attack), 0.9)
+    }
+
+    /// The owner's reason for the parry (2026-11-15): Attack was the most
+    /// profitable choice — an always-Attack player won 80–89% of duels against
+    /// one who picked at random, because a guard let 35% through and answered
+    /// only 60%. With a whole parry and a whole riposte it wins under half
+    /// (measured 44% for this archer). Seeded, so it cannot flake; the old
+    /// riposte of 0.6 puts it back near 64% and fails this.
+    func testAlwaysAttackNoLongerPaysAgainstARandomChooser() throws {
+        let content = try shippedContent()
+        let tuning = try XCTUnwrap(content.tuning)
+        let budget = try XCTUnwrap(content.budget)
+        let rules = CombatRules(tuning.combat), duel = try shippedDuel()
+        let archer = try XCTUnwrap(ReferenceCharacter.build(
+            characterClass: "archer", level: 10, gearOffset: -ReferenceCharacter.staleGearOffset,
+            progression: tuning.progression, budget: budget, rarities: content.rarities)).stats
+        let choices: [DuelMath.Action] = [.attack, .defend, .technique]
+
+        var rng = SplitMix64(seed: 20261115)
+        var wins = 0.0
+        let duels = 4_000
+        for _ in 0..<duels {
+            var a = archer, b = archer
+            for _ in 0..<300 {
+                let random = choices[Int.random(in: 0..<3, using: &rng)]
+                let round = DuelMath.resolveRound(a: a, aAction: .attack, b: b, bAction: random,
+                                                  rules: rules, duel: duel, using: &rng)
+                a.hp = round.aHP
+                b.hp = round.bHP
+                if round.verdict == .aWins { wins += 1; break }
+                if round.verdict == .bWins { break }
+                if round.verdict == .draw { wins += 0.5; break }
+            }
+        }
+        XCTAssertLessThan(wins / Double(duels), 0.5, "always-Attack won \(wins) of \(duels)")
     }
 
     // MARK: - Who wins

@@ -593,9 +593,9 @@ final class MainController: TGControllerBase, @unchecked Sendable {
 
             // One heading line per NPC, then the job in the board's own
             // sentence — `CapitalController.questRequirementLine`, so the two
-            // screens cannot phrase one job two ways. No progress bar here: the
-            // board carries it, the journal stays compact (the owner's call,
-            // 2026-10-03). The quoted description went with the old layout —
+            // screens cannot phrase one job two ways. No progress bar: none on
+            // any screen since 2026-11-15 (the owner), the board's included.
+            // The quoted description went with the old layout —
             // it said which item and how many, which the requirement line now
             // says itself.
             var block = ["", "<b>\(npcLabel)</b> — 🪶 \(questTitle)"]

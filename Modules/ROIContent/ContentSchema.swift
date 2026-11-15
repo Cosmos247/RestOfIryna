@@ -210,5 +210,7 @@ public enum ContentSchema {
     /// number, as the Rysak joined v33: three decree conditions (`smelt_iron`,
     /// `plot_level`, `brew_tincture`) and the fortune teller's quest pool. No
     /// binary that reads v34 had been deployed yet — the Pi still ran v33.
+    /// So did the arena's whole parry (2026-11-15): `arena.json` → `duel` drops
+    /// `blockFraction`, and `riposteFraction` is a whole blow.
     public static let current: Int = 34
 }
