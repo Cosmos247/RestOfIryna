@@ -11,7 +11,15 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-23)* **«💰 Продати всі» on the trader's quantity question, and `ba3dd9a`'s hash fill** — Swift + uk/en, no
+- *(this commit, 11-23, later)* **the records synced after 11-22/23, a dead pair of locals removed, and `f319909`'s hash
+  fill** — records + one Swift line, no content, the digest unmoved, NOT deployed: `openTraderBulkPrompt`'s `lingo` / `locale`
+  were left unused when its keyboard moved into `traderPromptKeyboard` (a forced rebuild of every touched file showed the two
+  warnings, and no other); `status.md` gained the 11-15, 11-22 and 11-23 entries; README's roadmap the not-live list through
+  11-23 (and the seven manor pictures moved to live, the Pi's commit and the test count corrected); `rebalance.md` the arena
+  parry across a level gap (11-16) and the rest's lost fraction (11-22); `INDEX.md` the spec states and the research list;
+  `file-map.md` the touched files; three project memories and four extended; `TODO.md` the testers' page and the `/news`
+  draft; `Prompt.md` re-oriented on the deploy. 688 tests.
+- `f319909` (11-23) **«💰 Продати всі» on the trader's quantity question, and `ba3dd9a`'s hash fill** — Swift + uk/en, no
   content, the digest unmoved, NOT deployed: «💰 Продати всі (N) · 🪙 M» above «❌ Скасувати» (a player's ask; the owner's label,
   shown with a taken job too, the trader only), N the bag plus the wagon in town — the label then «(🎒 4 · 🫏 100)» — carried by `trader:sellall:<item>:<N>` so a
   stale or repeated tap sells nothing and redraws the question. 688 tests.
@@ -1118,7 +1126,7 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-22 → 23 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots; a tarot bug; the rest's timer; «Продати всі») — `6570c79` · `24b812c` · `ba3dd9a` · *(this commit)*
+## Session — 2026-11-22 → 23 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots; a tarot bug; the rest's timer; «Продати всі»; the records synced) — `6570c79` · `24b812c` · `ba3dd9a` · `f319909` · *(this commit)*
 
 - **The 11-16 review, recalled** (the owner: «нагадай мені список, та запропонуй вирішення»). That session (`170f720e`) wrote no
   record: three independent reviewers read the eight unpushed commits (`bb1d339` … `fc3b7e7`), found nothing blocking and thirteen
@@ -1193,7 +1201,12 @@ line in the same commit that adds the knob (auto-memory `feedback-digest-names-c
   than this change) while the new button stayed, so one tap could sell a job's hides under no warning; fixed. Also fixed: at zero
   the open question now goes WITH the list redrawn, and a mismatched tap on an older question (or one a restart forgot) removes
   it instead of redrawing a question no typed number can answer; the work dated 11-23 in the code and records (it read 11-22).
-  Recorded, not fixed: «❌ Скасувати» on an older question deletes the newer pending one (older than this change).
+  Recorded, not fixed: «❌ Скасувати» on an older question deletes the newer pending one (older than this change). Committed
+  as `f319909`.
+- **The records synced** (the owner's long-form audit): the Pi re-read (no boot since 11-22 18:53, four `[WATCHDOG]` lines,
+  three `IMAGE_PROCESS_FAILED`, still `2541f1a`); a forced rebuild of every file touched since `bb1d339`'s range found one dead
+  pair, `openTraderBulkPrompt`'s `lingo` / `locale` (left by `f319909`), removed; every record named in the commit index line
+  above brought up to `f319909`. The testers' page (11-16) still lacks `6570c79` … `f319909` — a `TODO.md` item.
 
 ## Session — 2026-11-15 (the arena's buttons explained; what is not deployed; the progress bar removed; the arena's parry and its rules on the home) — `fc3b7e7`
 

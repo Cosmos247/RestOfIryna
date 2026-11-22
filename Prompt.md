@@ -17,7 +17,9 @@ The pre-release rebalance is done and deployed (Phases 3–11). What is in fligh
 playing the deployed build reveals**, plus the small features the play asks for — every defect so
 far came from someone PLAYING, none from a test. The newest work, NOT live, is **plot levels, the mine's ore and the workshop's furnace**
 (2026-11-11, `spec-progression.md` §9, schema v34 — see "Where the last sessions stopped"), with **the forest's ore in place of
-iron** (2026-11-13, `spec-bestiary.md` §13.6), which ships with it. Before it, live since the 2026-11-10 23:05 restart, **«✅» after a button's name** (2026-11-09) on **a double tap paying once on the enchant, the estate and the Training Ground** (2026-11-09) and **the stable's Rysak «🐴 Рисак»** (2026-11-09, `content/spec/spec-horse.md`) and **the stable's wagon «🫏 Віз»** (2026-11-08,
+iron** (2026-11-13, `spec-bestiary.md` §13.6), which ships with it — and with them everything committed through 11-23: the iron
+package, the arena's parry, the 11-22 review's fixes, the tarot reveal's fallback, the rest's timer and «Продати всі» (Next action 00).
+Before it, live since the 2026-11-10 23:05 restart, **«✅» after a button's name** (2026-11-09) on **a double tap paying once on the enchant, the estate and the Training Ground** (2026-11-09) and **the stable's Rysak «🐴 Рисак»** (2026-11-09, `content/spec/spec-horse.md`) and **the stable's wagon «🫏 Віз»** (2026-11-08,
 `content/spec/spec-wagon.md`), shipping together; before them, live since 2026-11-07 21:16, **every discard asked**, on the **fortune teller's
 tinctures**, on the kill trophies and the plants (`content/spec/spec-tinctures.md`). The premium currency is
 the zlatnyk («златник» 🟡), credited by the owner by hand in DBeaver and spent in the palace's
@@ -27,30 +29,37 @@ each item's own (`bf15669`) and the armour's ladder through the Master's enchant
 shipped WITHOUT the bestiary re-solve, which holds only at its price — a cheaper enchant or
 anything stronger still needs the re-solve (auto-memory `project-post-rebalance-package`).
 
-### Where things stand right now (git as read 2026-11-22; the Pi as read 2026-11-22)
+### Where things stand right now (git as read 2026-11-23; the Pi as read 2026-11-23)
 
 | | |
 |---|---|
-| HEAD | **this commit** («💰 Продати всі (N) · 🪙 M» on the trader's quantity question — and `ba3dd9a`'s hash fill), unpushed. Under it, unpushed: **`ba3dd9a`** (the rest's timer «· відновиться за N хв» on the profile's HP line, the rest's fraction carried by `HealingMath`), **`24b812c`** (the tarot reveal sent as text when Telegram refuses its picture, the cooldown tap redrawing the fortune screen), **`6570c79`** (the pre-deploy review's fixes picked by quiz on 11-22 — the plot-level decrees name built plots, «Руки майстра» asks for the smelt, «Ковальська руда»'s notice reset in `KeepSmeltJobsDone`, the full-bag find without «+», the job warning on the tincture card and every recipe card, `PollWatchdog` on a monotonic clock), **`fc3b7e7`** (the arena's Defend parries an attack whole and answers a whole blow, the duel's rules on the arena's home, the ▰▱ bar off the job boards), **`5ea1c2b`** (the iron package: the King's chain to 43 decrees with a shift migration, the iron jobs, the fortune teller's board, the jobs' XP curve), **`c3c7786`** (the records synced, the dead `OpeningLedger.itemsPerForageEvent` removed, and `f511fdf`'s hash fill), **`f511fdf`** («км» on the walk's status card, and `844a536`'s hash fill), **`844a536`** (the forest yields ore 2–4 a find, never iron; the standing yields' `/news` recorded; and `742bbc9`'s hash fill), **`742bbc9`** (the ingot 10 🔩 + 2 🪵 bought by the trader at 120 and never sold, the smelt on the workshop's list), **`dc2ec61`** (the ore's own clock, `AddPlotSecondClock`) and **`bb1d339`** (plot levels, the mine's ore — schema v34 — and `2541f1a`'s hash fill). Under them everything is pushed: `origin/main` is **`2541f1a`** (the seven manor pictures replaced, the 11-10 23:05 deploy record; pushed 2026-11-10 23:25 — the 11-11 records called it unpushed), and the Pi runs **`487b6b0`** (the estate's rooms and plots wear their own pictures). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
+| HEAD | **this commit** (the records synced after 11-22/23, a dead pair of locals removed — and `f319909`'s hash fill), unpushed. Under it, unpushed: **`f319909`** («💰 Продати всі (N) · 🪙 M» on the trader's quantity question), **`ba3dd9a`** (the rest's timer «· відновиться за N хв» on the profile's HP line, the rest's fraction carried by `HealingMath`), **`24b812c`** (the tarot reveal sent as text when Telegram refuses its picture, the cooldown tap redrawing the fortune screen), **`6570c79`** (the pre-deploy review's fixes picked by quiz on 11-22 — the plot-level decrees name built plots, «Руки майстра» asks for the smelt, «Ковальська руда»'s notice reset in `KeepSmeltJobsDone`, the full-bag find without «+», the job warning on the tincture card and every recipe card, `PollWatchdog` on a monotonic clock), **`fc3b7e7`** (the arena's Defend parries an attack whole and answers a whole blow, the duel's rules on the arena's home, the ▰▱ bar off the job boards), **`5ea1c2b`** (the iron package: the King's chain to 43 decrees with a shift migration, the iron jobs, the fortune teller's board, the jobs' XP curve), **`c3c7786`** (the records synced, the dead `OpeningLedger.itemsPerForageEvent` removed, and `f511fdf`'s hash fill), **`f511fdf`** («км» on the walk's status card, and `844a536`'s hash fill), **`844a536`** (the forest yields ore 2–4 a find, never iron; the standing yields' `/news` recorded; and `742bbc9`'s hash fill), **`742bbc9`** (the ingot 10 🔩 + 2 🪵 bought by the trader at 120 and never sold, the smelt on the workshop's list), **`dc2ec61`** (the ore's own clock, `AddPlotSecondClock`) and **`bb1d339`** (plot levels, the mine's ore — schema v34 — and `2541f1a`'s hash fill). Under them everything is pushed: `origin/main` is **`2541f1a`** (the seven manor pictures replaced, the 11-10 23:05 deploy record; pushed 2026-11-10 23:25 — the 11-11 records called it unpushed), and the Pi runs **`487b6b0`** (the estate's rooms and plots wear their own pictures). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
 | pushed | `origin/main` is at **`2541f1a`** (pushed 2026-11-10 23:25:22, after the 23:05 restart — the local reflog, read 2026-11-12); the Pi runs **`487b6b0`**. Push is the owner's |
-| running on the Pi | **`487b6b0`**'s binary on the **`2541f1a`** checkout, online since **2026-11-22 18:52** — not a deploy: the Pi itself booted seven times from 11-17 to 11-22 (likely power cuts) and pm2 brought the same build back each time (`TODO.md` → Open, the 11-22 block). Deployed by the 2026-11-10 23:27:38 restart, a second one after the 23:05:22 deploy (the binary built on the Pi in 149 s). Content schema **v33**, content hash **`0b82dc59`**, COMBINED `40f970baec4a21ce` — the digest matched the Mac in all 72 lines before the restart; `CreateWagons`, `AddTravelCrossing`, `AddWagonCargoGear`, `AddWagonLeftHome` and `CreateHorses` verified on the tables (91 migrations, 52 users). FOUR `[WATCHDOG]` lines, but only 10-08 11:47:53 was a freeze: 11-17, 11-18 and 11-21 were the boot's NTP clock step read on `Date()` (fixed in this commit, not live). The SDK's rate limiter is OFF, `PollWatchdog` runs. The untracked `core` and `pgweb/` in the Pi's checkout are old and known. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
+| running on the Pi | **`487b6b0`**'s binary on the **`2541f1a`** checkout, online since **2026-11-22 18:52** (re-read 2026-11-23: no boot since) — not a deploy: the Pi itself booted seven times from 11-17 to 11-22 (likely power cuts) and pm2 brought the same build back each time (`TODO.md` → Open, the 11-22 block). Deployed by the 2026-11-10 23:27:38 restart, a second one after the 23:05:22 deploy (the binary built on the Pi in 149 s). Content schema **v33**, content hash **`0b82dc59`**, COMBINED `40f970baec4a21ce` — the digest matched the Mac in all 72 lines before the restart; `CreateWagons`, `AddTravelCrossing`, `AddWagonCargoGear`, `AddWagonLeftHome` and `CreateHorses` verified on the tables (91 migrations, 52 users). FOUR `[WATCHDOG]` lines, but only 10-08 11:47:53 was a freeze: 11-17, 11-18 and 11-21 were the boot's NTP clock step read on `Date()` (fixed in `6570c79`, not live). Three `IMAGE_PROCESS_FAILED` lines, all on 11-22 (the tarot reveal; fixed in `24b812c`, not live). The SDK's rate limiter is OFF, `PollWatchdog` runs. The untracked `core` and `pgweb/` in the Pi's checkout are old and known. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | access | **The door is OPEN** since 2026-10-07 18:34 — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. `allowed_users` at 10-11 02:57: open 14 · invite 6 · seed 4 · manual 1 (one new open-door account since 10-09 01:47); 15,605 forest fights in `fight_log` since the door opened (read 10-22: 72% at km 1–10). Close it by removing the line and restarting; nobody already in is locked out |
-| waiting for a restart | **Plot levels** (2026-11-11 → 11-13, `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` (the forest's ore) · `f511fdf` («км») · `c3c7786` (records and a dead constant), with the iron package (`5ea1c2b`), the arena's parry with the bar's removal (`fc3b7e7`), the review's fixes (`6570c79`), the tarot reveal's fallback (`24b812c`), the rest's timer (`ba3dd9a`) and «Продати всі» (this commit) riding with them, schema v34, THREE migrations — `AddPlotSecondClock` (a nullable column), `ShiftDecreesPastInserts` and `KeepSmeltJobsDone` (rows rewritten, one transaction each, rehearsed 11-14; its 11-22 `master.ore` reset parsed by Postgres's own parser, not yet run on a database)): content and binary together, a build on the Pi, the column verified on the table after the restart — and some hours BEFORE the restart a `/news` asking every player to harvest their plots (the owner's pick of 2026-11-12, `spec-progression.md` §9.2.20; no migration). **The seven new manor pictures** (`2541f1a`) went live at the second restart, 2026-11-10 23:27:38 (read off the Pi 11-15). Everything from `f5f90b6` to `487b6b0` went live at the 2026-11-10 23:05:22 restart — the wagon, the door's question, the Rysak, the double-tap fix on three ladders, «✅» after a button's name and the estate's pictures (`.memory/sessions.md` → the deploy entry). **The estate's pictures went live unwalked**: their `editMessageMedia` upload had never run against Telegram; watch the log for `[SCREEN] … refused its picture`. Their walk blocks in `TODO.md` stay open until someone plays them |
+| waiting for a restart | **Plot levels** (2026-11-11 → 11-13, `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` (the forest's ore) · `f511fdf` («км») · `c3c7786` (records and a dead constant), with the iron package (`5ea1c2b`), the arena's parry with the bar's removal (`fc3b7e7`), the review's fixes (`6570c79`), the tarot reveal's fallback (`24b812c`), the rest's timer (`ba3dd9a`), «Продати всі» (`f319909`) and the records sync (this commit) riding with them, schema v34, THREE migrations — `AddPlotSecondClock` (a nullable column), `ShiftDecreesPastInserts` and `KeepSmeltJobsDone` (rows rewritten, one transaction each, rehearsed 11-14; its 11-22 `master.ore` reset parsed by Postgres's own parser, not yet run on a database)): content and binary together, a build on the Pi, the column verified on the table after the restart — and some hours BEFORE the restart a `/news` asking every player to harvest their plots (the owner's pick of 2026-11-12, `spec-progression.md` §9.2.20; no migration). **The seven new manor pictures** (`2541f1a`) went live at the second restart, 2026-11-10 23:27:38 (read off the Pi 11-15). Everything from `f5f90b6` to `487b6b0` went live at the 2026-11-10 23:05:22 restart — the wagon, the door's question, the Rysak, the double-tap fix on three ladders, «✅» after a button's name and the estate's pictures (`.memory/sessions.md` → the deploy entry). **The estate's pictures went live unwalked**: their `editMessageMedia` upload had never run against Telegram; watch the log for `[SCREEN] … refused its picture`. Their walk blocks in `TODO.md` stay open until someone plays them |
 
-### Where the last sessions stopped (2026-10-24 → 11-22)
+### Where the last sessions stopped (2026-10-24 → 11-23)
 
-**11-22 — the pre-deploy risks, recalled and fixed by quiz; the Pi's reboots.** The 11-16 session (no record of its own) had three
-independent reviewers read the eight unpushed commits: nothing blocking, thirteen things to decide, and a testers' page
-(https://claude.ai/artifact/4dTazVuaSZQx4wet3Bhwqj, «Наступне оновлення»). Recalled on the owner's ask; the fixes picked by quiz,
-the recommended option every time, and built (`king.md` §6.10, `TODO.md`'s King's Phase 3 block). Read off the Pi: still `2541f1a`, but
-booted seven times since 11-17 — the three new `[WATCHDOG]` lines were the boot's clock step, now measured on `ContinuousClock`.
-The `master.ore` reset's scratch-Postgres run was refused by the permission classifier — the owner's call. Committed as `6570c79` after an
-independent review. Then a players' tarot bug: Telegram refused the card's photo (`IMAGE_PROCESS_FAILED`, three times that day) after
-the draw was written, so the card ran with no message — the reveal now falls back to text and a cooldown tap redraws the screen;
-the 3.3 MB card PNGs (the slow first draw after each restart) are offered as JPEGs, not asked. Last, the players' rest timer: «· відновиться за N хв»
-on the profile's HP line, and the rest no longer loses its fraction on every tap (`HealingMath`), both by quiz. On 11-23, a player's
-«продати все»: «💰 Продати всі (N) · 🪙 M» on the trader's quantity question, by quiz.
-
+**11-22 → 23 — the pre-deploy risks fixed by quiz; the Pi's reboots; a tarot bug; the rest's timer; «Продати всі»; the
+records synced.** Every change was decided by quiz, built, audited by an independent reviewer and committed; nothing is live.
+- **The 11-16 review, recalled** (that session wrote no record): three readers of the eight unpushed commits found nothing
+  blocking and thirteen things to decide, and a testers' page was published
+  (https://claude.ai/artifact/4dTazVuaSZQx4wet3Bhwqj, «Наступне оновлення»). Fixed by quiz as `6570c79` (`king.md` §6.10): the
+  plot-level decrees name built plots, «Руки майстра» asks for the smelt, «Ковальська руда»'s notice reset in `KeepSmeltJobsDone`,
+  the full-bag find, the job warning on the tincture card and every recipe card. The rest was proposed to leave as it is, not
+  quizzed (`TODO.md` → Open, the 11-16 block).
+- **The Pi** booted seven times 11-17 → 11-22 (likely power cuts, not confirmed): three of its four `[WATCHDOG]` lines were the
+  boot's clock step, so `PollWatchdog` measures on `ContinuousClock` (`6570c79`).
+- **A tarot bug** from the players: Telegram refused the card's photo after the draw was written — the reveal falls back to text
+  (`24b812c`); the same defect at three more photos and the 3.3 MB card PNGs are open questions.
+- **The rest's timer** (the players): «· відновиться за N хв» on the profile's HP line, and the rest no longer loses its fraction
+  on every tap — tapping had healed up to 1.94× slower (`ba3dd9a`, `HealingMath`, `rebalance.md`).
+- **«Продати всі»** (a player): «💰 Продати всі (N) · 🪙 M» on the trader's quantity question, the wagon's load named on the label
+  (`f319909`; the wagon was asked after the build).
+- **The records synced** (this commit): every doc and both memory banks up to `f319909`; one dead pair of locals removed.
+- **Not run anywhere:** the `master.ore` reset's statements on a real database (the scratch Postgres was refused by the
+  permission classifier; Postgres's own parser passed them). Nothing since `bb1d339` has been played in Telegram.
 
 **11-15 — the arena's parry and its rules; the bar off the boards; what is live.** Read off the Pi (no database): it runs
 `2541f1a` since a 23:27:38 restart on 11-10, so the wagon, the Rysak, the double-tap fixes, «✅» and the manor pictures are live
@@ -279,15 +288,26 @@ the dead `walkRoomDoubleSpeed` knob (deleting it moves the digest a restart is c
 
 ### Next action
 
-**00 — Plot levels and the forest's ore (2026-11-11 → 11-13; `bb1d339` · `dc2ec61` · `742bbc9` · `844a536` · `f511fdf` · `c3c7786` · `5ea1c2b` (the iron package) · `fc3b7e7` (the arena's parry, the bar) · `6570c79` (the review's fixes) · `24b812c` (the tarot reveal) · `ba3dd9a` (the rest's timer) · this commit («Продати всі»), all unpushed).** The 11-16 review found nothing blocking; its fixes are in, and `TODO.md`'s King's Phase 3 block lists what is left before and after the restart (the `master.ore` reset's scratch run, the `/news`, the arena's lobby, a `pg_dump`, a deploy right after the power comes back if the reboots are power cuts, the `decree_index` histogram). The
-standing yields are decided (a `/news` some hours before the restart, §9.2.20); the rest of §9.11 does not block a deploy. Walk
-`TODO.md`'s top block on the test bot (ask first) and deploy: v34 content and the binary together, a build on the Pi, the digest
-`28cec7acf497402b` / `3c0cde1786885b5b` (tuning) / `4f775c420e668ab1` (spawns) / `dbc5fbf1c8f887f3` (quests) / `274b31695b6c84f1`
-(king) / `a06463ff` / `2531818c4db9b5e7` before the restart (since the iron package, the jobs' XP curve of 11-14 and the arena's parry of 11-15), `SELECT tier, count(*) FROM plots GROUP BY tier` (every row 1, or the levels need a
-migration after all — read 11-14: all 120 rows at 1), and after it `AddPlotSecondClock` verified on the table. **Before that deploy, the iron package decided on
-11-14** (`king.md` §6: two decrees changed in place, four inserted with a shift migration, three jobs, the copy picked, schema
-v35) and the fortune teller's job board (`spec-tinctures.md` §7) — their build and rehearsal, after the owner's yes; the digest
-figures above then move and must be re-read.
+**00 — Deploy the thirteen unpushed commits** (`bb1d339` · `dc2ec61` · `742bbc9` · `844a536` · `f511fdf` · `c3c7786` · `5ea1c2b` ·
+`fc3b7e7` · `6570c79` · `24b812c` · `ba3dd9a` · `f319909` · this commit): plot levels and the forest's ore, the iron package, the arena's
+parry, the review's fixes, the tarot fallback, the rest's timer, «Продати всі». Schema v34 with the binary, THREE migrations
+(`AddPlotSecondClock`, `ShiftDecreesPastInserts`, `KeepSmeltJobsDone`). The order, each step the owner's to allow
+(`TODO.md` → the King's Phase 3 block holds the details):
+1. **Run `KeepSmeltJobsDone`'s `master.ore` reset on a scratch Postgres** — the owner runs it, or allows starting the server
+   (auto-memory `reference-deploy-rehearsal`: the binaries, `pg8000`, six seeded rows, a second pass that changes nothing).
+2. **Update the testers' page** with `6570c79` … `f319909` (a `TODO.md` item) before it is published.
+3. **Walk `TODO.md`'s top blocks on the test bot** (ask before starting it; `roi_test`; the tunnel on 5433 may need reopening).
+4. **A `/news` some hours before the restart** — the draft is in `TODO.md` (harvest every plot; taken jobs pay the new prices; a
+   duel at the restart ends without loss); the owner approves the words.
+5. **Push** (the owner's), then on the Pi: `git pull --ff-only`, a debug build, and the pre-flight digest, which must read
+   `records 28cec7acf497402b` · `tuning 3c0cde1786885b5b` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king
+   274b31695b6c84f1`, content hash `a06463ff`, COMBINED `2531818c4db9b5e7`.
+6. **Right before the restart:** the arena's lobby empty; `pg_dump -t king_progress -t quest_progress` on the Pi (the owner's OK);
+   if the reboots are power cuts, right after the power comes back; `SELECT tier, count(*) FROM plots GROUP BY tier` (all 1).
+7. **`pm2 restart ROI`** — the owner's word. **After:** `plots.second_harvested_at` on the table; the `decree_index` histogram
+   (0–16 as before, 17–20 +1, 21–28 +2, 29–37 +3, 39 → 43); open `master.ore` rows with `ready_notified` false; `grep '\[FORTUNE\]'`
+   in the log; a new `[WATCHDOG]` line is a real freeze again (check `last -x reboot` first). Then date the testers' page and
+   record the deploy in `.memory/sessions.md`.
 
 **0 — (done 11-10 23:05, kept for its walk) Walk the check marks, the double-tap fix, the Rysak and the wagon on the test bot, then deploy them together.** `TODO.md`'s top blocks, on the test bot (STOPPED by the owner on 11-09 after 22:12; ask before starting it, the tunnel on 5433 may need reopening; `roi_test` holds all five migrations). «Ребекка» shows the purchase
 spilling onto the wagon — `jj`'s developer bag has no ceiling. The end of a hire: offer to move `wagons.ends_at` on `roi_test` to now.
@@ -313,14 +333,19 @@ testers' list for the 10-31 deploy was written in that session's chat; the owner
 reply. Snapshot SQL and its reading traps: `.memory/live-ops.md`. Lost buttons: its FAQ row (ask
 whether the ⊞ icon is in the input field; `/menu` re-sends them).
 
-**3 — Watch the poll loop.** Still one `[WATCHDOG]` line on 11-07 (10-08 11:47:53); no 429/502
-since the 10-26 03:10 burst as read 10-31. A new one in `~/.pm2/logs/ROI-out.log` is a freeze the limiter fix did not cover
-(`.memory/live-ops.md` → "Is the bot alive?").
+**3 — Watch the poll loop.** Four `[WATCHDOG]` lines as read 11-23: one freeze (10-08 11:47:53) and three boot clock steps
+(11-17 / 11-18 / 11-21) that the deploy's `ContinuousClock` ends. After the deploy a new line in `~/.pm2/logs/ROI-out.log` is a
+freeze the limiter fix did not cover — check `last -x reboot` first (`.memory/live-ops.md` → "Is the bot alive?").
 
 **4 — No bug queued.** What is left in "Open" are questions for the owner (5). **After the autumn**, put the green
 summer road back or the owner's winter one (`TODO.md` → "Added 2026-10-31 — the autumn road"), then restart.
 
 **5 — Questions waiting on the owner** — `TODO.md` → "Open, decided but not done":
+- **the 11-22 blocks:** the 22 tarot PNGs (3.0–3.5 MB) as 1280-px JPEGs; the text fallback inside `sendCachedPhoto` for the road
+  card, the arrival's welcome and the manor's entrance; redrawing the fortune screen after a successful draw; «❌ Скасувати» on an
+  older trader question deleting the newer one; the five 11-16 items proposed to leave as they are (the riposte's level gap, the
+  smelt's double tap, old chat buttons, a duel at the restart, «Камінь і залізо» before «Добра земля» — read how many stand on it a
+  week after the deploy);
 - **the 11-11 plot-levels block** (`spec-progression.md` §9.11): a description per level name; the monochrome icons are «не
   зараз» («Оптовий день» and «Ковальська руда» decided 11-14, `king.md` §6). The 11-13 block adds only an older compiler warning in
   `BudgetTests.swift:169`;
@@ -348,7 +373,7 @@ summer road back or the owner's winter one (`TODO.md` → "Added 2026-10-31 — 
 - **the 10-11 evening block:** the trader prompt's «Скільки Лісові горіхи продати?» (its case); the
   refusal copy that does not mention the apostrophe; two questions open in town at once, where the
   older one takes a typed number (found 10-12); the guild invite's `ILIKE` wildcards; the lone
-  unit's one-tap sale (chosen knowingly — the «1» / «Усі (N)» buttons if it bites);
+  unit's one-tap sale (chosen knowingly — the «1» / «Усі (N)» buttons if it bites; the trader gained «Продати всі» on 11-23);
 - **the 10-11 block:** rename the code's `treasury` to `chancellery`? The unfeminized class name in
   the class-change banner; Telegram's Stars-only rule if zlatnyks are paid for outside the bot;
 - **the 10-10 block:** repairing at the estate for hides; a stale fortune button that deletes the
@@ -389,7 +414,7 @@ plain `pm2 restart ROI` (no `--update-env`).
 `tuning 3f1b3b14b94825c9` · `spawns fcd0d9e62756e83c` · `quests 30de20902006e3b9` · `king e3a492be1b017e81`, content
 hash `0b82dc59` (COMBINED `40f970baec4a21ce`). **The tree since plot levels, the ingot, the forest's ore and the iron package (2026-11-11 → 11-14, schema v34, not deployed):**
 `records 28cec7acf497402b` · `tuning 3c0cde1786885b5b` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king
-274b31695b6c84f1`, content hash `a06463ff` (COMBINED `2531818c4db9b5e7`) — what the Pi's pre-flight must print after the pull (before
+274b31695b6c84f1`, content hash `a06463ff` (COMBINED `2531818c4db9b5e7`; unchanged through this commit) — what the Pi's pre-flight must print after the pull (before
 the arena's parry of 11-15: `records 6771a3174556dff3`, `58430cf4`, `fa25bd84d5d463ff`; the iron package before the jobs' XP curve: `tuning 3f1b3b14b94825c9`, `4380e205`, `ade0ede196fb4257`; before the iron package:
 `records fda5230610ebb6be`, `quests 30de20902006e3b9`, `king e3a492be1b017e81`, `f27d770f`, `560130389fd644c5`; before the forest's ore: `spawns fcd0d9e62756e83c`, `bbbe69b7`, `709475cebdf790ce`;
 plot levels alone read `84900fd092488190` / `6bb11762` / `89ed00df91dfb17c`). **This is the one
@@ -411,7 +436,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · events · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 665 tests, ~6s
+swift test                                   # 688 tests, ~6s
 ```
 
 

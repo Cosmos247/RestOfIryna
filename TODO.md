@@ -2178,8 +2178,15 @@ tincture brewed (L9); a player past a new decree skips it; «Виплавка» 
 - [ ] **Run the `master.ore` reset on a scratch Postgres** — the two statements against seeded rows (an open announced
       row cleared; a quiet one, a claimed one, an untaken offer, «Виплавка» and her venom left alone; a second pass
       clears nothing). The 11-22 session's run of it was refused by the permission classifier; the owner's call
+- [ ] **Update the testers' page** (https://claude.ai/artifact/4dTazVuaSZQx4wet3Bhwqj, written 11-16, chip «Наступне
+      оновлення») with what came after it — `6570c79` (the plot-level decrees' copy, «Руки майстра», the warnings on the cards,
+      the full-bag find), `24b812c` (a tarot card as text), `ba3dd9a` (the rest's timer), `f319909` («Продати всі») — and date
+      it after the deploy
 - [ ] **Before the restart:** a `/news` some hours ahead (harvest every plot; taken jobs pay the new prices; a duel open
-      at the restart ends without loss); the arena's lobby empty; `pg_dump -t king_progress -t quest_progress` on the
+      at the restart ends without loss). The draft shown 11-22 (not yet approved): «🌾 Сьогодні о <час> — оновлення гри:
+      ділянки отримають рівні. / Зберіть урожай з усіх ділянок до цього часу. Після оновлення кожна ділянка почне з 1-го рівня,
+      і те, що на ній лежатиме понад його місткість, пропаде. Найбільше втратить шахта: її залізо зникне повністю. / Замовлення,
+      які ви вже взяли, при здачі заплатять за новими цінами. / Герць, що йтиме в момент оновлення, обірветься без втрат.»; the arena's lobby empty; `pg_dump -t king_progress -t quest_progress` on the
       Pi (the owner's OK); if the reboots are power cuts, deploy right after the power comes back. **After:** the `decree_index` histogram (0–16 as
       before, 17–20 +1, 21–28 +2, 29–37 +3, 39 → 43) and `second_harvested_at` on the table
 - [x] Records: `CLAUDE.md` (39 → 43, the condition count, the third migration shape, four boards), auto-memory,

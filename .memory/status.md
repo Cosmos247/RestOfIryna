@@ -21,6 +21,26 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-11-23 — «💰 Продати всі» at the trader** (Swift + uk/en, COMMITTED `f319909`, NOT LIVE — rides the plot-levels deploy; no
+content change, no migration). A player's ask: the trader's «Скільки «…» продати?» offers «💰 Продати всі (N) · 🪙 M» above «❌
+Скасувати» — N the bag plus the wagon in town, both named on the label when the wagon holds some («(🎒 4 · 🫏 100)»); shown with a
+taken job too (the warning stands above it); the trader only. The count rides on the button (`trader:sellall:<item>:<N>`), so a
+stale or repeated tap sells nothing. 688 tests; not run in Telegram.
+
+**2026-11-22 — the review's fixes, the tarot reveal, the rest's timer** (Swift + uk/en + `KeepSmeltJobsDone` extended, COMMITTED
+`6570c79` · `24b812c` · `ba3dd9a`, NOT LIVE; no content change, the digest unmoved). From the 11-16 pre-deploy review, by quiz: the
+three plot-level decrees name BUILT plots («⬆️ Рівень збудованої ділянки»), «Руки майстра» asks for the smelt, open «Ковальська
+руда» rows get `ready_notified` cleared, a full bag's find reads without «+» and bold, and the tincture card and every estate
+recipe card print `QuestWarning`'s «⚠️ Взяте замовлення». `PollWatchdog` measures on `ContinuousClock` (the Pi's boots stepped
+`Date()`). A tarot card whose picture Telegram refuses (`IMAGE_PROCESS_FAILED`) is revealed as text, and a cooldown tap redraws the
+fortune screen. The profile's HP line reads «· відновиться за N хв» at the estate while short, and the rest no longer loses its
+fraction on every tap (`HealingMath` in ROISim). 688 tests.
+
+**2026-11-15 — the arena's parry, its rules, the bar off the boards** (Swift + `arena.json` under schema v34 + uk/en, COMMITTED
+`fc3b7e7`, NOT LIVE). A Defend parries an Attack whole and answers a whole blow (`riposteFraction` 1.0); a missed timer's Defend
+parries without answering; «📜 Правила герцю» on the arena's home from `arena.json`; the ▰▱ progress bar gone from every job
+board. 680 tests (`.memory/rebalance.md` → "The arena's parry, measured").
+
 **2026-11-14 — the iron package and the fortune teller's board** (Swift + content, riding schema **v34** + uk/en + two data
 migrations, BUILT, NOT LIVE — ships with plot levels; `king.md` §6, `spec-tinctures.md` §7). The King's chain 39 → 43: «Камінь і
 залізо» asks 20 🪨 + 8 🟤 on the shelf for 160 🪙 + 3 🍗, «Руки майстра» 5 🔩 smelted (`smelt_iron`), and four new decrees — a BUILT

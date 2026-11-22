@@ -323,7 +323,7 @@ lookups of its own, and away from the estate the clock is CLEARED, not merely sk
 The away-from-home heal is a **cooked dish** or the fortune teller's tincture. **A paying tick moves the rest
 clock by what the paid HP cost (`HealingMath`)** — to now only when it fills the pool or passes the cap (2026-11-22):
 the reset to now threw the fraction away on every tap, so a busy player healed up to nearly twice as slowly; the
-profile's «відновиться за N хв» reads the same sum.
+profile's «відновиться за N хв» reads the same sum. Auto-memory `project-rest-timer`.
 
 **What finishes while nobody is looking needs a watchman.** `RestNotificationService` (one
 `Task.detached` on `realTime.restSweepInterval`) answers four questions per player, and a fifth
@@ -859,7 +859,7 @@ quantity prompt follows the same rule. Auto-memory `project-lone-unit-no-prompt`
 also offers «💰 Продати всі (N) · 🪙 M» (2026-11-23, a player's ask; the trader only) — N is what the sale can take
 (bag + wagon in town, the label then «(🎒 4 · 🫏 100)», the owner's pick), carried by the button, so a tap that finds
 another number sells nothing: the open question is asked again (or goes, the list redrawn, at zero), an older one goes.
-The job warning stands above it on every draw of the question.
+The job warning stands above it on every draw of the question. Auto-memory `project-trader-sell-all`.
 
 **A screen that can answer a question should answer it before the player gets it wrong** — the
 recipe screen once printed what a dish REQUIRES and never what the player HELD.
@@ -1012,7 +1012,8 @@ still has the original defect. Auto-memory `project-close-the-bubble-you-opened`
 **A photo that is a state change's only RECEIPT falls back to text when Telegram refuses the picture**
 (2026-11-22: the tarot reveal, after `400 IMAGE_PROCESS_FAILED` left a drawn card unannounced) — the write has
 already happened, so the words must arrive without the picture. Only the reveal does so yet: the road card, the
-arrival's welcome and the manor's entrance still lose their message on a refusal (`TODO.md`).
+arrival's welcome and the manor's entrance still lose their message on a refusal (`TODO.md`). Auto-memory
+`project-tarot-reveal-fallback`.
 
 Photos are **kept in chat history** — nothing is deleted (auto-memory
 `project-tavern-dice-cleanup`). **One exception: the road card.** A trip shows ONE card

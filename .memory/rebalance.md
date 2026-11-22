@@ -476,6 +476,28 @@ TECHNIQUE commoner (14 → 33%), while Defend fell too (36 → 30%) — success 
 in duels, not more guards. The forced Defend (a missed timer) parries and answers nothing (the owner's
 pick), so silence still never beats a chosen Defend. Class imbalance (the warrior's HP) is untouched.
 
+### The parry across a level gap, measured (2026-11-16, kept as built)
+
+The 11-16 pre-deploy review found that the riposte goes through `CombatMath.chipDamage`, which has no
+`levelDiffMultiplier` and no crit, while an Attack loses 6% a level of gap (`levelDiff.perLevel`). So a weaker
+duellist's riposte is relatively stronger: at L10 against L20 it is 2.5× his own Attack (1.5× at the old 0.6
+riposte). A lobby challenge pairs any two levels. Measured in a temporary probe in the test target (deleted the
+same day): `ReferenceCharacter` at `gearOffset` −10, 2,000 duels a cell, both sides playing the 37/30/33
+equilibrium; the share of duels the WEAKER side wins:
+
+| pair | before 11-15 | shipped (riposte 1.0, no gap) | riposte with the gap applied |
+|---|---|---|---|
+| warrior L10 vs L13 | 3.6% | 7.0% | 4.0% |
+| mage L10 vs L13 | 8.7% | 15.0% | 11.2% |
+| warrior L10 vs L15 | 0.1% | 0.9% | 0.1% |
+| mage L10 vs L15 | 0.7% | 3.9% | 1.4% |
+| L10 vs L20, L5 vs L15, L15 vs L25 | 0% | ≤ 0.1% | 0% |
+
+The weaker side's best reply is nearly all Defend: up to 8% (warrior) and 15% (mage) five levels down, at most
+4% ten down. Equal levels are unchanged (~49%). **Kept as built** (the review's advice, not quizzed): the stronger
+still wins ≥ 85% three levels apart and ≥ 96% five apart. The older gap is the real one — no level bracket on a
+challenge — and stays open in `TODO.md`.
+
 ### The weapon ladder, measured (2026-10-03/04, shipped as `9ab349c`)
 
 Why the weapon left the estate, and every variant the owner was shown before choosing. The decision
@@ -1726,6 +1748,31 @@ the pace nor `spec opening` moves with the ore: `simulate --strict` is unchanged
 2. Multiply by the loot share of the step's row.
 3. Sum over km 1…K at 48% and back at 33%, or over the passive strides.
 4. Iron after the smelt is ore ÷ 4. Food is the four food rows' share × 1.5, at the same loot shares.
+
+### The rest's lost fraction, measured and fixed (2026-11-22, `ba3dd9a`)
+
+Found while sizing the players' rest timer. `HealingService.tick` pays `floor(maxHp · 0.1 · minutes)` HP and,
+until `ba3dd9a`, reset `lastHpTickAt` to now on every paying tick — throwing the fraction away. A tick runs on
+every tap (the dispatcher) and on the watchman's 60 s sweep, so the more a player did at the estate, the slower
+they healed. Simulated on the code's own formula (a sweep every 60 s at a varying phase, taps at a fixed rhythm):
+
+| pool | by the formula | left alone (sweeps only) | tapping every 5 s | worst (every 3 s) | with the carry |
+|---|---|---|---|---|---|
+| 194 HP from 52 | 7 min 19 s | 7 min 28 s – 8 min 27 s | 11 min 50 s | 14 min 12 s (1.94×) | 7 min 20 s at any rhythm |
+| 95 HP from 8 | 9 min 9 s | ≈ 10½ min | 14 min 30 s | ≈ 1.98× (every 12.5 s) | 9 min 10 s |
+
+**Fixed** (the owner's pick by quiz, with the timer): `HealingMath.rest` moves the clock by the time the paid HP
+cost, so the remainder carries; a fill or a rest past `maxIdleMinutes` still moves it to now. The 11-23 review ran
+20,000 random tap rhythms (max HP 5–400, gaps 1 ms – 20 s) against it: no HP paid over the formula, no clock in the
+future, no fill before the timer's moment. Left alone, the new code fills at the same moment as the old in 26 of 30
+sweep phases — the fix is for players who tap. **The timer:** the profile's «· відновиться за N хв» is
+`HealingMath.secondsToFull` from the primed clock, rounded UP to whole minutes, so a player who comes back when told
+finds the pool full (the watchman writes it within a minute of the formula's moment). Pinned by `HealingMathTests`
+(8; the old reset fails five assertions in three of them).
+
+**The rebuild recipe.** Python: replay `floor(maxHp · rate · (t − clock)/60)` at the union of a tap rhythm and a 60 s
+sweep at phase φ; set `clock = t` (old) or `clock += paid / (maxHp · rate) · 60` (new); report the first `t` with the
+pool full, over φ ∈ 1…60 s and the rhythms 1–15 s.
 
 ### The 2026-09-07 quest rebalance (the balance half of the pre-push pass)
 

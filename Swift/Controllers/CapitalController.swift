@@ -2547,8 +2547,6 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// quantity. Direction (sell/buy) controls both the prompt wording
     /// and which TraderService method runs on submit.
     fileprivate func openTraderBulkPrompt(direction: EphemeralChatState.PendingTraderTransfer.Direction, itemId: String, traderScreenMessageId: Int, isPhoto: Bool, context: Context) async throws {
-        let lingo = context.lingo
-        let locale = context.session.locale
         // An old «Купити» for a row he only buys (2026-11-12: the ingot) asks
         // nothing: the buy list is redrawn without it.
         if direction == .buy, TraderCatalog.find(itemId)?.isSold != true {

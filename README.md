@@ -78,12 +78,12 @@ ROI is built on a router–controller state machine. Each controller represents 
 Modules/                          # Content pipeline (Foundation-only — no Fluent, no Telegram)
 ├── ROIContent/                   # DTOs · ContentLoader · ContentValidator · GameData snapshot · LocaleIndex · pure rules the tests reach (`QuestCarryOver`, `WeaponLadderRules`, `KingChainReseat`, `EnchantLadderRules`, `FortuneStage`, `PlayerNameRules`, `LeaderboardPaging`, `TelegramHTML`, `ForestHorizon`, `DeathWipe`, `ExpeditionHaul`, `PlotBuildCost`, `PlotLevels`)
 ├── ROISim/                       # The combat/progression/budget MATHS (CombatMath · ProgressionMath · BudgetMath)
-│                                 #   + DuelMath (the arena round) · PassiveRoute (the governor's walk) · WearMath (a fight's wear) · EnemyGenerator · FightSimulator · the balance report · SplitMix64
+│                                 #   + DuelMath (the arena round) · PassiveRoute (the governor's walk) · WearMath (a fight's wear) · HealingMath (the rest at the estate and its timer) · EnemyGenerator · FightSimulator · the balance report · SplitMix64
 └── roi-content/                  # CLI — `swift run roi-content validate [--strict]`
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 619 tests; fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 688 tests (2026-11-23); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -276,7 +276,7 @@ RestOfIryna/
 │   │   ├── WarehouseService.swift # deposit/withdraw between inventory and warehouse
 │   │   ├── ExplorationService.swift # step outcome roll + autobattle stub + loot drops. Also the one place a walked km is TALLIED (`user.recordStep()`) — every kind of step comes through here. The depth RECORD is not written here: it is banked at the manor door from `ExplorationState.maxDepthKm` (2026-09-15) The hunger tick lands only on a step that BEGAN at 0 Vigor (2026-10-08).
 │   │   ├── LeaderboardService.swift # 2026-09-12 — the boards behind the journal (level · arena honor · deepest km · total km, all-time; and since 2026-10-17 🪙 wealth — the purse as it stands, places only for other players), ten a page since 2026-10-17 (`LeaderboardPaging`; a page's first rank is counted, so a tie across the edge keeps its place). The viewer's COUNT runs only when they are not on the page shown. Ties share a place; the secondary sort only orders the display. NOT "ratings" — that word means crit/dodge/accuracy here
-│   │   ├── HealingService.swift  # lazy HP regen (10%·maxHp per REAL minute) while at the estate; stamped at both ends of an expedition (`beginResting` / `suspendResting`); `RestedToFull` (2026-10-08) — every fill the tick makes, for the watchman to announce
+│   │   ├── HealingService.swift  # lazy HP regen (10%·maxHp per REAL minute) while at the estate; stamped at both ends of an expedition (`beginResting` / `suspendResting`); `RestedToFull` (2026-10-08) — every fill the tick makes, for the watchman to announce; **2026-11-22:** a paying tick moves the clock by what the HP cost (`HealingMath`), and `secondsToFull` feeds the profile's «відновиться за N хв»
 │   │   ├── RestNotificationService.swift # 2026-09-09 — the 60 s watchman for what finishes while nobody is looking: HP topping out, the fortune cooldown, the 12:00 rollover and (2026-10-04) a decree or a taken job turned ready. Mutates the SESSION-CACHED user (`SessionCache.peek`), because its own copy would write stale values and be installed as the session. Since 2026-10-08 the full-HP notice covers a fill the player's own tap computed too. **2026-10-11:** a fifth question, of the whole roster — zlatnyks the owner credited by hand («🟡 Вам нараховано N златників. Тепер у вас M.»), once per change; a cut is recorded and not announced.
 │   │   ├── PassiveExpeditionService.swift # the passive run there and back (2026-10-12): duration picker, a stride-by-stride Task.sleep runner over `PassiveRoute` (the turn, the meals), report push
 │   │   ├── CombatService.swift   # Phase 4.1 + 4.2 + 4.3.1 + 5.1 — applyAttack hit/miss/crit + chipDamage; AttackModifiers / StanceModifiers; per-class special-atk/def tunings; Flee chances; trainingDummyEnemyId
@@ -339,7 +339,7 @@ RestOfIryna/
 │   │   ├── Countdown.swift           # 2026-09-09 (days since 2026-11-08) — the one "time left" format: `2год 5хв` · `1хв 22сек` · `5хв` · `42сек` (two most significant units; 2026-09-11 extended that rule to minutes+seconds, which had printed minutes alone). Replaced an MM:SS / HH:MM pair no screen could tell apart; every countdown and every authored duration now prints from here
 │   │   ├── ItemCard.swift            # 2026-09-09 — the "what am I buying" card shown between a shop listing and the purchase question (Trader · Master · Tavern · Market). Name, lore and what it grants, read from the item's own effects / ladder rung
 │   │   ├── FortuneDisplay.swift      # 2026-09-09 — what the drawn tarot card is doing, GENERATED from its `FortuneEffect`; `oneShotLine` reads the stamped record instead, because only that knows which way the Wheel fell. Since 2026-10-04 the reveal prints through it too — no locale key carries a card's numbers
-│   │   ├── PollWatchdog.swift        # 2026-10-08 — exits the process when no `getUpdates` has completed for 120 s, so pm2 restarts a frozen poll loop; a plain Thread, not a Task. Born of four freezes caused by the SDK's rate limiter (now off)
+│   │   ├── PollWatchdog.swift        # 2026-10-08 — exits the process when no `getUpdates` has completed for 120 s, so pm2 restarts a frozen poll loop; a plain Thread, not a Task. Born of four freezes caused by the SDK's rate limiter (now off); **2026-11-22:** measured on `ContinuousClock`, never `Date()` (a boot's NTP step read as a freeze)
 │   │   ├── PhotoCache.swift          # Phase 6.3 (+ 2026-05-20 rework) — `[assetPath: fileId]` cache + `sendCachedPhoto(...)` helper (file_id reuse only — no deletion). Default photo path for ALL player-visible art (location backdrops, registration/lore scenes); photos stay in chat history (players keep a scrollable record; file_id dedup makes accumulation free). Was `sendScenicPhoto` with prev-photo auto-delete until the rework dropped the deletion.
 │   │   ├── GearStatLines.swift       # 2026-10-04 — a weapon rung's stat lines and the "+N → +M (↑+K)" preview, shared by the workshop and the Master's weapon lesson; since 2026-10-06 the enchant's card and banner too (`gains`)
 │   │   ├── RequirementLine.swift     # 2026-09-17 — the one rendering of "what it costs / what you have": `✅ 1× 🪵 Соснова дошка  (12/1)`. Twelve call sites had said it four ways (a recipe in words, three upgrade screens in a fraction, a modal in both, and two gate lines that disagreed about the word for the estate level). Marker, count, label, fraction in brackets — the count rides on `item` only, since a gate has none; ⛔ retired; current-against-maximum (durability, bag, plots) is a DIFFERENT sentence and is not rendered here
@@ -660,7 +660,8 @@ tick as one number. The pattern worth knowing: each was a place where the code w
 and could not say so, or where a number was shown in a unit it was not measured in.
 
 **The game is in a public test since 2026-10-07** — the bot's door is open to anyone who writes
-to it (`ROI_OPEN_ACCESS`), and the Pi runs `83176b8` since 2026-10-17 17:40. Everything below is live:
+to it (`ROI_OPEN_ACCESS`); the Pi runs `2541f1a` since the 2026-11-10 restarts (the deployed commit is kept in
+[Prompt.md](./Prompt.md)). Everything below is live:
 - since the 2026-09-28 restart: the bestiary's first tier and a roster re-solved against the gear
   players actually carry; mob XP halved on what the live database showed, loose silver on the
   trail, an escape that fails at most four times a fight; four all-time leaderboards; the capital
@@ -833,9 +834,9 @@ card, `266d28e`, went with it):
   it runs takes 1 min 30 s instead of 2. With the wagon alongside the road stays 3 minutes (`content/spec/spec-horse.md`).
 - The estate's rooms and plots wear their own pictures: the warehouse, the kitchen, the workshop, the Training Ground and the five
   plot cards swap the photo of the estate's one message, and the manor comes back on the way out.
+- the seven manor pictures, replaced by the owner's new ones (live at the second restart that night, 23:27).
 
-**Built, NOT live** (2026-11-10/14, content schema v34 with the binary and three migrations — a Pi build and a restart):
-- the seven manor pictures, replaced by the owner's new ones.
+**Built, NOT live** (2026-11-11 → 11-23, content schema v34 with the binary and three migrations — a Pi build and a restart):
 - **Plot levels** (`content/spec/spec-progression.md` §9). Every plot has six levels, and a full takes 5 hours at each:
   - the hazel 5 → 10 🌰, the farm and the coop 5 → 15, the lumberyard 15 → 30 🪵;
   - the mine is a «Каменярня» of 15 🪨 at level 1, then a «Рудня» and a «Шахта» up to 30 🪨 + 30 🟤 iron ore;
@@ -855,6 +856,18 @@ card, `266d28e`, went with it):
   and the trader's «Оптовий день» asks 150 silver of sales.
 - **The fortune teller gives jobs** (`content/spec/spec-tinctures.md` §7): «📜 Замовлення» under her cards — two herbs, a viper's
   venom, an eagle's feather or a tincture brewed with her, each for silver and Vigor.
+- **The arena's Defend parries an Attack whole** and strikes back with a whole blow; a missed timer's Defend parries without
+  striking; the duel's rules are printed on the arena's home; no job board draws a ▰▱ bar (2026-11-15).
+- the decrees on plot level say they count the plots a player BUILT (the hazel does not count); «Руки майстра» asks for the
+  smelt; a find the full bag cannot take no longer reads like a gain; a tincture, a smelt, the ingot or a dish that takes what a
+  taken job waits for says so on its card (2026-11-22).
+- a tarot card whose picture Telegram refuses arrives as text, and tapping the draw while a card runs shows the running card
+  (2026-11-22).
+- the profile says when the HP will be full — «❤️ Здоров'я: 52/194 · відновиться за 8хв» at the estate — and resting no longer
+  slows down while the player taps around the estate (2026-11-22, the players' ask).
+- the trader's «how many to sell?» offers «💰 Продати всі (N) · 🪙 M», naming the wagon's load when it carries some (2026-11-23,
+  a player's ask).
+- the watchdog no longer restarts a healthy bot right after the Pi boots (2026-11-22).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed
 commit, the digest baseline and the next step are kept in [Prompt.md](./Prompt.md).

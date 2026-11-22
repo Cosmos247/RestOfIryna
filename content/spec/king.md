@@ -172,7 +172,7 @@ This document and `king.json` are the content half. Still open, in order:
 
 ## 6. Iron, ore and plot levels in the chain and the jobs (2026-11-14)
 
-**Status: DECIDED 2026-11-14 by three rounds of quizzes — not built, not live.** The owner's ask:
+**Status: DECIDED 2026-11-14 by three rounds of quizzes; built and committed as `5ea1c2b`, fixed by the 11-22 review (§6.10, `6570c79`) — NOT live (ships with plot levels).** The owner's ask:
 «Продивись на що впливають зміни та запропонуй мені вирішення дивних ситуацій. Особливо мене цікавлять
 події які можна додати в квести від палацу та зміна квестів повʼязаних із залізом.» It ships with plot
 levels and the forest's ore (`spec-progression.md` §9, `spec-bestiary.md` §13.6): the day those go live the
