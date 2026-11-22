@@ -32,7 +32,11 @@
 //
 //  At max HP the clock is pinned to `now` on every tick — without that, if
 //  the player took damage hours after reaching full HP, we'd mistakenly
-//  credit them for the full idle window.
+//  credit them for the full idle window. Below it, a paying tick moves the
+//  clock by the time the paid HP cost — to now only when it fills the pool or
+//  passes the cap (2026-11-22, `HealingMath`): the fraction carries, so tapping
+//  no longer slows the rest, and the profile's «відновиться за N хв» is the
+//  same sum.
 //
 
 import Fluent
@@ -135,15 +139,23 @@ public enum HealingService {
             return 0
         }
 
-        let minutes = min(maxIdleMinutes, now.timeIntervalSince(last) / 60.0)
-        let restored = Int((Double(user.effectiveMaxHp) * regenPerMinute * minutes).rounded(.down))
+        // `HealingMath` pays whole HP and moves the clock by what they cost, so
+        // the remainder carries to the next tick (2026-11-22): resetting it to
+        // now on every tap healed a busy player up to nearly twice as slowly,
+        // and the profile's timer reads the same sum.
+        let rest = HealingMath.rest(hp: user.hp, maxHp: user.effectiveMaxHp, regenPerMinute: regenPerMinute,
+                                    maxIdleMinutes: maxIdleMinutes, elapsedSeconds: now.timeIntervalSince(last))
+        let restored = rest.restored
 
-        // Too few minutes to round up to 1 HP — keep the old timestamp so
-        // partial elapsed time isn't lost.
+        // Too few seconds for a whole HP — keep the clock where it is so the
+        // partial time isn't lost.
         guard restored > 0 else { return 0 }
 
         user.hp = min(user.effectiveMaxHp, user.hp + restored)
-        user.lastHpTickAt = now
+        // The advance is the whole elapsed time when the rest filled the pool or
+        // passed the cap — the clock lands on now — and what the HP cost
+        // otherwise. One rule, `HealingMath`'s, so nothing here decides it again.
+        user.lastHpTickAt = last.addingTimeInterval(rest.clockAdvance)
         try await user.saveAndCache(in: db)
         // A rest that topped out is news whichever call computed it — the
         // watchman's sweep or the player's own tap — so the fact is recorded
@@ -152,6 +164,20 @@ public enum HealingService {
             await RestedToFull.shared.note(id)
         }
         return restored
+    }
+}
+
+extension HealingService {
+    /// Seconds until the rest fills the pool, for the profile's «відновиться за
+    /// N хв» (2026-11-22, the players' ask); nil when the pool is full or the
+    /// player is anywhere but the estate (the owner: nothing is shown away).
+    /// Read after the dispatcher's `tick`, so the clock is primed and current;
+    /// `HealingMath` is the arithmetic `tick` pays with.
+    public static func secondsToFull(_ user: User, canRest: Bool, now: Date = Date()) -> Double? {
+        guard canRest else { return nil }
+        let elapsed = user.lastHpTickAt.map { now.timeIntervalSince($0) } ?? 0
+        return HealingMath.secondsToFull(hp: user.hp, maxHp: user.effectiveMaxHp,
+                                         regenPerMinute: regenPerMinute, elapsedSeconds: elapsed)
     }
 }
 

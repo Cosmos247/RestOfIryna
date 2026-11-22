@@ -3636,6 +3636,15 @@ in the capital, one challenging the other.
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
 
+**The rest's timer in the profile (2026-11-22, the players' ask; decided by quiz, built, NOT live):** «❤️ Здоров'я: 52/194 ·
+відновиться за 8хв» on the profile's HP line, in whole minutes rounded up (the owner: no «повне», no seconds), only at the estate
+and only while short — nothing away from it (the owner's pick), the profile only (not the estate's screen). With it, the rest no
+longer throws its fraction away: a paying tick moves the clock by what the HP cost (`HealingMath`), so a 194-HP warrior from 52
+fills in 7 min 20 s at any rhythm of taps — it took 7½–8½ min left alone and up to 1.94 times the formula tapping (every 3 s).
+`HealingMathTests` (8), the carry mutation-checked (the old reset fails five assertions in three tests). Walk: at the estate after a fight, the line reads «відновиться
+за N хв» and N falls by one a minute; at full, in town, on the road and in the forest the line is bare; «Ви повністю
+відпочили» arrives within a minute of the profile's moment.
+
 **From the 2026-11-22 tarot report** (players: «карта довго дістається», no message saying which card, the effect in the
 profile). Telegram answered `400 IMAGE_PROCESS_FAILED` to the reveal's photo three times that day, after the draw was
 written. Fixed in code (`renderFortuneReveal` falls back to text; the cooldown tap redraws the fortune screen); open:

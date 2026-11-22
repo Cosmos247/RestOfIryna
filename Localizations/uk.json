@@ -44,6 +44,7 @@
   "profile.xp": "Досвід",
   "profile.xp.max": "Макс",
   "profile.health": "Здоров'я",
+  "profile.health.heals_in": "відновиться за %{time}",
   "profile.vigor": "Снага",
   "profile.sleep_ward": "Сонна настоянка: смерть не забирає сумку до повернення додому",
   "profile.attack": "Атака",

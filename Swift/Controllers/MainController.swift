@@ -222,8 +222,17 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         let wagon = try await WagonService.status(for: context.session, on: context.db)
         // The hired Rysak (2026-11-09), the same way.
         let horse = try await HorseService.status(for: context.session, on: context.db)
+        // «відновиться за N хв» (2026-11-22, the players' ask): only where the
+        // rest runs — the dispatcher's own test, asked again here because the
+        // profile opens anywhere — and only while the pool is short.
+        let inExpedition = try await ExplorationState.current(for: context.session, on: context.db) != nil
+        let onTheRoad = try await TravelState.current(for: context.session, on: context.db) != nil
+        let healSeconds = HealingService.secondsToFull(
+            context.session,
+            canRest: HealingService.canRest(context.session, inExpedition: inExpedition, onTheRoad: onTheRoad)
+        )
         let text = renderProfile(session: context.session, equipped: equipped, zlatnyks: zlatnyks, wagon: wagon,
-                                 horse: horse, lingo: context.lingo)
+                                 horse: horse, healSeconds: healSeconds, lingo: context.lingo)
         let keyboard = profileKeyboard(lingo: context.lingo, locale: context.session.locale)
 
         if let msgId = editMessageId {
@@ -638,7 +647,7 @@ final class MainController: TGControllerBase, @unchecked Sendable {
 
     private func renderProfile(session: User, equipped: [EquipmentSlot: InventoryEntry], zlatnyks: Int,
                                wagon: WagonService.Status? = nil, horse: HorseService.Status? = nil,
-                               lingo: Lingo) -> String {
+                               healSeconds: Double? = nil, lingo: Lingo) -> String {
         let nickname = session.nickname ?? ""
         let cls = CharacterClass(rawValue: session.characterClass ?? "") ?? .warrior
         let className = lingo.localize("registration.class.\(cls.rawValue)", locale: session.locale)
@@ -678,6 +687,15 @@ final class MainController: TGControllerBase, @unchecked Sendable {
             ? "\n🟡 \(zlatnyks) " + lingo.localize("unit.zlatnyk", count: zlatnyks, locale: session.locale)
             : ""
         let starvingSuffix = VigorService.isStarving(session) ? " · " + lingo.localize("vigor.starving", locale: session.locale) : ""
+        // The rest's timer beside the HP, in whole minutes rounded up (the
+        // owner, 2026-11-22: no seconds, no «повне»), so a player who comes back
+        // when told finds the pool full. Nothing while full or away.
+        let healSuffix = healSeconds.map { seconds in
+            " · " + lingo.localize("profile.health.heals_in", locale: session.locale, interpolations: [
+                "time": Countdown.format(HealingMath.minutesToFull(seconds: seconds) * 60,
+                                         lingo: lingo, locale: session.locale)
+            ])
+        } ?? ""
 
         // Main-hand line. Empty string if nothing equipped.
         let mainHandLabel = lingo.localize("profile.equipped.main_hand", locale: session.locale)
@@ -738,7 +756,7 @@ final class MainController: TGControllerBase, @unchecked Sendable {
 
         \(xpBlock)
 
-        ❤️ \(l.localize("profile.health", locale: loc)): \(hp)/\(maxHp)
+        ❤️ \(l.localize("profile.health", locale: loc)): \(hp)/\(maxHp)\(healSuffix)
         \(emojiBar(hp, maxHp, fill: "🟥"))
 
         🍖 \(l.localize("profile.vigor", locale: loc)): \(vigor)/\(maxVigor)\(starvingSuffix)

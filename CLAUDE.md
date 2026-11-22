@@ -320,7 +320,10 @@ arrival) and `location == capital`. Callers query the rows and pass the answer; 
 lookups of its own, and away from the estate the clock is CLEARED, not merely skipped. Regen is
 **computed lazily on interaction**, so both ends of an absence are stamped explicitly:
 `suspendResting` when an expedition or trip begins, `beginResting` when the player lands home.
-The away-from-home heal is a **cooked dish** or the fortune teller's tincture.
+The away-from-home heal is a **cooked dish** or the fortune teller's tincture. **A paying tick moves the rest
+clock by what the paid HP cost (`HealingMath`)** — to now only when it fills the pool or passes the cap (2026-11-22):
+the reset to now threw the fraction away on every tap, so a busy player healed up to nearly twice as slowly; the
+profile's «відновиться за N хв» reads the same sum.
 
 **What finishes while nobody is looking needs a watchman.** `RestNotificationService` (one
 `Task.detached` on `realTime.restSweepInterval`) answers four questions per player, and a fifth

@@ -11,7 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-22, later)* **the tarot reveal survives a refused picture, and `6570c79`'s hash fill** — Swift only, no
+- *(this commit, 11-22, evening)* **the rest's timer in the profile, the rest's fraction carried, and `24b812c`'s hash fill** —
+  Swift + uk/en, no content, the digest unmoved, NOT deployed: «· відновиться за N хв» on the profile's HP line at the estate
+  (minutes rounded up; nothing away or at full); `HealingMath` in ROISim pays whole HP and moves the rest clock by what they
+  cost (to now only on a fill or past the cap; tapping healed up to 1.94 times as slowly); `HealingService.secondsToFull`. 688 tests, the carry mutation-checked.
+- `24b812c` (11-22) **the tarot reveal survives a refused picture, and `6570c79`'s hash fill** — Swift only, no
   content, the digest unmoved, NOT deployed: `renderFortuneReveal` sends the card as text when Telegram refuses its photo
   (`400 IMAGE_PROCESS_FAILED` three times on 11-22, the card drawn and running, no message); a draw tap on cooldown redraws the
   fortune screen with the running card. 680 tests. The 3.3 MB card PNGs (the slow first draw after a restart) offered as
@@ -1110,7 +1114,7 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-22 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots; a tarot bug) — `6570c79` · *(this commit)*
+## Session — 2026-11-22 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots; a tarot bug; the rest's timer) — `6570c79` · `24b812c` · *(this commit)*
 
 - **The 11-16 review, recalled** (the owner: «нагадай мені список, та запропонуй вирішення»). That session (`170f720e`) wrote no
   record: three independent reviewers read the eight unpushed commits (`bb1d339` … `fc3b7e7`), found nothing blocking and thirteen
@@ -1155,6 +1159,21 @@ line in the same commit that adds the knob (auto-memory `feedback-digest-names-c
   nothing; the cooldown redraw can only land on a fortune screen); one record fixed (the cards' sizes); and the same defect found
   at three more photos — the road card, the arrival's welcome, the manor's entrance — which `CLAUDE.md`'s new rule now names as
   still open, with the fallback inside `sendCachedPhoto` as the one-implementation option (`TODO.md`, not asked).
+- **The rest's timer** (players: a timer for full HP; the owner: in the profile). Read first: HP heals only at the estate, 10%
+  of the maximum a minute (`tuning/vigor.json`), lazily on every tap and on the watchman's minute. Found while sizing the timer:
+  every paying tick reset the clock to now and floored the HP, losing the fraction — simulated on the code's own formula, a
+  194-HP warrior from 52 needed 7 min 19 s by the formula, 7½–8½ min left alone (by when the sweep fell), 11 min 50 s tapping
+  every 5 s and 1.94 times the formula every 3 s (95 HP from 8: 9 min 9 s / about 10½ min / 14 min 30 s). Quiz: the timer on the HP line (after a second round — the owner disliked «повне» and
+  the seconds: «· відновиться за 8хв», rounded up), nothing away from the estate, the carry fixed with it, the profile only.
+  **Built:** `HealingMath` (ROISim) — `rest` (pays whole HP, the clock moves by what they cost; full or past the cap moves it to
+  now), `secondsToFull`, `minutesToFull`; `HealingService.tick` writes through it and `secondsToFull(_:canRest:)` reads it; the
+  profile asks the dispatcher's own `canRest` (an expedition row, a trip row, the capital). `HealingMathTests` (8): every rhythm of
+  taps (1/5/10/60 s) fills within a step of 439.2 s; the old reset fails five assertions in three of them. 688 tests. **The review before the
+  commit:** nothing blocking — 20,000 random tap rhythms against `HealingMath` paid no HP over the formula, set no clock in the
+  future and filled nothing before the timer; every path to the profile gets it, after the dispatcher's tick. Fixed: the old
+  defect's size (up to 1.94× slower, not «60%»), «never to now» (a fill or the cap does move it to now), and `tick`'s clock now
+  ALWAYS `last + clockAdvance` — no second rule beside `HealingMath`'s. Open: `tick` itself has no test (no Fluent in the
+  test target); a revert of its one line would pass.
 
 ## Session — 2026-11-15 (the arena's buttons explained; what is not deployed; the progress bar removed; the arena's parry and its rules on the home) — `fc3b7e7`
 

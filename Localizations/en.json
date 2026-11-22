@@ -39,6 +39,7 @@
   "profile.xp": "XP",
   "profile.xp.max": "Max",
   "profile.health": "Health",
+  "profile.health.heals_in": "recovers in %{time}",
   "profile.vigor": "Vigor",
   "profile.sleep_ward": "Sleep Tincture: a death leaves the bag until you are home again",
   "profile.attack": "Attack",
