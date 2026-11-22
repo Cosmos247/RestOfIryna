@@ -1962,6 +1962,15 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             try await ctrl.cancelTraderBulkPrompt(context: context)
             return true
         }
+        // «💰 Продати всі (N) · 🪙 M» on the quantity question (2026-11-23).
+        if data.hasPrefix("trader:sellall:") {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            let rest = data.dropFirst("trader:sellall:".count)
+            guard let split = rest.lastIndex(of: ":"), let count = Int(rest[rest.index(after: split)...]) else { return true }
+            try await ctrl.handleTraderSellAll(itemId: String(rest[..<split]), count: count,
+                                               promptMessageId: message.messageId, context: context)
+            return true
+        }
 
         // MARK: Tavern (Phase 6.2)
 
@@ -2551,10 +2560,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         if direction == .sell {
             promptText += await questWarningSuffix(itemId: itemId, context: context)
         }
-        let cancelLabel = lingo.localize("capital.trader.bulkN.cancel", locale: locale)
-        let kb = TGInlineKeyboardMarkup(inlineKeyboard: [[
-            TGInlineKeyboardButton(text: cancelLabel, callbackData: "trader:cancelN")
-        ]])
+        let kb = try await traderPromptKeyboard(direction: direction, itemId: itemId, context: context)
 
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(context.session.telegramId),
@@ -2573,6 +2579,91 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 isPhoto: isPhoto
             )
         )
+    }
+
+    /// The quantity question's buttons: «❌ Скасувати», and on the sell side
+    /// «💰 Продати всі (12) · 🪙 36» above it (2026-11-23 — a player's ask, the
+    /// owner's picks: the label, shown even when a taken job waits for the
+    /// item because the warning stands right above it, the trader only). «All»
+    /// is what the sale itself can take — the bag and, in town, the wagon —
+    /// and the button carries that count: a tap that finds another number
+    /// sells nothing and asks again (`handleTraderSellAll`).
+    fileprivate func traderPromptKeyboard(direction: EphemeralChatState.PendingTraderTransfer.Direction,
+                                          itemId: String, context: Context) async throws -> TGInlineKeyboardMarkup {
+        let lingo = context.lingo
+        let locale = context.session.locale
+        var rows: [[TGInlineKeyboardButton]] = []
+        if direction == .sell, let listing = TraderCatalog.find(itemId) {
+            let stock = try await WagonService.townStock(of: itemId, for: context.session, on: context.db)
+            let all = stock.bag + stock.wagon
+            if all > 0 {
+                // With the wagon's load in it the label says where the units lie,
+                // «(🎒 4 · 🫏 100)», as the list row does — one tap empties the
+                // wagon too (2026-11-23, asked after the build: the owner kept the
+                // wagon in «all» and had the label name it). A store holding none
+                // is left out. 🪙 rides in as a value: an emoji ahead of `%{}` in a
+                // template breaks Lingo.
+                let qty = stock.wagon > 0
+                    ? (stock.bag > 0 ? "🎒 \(stock.bag) · " : "") + "\(WagonDisplay.icon) \(stock.wagon)"
+                    : "\(all)"
+                let label = "💰 " + lingo.localize("capital.trader.bulkN.sell_all", locale: locale, interpolations: [
+                    "qty": qty, "silver": "🪙 \(all * listing.sellPacketSilver)"
+                ])
+                rows.append([TGInlineKeyboardButton(text: label, callbackData: "trader:sellall:\(itemId):\(all)")])
+            }
+        }
+        rows.append([TGInlineKeyboardButton(text: lingo.localize("capital.trader.bulkN.cancel", locale: locale),
+                                            callbackData: "trader:cancelN")])
+        return TGInlineKeyboardMarkup(inlineKeyboard: rows)
+    }
+
+    /// `trader:sellall:<item>:<count>` — sell everything the question counted.
+    /// The count is the question's: when the stock no longer matches (a double
+    /// tap, a sale elsewhere, the wagon gone home) nothing is sold — the pending
+    /// question is asked again with the new number, or taken away with the list
+    /// redrawn when nothing is left, and any other question is taken away. A
+    /// matching count sells without the pending question too — a restart
+    /// forgets that, and the bubble stays in chat — it only cannot redraw the
+    /// trader's list then.
+    fileprivate func handleTraderSellAll(itemId: String, count: Int, promptMessageId: Int, context: Context) async throws {
+        let telegramId = context.session.telegramId
+        let stock = try await WagonService.townStock(of: itemId, for: context.session, on: context.db)
+        let all = stock.bag + stock.wagon
+        let pending = await EphemeralChatState.shared.peekPendingTraderTransfer(telegramId: telegramId)
+        let ours = pending.flatMap { $0.promptMessageId == promptMessageId && $0.direction == .sell ? $0 : nil }
+        guard all == count, count > 0 else {
+            // Nothing is sold. Only the question the trader is waiting on is
+            // asked again: an older one, or one a restart forgot, could not take
+            // a typed number, so it is taken away instead of redrawn (the review
+            // of 2026-11-23).
+            guard let ours else {
+                _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(chatId: .chat(telegramId), messageId: promptMessageId))
+                return
+            }
+            if all == 0 {
+                // Nothing left to sell (the wagon went home with it, say): the
+                // question goes and the list is redrawn without the row.
+                _ = await EphemeralChatState.shared.takePendingTraderTransfer(telegramId: telegramId)
+                _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(chatId: .chat(telegramId), messageId: promptMessageId))
+                let category = ItemCatalog.find(itemId)?.type ?? .material
+                try await editToSellItems(category: category, messageId: ours.traderScreenMessageId, isPhoto: ours.isPhoto, context: context)
+            } else {
+                let text = try await traderPromptText(direction: .sell, itemId: itemId, context: context)
+                    + (await questWarningSuffix(itemId: itemId, context: context))
+                let kb = try await traderPromptKeyboard(direction: .sell, itemId: itemId, context: context)
+                await editScreen(chatId: .chat(telegramId), messageId: promptMessageId, isPhoto: false,
+                                 text: text, replyMarkup: kb, bot: context.bot)
+            }
+            return
+        }
+        if ours != nil { _ = await EphemeralChatState.shared.takePendingTraderTransfer(telegramId: telegramId) }
+        _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(chatId: .chat(telegramId), messageId: promptMessageId))
+        let result = try await TraderService.sell(itemId: itemId, quantity: count, for: context.session, on: context.db)
+        await postTraderResultBanner(forSell: result, itemId: itemId, context: context)
+        if let ours {
+            let category = ItemCatalog.find(itemId)?.type ?? .material
+            try await editToSellItems(category: category, messageId: ours.traderScreenMessageId, isPhoto: ours.isPhoto, context: context)
+        }
     }
 
     /// Cancel the prompt — delete the prompt message + clear pending.
@@ -2603,12 +2694,15 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         guard let quantity = Int(trimmed), quantity > 0 else {
             // Invalid — edit prompt with error, keep pending so the
             // next typed message retries.
-            let promptText = try await traderPromptText(direction: pending.direction, itemId: pending.itemId, context: context)
+            // The job warning stays on the redraw: «💰 Продати всі» sits under
+            // it, and the owner showed the button with a taken job only because
+            // the warning stands above it (the review of 2026-11-23).
+            var promptText = try await traderPromptText(direction: pending.direction, itemId: pending.itemId, context: context)
+            if pending.direction == .sell {
+                promptText += await questWarningSuffix(itemId: pending.itemId, context: context)
+            }
             let invalidText = lingo.localize("capital.trader.bulkN.invalid_number", locale: locale)
-            let cancelLabel = lingo.localize("capital.trader.bulkN.cancel", locale: locale)
-            let kb = TGInlineKeyboardMarkup(inlineKeyboard: [[
-                TGInlineKeyboardButton(text: cancelLabel, callbackData: "trader:cancelN")
-            ]])
+            let kb = try await traderPromptKeyboard(direction: pending.direction, itemId: pending.itemId, context: context)
             await editScreen(
                 chatId: .chat(telegramId),
                 messageId: pending.promptMessageId,

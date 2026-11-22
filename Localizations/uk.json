@@ -801,6 +801,7 @@
   "capital.trader.cat.food": "🥩 Їжа",
   "capital.trader.cat.materials": "🪨 Матеріали",
   "capital.trader.bulkN.sell_prompt": "Скільки «%{item}» продати?",
+  "capital.trader.bulkN.sell_all": "Продати всі (%{qty}) · %{silver}",
   "capital.trader.bulkN.quest_warning": "Взяте замовлення: <b>%{job}</b> — %{done}/%{target}",
   "capital.trader.bulkN.buy_prompt": "Скільки «%{item}» купити? (у %{bag_icon} %{free})",
   "capital.trader.bulkN.buy_prompt_wagon": "Скільки «%{item}» купити? (у %{bag_icon} %{free} · у %{wagon_icon} %{wagon_free})",

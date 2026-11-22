@@ -738,6 +738,7 @@
   "capital.trader.cat.food": "🥩 Food",
   "capital.trader.cat.materials": "🪨 Materials",
   "capital.trader.bulkN.sell_prompt": "How many %{item} to sell?",
+  "capital.trader.bulkN.sell_all": "Sell all (%{qty}) · %{silver}",
   "capital.trader.bulkN.quest_warning": "Job taken: <b>%{job}</b> — %{done}/%{target}",
   "capital.trader.bulkN.buy_prompt": "How many %{item} to buy? (%{bag_icon} %{free})",
   "capital.trader.bulkN.buy_prompt_wagon": "How many %{item} to buy? (%{bag_icon} %{free} · %{wagon_icon} %{wagon_free})",

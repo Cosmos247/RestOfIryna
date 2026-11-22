@@ -855,7 +855,11 @@ estate, the bag) cannot repair a keyboard by redrawing, so a word there gets `sh
 **A quantity whose only answer is 1 is not asked** (2026-10-11, the owner's variant A): when the
 side the units come from holds exactly one, the tap acts on it. The exception is a taken job that
 needs the item (`loneUnitWithoutJob`), which keeps the prompt and its ⚠️. Buying always asks. A new
-quantity prompt follows the same rule. Auto-memory `project-lone-unit-no-prompt`.
+quantity prompt follows the same rule. Auto-memory `project-lone-unit-no-prompt`. The trader's sell question
+also offers «💰 Продати всі (N) · 🪙 M» (2026-11-23, a player's ask; the trader only) — N is what the sale can take
+(bag + wagon in town, the label then «(🎒 4 · 🫏 100)», the owner's pick), carried by the button, so a tap that finds
+another number sells nothing: the open question is asked again (or goes, the list redrawn, at zero), an older one goes.
+The job warning stands above it on every draw of the question.
 
 **A screen that can answer a question should answer it before the player gets it wrong** — the
 recipe screen once printed what a dish REQUIRES and never what the player HELD.

@@ -3636,6 +3636,25 @@ in the capital, one challenging the other.
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
 
+**«💰 Продати всі» at the trader (2026-11-23, a player's ask; decided by quiz, built, NOT live):** on the quantity question
+«Скільки «Шкура» продати?», above «❌ Скасувати»: «💰 Продати всі (12) · 🪙 36» (the owner's label; asked to drop the «—» of
+the first draft, the owner picked « · »).
+«All» is the bag plus the wagon in town, what `TraderService.sell` can take — and then the label names both, «💰 Продати
+всі (🎒 4 · 🫏 100) · 🪙 104» (asked after the build, on a side note that the quiz had not; the owner's pick over one number,
+the bag only and two buttons); the button carries the count
+(`trader:sellall:<item>:<N>`, ≤ 40 bytes), so a double tap or a stock that moved sells nothing: the open question is redrawn
+with the new count (or removed, the list redrawn, when nothing is left); an older question, or one a restart forgot, is
+removed. Shown even when a taken job waits for the item — the warning stands right above it (the
+owner's pick); the trader only, not the Базар (the owner's pick). Works after a restart without the pending question, then
+without redrawing the list. The typed number still works; the invalid-number redraw keeps the button AND the job warning
+(the review of 11-23 found the redraw dropped the warning, older than this change, and the button would have stood bare). Walk: 12 hides → the
+button reads «(12) · 🪙 36», a tap sells them, «✅ Шкура ×12 — продано за 🪙 36», the list redrawn; tap it twice fast — one
+sale; open a question, sell a few by typing in a second one, then tap the first one's button — it is taken away; drink or
+sell one unit while a question is open, then tap its button — it redraws with the new count; type a word into a question
+with «Постачання шкур» taken — the redraw keeps the ⚠️ line above the button; with
+«Постачання шкур» taken the warning stands above the button; with the wagon in town and a load on it the label reads «(🎒 4 ·
+🫏 100)» (or «(🫏 100)» with the bag empty) and a tap empties both.
+
 **The rest's timer in the profile (2026-11-22, the players' ask; decided by quiz, built, NOT live):** «❤️ Здоров'я: 52/194 ·
 відновиться за 8хв» on the profile's HP line, in whole minutes rounded up (the owner: no «повне», no seconds), only at the estate
 and only while short — nothing away from it (the owner's pick), the profile only (not the estate's screen). With it, the rest no
@@ -3938,7 +3957,11 @@ and not changed:
 built since 2026-10-12, above):
 - **A lone unit sells on one tap — chosen knowingly.** Variant A drops the question that doubled as
   a confirmation, so a mis-tap on a lone 🔳 Залізний злиток sells it for 100 and it costs 200 to buy
-  back. Shown before the choice; the «1» / «Усі (N)» buttons (B) are the alternative if it bites.
+  back. Shown before the choice; the «1» / «Усі (N)» buttons (B) are the alternative if it bites. (2026-11-22: the
+  trader's quantity question gained «💰 Продати всі (N) · 🪙 M» on a player's ask — the lone unit still sells on one tap.)
+- **«❌ Скасувати» on an older trader question deletes the NEWER pending one**, not the one tapped
+  (`cancelTraderBulkPrompt` deletes `pending.promptMessageId`); the tapped bubble stays. Older than «Продати всі», found by
+  its review (2026-11-23). Not fixed — not asked.
 - **The trader's prompt reads «Скільки Лісові горіхи продати?»** — the item name in the nominative
   where Ukrainian needs the genitive (`capital.trader.bulkN.sell_prompt` / `buy_prompt`). Offered
   to rephrase on 10-11, no answer; copy is the owner's.

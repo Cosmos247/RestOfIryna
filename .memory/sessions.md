@@ -11,7 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-22, evening)* **the rest's timer in the profile, the rest's fraction carried, and `24b812c`'s hash fill** —
+- *(this commit, 11-23)* **«💰 Продати всі» on the trader's quantity question, and `ba3dd9a`'s hash fill** — Swift + uk/en, no
+  content, the digest unmoved, NOT deployed: «💰 Продати всі (N) · 🪙 M» above «❌ Скасувати» (a player's ask; the owner's label,
+  shown with a taken job too, the trader only), N the bag plus the wagon in town — the label then «(🎒 4 · 🫏 100)» — carried by `trader:sellall:<item>:<N>` so a
+  stale or repeated tap sells nothing and redraws the question. 688 tests.
+- `ba3dd9a` (11-22) **the rest's timer in the profile, the rest's fraction carried, and `24b812c`'s hash fill** —
   Swift + uk/en, no content, the digest unmoved, NOT deployed: «· відновиться за N хв» on the profile's HP line at the estate
   (minutes rounded up; nothing away or at full); `HealingMath` in ROISim pays whole HP and moves the rest clock by what they
   cost (to now only on a fill or past the cap; tapping healed up to 1.94 times as slowly); `HealingService.secondsToFull`. 688 tests, the carry mutation-checked.
@@ -1114,7 +1118,7 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-22 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots; a tarot bug; the rest's timer) — `6570c79` · `24b812c` · *(this commit)*
+## Session — 2026-11-22 → 23 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots; a tarot bug; the rest's timer; «Продати всі») — `6570c79` · `24b812c` · `ba3dd9a` · *(this commit)*
 
 - **The 11-16 review, recalled** (the owner: «нагадай мені список, та запропонуй вирішення»). That session (`170f720e`) wrote no
   record: three independent reviewers read the eight unpushed commits (`bb1d339` … `fc3b7e7`), found nothing blocking and thirteen
@@ -1174,6 +1178,22 @@ line in the same commit that adds the knob (auto-memory `feedback-digest-names-c
   defect's size (up to 1.94× slower, not «60%»), «never to now» (a fill or the cap does move it to now), and `tick`'s clock now
   ALWAYS `last + clockAdvance` — no second rule beside `HealingMath`'s. Open: `tick` itself has no test (no Fluent in the
   test target); a revert of its one line would pass.
+- **«Продати всі» at the trader** (a player: «може додати кнопку "продати все" коли обираєш якийсь предмет на продаж у
+  крамаря»). Read first: the sell list's row opens «Скільки «…» продати?» with «❌ Скасувати» and a typed number; one unit sells on
+  one tap; a sale is N × the unit price, from the bag and then the wagon in town. Shown as a played sample (12 hides at 3 🪙),
+  then a quiz: the label «💰 Продати всі (12) · 🪙 36» (the owner turned down «—» and picked « · », the list rows' separator), the
+  button even with a taken job (the warning stands above it), the trader only. **Built:** `traderPromptKeyboard` (the prompt and
+  its invalid-number redraw), `handleTraderSellAll` — the count on the button, a mismatch sells nothing and redraws the question
+  (or deletes it at zero), no pending needed (a restart), the list redrawn when the question is the pending one. 688 tests; not
+  run in Telegram. **A side agent's note:** the quiz never asked whether «all» takes the wagon's load — the build had decided it.
+  Asked: the owner kept the wagon in it and had the label name both stores, «(🎒 4 · 🫏 100)» (over one number, the bag only,
+  two buttons).
+- **The audit before the commit** (the owner's form again): build, 688 tests, `validate --strict`, the digest unmoved; an
+  independent reviewer found nothing blocking and one real defect — the invalid-number redraw dropped the job warning (older
+  than this change) while the new button stayed, so one tap could sell a job's hides under no warning; fixed. Also fixed: at zero
+  the open question now goes WITH the list redrawn, and a mismatched tap on an older question (or one a restart forgot) removes
+  it instead of redrawing a question no typed number can answer; the work dated 11-23 in the code and records (it read 11-22).
+  Recorded, not fixed: «❌ Скасувати» on an older question deletes the newer pending one (older than this change).
 
 ## Session — 2026-11-15 (the arena's buttons explained; what is not deployed; the progress bar removed; the arena's parry and its rules on the home) — `fc3b7e7`
 
