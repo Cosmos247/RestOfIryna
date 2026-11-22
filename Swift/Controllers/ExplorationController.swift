@@ -1013,8 +1013,11 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             let flavor = lingo.localize(findKey, locale: locale)
             if flavor != findKey {
                 if taken == 0 {
+                    // Nothing taken: the count goes without «+» and bold, which
+                    // read as a gain once a find could be 4 ore (2026-11-22, the
+                    // owner's pick). A partial find keeps «+N» for what it took.
                     let bagFull = lingo.localize("exploration.outcome.loot.bag_full", locale: locale)
-                    return "\(flavor)\n<b>+\(quantity) \(label)</b>\n<i>\(bagFull)</i>"
+                    return "\(flavor)\n\(quantity) \(label)\n<i>\(bagFull)</i>"
                 }
                 let qtyLine = "<b>+\(taken) \(label)</b>"
                 guard taken < quantity else { return "\(flavor)\n\(qtyLine)" }

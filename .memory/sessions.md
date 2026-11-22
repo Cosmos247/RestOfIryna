@@ -11,7 +11,14 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-15)* **the arena's Defend parries an attack whole and answers a whole blow, the duel's rules on the arena's
+- *(this commit, 11-22)* **the pre-deploy review's fixes, picked by quiz, and `fc3b7e7`'s hash fill** — Swift + uk/en +
+  `KeepSmeltJobsDone` extended, no content change, the digest unmoved, NOT deployed (`king.md` §6.10): «⬆️ Рівень збудованої
+  ділянки» and the three plot-level descriptions name built plots; «Руки майстра» «…Розпаліть горно й виплавте залізо з власної
+  руди.»; open «Ковальська руда» rows get `ready_notified` cleared by the migration; a find the full bag took none of reads «4 🟤
+  Залізна руда» without «+» and bold; `QuestWarning.lines(itemIds:)` on the tincture card and every recipe card; `PollWatchdog` on
+  `ContinuousClock` (the Pi's reboots stepped `Date()` hours forward — three false `[WATCHDOG]` lines). 680 tests; the reset's
+  scratch-Postgres run refused by the permission classifier.
+- `fc3b7e7` (11-15) **the arena's Defend parries an attack whole and answers a whole blow, the duel's rules on the arena's
   home, the ▰▱ bar off the job boards, and `5ea1c2b`'s hash fill** — Swift + content (`arena.json` → `duel`: `blockFraction`
   gone, `riposteFraction` 1.0; schema v34 unchanged) + uk/en, no migration, NOT deployed: `DuelMath` `Blow.Kind.parried`, a
   missed timer's Defend parries without answering, `arena.duel_riposte_below_technique` in place of the block rules,
@@ -1098,7 +1105,35 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-15 (the arena's buttons explained; what is not deployed; the progress bar removed; the arena's parry and its rules on the home) — *(this commit)*
+## Session — 2026-11-22 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots) — *(this commit)*
+
+- **The 11-16 review, recalled** (the owner: «нагадай мені список, та запропонуй вирішення»). That session (`170f720e`) wrote no
+  record: three independent reviewers read the eight unpushed commits (`bb1d339` … `fc3b7e7`), found nothing blocking and thirteen
+  things worth a decision; it also published the testers' page «Оновлення з рівнями ділянок»
+  (https://claude.ai/artifact/4dTazVuaSZQx4wet3Bhwqj, chip «Наступне оновлення») and measured the arena riposte's level gap in a
+  temporary probe (deleted). 11-18 only answered «what opens at level 12» (nothing; the 11th and 13th do).
+- **Read off the Pi (no database):** still `2541f1a`, so nothing deployed; `ROI` online since 11-22 18:52 with 0 pm2 restarts —
+  the Pi itself had booted. `last -x reboot`: seven boots 11-17 → 11-22 (before them one every week or two), every one at «:17»
+  — `fake-hwclock`'s saved time. **Three new `[WATCHDOG]` lines** (11-17 18:39 «11975s», 11-18 20:33 «13392s», 11-21 15:46
+  «5360s»), each seconds after a boot-time start: NTP stepping the clock forward read on `Date()` as hours without a poll. Not
+  freezes; the poll loop has not frozen since 10-08. `ROI-error.log` holds the boot's DNS crash loop (13 top-level fatals) until
+  the network is up; pm2 rides it out.
+- **Quiz, two rounds, the recommended option every time** (`king.md` §6.10): the plot-level decrees' line and descriptions; «Руки
+  майстра»'s second sentence; the full-bag find without «+» and bold; the `master.ore` reset in `KeepSmeltJobsDone`; the job
+  warning on the tincture and smelt cards; the watchdog on a monotonic clock. Proposed to leave, on the review's advice and not quizzed: the riposte's
+  level gap, the smelt's double tap, old chat buttons, a duel at the restart, «Камінь і залізо» before «Добра земля» (`TODO.md` →
+  Open, the 11-16 block).
+- **Built:** `QuestWarning.lines(itemIds:)` (each job once — her herbs job waits for four plants); `tinctureCard(…warnings:)` and
+  `renderRecipeDetail(…warnings:)`, passed for the smelt and — after a side agent's note that the code comment had called «not the
+  kitchen» the owner's pick when the kitchen was never asked — for the kitchen too, on the owner's yes by quiz (every dish takes
+  boards two jobs wait for; meat, nuts and berries the innkeeper's), then for the ingot on the owner's ask — so every recipe card,
+  the category condition gone. Worst captions:
+  a tincture ≈ 300 (one warning at most — only her jobs take her ingredients, one at a time), a dish with three ≈ 510, of 1,024. The reset runs ahead of the migration's early return (it asks no content), counted and logged.
+  `swift build`, 680 tests, `validate --strict` 0 warnings, the digest unmoved (`2531818c4db9b5e7`). **Not run:** the reset on a
+  scratch Postgres (embedded binaries 15.20.0 fetched, a seeded six-row test written) — the permission classifier refused
+  starting the server; `TODO.md` holds it as the owner's call.
+
+## Session — 2026-11-15 (the arena's buttons explained; what is not deployed; the progress bar removed; the arena's parry and its rules on the home) — `fc3b7e7`
 
 - **The arena, answered from the code** (`DuelMath.blow`): ⚔️ beats the technique, the technique breaks 🛡 (cannot miss), 🛡 turns ⚔️
   (65% blocked, a 60% riposte); a clock-forced Defend blocks and answers nothing; three missed rounds forfeit.

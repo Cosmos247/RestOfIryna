@@ -940,6 +940,7 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
     /// (the `✅ Crafted ...` banner is appended to the bottom by the caller so
     /// it's visible without scrolling past a tall recipe list).
     fileprivate func renderRecipeDetail(recipe: Recipe, stock: [String: CraftingService.StockLine],
+                                       warnings: [String] = [],
                                        lingo: Lingo, locale: String) -> String {
         let outputItem = ItemCatalog.find(recipe.output.itemId)
         let outputIcon = outputItem?.icon ?? ""
@@ -964,6 +965,7 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
                 lines.append(RequirementLine.item(input.itemId, have: stock[input.itemId]?.total ?? 0,
                                                   need: input.quantity, lingo: lingo, locale: locale))
             }
+            lines += warnings
             return lines.joined(separator: "\n")
         }
 
@@ -993,6 +995,9 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
             lines.append(RequirementLine.item(input.itemId, have: have, need: input.quantity,
                                               lingo: lingo, locale: locale))
         }
+        // `QuestWarning`'s lines, under the ingredients they are about
+        // (2026-11-22: every recipe card).
+        lines += warnings
 
         // Stats section — gear (gearStats). Mutually exclusive with effects
         // in v1 (no current item is both equippable and consumable).
@@ -3171,7 +3176,16 @@ extension EstateController {
         let offer = recipe.category.batches
             ? try await CraftingService.batchOffer(recipe, stock: stock, for: context.session, on: context.db)
             : .none
-        let body = ctrl.renderRecipeDetail(recipe: recipe, stock: stock, lingo: context.lingo, locale: locale)
+        // Every recipe card names the taken jobs its ingredients feed: the smelt
+        // eats the ore «Ковальська руда» waits for, every dish the boards, meat,
+        // nuts or berries of the trader's, the Master's and the innkeeper's jobs,
+        // the ingot the trader's iron (2026-11-22, the owner's picks: the smelt's
+        // card, then the kitchen's, then the ingot's — so every recipe card; the
+        // plot, upgrade and Training Ground cards were not asked about).
+        let warnings = await QuestWarning.lines(itemIds: recipe.inputs.map(\.itemId), for: context.session,
+                                                on: context.db, lingo: context.lingo, locale: locale)
+        let body = ctrl.renderRecipeDetail(recipe: recipe, stock: stock, warnings: warnings,
+                                           lingo: context.lingo, locale: locale)
         let inline = ctrl.recipeDetailKeyboard(recipe: recipe, pinned: pinned, offer: offer,
                                                lingo: context.lingo, locale: locale)
         try await editEstateMessage(message: message, text: body, inline: inline, context: context)

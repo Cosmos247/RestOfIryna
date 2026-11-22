@@ -41,20 +41,28 @@ enum PollWatchdog {
     static let staleAfter: TimeInterval = 120
     static let checkEvery: TimeInterval = 15
 
-    private nonisolated(unsafe) static var lastPoll = Date()
+    /// Measured on a MONOTONIC clock, never `Date()` (2026-11-22). The Pi keeps
+    /// no time while it is off: it boots on fake-hwclock's last saved time, and
+    /// when NTP syncs the wall clock steps hours forward. On `Date()` that step
+    /// read as hours without a poll, and the watchdog killed a healthy bot
+    /// soon after a boot — three false `[WATCHDOG]` lines between 11-17 and
+    /// 11-21, each followed by pm2's restart within 6 s.
+    private nonisolated(unsafe) static var lastPoll = ContinuousClock.now
     private static let lock = NSLock()
 
     /// A `getUpdates` call just finished, one way or the other.
     static func recordPoll() {
         lock.lock()
-        lastPoll = Date()
+        lastPoll = ContinuousClock.now
         lock.unlock()
     }
 
     private static var secondsSinceLastPoll: TimeInterval {
         lock.lock()
         defer { lock.unlock() }
-        return Date().timeIntervalSince(lastPoll)
+        let silent = ContinuousClock.now - lastPoll
+        return TimeInterval(silent.components.seconds)
+            + TimeInterval(silent.components.attoseconds) / 1e18
     }
 
     /// Call once, after `bot.start()`. The clock starts now, so the first poll

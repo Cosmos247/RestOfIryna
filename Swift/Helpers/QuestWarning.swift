@@ -13,7 +13,9 @@
 //  by one function rather than two. The trader and the market append the lines
 //  to their prompts; the bag prints them on the card, before the tap, because
 //  its many-portion button acts without a question of its own, and in both
-//  discard questions.
+//  discard questions. Since 2026-11-22 the fortune teller's tincture card and
+//  every recipe card of the estate (the smelt, the ingot, the kitchen's dishes)
+//  print them too, under their ingredient lines.
 //
 //  Advisory: a failed read prints nothing rather than blocking the screen.
 //  The count is what the bag holds (`QuestService.acceptedDeliveries`), so it
@@ -31,12 +33,37 @@ enum QuestWarning {
     static func lines(itemId: String, for user: User, on db: any Database,
                       lingo: Lingo, locale: String) async -> [String] {
         let jobs = (try? await QuestService.acceptedDeliveries(of: itemId, for: user, on: db)) ?? []
-        return jobs.map { job in
-            "⚠️ " + lingo.localize("capital.trader.bulkN.quest_warning", locale: locale, interpolations: [
-                "job": lingo.localize(job.def.titleKey, locale: locale),
-                "done": "\(job.done)",
-                "target": "\(job.target)"
-            ])
+        return jobs.map { line(for: $0, lingo: lingo, locale: locale) }
+    }
+
+    /// The warning lines for every item a recipe would take, each job once:
+    /// one job can wait for several of the inputs (the fortune teller's herbs
+    /// take any of four plants, and Міцна настоянка brews with two of them).
+    /// The fortune teller's cauldron and every recipe card of the estate print
+    /// these (2026-11-22, the owner's picks): each eats what a taken job waits
+    /// for — her plants and trophies, the ore, the iron, the boards, meat, nuts
+    /// and berries — and none asked before.
+    /// A job is told apart by its id, never by its rendered line: two jobs whose
+    /// title and count happened to match would otherwise print as one.
+    static func lines(itemIds: [String], for user: User, on db: any Database,
+                      lingo: Lingo, locale: String) async -> [String] {
+        var seen = Set<String>()
+        var out: [String] = []
+        for itemId in itemIds {
+            let jobs = (try? await QuestService.acceptedDeliveries(of: itemId, for: user, on: db)) ?? []
+            for job in jobs where seen.insert(job.def.id).inserted {
+                out.append(line(for: job, lingo: lingo, locale: locale))
+            }
         }
+        return out
+    }
+
+    private static func line(for job: (def: QuestDef, done: Int, target: Int),
+                             lingo: Lingo, locale: String) -> String {
+        "⚠️ " + lingo.localize("capital.trader.bulkN.quest_warning", locale: locale, interpolations: [
+            "job": lingo.localize(job.def.titleKey, locale: locale),
+            "done": "\(job.done)",
+            "target": "\(job.target)"
+        ])
     }
 }

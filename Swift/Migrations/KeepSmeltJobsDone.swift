@@ -16,6 +16,11 @@
 //  offer has nothing counted, and `ready_notified` already holds for these
 //  rows, so the watchman does not announce them again.
 //
+//  It also clears `ready_notified` on every open «Ковальська руда»
+//  (`master.ore`) row, whose ask moved from iron to ore the same day: one
+//  announced ready under the iron would never be announced again (2026-11-22,
+//  the owner's pick, added before the migration had run on the live game).
+//
 //  Idempotent by its own condition (`progress < target`), and still in one
 //  transaction, as every migration that rewrites rows is. It refuses content
 //  where «Виплавка» does not count `ironSmelted`: recorded against the wrong
@@ -24,7 +29,10 @@
 //  its boot.
 //
 //  Verify the TABLE afterwards: `SELECT progress, count(*) FROM quest_progress
-//  WHERE quest_id = 'master.smelt' AND accepted AND NOT claimed GROUP BY 1`.
+//  WHERE quest_id = 'master.smelt' AND accepted AND NOT claimed GROUP BY 1`, and
+//  `SELECT count(*) FROM quest_progress WHERE quest_id = 'master.ore' AND
+//  accepted AND NOT claimed AND ready_notified` — 0 until the watchman's next
+//  sweep finds the ore in someone's bag.
 //
 
 import Fluent
@@ -53,6 +61,21 @@ struct KeepSmeltJobsDone: AsyncMigration {
                 throw KeepError.notSQL(driver: "\(type(of: tx))")
             }
             struct Count: Decodable { let n: Int }
+            // «Ковальська руда» asks ore where it asked iron (2026-11-14), and
+            // nothing ever clears `ready_notified`: a row announced ready under
+            // 8 🔩 would never be announced under 8 🟤. Cleared on every open row,
+            // so the watchman asks again and tells the player once, when the ore
+            // is really in the bag (2026-11-22, the owner's pick). Asks no
+            // content, so it runs before the early return below.
+            let ore = try await sql.raw("""
+                SELECT count(*)::int AS n FROM quest_progress
+                WHERE quest_id = 'master.ore' AND accepted AND NOT claimed AND ready_notified
+                """).first(decoding: Count.self)?.n ?? 0
+            try await sql.raw("""
+                UPDATE quest_progress SET ready_notified = false
+                WHERE quest_id = 'master.ore' AND accepted AND NOT claimed AND ready_notified
+                """).run()
+            tx.logger.info("KeepSmeltJobsDone: \(ore) open «Ковальська руда» row(s) to be announced again")
             // No open row that reached the old target — a fresh database, or
             // nobody mid-job — means nothing to keep, and the content check
             // below is about those rows: asked with none it would only stop a

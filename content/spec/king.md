@@ -327,7 +327,8 @@ session's permissions). **Read it again before the restart** — players move.
    the migration's transaction; their `ready_notified` is already set, so no second notice goes out. Not taken: a
    line in the pre-restart `/news`; nothing.
 2. **The two open «Ковальська руда» rows are left alone**: after the restart they ask 8 🟤 at the new price. Not
-   taken: a line in the pre-restart `/news`.
+   taken: a line in the pre-restart `/news`. Their `ready_notified` is cleared by the deploy's migration since
+   2026-11-22 (§6.10), so a row announced under the iron is announced again under the ore.
 3. **«Руки майстра» stays at 5 🔩** (offered again beside «Виплавка»'s 2, with the player who stands on it). Not
    taken: 2 or 3.
 
@@ -339,12 +340,12 @@ recommended option was picked every time. Ukrainian below; the English lines are
 | what | uk |
 |---|---|
 | `king.stone_and_iron` — the description (the name stays) | «Хто викидає руду, той купує залізо. Складіть на склад камінь і руду.» |
-| new, L6 — level 2 | «Добра земля» — «Земля віддає стільки, скільки в неї вкладено. Покращіть одну зі своїх ділянок до другого рівня.» |
+| new, L6 — level 2 | «Добра земля» — «Земля віддає стільки, скільки в неї вкладено. Ліщина росла тут і без вас — покращіть до другого рівня ділянку, яку ви збудували самі.» (§6.10; it read «Покращіть одну зі своїх ділянок до другого рівня.») |
 | new, L9 — a tincture | «Отрута на ліки» — «Пуща лікує тим самим, чим і ранить. Зваріть у ворожки настоянку.» |
-| new, L14 — level 4 | «Повні засіки» — «Засіки повні не тоді, коли щастить, а коли ділянки доглянуті. Покращіть одну до четвертого рівня.» |
-| new, L22 — level 6 | «Взірцеве господарство» — «Такі ділянки Корона показує гостям. Доведіть одну зі своїх до шостого, найвищого рівня.» |
+| new, L14 — level 4 | «Повні засіки» — «Засіки повні не тоді, коли щастить, а коли ділянки доглянуті. Покращіть одну зі збудованих до четвертого рівня.» (§6.10) |
+| new, L22 — level 6 | «Взірцеве господарство» — «Такі ділянки Корона показує гостям. Доведіть одну зі збудованих до шостого, найвищого рівня.» (§6.10) |
 | `king.cond.smelt_iron` | «🔥 Виплавлено заліза» — the same line as the job's counter |
-| `king.cond.plot_level` | «⬆️ Рівень ділянки» (with U+FE0F — the quiz's preview dropped it) |
+| `king.cond.plot_level` | «⬆️ Рівень збудованої ділянки» (§6.10; it read «⬆️ Рівень ділянки»; with U+FE0F — the quiz's preview dropped it) |
 | `king.cond.brew_tincture` | «🧪 Зварити настоянку у ворожки» |
 | `master.smelt` — the description (the name stays) | «Доведіть, що знаєте горно, — виплавте з руди два шматки заліза.» |
 | `quest.counter.ironSmelted` | «🔥 Виплавлено заліза» |
@@ -352,7 +353,8 @@ recommended option was picked every time. Ukrainian below; the English lines are
 | `trader.bulk_day` — the description | «Продайте крамареві товару на 150 срібла.» (only the number moves) |
 | `workshop.description` | «Робочий куток маєтку: ковадло біля горна. Тут руда стає залізом, залізо — злитками, зброя — гострішою, сумка — місткішою, а зношене спорядження — знову сировиною.» — a caption under the estate's picture since 2026-11-10, so the build measures the workshop's worst screen against 1,024 |
 
-«Руки майстра» keeps its name and its description. The new decrees' ids are the build's, named after these names.
+«Руки майстра» keeps its name; its description's second sentence changed on 2026-11-22 (§6.10). The new decrees' ids
+are the build's, named after these names.
 
 ### 6.7 Decided with it: the fortune teller's job board
 
@@ -435,3 +437,34 @@ average from a job's level to L20 (small jobs 30 🪙 + 30 🍖, a day's silver 
 against today's 123 / 143 / 165 / 205), the average to L40, and today's level-1 numbers with the break-even floors.
 The owner: «Залишаю все як є, з приростом». Silver keeps `silverPerLevel` 0.015 and Vigor the pool it refills; do not
 re-propose flat job rewards unasked.
+
+### 6.10 The pre-deploy review's fixes (2026-11-22, by quiz)
+
+Three independent reviews of the eight unpushed commits (2026-11-16) found nothing that blocks the deploy and thirteen
+things worth a decision. The owner asked for the ones to fix before the deploy as a quiz and picked the recommended
+option every time:
+
+1. **The hazel and the three plot-level decrees.** `plot_level` counts the plots a player BUILT (§6.2.5), and the copy
+   said «одну зі своїх ділянок» — the hazel is «Ділянка 1» and its step the cheapest (10 🪵 10 🪨 + 10 🪙), so the
+   first player to raise it would see «(1/2)» stand. The condition line reads «⬆️ Рівень збудованої ділянки» ("⬆️ Built
+   plot level"), «Добра земля» «…Ліщина росла тут і без вас — покращіть до другого рівня ділянку, яку ви збудували
+   самі.», the other two «…одну зі збудованих…». Not taken: «⬆️ Рівень ділянки (крім ліщини)»; the bare word
+   «збудованих» in «Добра земля»; «…— ліщина, що дісталася вам даром, не рахується»; the copy as it was.
+2. **«Руки майстра»** asked «Виготовте щось самі.» under a condition of 5 🔩 smelted; it reads «Куплене чужими руками
+   нічого не варте. Розпаліть горно й виплавте залізо з власної руди.» ("…Light the forge and smelt iron from your own
+   ore."). Not taken: «Виплавте залізо самі.», «Нехай перше залізо вийде з вашого власного горна.», «Виплавте залізо з
+   руди своїми руками.».
+3. **«Ковальська руда»'s notice.** Nothing ever clears `quest_progress.ready_notified`, so an open row announced ready
+   under 8 🔩 would never be announced under 8 🟤. `KeepSmeltJobsDone` clears it on every open `master.ore` row, inside
+   its transaction and ahead of its early return (it asks no content). Not taken: reading the Pi first; nothing.
+
+Decided in the same quiz, outside the chain: a find the full bag took none of prints «4 🟤 Залізна руда» without «+»
+and bold; the fortune teller's tincture card and the workshop's smelt card print `QuestWarning`'s «⚠️ Взяте
+замовлення: …» lines, and — asked next, on a side note — the kitchen's dish card (every dish takes the boards the trader's
+and the Master's jobs wait for; the meat, nuts and berries the innkeeper's), then the ingot's (10 🔩 the trader's
+«trader.iron» waits for): every recipe card the estate draws; `PollWatchdog` measures on `ContinuousClock`, because the
+Pi's clock steps hours forward after a reboot and `Date()` read the step as a frozen poll loop. Proposed to leave as
+they are, on the review's advice (the owner was not quizzed on these, so they stay open in `TODO.md`): the arena riposte ignoring the level gap (measured: the stronger still wins ≥ 85% three
+levels apart), a double tap on the single smelt and «×5» (with the other open double taps), the old chat buttons,
+a duel open at the restart (look at the arena's lobby first), and «Камінь і залізо» asking 8 🟤 before «Добра земля»
+(read how many stand on it a week after the deploy).

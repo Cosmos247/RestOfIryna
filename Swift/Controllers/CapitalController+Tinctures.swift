@@ -87,7 +87,13 @@ extension CapitalController {
     func editToTinctureCard(_ recipe: Recipe, messageId: Int, isPhoto: Bool, context: Context) async throws {
         let held = try await TinctureService.held(recipe, for: context.session, on: context.db)
         let pinned = try await RecipeNoteService.isPinned(.tincture(recipe.id), for: context.session, on: context.db)
+        // Her own jobs wait for the venom, the feather and the herbs her
+        // cauldron takes (2026-11-22, the owner's pick): the card says so
+        // before the tap, as the bag's card and the trader do.
+        let warnings = await QuestWarning.lines(itemIds: recipe.inputs.map(\.itemId), for: context.session,
+                                                on: context.db, lingo: context.lingo, locale: context.session.locale)
         guard let card = tinctureCard(recipe, held: held, silver: context.session.silver, pinned: pinned,
+                                      warnings: warnings,
                                       lingo: context.lingo, locale: context.session.locale) else {
             await editToTinctures(messageId: messageId, isPhoto: isPhoto, context: context)
             return
@@ -96,8 +102,11 @@ extension CapitalController {
     }
 
     /// A card's text and buttons for what the bag holds and what the purse
-    /// holds. Nil when the recipe's output left the content.
+    /// holds, with a `⚠️` line under the price for each taken job one of the
+    /// ingredients feeds (`QuestWarning`). Nil when the recipe's output left
+    /// the content.
     func tinctureCard(_ recipe: Recipe, held: [String: Int], silver: Int, pinned: Bool,
+                      warnings: [String] = [],
                       lingo: Lingo, locale: String) -> (text: String, rows: [[TGInlineKeyboardButton]])? {
         guard let item = ItemCatalog.find(recipe.output.itemId) else { return nil }
         var lines = ["<b>\(itemLabel(item.id, lingo: lingo, locale: locale))</b>", ""]
@@ -110,6 +119,7 @@ extension CapitalController {
                                  lingo: lingo, locale: locale, indent: "")
         }
         lines.append(RequirementLine.silver(have: silver, need: recipe.silverFee, lingo: lingo, locale: locale, indent: ""))
+        lines += warnings
         let rows: [[TGInlineKeyboardButton]] = [
             [TGInlineKeyboardButton(text: lingo.localize(recipe.category.actionButtonKey, locale: locale),
                                     callbackData: "tincture:brew:\(recipe.id)")],

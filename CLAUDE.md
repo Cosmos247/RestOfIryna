@@ -1077,7 +1077,9 @@ Optional:
   `STAT SX` and survives `kill -9` while traced. Auto-memory `project-test-bot`.
 - **The bot restarts itself when its poll loop dies, and that is the one automatic
   restart.** `PollWatchdog` exits the process when no `getUpdates` has COMPLETED for 120 s,
-  and pm2 starts the same build again — it deploys nothing. **The SDK's rate limiter stays OFF**
+  and pm2 starts the same build again — it deploys nothing. **It measures on `ContinuousClock`,
+  never `Date()`**: the Pi boots hours behind after a reboot and NTP's step read as a freeze
+  (three false lines, 11-17 → 11-21). **The SDK's rate limiter stays OFF**
   (`apiRequestLimitLongPolling: nil` in `configure`): its `LimiterAsync` deadlocks the poll loop
   after a burst. Never turn it back on, or upgrade the SDK, without re-running the burst test.
   A `[WATCHDOG]` line in the log is a freeze that happened; read the minutes before it, don't

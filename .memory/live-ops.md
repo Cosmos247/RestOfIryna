@@ -121,9 +121,13 @@ Try it on the test bot first (`roi_test` has its own players).
   poll loop, not the network. Read the token from the Pi's `.env` inside the ssh command; never
   print it.
 - `PollWatchdog` ends such a process after 120 s; each time leaves
-  `[WATCHDOG] no getUpdates has completed for Ns` in `~/.pm2/logs/ROI-out.log`. One so far
+  `[WATCHDOG] no getUpdates has completed for Ns` in `~/.pm2/logs/ROI-out.log`. One freeze so far
   (2026-10-08 11:47:53, before the SDK limiter was turned off). **A new one is a freeze the
-  limiter fix did not cover — read the minutes before it.**
+  limiter fix did not cover — read the minutes before it.** First rule out a boot: 11-17, 11-18
+  and 11-21 left three more («11975s», «13392s», «5360s»), each seconds after `Starting Hummingbird`
+  — the Pi had booted on `fake-hwclock`'s stale time and NTP stepped `Date()` hours forward.
+  `last -x reboot` shows the boots (all at «:17»). Measured on `ContinuousClock` since the 11-22
+  commit, so once that is live a line is a freeze again.
 - `gdb` thread stacks are useless for this (a suspended Swift task holds no thread); the
   2026-10-08 dump showed only idle NIO and dispatch threads.
 - `StreamClosed` errors (125 by 2026-10-08) are HTTP/2-era redraw failures; harmless. The one

@@ -2163,8 +2163,25 @@ tincture brewed (L9); a player past a new decree skips it; «Виплавка» 
       open «Виплавка» rows already done under the old ask, two open «Ковальська руда», two «Оптовий день» at 0;
       every plot at tier 1; the changed jobs paid 3,394 🪙 in the week, 1,016 under §6
 - [x] The deploy's migration also sets open `master.smelt` rows with progress ≥ 1 to 2 (the owner: done stays done;
-      `KeepSmeltJobsDone`); the open «Ковальська руда» rows are left alone; «Руки майстра» stays at 5 🔩
+      `KeepSmeltJobsDone`); the open «Ковальська руда» rows are left alone (their `ready_notified` cleared since
+      2026-11-22, `king.md` §6.10); «Руки майстра» stays at 5 🔩
 - [ ] Read `king_progress` and the open rows again right before the restart — players move
+- [x] **The pre-deploy review's fixes** (2026-11-16 review of the eight unpushed commits by three independent readers,
+      nothing blocking; decided by quiz 2026-11-22, the recommended option every time — `king.md` §6.10):
+      «⬆️ Рівень збудованої ділянки» and the three plot-level descriptions name BUILT plots; «Руки майстра»'s second
+      sentence asks for the smelt; `KeepSmeltJobsDone` clears `ready_notified` on open «Ковальська руда» rows; a find
+      the full bag took none of prints «4 🟤 Залізна руда» without «+» and bold; `QuestWarning`'s «⚠️ Взяте замовлення»
+      on the tincture card and every recipe card of the estate — the smelt, the ingot, the dishes
+      (`QuestWarning.lines(itemIds:)`, each job once by its id; worst captions: a tincture ≈ 300 — one warning at most,
+      since only her own jobs take her ingredients and she gives one at a time — a dish ≈ 510, of 1,024); `PollWatchdog` on `ContinuousClock` (the Pi's reboots — "Open", the 11-22 block). 680 tests, `validate --strict`
+      clean, the digest unmoved
+- [ ] **Run the `master.ore` reset on a scratch Postgres** — the two statements against seeded rows (an open announced
+      row cleared; a quiet one, a claimed one, an untaken offer, «Виплавка» and her venom left alone; a second pass
+      clears nothing). The 11-22 session's run of it was refused by the permission classifier; the owner's call
+- [ ] **Before the restart:** a `/news` some hours ahead (harvest every plot; taken jobs pay the new prices; a duel open
+      at the restart ends without loss); the arena's lobby empty; `pg_dump -t king_progress -t quest_progress` on the
+      Pi (the owner's OK); if the reboots are power cuts, deploy right after the power comes back. **After:** the `decree_index` histogram (0–16 as
+      before, 17–20 +1, 21–28 +2, 29–37 +3, 39 → 43) and `second_harvested_at` on the table
 - [x] Records: `CLAUDE.md` (39 → 43, the condition count, the third migration shape, four boards), auto-memory,
       `status.md`, `file-map.md`; after the deploy, the live-ops FAQ (the iron jobs, her board)
 - [x] **The review before the commit** (2026-11-15, an independent read; `king.md` §6.8): both migrations check the
@@ -2183,13 +2200,19 @@ tincture brewed (L9); a player past a new decree skips it; «Виплавка» 
 - [ ] **Walk it on the test bot** (ask before starting it), with plot levels:
   - the palace: «Камінь і залізо» reads «❌ 20× 🪨 Річкова галька» and «❌ 8× 🟤 Залізна руда»; the description «Хто
     викидає руду, той купує залізо…»; turned in, the stone and ore stay on the shelf, 160 🪙 + 3 🍗 paid
-  - «Добра земля» (L6): the hazel at level 3 leaves «⬆️ Рівень ділянки (0/2)»; a lumberyard raised to 2 closes it
-  - «Руки майстра»: «🔥 Виплавлено заліза (0/5)», five smelted close it; «Отрута на ліки»: one tincture closes it
+  - «Добра земля» (L6): the hazel at level 3 leaves «⬆️ Рівень збудованої ділянки (1/2)» ((0/2) with nothing built); a lumberyard raised to 2 closes
+    it; the description «…Ліщина росла тут і без вас — покращіть до другого рівня ділянку, яку ви збудували самі.» (11-22)
+  - «Руки майстра»: «🔥 Виплавлено заліза (0/5)», five smelted close it, the description «…Розпаліть горно й виплавте
+    залізо з власної руди.» (11-22); «Отрута на ліки»: one tincture closes it
   - the Master: «Виплавка» «🔥 Виплавлено заліза (0/2)», «Ковальська руда» offered from L5 asking 8 🟤
   - the fortune teller: «📜 Замовлення» under the cards in both states; her board «🔮 Ворожка · замовлення»; the herbs'
     four-name line; «🔙» back to her screen; a turn-in pays 🪙 + 🍖; the journal shows a fourth block
   - every board (the four NPCs): no `▰▱` bar under the requirement line, «💰 За роботу» right below it
   - the noon notice and the capital hint name «Ворожки»; the workshop's description names the ore
+  - (11-22) with «Гадюча отрута» taken, «Мала настоянка»'s card ends «⚠️ Взяте замовлення: Гадюча отрута — 1/1»; with
+    «Ковальська руда» taken, the smelt's card ends with its line; with «Мисливські припаси» taken, a meat dish's card
+    carries «⚠️ Взяте замовлення: Мисливські припаси — N/6» under its ingredients; a full bag's ore find reads «4 🟤 Залізна руда»
+    without «+» and bold, then «Сумка повна — лишається на землі.»
   - `/content`: 43 decrees, 19 quests, hash `a06463ff` (`58430cf4` before the arena's parry, `4380e205` before the jobs' XP curve)
   - the arena (11-15): its home prints «📜 Правила герцю» under the stats in ten lines, the technique named by the class and free,
     «на 100% сили», «3 пропуски»; in a duel an Attack into a Defend reads «💢 X: атаку парировано» beside «🛡 Y: парирування й відповідь —
@@ -3612,6 +3635,26 @@ in the capital, one challenging the other.
 
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
+
+**From the 2026-11-16 pre-deploy review — proposed on 2026-11-22 to leave as they are (the review's advice); the owner
+was not quizzed on these, so each is still open (`king.md` §6.10):**
+- **The arena's riposte ignores the level gap** (`CombatMath.chipDamage` has no `levelDiffMultiplier`, no crit). Measured
+  11-16 in a temporary probe: the weaker side now wins 7.0% (warrior) / 15.0% (mage) three levels down, ≤ 0.1% ten down
+  — the stronger still wins ≥ 85%. The real gap is older: a challenge pairs any two levels.
+- **A double tap on the single «🔥 Виплавити» and on «🔥 ×5» smelts twice** (`craft:<id>` has no stamp; «×5» repeats
+  while 6+ can be smelted; «Усі (N)» is safe). Nothing is lost — the ore becomes iron. Fix with the other open double
+  taps (`project-double-tap-audit`).
+- **Old chat buttons** after the deploy: an old ingot card's «🔨 Створити» takes 2 🪵 it never listed; an old mine build
+  card builds a «Каменярня» at level 1. Both harmless.
+- **«Камінь і залізо» (L5) asks 8 🟤 before «Добра земля» (L6).** On it the estate is T2 — the hazel and one built plot;
+  a Рудня makes 6 🟤 in 5 h, the forest ~0.76 🟤 a walk to km 10. Read how many stand on it (#15, index 14) a week after the deploy.
+
+**From the 2026-11-22 session — the Pi's reboots (likely power cuts — not confirmed):** seven boots from 11-17 to 11-22
+(one every week or two before). The Pi boots on `fake-hwclock`'s last saved time (every boot in `last` reads «:17»), so
+it starts hours behind and NTP steps the clock forward; the three
+`[WATCHDOG]` lines of 11-17 / 11-18 / 11-21 («11975s», «13392s», «5360s») were those steps on `Date()`, not freezes —
+each followed by pm2 restarting a healthy bot within 6 s (fixed in code, not live). A battery for the RTC would fix the clock itself.
+The bot also crash-loops on DNS until the network is up after a boot (`ROI-error.log`); pm2 rides it out.
 
 **From the 2026-11-13 session (the forest's ore, «км»):**
 - **A compiler warning older than this work:** `Tests/ROIContentTests/BudgetTests.swift:169` interpolates an Optional into an
