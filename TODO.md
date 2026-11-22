@@ -3636,6 +3636,24 @@ in the capital, one challenging the other.
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
 
+**From the 2026-11-22 tarot report** (players: «карта довго дістається», no message saying which card, the effect in the
+profile). Telegram answered `400 IMAGE_PROCESS_FAILED` to the reveal's photo three times that day, after the draw was
+written. Fixed in code (`renderFortuneReveal` falls back to text; the cooldown tap redraws the fortune screen); open:
+- **The 22 card pictures are 3.0–3.5 MB PNGs (69 MiB)** — every other picture in `Assets/capital` is 150–260 KB. The file_id
+  cache is in memory, so after every restart (seven boots 11-17 → 11-22) each card's first draw uploads 3.3 MB from the
+  Pi: the "slow card". Scaled to 1280 on the long side (Telegram's own largest size; most cards are 941×1672, ten a few
+  pixels off, the Tower and the Star about 1040×1510) as JPEG q80 they read 0.38–0.56 MB, depending on the encoder. A swap of
+  the owner's art (and `FortuneCatalog.assetPath`'s `.png`) — not asked yet.
+- **The same defect at other photos** (the 11-22 review): a write, then a `sendCachedPhoto` as the only receipt and keyboard —
+  the road card after `TravelService.start` (`CapitalController.sendRoadCard`), the arrival's welcome (`sendWelcome`, called
+  from `TravelService`, a failure only logged), the holiday manor's entrance (`ExplorationController+Manor`); lower risk, the
+  estate's and registration's photos (a tap repairs them). The fallback could live in `sendCachedPhoto` itself, which already
+  sends text for a MISSING asset (and `editScreen(_:art:)` already redraws without a refused picture) — one implementation
+  instead of the tarot's own; it would need to leave a 403 (a blocked player) alone. Not asked.
+- **The fortune screen after a draw still offers «🔮 Тягнути карту»** (the reveal is a new message), which invited the second
+  tap; redrawing the tapped screen on a success and on «not enough silver» would close it (the review's suggestion). Not asked.
+- Persisting `PhotoCache`'s file_ids across restarts would end the re-uploads for every picture — not asked.
+
 **From the 2026-11-16 pre-deploy review — proposed on 2026-11-22 to leave as they are (the review's advice); the owner
 was not quizzed on these, so each is still open (`king.md` §6.10):**
 - **The arena's riposte ignores the level gap** (`CombatMath.chipDamage` has no `levelDiffMultiplier`, no crit). Measured

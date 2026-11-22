@@ -1002,6 +1002,11 @@ and close the bubble on EVERY path that ends it, not just the happy one — `edi
 replyMarkup: nil)` with the outcome in place of the question. `CapitalController.pushTradeInvite`
 still has the original defect. Auto-memory `project-close-the-bubble-you-opened`.
 
+**A photo that is a state change's only RECEIPT falls back to text when Telegram refuses the picture**
+(2026-11-22: the tarot reveal, after `400 IMAGE_PROCESS_FAILED` left a drawn card unannounced) — the write has
+already happened, so the words must arrive without the picture. Only the reveal does so yet: the road card, the
+arrival's welcome and the manor's entrance still lose their message on a refusal (`TODO.md`).
+
 Photos are **kept in chat history** — nothing is deleted (auto-memory
 `project-tavern-dice-cleanup`). **One exception: the road card.** A trip shows ONE card
 (`Assets/travel/road.jpg`): `CapitalController.sendRoadCard` sends the new card for setting out,

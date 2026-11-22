@@ -2053,7 +2053,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         // Phase 6.4 — Fortune Teller draw + back.
         if data == "fortune:draw" {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            try await handleFortuneDraw(context: context)
+            try await handleFortuneDraw(messageId: message.messageId, isPhoto: isPhoto, context: context)
             return true
         }
         // The dispel asks first, `fortune:dispel_ok:<draw>` acts. The question
@@ -4063,19 +4063,30 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let keyboard = TGInlineKeyboardMarkup(inlineKeyboard: [[
             TGInlineKeyboardButton(text: backLabel, callbackData: "fortune:back")
         ]])
-        _ = try await sendCachedPhoto(
-            assetPath: FortuneCatalog.assetPath(for: card.id),
-            caption: text,
-            replyMarkup: .inlineKeyboardMarkup(keyboard),
-            toUser: context.session,
-            bot: context.bot
-        )
+        // The card is already drawn and paid when this runs, so the reveal is
+        // the player's only receipt: a refused picture must not take it along.
+        // On 2026-11-22 Telegram answered `400 IMAGE_PROCESS_FAILED` three times
+        // (09:02, 12:15, 12:36) to the 3 MB card art; the effect stood in the
+        // profile and the player never learned the card. The text goes alone.
+        do {
+            _ = try await sendCachedPhoto(
+                assetPath: FortuneCatalog.assetPath(for: card.id),
+                caption: text,
+                replyMarkup: .inlineKeyboardMarkup(keyboard),
+                toUser: context.session,
+                bot: context.bot
+            )
+        } catch {
+            appState?.logger.warning("[FORTUNE] \(card.id)'s picture was refused: \(error) — the reveal sent as text")
+            try await context.bot.sendMessage(session: context.session, text: text, parseMode: .html,
+                                              replyMarkup: .inlineKeyboardMarkup(keyboard))
+        }
     }
 
     /// Static helper — handles the `fortune:draw` callback. Lives here
     /// (vs as a member) so it can be invoked directly from the
     /// `onCallbackQuery` dispatcher.
-    fileprivate static func handleFortuneDraw(context: Context) async throws {
+    fileprivate static func handleFortuneDraw(messageId: Int, isPhoto: Bool, context: Context) async throws {
         let ctrl = Controllers.capitalController
         let result = try await FortuneService.draw(for: context.session, on: context.db)
         switch result {
@@ -4088,6 +4099,10 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 "remaining": Countdown.format(secondsLeft, lingo: lingo, locale: locale)
             ])
             await ctrl.postStatusBanner("⏳ \(text)", context: context)
+            // The screen under the tap still offered the draw, so it was stale:
+            // redrawn, it names the card that runs and when the next one comes
+            // (2026-11-22 — after a lost reveal this was the only way to learn it).
+            await ctrl.editToFortune(messageId: messageId, isPhoto: isPhoto, context: context)
         case .notEnoughSilver(let have, let need):
             let lingo = context.lingo
             let locale = context.session.locale

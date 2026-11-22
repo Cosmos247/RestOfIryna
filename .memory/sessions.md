@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-22)* **the pre-deploy review's fixes, picked by quiz, and `fc3b7e7`'s hash fill** — Swift + uk/en +
+- *(this commit, 11-22, later)* **the tarot reveal survives a refused picture, and `6570c79`'s hash fill** — Swift only, no
+  content, the digest unmoved, NOT deployed: `renderFortuneReveal` sends the card as text when Telegram refuses its photo
+  (`400 IMAGE_PROCESS_FAILED` three times on 11-22, the card drawn and running, no message); a draw tap on cooldown redraws the
+  fortune screen with the running card. 680 tests. The 3.3 MB card PNGs (the slow first draw after a restart) offered as
+  JPEGs (1280 on the long side), not asked.
+- `6570c79` (11-22) **the pre-deploy review's fixes, picked by quiz, and `fc3b7e7`'s hash fill** — Swift + uk/en +
   `KeepSmeltJobsDone` extended, no content change, the digest unmoved, NOT deployed (`king.md` §6.10): «⬆️ Рівень збудованої
   ділянки» and the three plot-level descriptions name built plots; «Руки майстра» «…Розпаліть горно й виплавте залізо з власної
   руди.»; open «Ковальська руда» rows get `ready_notified` cleared by the migration; a find the full bag took none of reads «4 🟤
@@ -1105,7 +1110,7 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-22 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots) — *(this commit)*
+## Session — 2026-11-22 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots; a tarot bug) — `6570c79` · *(this commit)*
 
 - **The 11-16 review, recalled** (the owner: «нагадай мені список, та запропонуй вирішення»). That session (`170f720e`) wrote no
   record: three independent reviewers read the eight unpushed commits (`bb1d339` … `fc3b7e7`), found nothing blocking and thirteen
@@ -1132,6 +1137,24 @@ line in the same commit that adds the knob (auto-memory `feedback-digest-names-c
   `swift build`, 680 tests, `validate --strict` 0 warnings, the digest unmoved (`2531818c4db9b5e7`). **Not run:** the reset on a
   scratch Postgres (embedded binaries 15.20.0 fetched, a seeded six-row test written) — the permission classifier refused
   starting the server; `TODO.md` holds it as the owner's call.
+- **The audit before the commit** (the owner: «перевір всі зміни … зроби коміти»): an independent reviewer found nothing
+  blocking and seven record and comment slips, all fixed (a job's target 6 not 5, three stale lines, an impossible two-warning
+  tincture, «every card the estate draws», decisions written as the owner's that were not asked, the dedupe by quest id rather
+  than the rendered line, the hazel's (1/2)); the migration's SQL parsed by Postgres's own parser (pglast, both negative checks
+  caught). Committed as `6570c79`.
+- **A tarot bug from the players** («карта довго дістається», no message naming the card, its effect in the profile; a
+  screenshot of «⏳ Карти ще не готові, чекайте 23год 23хв» under a screen still offering the draw, 12:36). The Pi's log:
+  `400 Bad Request: IMAGE_PROCESS_FAILED` at 09:02:11, 12:15:26 and 12:36:31 — the only three since the log began (09-09); the
+  22 card files on the Pi match the Mac by md5, 8-bit RGB, no alpha (12 of them 941×1672, the rest a few pixels off, the Tower
+  and the Star about 1040×1510). `FortuneService.draw` writes the card before
+  `renderFortuneReveal` sends its photo, so a refused photo lost the only receipt. **Fixed:** the reveal falls back to the same
+  text and keyboard (`[FORTUNE] … sent as text`), and a draw tap on cooldown redraws the fortune screen — the running card,
+  its effect and the next card's time — beside the banner. The slowness: each card is a 3.3 MB PNG, re-uploaded on its first draw
+  after every restart (the file_id cache is in memory); at 1280 on the long side a JPEG q80 is 0.38–0.56 MB — offered, not asked
+  yet. **The review before the commit:** nothing blocking (both callers answer the callback first, so a failed text send spins
+  nothing; the cooldown redraw can only land on a fortune screen); one record fixed (the cards' sizes); and the same defect found
+  at three more photos — the road card, the arrival's welcome, the manor's entrance — which `CLAUDE.md`'s new rule now names as
+  still open, with the fallback inside `sendCachedPhoto` as the one-implementation option (`TODO.md`, not asked).
 
 ## Session — 2026-11-15 (the arena's buttons explained; what is not deployed; the progress bar removed; the arena's parry and its rules on the home) — `fc3b7e7`
 
