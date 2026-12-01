@@ -1,7 +1,7 @@
 # Winter in the forest — the ice, the silver in the ice, the hunter's fire, the trader's sled (2026-12-01)
 
-**Status: SIGNED OFF («Так на специфікацію», 2026-12-01) and BUILT the same night, committed, not
-deployed.** §2 holds the owner's decisions from the session's rounds (a list of ten, a quiz, then answers in
+**Status: SIGNED OFF («Так на специфікацію», 2026-12-01) and BUILT the same night (`af37fd4`), LIVE
+since the 2026-12-02 00:26:05 restart.** §2 holds the owner's decisions from the session's rounds (a list of ten, a quiz, then answers in
 chat). §3 is how it plays and is what the sign-off approved. §5 is what the build had to respect; §7 is
 what it decided on its own. The tables are printed by `roi-content spec winter` (§2a); the numbers in the
 prose of §3 were typed from the same data and checked against it. Content schema stays v34: `winter` is an

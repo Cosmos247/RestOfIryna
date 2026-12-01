@@ -1147,6 +1147,17 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
+## Deploy — 2026-12-02 00:26 (`9510352` → `af37fd4`) — the winter art, «🪙 срібники», winter on the walk
+
+On the owner's word («Я запушив. Задеплой на пай та перезапусти бота»). A pull on the Pi from `9510352` to `af37fd4` (`67821dc` +
+`af37fd4`), a 102 s debug build with no error, the `--content-digest` pre-flight reading exactly the expected lines (schema v34, content hash
+`0f30ca2b`, records `28cec7acf497402b`, tuning `a32cd943d2618bf1`, spawns `4f775c420e668ab1`, quests `dbc5fbf1c8f887f3`, king
+`274b31695b6c84f1`, COMBINED `f4fc76d631332848`). No database read before the restart (the migration adds nullable columns and rewrites no
+row). `pm2 restart ROI && pm2 save` at **00:26:05**; online, listening at 00:26:13, pm2 restarts 1. **The migration, verified on the table:**
+95 rows in `_fluent_migrations` (94 + 1), `exploration_state.winter_met` / `winter_offer` text and `winter_offer_km` /
+`winter_offer_message_id` bigint, all nullable. The boot's 14 refusals are all `403 Forbidden: bot was blocked by the user` (the boot
+baseline); no `[WATCHDOG]`. **Read off the Pi on the way:** one more reboot, 11-30 09:17 (pm2 resurrected the bot, restarts 0 until this one).
+
 ## Session — 2026-12-01 (the winter art)
 
 - **The owner's winter pictures**, asked first whether to hand them over one by one or together (together: one restart for all). Ten

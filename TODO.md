@@ -2256,7 +2256,7 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
-**Added 2026-12-01 — winter on the walk (NOT LIVE; Swift + `tuning/exploration.json` → `winter` + uk/en + `AddWinterMeetingsToExplorationState`,
+**Added 2026-12-01 — winter on the walk (LIVE since the 2026-12-02 00:26:05 restart, `af37fd4`; Swift + `tuning/exploration.json` → `winter` + uk/en + `AddWinterMeetingsToExplorationState`,
 schema stays v34; `content/spec/spec-winter-forest.md`). `swift test` reaches the window, the weights, the beast ahead, the haul, the pay and
 every validator rule — none of the screens, the taps or the migration, so this block is the proof:**
 - [ ] Between 1.12 and 1.03 a trip reads «🧊 Крига на струмку…» or «🧊 Ви посковзнулися…» with the root's damage; never «🦵 корінь».
@@ -2277,7 +2277,7 @@ every validator rule — none of the screens, the taps or the migration, so this
 - [ ] After the deploy: `AddWinterMeetingsToExplorationState` added its four columns (`\d exploration_state`); the digest's `tuning`
       reads `a32cd943d2618bf1`, content hash `0f30ca2b`.
 
-**Added 2026-12-01 — the winter art (NOT LIVE; pictures only — no Swift, no copy, the digest unmoved; on the Pi a `git pull` and
+**Added 2026-12-01 — the winter art (LIVE since the 2026-12-02 00:26:05 restart, `67821dc`; pictures only — no Swift, no copy, the digest unmoved; on the Pi a `git pull` and
 `pm2 restart ROI`, no build: a REPLACED file keeps its cached Telegram id until the restart):**
 - [ ] 🏛 Столиця, «👑 Замкова» and «🏘 Поділ» show the winter map — one file in three slots, the same ten labels as the autumn one.
 - [ ] A trip both ways shows the winter road from the saddle (setting out, «↩️ Розвернутись», «how long is left»).

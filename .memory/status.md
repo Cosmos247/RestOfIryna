@@ -22,7 +22,7 @@ numbers below. Current state:
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
 **2026-12-01 — winter on the walk** (Swift + `tuning/exploration.json` → `winter` + uk/en + `AddWinterMeetingsToExplorationState`,
-COMMITTED, NOT LIVE; schema stays v34; `content/spec/spec-winter-forest.md`, signed off). From 1.12 to 1.03 (Kyiv, every year)
+COMMITTED `af37fd4`, LIVE since 2026-12-02 00:26; schema stays v34; `content/spec/spec-winter-forest.md`, signed off). From 1.12 to 1.03 (Kyiv, every year)
 the trip is the ice («🧊 … ❤️ −5 ОЗ», the root's numbers) and the silver find has winter words (2 lines each); the hunter's fire
 (2/100 from the finds, once a walk, the active walk only) names the next band's beast and roasts up to 2 🥩 → 🍗 without 🪵; the
 trader's sled (2/100, once a walk) takes «💪 Підсобити · 🍖 2» and pays 15 🪙 at L1 scaled like a job's silver, the purse empty in one

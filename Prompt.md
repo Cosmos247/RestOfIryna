@@ -33,11 +33,11 @@ anything stronger still needs the re-solve (auto-memory `project-post-rebalance-
 
 | | |
 |---|---|
-| HEAD | Two commits of 2026-12-01 on top of **`9510352`** (pushed and live): **`67821dc`** (the winter art, «🪙 срібники») and the one after it (winter on the walk, with the 11-29 records — the known open defects as `TODO.md`'s first "Open" block and Next action 4, the deploy record). Neither is pushed or deployed. A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
-| pushed | `origin/main` is **`9510352`** (pushed by the owner 2026-11-29, before the 17:10 deploy). Push is the owner's |
-| running on the Pi | **`9510352`**, a debug build on the Pi (160 s), online since the **2026-11-29 17:10:48** restart — the deploy of the thirteen commits (`.memory/sessions.md` → `## Deploy — 2026-11-29`). Content schema **v34**, content hash **`a06463ff`**, COMBINED `2531818c4db9b5e7` (the digest's hashed lines matched the expected ones before the restart); `AddPlotSecondClock`, `ShiftDecreesPastInserts` and `KeepSmeltJobsDone` verified on the tables, 94 migrations. The Pi rebooted again on 11-24 01:17, 11-25 05:17 and 11-25 12:17 (`last -x reboot`; power cuts, most likely); the 11-24 03:19 `[WATCHDOG]` was the old binary's `Date()` misreading the boot's clock step — the monotonic clock (`6570c79`) is live now, so **a new `[WATCHDOG]` line is a real freeze**. Every boot logs ~20–26 `403 blocked` lines (the boot's notices to players who blocked the bot) and every `/news` 13 of 49 undelivered. The untracked `core` and `pgweb/` in the Pi's checkout are old and known. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
+| HEAD | **`af37fd4`** (winter on the walk, with the 11-29 records) on **`67821dc`** (the winter art, «🪙 срібники»), pushed and live. A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
+| pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02, before the 00:26 deploy). Push is the owner's |
+| running on the Pi | **`af37fd4`**, a debug build on the Pi (102 s), online since the **2026-12-02 00:26:05** restart (`.memory/sessions.md` → `## Deploy — 2026-12-02`). Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848` (the pre-flight's hashed lines matched before the restart); `AddWinterMeetingsToExplorationState` verified on the table, 95 migrations. The Pi rebooted again on 11-30 09:17 (pm2 brought the bot back). Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | access | **The door is OPEN** since 2026-10-07 18:34 — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. `allowed_users` at 10-11 02:57: open 14 · invite 6 · seed 4 · manual 1 (one new open-door account since 10-09 01:47); 15,605 forest fights in `fight_log` since the door opened (read 10-22: 72% at km 1–10). Close it by removing the line and restarting; nobody already in is locked out |
-| waiting for a restart | **The winter art** (2026-12-01, 20 pictures in 22 slots) and **«🪙 срібники»** in the 🏕 report (`67821dc`), and **winter on the walk** (`spec-winter-forest.md`: the ice, the silver's words, the hunter's fire, the trader's sled) — committed, not pushed. Winter on the walk is Swift + data + a migration (`AddWinterMeetingsToExplorationState`), so the deploy is a pull, a BUILD on the Pi, the digest (`tuning a32cd943d2618bf1`, content hash `0f30ca2b`, COMBINED `f4fc76d631332848`) and `pm2 restart ROI`. Everything committed before it is live since 2026-11-29 17:10:48. **Never walked in Telegram before going live:** plot levels and their step, the mine's ore and the workshop's smelt, the ingot at the trader, the forest's ore, the iron jobs and the fortune teller's board, the King's four new decrees, the arena's whole parry and its rules, the review's fixes, the tarot reveal's text fallback, the rest's timer and «Продати всі» — the first live taps are their first run, so read the log for `error` and `[SCREEN]` after the first evening. The pre-deploy backup of `king_progress` + `quest_progress` is `~/roi-backups/roi-predeploy-20261129-170836.sql` on the Pi |
+| waiting for a restart | **Nothing** — everything committed is live since 2026-12-02 00:26:05. **Never walked in Telegram before going live:** winter on the walk (the ice, the silver's words, the hunter's fire, the stranger's sled) and the winter art — the first taps are their first run, so read the log for `error` and `[SCREEN]` after the first evening |
 
 ### Where the last sessions stopped (2026-10-24 → 11-23)
 
@@ -309,7 +309,7 @@ account (no 🧱 / 🔩 asked) and a second with one material short (the modal, 
 «закладений»; a few fights — the kit loses a point in about half the wins, a flee one, a death two; «🔧 Як зношується»
 on «🛡 Спорядження»; at the Master a hood missing 10 points costs 10 🪙; in a forest fight «🛡 Парирувати» strikes ~40%
 of a clean hit, «💨 Ухилитися» ~45%, «🌀 Магічний бар'єр» lets 70% of a blow through and sparks ~30%; the moose on a T1
-estate shows ❤️ 102; the road card is the autumn forest (winter's since 12-01, not deployed); `/content` on the Pi reads schema v34 and hash `a06463ff` (since the 2026-11-29 17:10 restart). Under them the
+estate shows ❤️ 102; the road card is the winter forest (since the 2026-12-02 00:26 restart); `/content` on the Pi reads schema v34 and hash `0f30ca2b`. Under them the
 twelve blocks live since 10-23 22:46, the four since 10-17 17:40, the five since 10-13 18:54, the six since 10-11 13:21
 and the 10-09 ones. For the Chancellery, credit a test account in DBeaver first (`.memory/live-ops.md` → "Crediting
 zlatnyks"). No human has seen the whole King's chain, and `/reload` has never run against a real database. The
@@ -392,15 +392,15 @@ and still open:
 detached debug build, then the free pre-flight
 `ROI_PROJECT_PATH=/home/rpi5/RestOfIryna ./.build/debug/RestOfIryna --content-digest`, which must
 match the Mac BEFORE the restart is ordered — then **ASK before `pm2 restart ROI`**. A content or
-schema change ships `content/data` and the binary TOGETHER (the handshake — **v34** on the Pi and in the tree; winter's `winter` block is optional and moves no version —
+schema change ships `content/data` and the binary TOGETHER (the handshake — **v34** on the Pi and in the tree —
 refuses a mismatch, a `/reload` included). After a migration, verify the TABLE, not the log line. Recipe and
 traps: auto-memory `linux-build-gap`, `project-pi-deploy-swiftenv`, `reference-deploy-rehearsal`. The Pi's
-binary is `9510352`'s (built on the Pi 2026-11-29), and a change with no Swift needs no build there. Restart with
+binary is `af37fd4`'s (built on the Pi 2026-12-02), and a change with no Swift needs no build there. Restart with
 plain `pm2 restart ROI` (no `--update-env`).
 
 ### The baseline and the simulator
 
-**The current baseline — on the Pi since 2026-11-29 17:10:48 (`9510352`, schema v34):** `records 28cec7acf497402b` · `tuning 3c0cde1786885b5b` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `a06463ff` (COMBINED `2531818c4db9b5e7`). **The tree since winter on the walk (2026-12-01, schema v34, not deployed):** `tuning a32cd943d2618bf1`, every other line unchanged, content hash `0f30ca2b` (COMBINED `f4fc76d631332848`) — what the Pi's pre-flight must print after the pull. **This is the one
+**The current baseline — on the Pi and in the tree since 2026-12-02 00:26:05 (`af37fd4`, schema v34):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED `f4fc76d631332848`). Winter on the walk moved `tuning` alone (it read `3c0cde1786885b5b`, hash `a06463ff`, COMBINED `2531818c4db9b5e7` on the Pi from 11-29 17:10). **This is the one
 place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines — superseded", and the
 tree's steps in the Commit index.
 A knob is invisible to the digest until it is hashed (auto-memory `feedback-digest-names-constants`).
