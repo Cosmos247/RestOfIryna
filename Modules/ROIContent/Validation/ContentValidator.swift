@@ -1575,6 +1575,20 @@ public enum ContentValidator {
             }
         }
 
+        // Winter in the forest (2026-12-01): every line it prints — the step
+        // card's, the meeting's own message, the 🏕 report's tag
+        // (`WinterKeys`, each key names its screen). Required only while the
+        // tuning carries a winter.
+        if bundle.tuning?.exploration.winter != nil {
+            for key in WinterKeys.required {
+                for locale in locales.missing(key) {
+                    issues.append(.init(severity: .error, file: "\(locale).json", path: "winter", id: nil,
+                                        rule: "locale.key.missing",
+                                        message: "missing key \"\(key)\""))
+                }
+            }
+        }
+
         // The palace card prints both of these for the ONE decree the player
         // is carrying (`CapitalController.renderPalaceBody`), so a missing key
         // is a raw `king.first_blood.name` shown to the player. Required only
@@ -2758,6 +2772,45 @@ public enum ContentValidator {
                     fail(file, "silverDenominations", "tuning.exploration.silver_duplicate_amount",
                          "amount \(row.amount) is listed twice — the two rows would be indistinguishable to a player and their weights silently add")
                 }
+            }
+
+            // Winter in the forest (2026-12-01, `spec-winter-forest.md`). Optional:
+            // checked only when present.
+            if let winter = exploration.winter {
+                // A window that cannot be read is never winter (`ForestWinter`),
+                // and an empty one (from == to) is a winter that never comes —
+                // both silently switch the season off.
+                for (path, text) in [("winter.from", winter.from), ("winter.to", winter.to)] {
+                    require(ForestWinter.monthDay(text) != nil, file, path, "tuning.exploration.winter_date",
+                            "\"\(text)\" is not a day of the year as MM-dd — the window would never open")
+                }
+                require(winter.from != winter.to, file, "winter", "tuning.exploration.winter_date",
+                        "from and to are the same day — the window is empty and winter never comes")
+                // Both meetings come out of the find bucket on every row of the
+                // walk's table, so the smallest row must hold them both, or a
+                // row would roll a negative find weight.
+                let fire = winter.campfire, sled = winter.sled
+                require(fire.weight >= 0 && sled.weight >= 0, file, "winter", "tuning.exploration.winter_weight",
+                        "a meeting's weight must not be negative, found \(fire.weight) and \(sled.weight)")
+                if let smallestLoot = exploration.weightTiers.map(\.loot).min() {
+                    require(fire.weight + sled.weight <= smallestLoot, file, "winter", "tuning.exploration.winter_weight",
+                            "the fire (\(fire.weight)) and the sled (\(sled.weight)) together take more than the smallest row's finds (\(smallestLoot))")
+                }
+                require(fire.roastMax >= 1, file, "winter.campfire.roastMax", "tuning.exploration.winter_roast",
+                        "the hunter must roast at least one, found \(fire.roastMax)")
+                for (path, id) in [("winter.campfire.input", fire.input), ("winter.campfire.output", fire.output)] {
+                    require(itemIds.contains(id), file, path, "tuning.exploration.winter_roast",
+                            "unknown item \"\(id)\"")
+                }
+                require(sled.vigorCost >= 1, file, "winter.sled.vigorCost", "tuning.exploration.winter_sled",
+                        "the help must cost something, found \(sled.vigorCost) — a free tap is a silver tap")
+                require(sled.silver >= 1, file, "winter.sled.silver", "tuning.exploration.winter_sled",
+                        "the carter must pay something, found \(sled.silver)")
+                // 1 would mean the purse is ALWAYS empty: the help is then a
+                // Vigor sink with a pay line nobody can see.
+                require(sled.emptyPurseOneIn == 0 || sled.emptyPurseOneIn >= 2, file, "winter.sled.emptyPurseOneIn",
+                        "tuning.exploration.winter_sled",
+                        "one help in \(sled.emptyPurseOneIn) — 0 means never empty, 1 would never pay")
             }
         }
 

@@ -46,6 +46,14 @@ public enum StepOutcome: Sendable {
     /// `applyDeath` empties the bag and silver was never in it.
     case silver(amount: Int)
     case trip(hpLost: Int)
+    /// Winter (2026-12-01, `spec-winter-forest.md` §3.4): a hunter's fire on
+    /// the active walk. `beastId` is the creature of the next band deeper, the
+    /// one he names (nil past the last band). The roast is a tap on the
+    /// meeting's own message, never part of the step.
+    case campfire(beastId: String?)
+    /// Winter (§3.5): the trader's sled in a drift. The help is a tap on the
+    /// meeting's own message; the step itself costs only the walk.
+    case sled
     /// Active mode: an enemy is in front of the player and the controller
     /// should hand off to CombatController. The fight isn't resolved yet —
     /// no HP / vigor has been spent on the encounter itself (only the
@@ -185,6 +193,19 @@ public enum ExplorationService {
         Catalogs.current.tuningExploration.silverDenominations
     }
 
+    /// Winter in the forest, or nil when the tuning carries none.
+    static var winterTuning: WinterTuningDTO? {
+        Catalogs.current.tuningExploration.winter
+    }
+
+    /// Is it winter in the forest at `date`? The one reading of the season —
+    /// the step roll, the step card and the 🏕 report all ask it, in the game
+    /// day's time zone (`spec-winter-forest.md` §3.1).
+    public static func isWinter(at date: Date = Date()) -> Bool {
+        ForestWinter.isWinter(at: date, window: winterTuning,
+                              timeZoneId: Catalogs.current.tuningTime.realTime.dayTimeZoneId)
+    }
+
     // MARK: - Rolling a step
 
     /// Roll one step: drain vigor, apply starvation HP if the step began
@@ -197,7 +218,13 @@ public enum ExplorationService {
     ///
     /// The hunger tick rides on the returned `StepResult`, never inside an
     /// event's own number — see `StepResult`.
-    public static func rollStep(for user: User, kmDepth: Int, priorVisits: Int = 0, mode: ExplorationMode = .active, on db: any Database) async throws -> StepResult {
+    ///
+    /// `meetings` are the winter meetings this step may roll (the active walk
+    /// in winter, each not yet met this walk — `ForestWinter.available`). Their
+    /// weights come out of the find bucket; the 🏕 run passes none, so its
+    /// rows keep their finds.
+    public static func rollStep(for user: User, kmDepth: Int, priorVisits: Int = 0, mode: ExplorationMode = .active,
+                                meetings: Set<WinterMeeting> = [], on db: any Database) async throws -> StepResult {
         // Hunger is the state a step BEGINS in, so it is read before the step
         // pays for itself. Read after the drain (until 2026-10-08), the step
         // that spent the last Vigor — paid in full, 2 → 0 — was charged for
@@ -231,6 +258,13 @@ public enum ExplorationService {
         let wTrip = tier.trip
         let wSilver = tier.silver
         let wHerb = tier.herb
+        // Winter's meetings, taken from the finds before the card reweights
+        // them — the find bucket the data names is the one they share.
+        let winter = ForestWinter.meetingWeights(available: mode == .active ? meetings : [],
+                                                 tuning: winterTuning)
+        let wCampfire = min(winter.campfire, max(0, wLoot))
+        let wSled = min(winter.sled, max(0, wLoot - wCampfire))
+        wLoot -= wCampfire + wSled
 
         // Phase 6.4 — Fortune Teller hook. The active card's
         // `lootChanceMultiplier` (default 1.0) reweights the `loot`
@@ -277,7 +311,13 @@ public enum ExplorationService {
         if roll < wNothing + wLoot + wSilver + wHerb {
             return step(try await rollHerb(for: user, on: db))
         }
-        if roll < wNothing + wLoot + wSilver + wHerb + wEncounter {
+        if roll < wNothing + wLoot + wSilver + wHerb + wCampfire {
+            return step(.campfire(beastId: EnemyCatalog.nextAhead(ofKm: kmDepth)?.id))
+        }
+        if roll < wNothing + wLoot + wSilver + wHerb + wCampfire + wSled {
+            return step(.sled)
+        }
+        if roll < wNothing + wLoot + wSilver + wHerb + wCampfire + wSled + wEncounter {
             return step(try await rollEncounter(for: user, kmDepth: kmDepth, mode: mode, on: db))
         }
         _ = wTrip

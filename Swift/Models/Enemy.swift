@@ -300,4 +300,15 @@ public enum EnemyCatalog {
     public static func find(_ id: String) -> Enemy? {
         return Catalogs.current.enemiesById[id]
     }
+
+    /// The creature of the next band deeper than `km` — the beast the hunter
+    /// at a winter fire names (`spec-winter-forest.md` §3.4). AUTHORED, for its
+    /// name and icon only: no screen names a creature's strength. Nil past the
+    /// last band.
+    public static func nextAhead(ofKm km: Int) -> Enemy? {
+        let bands = Catalogs.current.enemies
+            .filter(\.spawns)
+            .map { (id: $0.id, range: $0.depthRange, weight: $0.spawnWeight) }
+        return ForestWinter.nextBand(after: km, bands: bands).flatMap(find)
+    }
 }

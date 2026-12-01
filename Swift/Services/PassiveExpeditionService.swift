@@ -944,9 +944,11 @@ public enum PassiveExpeditionService {
             }
         case .encounterLost:
             run.outcomeCounts["encounter_lost", default: 0] += 1
-        case .encounterStarted:
-            // Passive simulation never receives this — `rollStep` only emits
-            // it for `mode: .active`. Listed here only for switch exhaustiveness.
+        case .encounterStarted, .campfire, .sled:
+            // Passive simulation never receives these — `rollStep` emits a
+            // fight hand-off and winter's meetings for `mode: .active` only
+            // (a meeting asks a question nobody answers in the run). Listed
+            // here only for switch exhaustiveness.
             break
         }
     }
@@ -1120,10 +1122,15 @@ public enum PassiveExpeditionService {
             // runs never write it — see the line below the row.
             let outcomeOrder = ["nothing", "loot", "herb", "silver", "encounter_won", "encounter_lost", "trip", "starvation"]
             var parts: [String] = []
+            // In winter the trip is the ice, in the report as on the walk
+            // (`spec-winter-forest.md` §3.2), read when the report is drawn.
+            let winter = ExplorationService.isWinter()
             for key in outcomeOrder {
                 let count = report.outcomeCounts[key, default: 0]
                 if count == 0 { continue }
-                let label = lingo.localize("exploration.passive.outcome.\(key)", locale: locale)
+                let label = key == "trip" && winter
+                    ? lingo.localize(WinterKeys.passiveTrip, locale: locale)
+                    : lingo.localize("exploration.passive.outcome.\(key)", locale: locale)
                 parts.append("\(label) × \(count)")
             }
             lines.append(parts.joined(separator: " · "))

@@ -83,7 +83,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 688 tests (2026-11-23); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 710 tests (2026-12-01); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -133,6 +133,7 @@ RestOfIryna/
 │   │   ├── CapitalController+Stable.swift # 2026-11-08 — the stable on Поділ (`content/spec/spec-wagon.md`, `spec-horse.md`): the Rysak «🐴 Рисак» and the wagon «🫏 Віз» hired for 1 год / 3 год / 1 день / 7 днів, a column each, each asked first; the answer names its length and price
 │   │   ├── CapitalController+Tinctures.swift # 2026-11-07 — the fortune teller's tinctures (`content/spec/spec-tinctures.md`): «🧪 Настоянки» on her screen opens the list in the same bubble, a card counts the BAG and her fee, «🧪 Зварити» and «📌 У нотатник» under it
 │   │   ├── ExplorationController+Manor.swift # 2026-10-29 — a holiday's manor on the walk (Велесова ніч): the entrance at its km, the gate's question, a step deeper that is always a fight, the step back refused, the close that walks the player out
+│   │   ├── ExplorationController+Winter.swift # 2026-12-01 — winter on the walk (`content/spec/spec-winter-forest.md`): the ice and the silver's winter lines, the hunter's fire (roasts raw meat) and the trader's sled (a hand for silver), each once a walk
 │   │   ├── InventoryController.swift     # tree nav root → category; inline Use/Eat/Equip action buttons; while a passive run is out the bag is the governor's — shown, never changed (2026-10-12)
 │   │   ├── GuildController.swift         # Phase 7.1 — capital Guildhall (routerName "guild"): found/invite/roster/kick/promote/demote/leave/disband + item vault + silver treasury
 │   │   └── ArenaController.swift        # Phase 8.3 — capital Arena (Ристалище), routerName "arena": lobby challenge, real-time duel in simultaneous rounds (lines from the viewer's side, the result screen opens with the final round), Honor ELO, daily fight budget on the GameDay boundary
@@ -195,6 +196,7 @@ RestOfIryna/
 │   │   ├── AddPlotSecondClock.swift # 2026-11-12 — nullable `plots.second_harvested_at`: the mine's ore keeps its own clock, so a harvest keeps its part-grown unit; no row touched
 │   │   ├── ShiftDecreesPastInserts.swift # 2026-11-14 — data: four decrees inserted into the King's chain; every `king_progress` row keeps the decree it holds (a player past a new decree skips it), the ready marker moved with it
 │   │   ├── KeepSmeltJobsDone.swift # 2026-11-14 — data: open «Виплавка» rows done under the old ask (an ingot) set to the new target (iron smelted)
+│   │   ├── AddWinterMeetingsToExplorationState.swift # 2026-12-01 — four nullable columns on the walk's row for winter's meetings (once a walk; the message under the step)
 │   │   ├── CreateWagons.swift # 2026-11-08 — `wagons` and `wagon_cargo`, two new tables; listed in `WipeForRebalance.playerTables`, the cargo in `LiveReferenceQuery`
 │   │   ├── CreateHorses.swift # 2026-11-09 — `horses`, one new table; listed in `WipeForRebalance.playerTables`
 │   │   ├── CreateZlatnykPurchases.swift # 2026-10-11 — `zlatnyk_purchases`, the Treasury's purchase log (who, what, price, what it did, the balance after); a new table, listed in `WipeForRebalance.playerTables`

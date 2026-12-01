@@ -342,6 +342,9 @@ public func configure(logger: Logger) async throws {
     // (iron smelted). Both rewrite rows, each in one transaction.
     migrations.add(ShiftDecreesPastInserts())
     migrations.add(KeepSmeltJobsDone())
+    // 2026-12-01, `spec-winter-forest.md`: four nullable columns on the walk's
+    // row for winter's two meetings (once a walk; the message under the step).
+    migrations.add(AddWinterMeetingsToExplorationState())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

@@ -992,6 +992,67 @@ public struct SilverDenominationDTO: Codable, Sendable, Equatable {
     }
 }
 
+/// The hunter's fire on a winter walk (`content/spec/spec-winter-forest.md`
+/// §3.4): its share of the find bucket, and what it roasts.
+public struct CampfireTuningDTO: Codable, Sendable, Equatable {
+    /// Taken from the finds of every row of the walk's table, in winter, once a
+    /// walk, the active walk only.
+    public let weight: Int
+    /// The most units the hunter roasts at one fire.
+    public let roastMax: Int
+    /// What he roasts (`food.raw_meat`) and what it becomes (`food.roasted_meat`).
+    public let input: String
+    public let output: String
+
+    public init(weight: Int, roastMax: Int, input: String, output: String) {
+        self.weight = weight
+        self.roastMax = roastMax
+        self.input = input
+        self.output = output
+    }
+}
+
+/// The trader's sled in a drift (`spec-winter-forest.md` §3.5).
+public struct SledTuningDTO: Codable, Sendable, Equatable {
+    /// Taken from the finds like the fire's, once a walk.
+    public let weight: Int
+    /// The help's Vigor, spent through the same multipliers as every cost.
+    public let vigorCost: Int
+    /// The pay at level 1, scaled like a job's silver
+    /// (`ProgressionMath.questReward`).
+    public let silver: Int
+    /// The carter's purse is empty in one help of this many (the owner: one in
+    /// three). 0 = never empty.
+    public let emptyPurseOneIn: Int
+
+    public init(weight: Int, vigorCost: Int, silver: Int, emptyPurseOneIn: Int) {
+        self.weight = weight
+        self.vigorCost = vigorCost
+        self.silver = silver
+        self.emptyPurseOneIn = emptyPurseOneIn
+    }
+}
+
+/// Winter in the forest (2026-12-01, `content/spec/spec-winter-forest.md`):
+/// the window, as month and day so it recurs every year, and the two meetings.
+/// The window is read by `ForestWinter.isWinter`; the trip's and the silver's
+/// winter lines change no number.
+public struct WinterTuningDTO: Codable, Sendable, Equatable {
+    /// First day of winter, `MM-dd`, from 00:00 in the game's time zone.
+    public let from: String
+    /// First day AFTER winter, `MM-dd` — the window ends at its 00:00.
+    public let to: String
+    public let campfire: CampfireTuningDTO
+    public let sled: SledTuningDTO
+
+    public init(from: String, to: String, campfire: CampfireTuningDTO, sled: SledTuningDTO) {
+        self.from = from
+        self.to = to
+        self.campfire = campfire
+        self.sled = sled
+    }
+}
+
 public struct ExplorationTuningDTO: Codable, Sendable {
     /// The RNG range a step rolls in. Every tier's weights must sum to it,
     /// or the last bucket silently absorbs the remainder.
@@ -1005,20 +1066,26 @@ public struct ExplorationTuningDTO: Codable, Sendable {
     /// weight and leaves this empty, because that combination rolls an event
     /// with nothing to award.
     public let silverDenominations: [SilverDenominationDTO]
+    /// Winter in the forest (2026-12-01). Optional: absent means the forest
+    /// has no winter, and a binary that predates it reads the bundle unmoved —
+    /// no schema bump (`ContentSchema`).
+    public let winter: WinterTuningDTO?
 
     public init(eventWeightTotal: Int, tripDamagePercent: Double,
                 weightTiers: [EventWeightTierDTO],
                 passive: PassiveExpeditionTuningDTO,
-                silverDenominations: [SilverDenominationDTO] = []) {
+                silverDenominations: [SilverDenominationDTO] = [],
+                winter: WinterTuningDTO? = nil) {
         self.eventWeightTotal = eventWeightTotal
         self.tripDamagePercent = tripDamagePercent
         self.weightTiers = weightTiers
         self.passive = passive
         self.silverDenominations = silverDenominations
+        self.winter = winter
     }
 
     private enum CodingKeys: String, CodingKey {
-        case eventWeightTotal, tripDamagePercent, weightTiers, passive, silverDenominations
+        case eventWeightTotal, tripDamagePercent, weightTiers, passive, silverDenominations, winter
     }
 
     public init(from decoder: any Decoder) throws {
@@ -1029,6 +1096,7 @@ public struct ExplorationTuningDTO: Codable, Sendable {
         passive           = try c.decode(PassiveExpeditionTuningDTO.self, forKey: .passive)
         silverDenominations = try c.decodeIfPresent([SilverDenominationDTO].self,
                                                     forKey: .silverDenominations) ?? []
+        winter = try c.decodeIfPresent(WinterTuningDTO.self, forKey: .winter)
     }
 }
 

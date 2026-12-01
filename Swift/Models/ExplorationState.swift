@@ -208,6 +208,26 @@ final public class ExplorationState: Model, @unchecked Sendable {
     @OptionalField(key: "manor_offered")
     public var manorOffered: String?
 
+    // MARK: - Winter's meetings (2026-12-01, `spec-winter-forest.md`)
+
+    /// The winter meetings this walk has already met (`"campfire,sled"`): each
+    /// comes at most once a walk. Read through `winterMet`.
+    @OptionalField(key: "winter_met")
+    public var winterMetRaw: String?
+
+    /// The meeting whose message stands open under the last step — its kind,
+    /// the km it stands at and the message's id, so the next step can close
+    /// it and a tap can tell its own message from an older one. All three nil
+    /// once it is closed.
+    @OptionalField(key: "winter_offer")
+    public var winterOffer: String?
+
+    @OptionalField(key: "winter_offer_km")
+    public var winterOfferKm: Int?
+
+    @OptionalField(key: "winter_offer_message_id")
+    public var winterOfferMessageId: Int?
+
     @Timestamp(key: "created_at", on: .create)
     public var createdAt: Date?
 
@@ -243,6 +263,10 @@ final public class ExplorationState: Model, @unchecked Sendable {
         self.manorDepth = nil
         self.manorRunBlood = nil
         self.manorOffered = nil
+        self.winterMetRaw = nil
+        self.winterOffer = nil
+        self.winterOfferKm = nil
+        self.winterOfferMessageId = nil
     }
 }
 
@@ -425,6 +449,24 @@ extension ExplorationState {
 
     /// True while the walk is inside a holiday's manor.
     public var isInManor: Bool { manorEventId != nil }
+
+    /// The winter meetings this walk has met — each comes once a walk.
+    public var winterMet: Set<WinterMeeting> {
+        get { ForestWinter.decodeMet(winterMetRaw) }
+        set { winterMetRaw = ForestWinter.encodeMet(newValue) }
+    }
+
+    /// The meeting standing open under the last step, if any.
+    public var openWinterOffer: WinterMeeting? {
+        winterOffer.flatMap(WinterMeeting.init(rawValue:))
+    }
+
+    /// Forget the open meeting. Caller saves.
+    public func clearWinterOffer() {
+        winterOffer = nil
+        winterOfferKm = nil
+        winterOfferMessageId = nil
+    }
 
     /// Step through the manor's gate: depth 0, an empty run. Caller saves.
     public func enterManor(_ eventId: String) {

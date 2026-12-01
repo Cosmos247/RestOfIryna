@@ -62,5 +62,21 @@
       "silver" : 2,
       "trip" : 0
     }
-  ]
+  ],
+  "winter" : {
+    "campfire" : {
+      "input" : "food.raw_meat",
+      "output" : "food.roasted_meat",
+      "roastMax" : 2,
+      "weight" : 2
+    },
+    "from" : "12-01",
+    "sled" : {
+      "emptyPurseOneIn" : 3,
+      "silver" : 15,
+      "vigorCost" : 2,
+      "weight" : 2
+    },
+    "to" : "03-01"
+  }
 }

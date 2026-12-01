@@ -2133,8 +2133,8 @@ backlog one decree at a time.
 found a guild" (the owner's cut — the guild is now the only shipped system the chain never
 points at). Auto-memory `project-king-decrees-deferred`.
 
-**Phase 3 — iron, ore and plot levels in the chain and the jobs. DECIDED and BUILT 2026-11-14, NOT live; ships
-with plot levels.** Spec: `content/spec/king.md` §6 (what read wrong, the owner's picks and what each was
+**Phase 3 — iron, ore and plot levels in the chain and the jobs. DECIDED and BUILT 2026-11-14, LIVE since the 2026-11-29
+17:10:48 restart, with plot levels.** Spec: `content/spec/king.md` §6 (what read wrong, the owner's picks and what each was
 picked over, the build's list). In short: «Камінь і залізо» asks 20 🪨 + 8 🟤 for 160 🪙 + 3 🍗;
 «Руки майстра» asks 5 🔩 smelted; four new decrees — a built plot at level 2 / 4 / 6 (L6 / L14 / L22) and a
 tincture brewed (L9); a player past a new decree skips it; «Виплавка» 2 🔩 smelted for 30 🪙 + 15 XP,
@@ -2175,14 +2175,17 @@ tincture brewed (L9); a player past a new decree skips it; «Виплавка» 
       (`QuestWarning.lines(itemIds:)`, each job once by its id; worst captions: a tincture ≈ 300 — one warning at most,
       since only her own jobs take her ingredients and she gives one at a time — a dish ≈ 510, of 1,024); `PollWatchdog` on `ContinuousClock` (the Pi's reboots — "Open", the 11-22 block). 680 tests, `validate --strict`
       clean, the digest unmoved
-- [ ] **Run the `master.ore` reset on a scratch Postgres** — the two statements against seeded rows (an open announced
+- [x] *(not run on a scratch database — the owner deployed on 11-29 first; on the Pi it left the one open «Ковальська руда» row
+      at `ready_notified` false and «Виплавка» done at 2/2)* **Run the `master.ore` reset on a scratch Postgres** — the two statements against seeded rows (an open announced
       row cleared; a quiet one, a claimed one, an untaken offer, «Виплавка» and her venom left alone; a second pass
       clears nothing). The 11-22 session's run of it was refused by the permission classifier; the owner's call
 - [ ] **Update the testers' page** (https://claude.ai/artifact/4dTazVuaSZQx4wet3Bhwqj, written 11-16, chip «Наступне
       оновлення») with what came after it — `6570c79` (the plot-level decrees' copy, «Руки майстра», the warnings on the cards,
       the full-bag find), `24b812c` (a tarot card as text), `ba3dd9a` (the rest's timer), `f319909` («Продати всі») — and date
       it after the deploy
-- [ ] **Before the restart:** a `/news` some hours ahead (harvest every plot; taken jobs pay the new prices; a duel open
+- [x] *(2026-11-29: the owner's `/news` at 16:02, 36 of 49 delivered; the backup on the Pi in `~/roi-backups/`; after the
+      restart the histogram read exactly as computed and the column is on the table — `.memory/sessions.md` → `## Deploy —
+      2026-11-29`)* **Before the restart:** a `/news` some hours ahead (harvest every plot; taken jobs pay the new prices; a duel open
       at the restart ends without loss). The draft shown 11-22 (not yet approved): «🌾 Сьогодні о <час> — оновлення гри:
       ділянки отримають рівні. / Зберіть урожай з усіх ділянок до цього часу. Після оновлення кожна ділянка почне з 1-го рівня,
       і те, що на ній лежатиме понад його місткість, пропаде. Найбільше втратить шахта: її залізо зникне повністю. / Замовлення,
@@ -2252,6 +2255,40 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 2026-10-20/23 blocks under them went live at the 2026-10-23 22:46 restart** (`7ac11f0`, schema v25; `AddExplorationHaul` verified on the table). **The four
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
+
+**Added 2026-12-01 — winter on the walk (NOT LIVE; Swift + `tuning/exploration.json` → `winter` + uk/en + `AddWinterMeetingsToExplorationState`,
+schema stays v34; `content/spec/spec-winter-forest.md`). `swift test` reaches the window, the weights, the beast ahead, the haul, the pay and
+every validator rule — none of the screens, the taps or the migration, so this block is the proof:**
+- [ ] Between 1.12 and 1.03 a trip reads «🧊 Крига на струмку…» or «🧊 Ви посковзнулися…» with the root's damage; never «🦵 корінь».
+      The 🏕 report's row reads «🧊 ожеледь × N».
+- [ ] A silver find reads the frozen puddle (❄️) or the pouch from the fir (🌲), the amount declined («2 срібники», «5 срібників»).
+- [ ] The fire: «🔥 На галявині тліє вогнище…» + the next band's beast (km 11 → «🫎 Дикий лось»; past the last band «Глибше я вже
+      не ходжу…»). With 🥩 in the bag a second message «„Сире м'ясо при собі?…“» + «🍗 Засмажити 🥩 ×2» (×1 with one); the tap turns
+      them into 🍗, the message reads the roast and «🥩 Сире м'ясо ×2 → 🍗 Смажене мʼясо ×2»; «Принесено:» at the door lists the 🍗.
+      With «Припаси» taken, the offer carries the ⚠️ line. No meat: the hunter only talks, no second message — and he may come
+      again later in the walk (a talk does not spend the walk's one fire).
+- [ ] The sled: «🛷 Сани з крамом застрягли…» + a second message with the carter's call and «💪 Підсобити · 🍖 2»; the tap takes 2 🍖
+      and pays 15 🪙 at L1 (17 at L10) — or, one help in three, «Ох… кишеня порожня…» and 🍖 −2 alone. Under 2 🍖: the modal
+      «❌ 🍖 Снага (1/2)», nothing spent. Under Міцна or the Chariot the button reads 🍖 1.
+- [ ] The next step (or a step back, or the door) turns an untapped offer into «🔥 Вогнище лишилося позаду.» / «🛷 Незнайомець лишився
+      позаду…»; an old button then answers «Вогнище лишилося позаду.» / «Сани лишилися позаду.» and loses its button, keeping its text.
+      A double tap roasts or pays once.
+- [ ] Each meeting comes at most once a walk; never in the 🏕 run, never inside a holiday's manor.
+- [ ] After the deploy: `AddWinterMeetingsToExplorationState` added its four columns (`\d exploration_state`); the digest's `tuning`
+      reads `a32cd943d2618bf1`, content hash `0f30ca2b`.
+
+**Added 2026-12-01 — the winter art (NOT LIVE; pictures only — no Swift, no copy, the digest unmoved; on the Pi a `git pull` and
+`pm2 restart ROI`, no build: a REPLACED file keeps its cached Telegram id until the restart):**
+- [ ] 🏛 Столиця, «👑 Замкова» and «🏘 Поділ» show the winter map — one file in three slots, the same ten labels as the autumn one.
+- [ ] A trip both ways shows the winter road from the saddle (setting out, «↩️ Розвернутись», «how long is left»).
+- [ ] The estate itself at every level 1–7 (`level_<N>.jpg`, the picture every room swaps back to) is winter — level 5 with its
+      round tower (the first batch sent level 4's picture twice; the right file came later).
+- [ ] The lumberyard, the mine, the farm, the coop and the hazel cards, the workshop, the kitchen, the warehouse and the Training Ground wear
+      the winter pictures (swapped in place on the estate's one message); the trader and the palace in town.
+- Not replaced, still green or autumn: the registration scenes (seen once); the Master, the tavern and the fortune teller are interiors without a season.
+- [ ] Also 12-01, one `uk.json` line (needs the same restart): the 🏕 report's events tag reads «🪙 срібники», not «срібняки».
+- The autumn files are the parent of the commit that swapped them (`git show 67821dc^:Assets/…`); the summer road `2ed296e`, the green
+  map `873e426`.
 
 **Added 2026-11-11 — plot levels, the mine's ore and the workshop's furnace (NOT LIVE; Swift + content schema v34 + uk/en + `AddPlotSecondClock` (2026-11-12); `spec-progression.md` §9). `swift test` reaches the ladder, the growth, a harvest's leftover on two clocks, the step prices and every validator rule; the harvest, the step and the furnace ran on a scratch Postgres on 11-12 (53 of 53) — the SCREENS have not run anywhere, so this block is the proof:**
 - [ ] «🌾 Ділянка»: every row reads «Ділянка N · <name>, рівень 1 — a/cap» with the new level-1 numbers — a farm /5, a lumberyard /15, the mine «Каменярня» /15 🪨 and no iron; a button is the level's name («⛏ Каменярня»), and a type standing twice still counts within the type («⛏ Каменярня (1)», «⛏ Рудня (2)» — does that read right?)
@@ -2459,7 +2496,7 @@ migration, the digest unchanged):**
       «Палац» (the green map said «Корона») — the owner's picture, one file in three slots (`welcome`, `street_castle`,
       `street_lower`), as the green one was. The owner did not call it seasonal; the green map, if wanted back:
       `git show 873e426:Assets/capital/welcome.jpg` into all three, then a restart (the bot caches a picture's Telegram
-      id in memory until it restarts).
+      id in memory until it restarts). **Replaced 2026-12-01** by the owner's winter map (the winter-art block).
 
 **Added 2026-11-02 — the blood board only while a holiday is open (LIVE since the 2026-11-05 13:28:03 restart, `46437bf` — Swift, `3384600`, the same restart as the hazel;
 no migration, the digest unchanged):**
@@ -2599,7 +2636,8 @@ no migration — a walk in progress across the restart keeps its «Принес�
 - [ ] A trip between the estate and the capital, both ways, shows the autumn forest from the saddle (setting out,
       «↩️ Розвернутись», «how long is left»). The owner: for the whole autumn, not just the holiday. **When autumn is
       over**, put the green summer road back (`git show 2ed296e:Assets/travel/road.jpg > Assets/travel/road.jpg`) or the
-      owner's winter one, and restart: the bot caches a picture's Telegram id in memory until it restarts.
+      owner's winter one, and restart: the bot caches a picture's Telegram id in memory until it restarts. **Done 2026-12-01:**
+      the owner's winter road (the winter-art block).
 
 **Added 2026-10-30 — stronger beasts (LIVE since the 2026-10-31 02:01 restart — content only; `spec-bestiary.md` §14):**
 - [ ] `/content` reads hash `231acc72` after the restart (the holiday's `artFrom` moved it from `30a590f0`).
@@ -3643,7 +3681,46 @@ in the capital, one challenging the other.
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
 
-**«💰 Продати всі» at the trader (2026-11-23, a player's ask; decided by quiz, built, NOT live):** on the quantity question
+**Known open defects — to fix AFTER the plot-levels deploy (the owner, 2026-11-29: «Усі відомі дефекти які відкриті, запиши
+в туду, буду їх виправляти після деплою патчу»).** Collected from the reviews of 11-12, 11-16, 11-22 and 11-23 by a re-check of the
+13 unpushed commits (`bb1d339` … `9510352`): everything picked for the deploy is fixed in the code, and the tree is green (build, 688
+tests, `validate --strict`, `simulate --strict`, the digest as Next action 00 expects). None of these blocks the deploy, and none is
+to be built before it. The detail stays in the blocks named:
+- [ ] **A double tap on «🔥 Виплавити» and «🔥 ×5» smelts twice** — `craft:<id>` and `craft:n:<id>:<preset>` carry no stamp
+      (`EstateController.swift` `recipeDetailKeyboard`); «×5» repeats while 6+ can be smelted (`CraftMath.offer`); only «Усі (N)»
+      is safe, its N on the button. Nothing is lost (the ore becomes iron), but it can smelt the ore a taken «Ковальська руда»
+      waits for. The kitchen's single cook and «🍳 ×5» are the same two callbacks (live since 11-04). Shape: the button carries what the card
+      saw, a mismatch redraws the card. The 11-16 block below.
+- [ ] **Four live paid buttons still pay twice** — the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern
+      dish (`tavern:food:buy:`), a tavern roll (`tavern:roll:`); materials only, same shape: `weapon:upgrade:confirm`,
+      `bag:upgrade:confirm`. Each delivers what it charged for. Shape: a yes that carries the balance it saw. The 11-08 block
+      below, auto-memory `project-double-tap-audit`.
+- [ ] **«❌ Скасувати» on an older trader question deletes the newer one** — `cancelTraderBulkPrompt`
+      (`CapitalController.swift`) takes the pending transfer without comparing its `promptMessageId` with the tapped message,
+      so the question the trader is waiting on goes and the tapped one stays. Older than «Продати всі» (found in its 11-23
+      review). Shape: take the pending only when it is the tapped message, otherwise delete the tapped message alone.
+- [ ] **The fortune screen still offers «🔮 Тягнути карту» after a draw** — the reveal is a new message and `handleFortuneDraw`
+      redraws the tapped screen only on the cooldown, which invited the second tap of 11-22. Redraw it on a success and on «not
+      enough silver» too. The 11-22 tarot block below.
+- [ ] **Three more photos lose their message when Telegram refuses the picture** — the tarot's defect: the road card
+      (`CapitalController.sendRoadCard`, after `TravelService.start`), the arrival's welcome (`CapitalController.sendWelcome`,
+      a failure only logged) and the holiday manor's entrance (`ExplorationController+Manor`). The option: the text fallback
+      inside `sendCachedPhoto` itself, leaving a 403 (a blocked player) alone. With it, the 22 tarot PNGs of 3.0–3.5 MB.
+      The 11-22 tarot block below.
+- [ ] **The arena's riposte ignores the level gap** — `CombatMath.chipDamage` (`Modules/ROISim/CombatMath.swift`) has no
+      `levelDiffMultiplier` and no crit, while the attack has both. Measured: the weaker side wins 7.0% (warrior) / 15.0% (mage)
+      three levels down, ≤ 0.1% ten down. The older gap under it: a challenge pairs any two levels. The 11-16 block below.
+- [ ] **Old chat buttons after the deploy** — an old ingot card's «🔨 Створити» takes 2 🪵 it never listed; an old mine build card
+      builds a «Каменярня» at level 1. Both harmless; watch whether a player notices.
+- [ ] **`HealingService.tick` has no test** — `HealingMath` is covered (`HealingMathTests`), but a revert of `tick`'s one line
+      (`last + clockAdvance` back to `now`) passes every test: Fluent is not in the test target.
+- [ ] **Check first: old estate buttons during an expedition** (the 11-12 review: «still act during an expedition, as the build
+      and the craft do»; recorded only in `.memory/sessions.md`). On a read of the routing on 11-29 it looks moot: an expedition
+      moves the player off the `estate` router (to `exploration` or `main`), `EstateController` is the only reader of
+      `estate:` / `craft:` callbacks, and `MainController` deletes what it does not claim. Not tried in Telegram: walk it once on
+      the test bot (a workshop card in chat, start a 🏕 run, tap «🔥 Виплавити») before closing it.
+
+**«💰 Продати всі» at the trader (2026-11-23, a player's ask; decided by quiz, built, LIVE since 11-29 17:10):** on the quantity question
 «Скільки «Шкура» продати?», above «❌ Скасувати»: «💰 Продати всі (12) · 🪙 36» (the owner's label; asked to drop the «—» of
 the first draft, the owner picked « · »).
 «All» is the bag plus the wagon in town, what `TraderService.sell` can take — and then the label names both, «💰 Продати
@@ -3662,7 +3739,7 @@ with «Постачання шкур» taken — the redraw keeps the ⚠️ lin
 «Постачання шкур» taken the warning stands above the button; with the wagon in town and a load on it the label reads «(🎒 4 ·
 🫏 100)» (or «(🫏 100)» with the bag empty) and a tap empties both.
 
-**The rest's timer in the profile (2026-11-22, the players' ask; decided by quiz, built, NOT live):** «❤️ Здоров'я: 52/194 ·
+**The rest's timer in the profile (2026-11-22, the players' ask; decided by quiz, built, LIVE since 11-29 17:10):** «❤️ Здоров'я: 52/194 ·
 відновиться за 8хв» on the profile's HP line, in whole minutes rounded up (the owner: no «повне», no seconds), only at the estate
 and only while short — nothing away from it (the owner's pick), the profile only (not the estate's screen). With it, the rest no
 longer throws its fraction away: a paying tick moves the clock by what the HP cost (`HealingMath`), so a 194-HP warrior from 52
@@ -3706,7 +3783,7 @@ was not quizzed on these, so each is still open (`king.md` §6.10):**
 (one every week or two before). The Pi boots on `fake-hwclock`'s last saved time (every boot in `last` reads «:17»), so
 it starts hours behind and NTP steps the clock forward; the three
 `[WATCHDOG]` lines of 11-17 / 11-18 / 11-21 («11975s», «13392s», «5360s») were those steps on `Date()`, not freezes —
-each followed by pm2 restarting a healthy bot within 6 s (fixed in code, not live). A battery for the RTC would fix the clock itself.
+each followed by pm2 restarting a healthy bot within 6 s (fixed in code, live since 11-29 17:10). A battery for the RTC would fix the clock itself.
 The bot also crash-loops on DNS until the network is up after a boot (`ROI-error.log`); pm2 rides it out.
 
 **From the 2026-11-13 session (the forest's ore, «км»):**

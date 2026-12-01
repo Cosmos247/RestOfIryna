@@ -21,14 +21,22 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
-**2026-11-23 — «💰 Продати всі» at the trader** (Swift + uk/en, COMMITTED `f319909`, NOT LIVE — rides the plot-levels deploy; no
+**2026-12-01 — winter on the walk** (Swift + `tuning/exploration.json` → `winter` + uk/en + `AddWinterMeetingsToExplorationState`,
+COMMITTED, NOT LIVE; schema stays v34; `content/spec/spec-winter-forest.md`, signed off). From 1.12 to 1.03 (Kyiv, every year)
+the trip is the ice («🧊 … ❤️ −5 ОЗ», the root's numbers) and the silver find has winter words (2 lines each); the hunter's fire
+(2/100 from the finds, once a walk, the active walk only) names the next band's beast and roasts up to 2 🥩 → 🍗 without 🪵; the
+trader's sled (2/100, once a walk) takes «💪 Підсобити · 🍖 2» and pays 15 🪙 at L1 scaled like a job's silver, the purse empty in one
+help of three. Each meeting's button is a message under the step, closed by the next step. 710 tests; not run in Telegram.
+Also 12-01: the winter art (20 pictures in 22 slots) and «🪙 срібники» in the 🏕 report's tag (`67821dc`).
+
+**2026-11-23 — «💰 Продати всі» at the trader** (Swift + uk/en, COMMITTED `f319909`, LIVE since 11-29 17:10 — rides the plot-levels deploy; no
 content change, no migration). A player's ask: the trader's «Скільки «…» продати?» offers «💰 Продати всі (N) · 🪙 M» above «❌
 Скасувати» — N the bag plus the wagon in town, both named on the label when the wagon holds some («(🎒 4 · 🫏 100)»); shown with a
 taken job too (the warning stands above it); the trader only. The count rides on the button (`trader:sellall:<item>:<N>`), so a
 stale or repeated tap sells nothing. 688 tests; not run in Telegram.
 
 **2026-11-22 — the review's fixes, the tarot reveal, the rest's timer** (Swift + uk/en + `KeepSmeltJobsDone` extended, COMMITTED
-`6570c79` · `24b812c` · `ba3dd9a`, NOT LIVE; no content change, the digest unmoved). From the 11-16 pre-deploy review, by quiz: the
+`6570c79` · `24b812c` · `ba3dd9a`, LIVE since 11-29 17:10; no content change, the digest unmoved). From the 11-16 pre-deploy review, by quiz: the
 three plot-level decrees name BUILT plots («⬆️ Рівень збудованої ділянки»), «Руки майстра» asks for the smelt, open «Ковальська
 руда» rows get `ready_notified` cleared, a full bag's find reads without «+» and bold, and the tincture card and every estate
 recipe card print `QuestWarning`'s «⚠️ Взяте замовлення». `PollWatchdog` measures on `ContinuousClock` (the Pi's boots stepped
@@ -37,12 +45,12 @@ fortune screen. The profile's HP line reads «· відновиться за N �
 fraction on every tap (`HealingMath` in ROISim). 688 tests.
 
 **2026-11-15 — the arena's parry, its rules, the bar off the boards** (Swift + `arena.json` under schema v34 + uk/en, COMMITTED
-`fc3b7e7`, NOT LIVE). A Defend parries an Attack whole and answers a whole blow (`riposteFraction` 1.0); a missed timer's Defend
+`fc3b7e7`, LIVE since 11-29 17:10). A Defend parries an Attack whole and answers a whole blow (`riposteFraction` 1.0); a missed timer's Defend
 parries without answering; «📜 Правила герцю» on the arena's home from `arena.json`; the ▰▱ progress bar gone from every job
 board. 680 tests (`.memory/rebalance.md` → "The arena's parry, measured").
 
 **2026-11-14 — the iron package and the fortune teller's board** (Swift + content, riding schema **v34** + uk/en + two data
-migrations, BUILT, NOT LIVE — ships with plot levels; `king.md` §6, `spec-tinctures.md` §7). The King's chain 39 → 43: «Камінь і
+migrations, BUILT, LIVE since 11-29 17:10 — ships with plot levels; `king.md` §6, `spec-tinctures.md` §7). The King's chain 39 → 43: «Камінь і
 залізо» asks 20 🪨 + 8 🟤 on the shelf for 160 🪙 + 3 🍗, «Руки майстра» 5 🔩 smelted (`smelt_iron`), and four new decrees — a BUILT
 plot at level 2 / 4 / 6 (`plot_level`, L6 / L14 / L22) and a tincture brewed (`brew_tincture`, L9). A player past a new decree
 skips it (`ShiftDecreesPastInserts`); «Виплавка» rows done under the old ask stay done (`KeepSmeltJobsDone`). The Master's
@@ -51,7 +59,7 @@ skips it (`ShiftDecreesPastInserts`); «Виплавка» rows done under the o
 `EstateTierGates` moved into `ROIContent`. 676 tests; rehearsed on a scratch Postgres (see `.memory/sessions.md`).
 
 **2026-11-11 — plot levels, the mine's ore, the workshop's furnace** (Swift + content schema **v34** + uk/en + `AddPlotSecondClock`,
-COMMITTED, NOT LIVE, never run against Telegram; `spec-progression.md` §9, signed off and built the same day). Every plot has six
+COMMITTED, LIVE since 11-29 17:10, never run against Telegram; `spec-progression.md` §9, signed off and built the same day). Every plot has six
 levels; a full takes 5 hours at each, so a level is what a full holds: the hazel 5 → 10 🌰, the farm and the coop 5 → 15, the
 lumberyard 15 → 30 🪵, the mine «Каменярня» 15 🪨 → «Шахта» 30 🪨 + 30 🟤 `mat.iron_ore` (ore from level 2). A step costs the type's
 build recipe × 2 / 4 / 6 / 8 / 10 (the first without clay and iron) + 50 / 200 / 450 / 800 / 1,250 🪙, the hazel its own 5 🪵 + 5 🪨
@@ -682,7 +690,7 @@ schema v17 and two data migrations; spec `content/spec/spec-items.md` §9):
 `pm2 restart ROI` — code, locale strings and content schema v16, no migration):
 - **The rule.** Attack beats the class special attack, the technique breaks Defend (it cannot
   miss a defender), Defend turns Attack (65% blocked, 60% riposte — a whole parry and a whole riposte
-  since 2026-11-15, not deployed). Free and unlimited in the
+  since 2026-11-15, deployed 11-29 17:10). Free and unlimited in the
   arena; two techniques fizzle; the clock's Defend blocks and answers nothing. The arena admits
   only those who have learned the special attack.
 - **Why.** With two blind choices no brace made Defend a choice — it measured 0% or 100%.
@@ -1252,7 +1260,7 @@ still untested against a real database**, and it is now the cheapest way to ship
 edit. **The bot runs on the Raspberry Pi** under pm2 (app `ROI`, debug build, `pm2 save`
 so it survives a reboot); deployment steps are in README's Deployment section, and the
 rule about never restarting it without asking is in `CLAUDE.md`. **Changes are checked first on the TEST bot** (2026-10-31): `@artania_gamebot`, run from the Mac only, on its own database `roi_test` — auto-memory `project-test-bot`. Digest baseline (its one home is `Prompt.md`; this is the trail) — the tree since 2026-11-13 (plot levels, the ingot
-and the forest's ore, schema **v34**, not deployed; since 2026-11-14 with the iron package, since 11-15 with the arena's parry):
+and the forest's ore, schema **v34**, deployed 11-29 17:10; since 2026-11-14 with the iron package, since 11-15 with the arena's parry):
 `records 28cec7acf497402b`, `spawns 4f775c420e668ab1`, `quests dbc5fbf1c8f887f3`, `king 274b31695b6c84f1`, `tuning 3c0cde1786885b5b`
 (the jobs' XP curve, 11-14), content hash `a06463ff`, COMBINED `2531818c4db9b5e7` (before the parry `records 6771a3174556dff3`,
 `58430cf4`, `fa25bd84d5d463ff`; before the XP curve `tuning 3f1b3b14b94825c9`, `4380e205`, `ade0ede196fb4257`; before
@@ -1388,7 +1396,7 @@ were superseded by Phases 4–6.
 - [ ] 5.3 Crafting (Recipe model, workshop/kitchen flows, blueprint learning) — will also raise backpack slot cap via upgrade
 - [ ] 5.4 Global estate placement + adjacency
 - [x] **2026-11-01 — the hazel** (`spec-progression.md` §8, LIVE since 2026-11-05 13:28:03, `PlantHazel` verified on the table): every estate starts with «🌳 Ліщина» in slot 1 — granted, never chosen or built, planted RIPE when the estate is named, 🌰 1 an hour holding 5. Slots by tier 1…7 (the hazel's + 0…6 built); the price's N and `claim_plot` count built plots only; `PlantHazel` moved every built plot down a slot and planted the estates that existed.
-- [x] **2026-11-11 — plot levels** (`spec-progression.md` §9, schema v34, COMMITTED, NOT LIVE): six levels a plot, a step = the build recipe × 2(L − 1) + silver, the yes naming the level; `PlotLevels` (ROIContent) the one reading; the mine's second stream is ore (`mat.iron_ore`) on its own clock (2026-11-12, `AddPlotSecondClock`), smelted in the workshop's «🔥 Піч» (`RecipeCategory.furnace`); every plot restarts at level 1 on the deploy. See the top of this file.
+- [x] **2026-11-11 — plot levels** (`spec-progression.md` §9, schema v34, COMMITTED, LIVE since 11-29 17:10): six levels a plot, a step = the build recipe × 2(L − 1) + silver, the yes naming the level; `PlotLevels` (ROIContent) the one reading; the mine's second stream is ore (`mat.iron_ore`) on its own clock (2026-11-12, `AddPlotSecondClock`), smelted in the workshop's «🔥 Піч» (`RecipeCategory.furnace`); every plot restarts at level 1 on the deploy. See the top of this file.
 
 ### Exploration (Phase 3 — started)
 - [x] 3.0 Backpack slot cap — was flat 50 rows; now per-user `InventoryEntry.slotCap(for:User)` reading `BagCatalog.capForTier(user.bagTier)` (T1=25 → T6=90 since the 2026-09-16 re-spread; per-unit since the 2026-05-12 pivot — slots count units, not stack rows). `add` throws `inventoryFull`; `canAccept` preflight; both bypass the cap when `user.isDeveloper`. `WarehouseService.withdraw` returns typed enum so UI can show precise "backpack full" toast. `/grant` catches the error. Inventory root shows `X/Y slots`.

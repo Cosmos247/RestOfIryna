@@ -39,18 +39,24 @@ public struct ExpeditionHaul: Codable, Sendable, Equatable {
     /// Absent from a haul written before it — decoded as none.
     public private(set) var dropped: [String: Int]
 
-    /// Silver found on the steps.
+    /// Units used up on the walk some other way than eating or throwing away
+    /// (2026-12-01): the raw meat the hunter's fire roasted. Absent from a haul
+    /// written before it — decoded as none.
+    public private(set) var spent: [String: Int]
+
+    /// Silver found on the steps, and the carter's pay for a hand with his sled.
     public private(set) var silver: Int
 
     public init() {
         taken = [:]
         eaten = [:]
         dropped = [:]
+        spent = [:]
         silver = 0
     }
 
     private enum CodingKeys: String, CodingKey {
-        case taken, eaten, dropped, silver
+        case taken, eaten, dropped, spent, silver
     }
 
     /// A walk begun before 2026-11-01 carries a haul with no `dropped`, and a
@@ -60,6 +66,7 @@ public struct ExpeditionHaul: Codable, Sendable, Equatable {
         taken = try container.decode([String: Int].self, forKey: .taken)
         eaten = try container.decode([String: Int].self, forKey: .eaten)
         dropped = try container.decodeIfPresent([String: Int].self, forKey: .dropped) ?? [:]
+        spent = try container.decodeIfPresent([String: Int].self, forKey: .spent) ?? [:]
         silver = try container.decode(Int.self, forKey: .silver)
     }
 
@@ -83,17 +90,25 @@ public struct ExpeditionHaul: Codable, Sendable, Equatable {
         dropped[itemId, default: 0] += quantity
     }
 
+    /// Units of `itemId` used up on the walk — the hunter's fire roasting raw
+    /// meat (its 🍗 goes in through `take`).
+    public mutating func spend(_ itemId: String, quantity: Int) {
+        guard quantity > 0 else { return }
+        spent[itemId, default: 0] += quantity
+    }
+
     public mutating func findSilver(_ amount: Int) {
         guard amount > 0 else { return }
         silver += amount
     }
 
-    /// What came home: every item taken, less what was eaten or thrown away of
-    /// it, in item-id order — the passive report's order. An item eaten or
-    /// thrown down to nothing is left out.
+    /// What came home: every item taken, less what was eaten, thrown away or
+    /// used up of it, in item-id order — the passive report's order. An item
+    /// gone down to nothing is left out.
     public var brought: [(itemId: String, quantity: Int)] {
         taken.keys.sorted().compactMap { id in
             let net = taken[id, default: 0] - eaten[id, default: 0] - dropped[id, default: 0]
+                - spent[id, default: 0]
             return net > 0 ? (id, net) : nil
         }
     }

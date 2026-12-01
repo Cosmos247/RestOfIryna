@@ -499,6 +499,8 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             return true
         }
         if try await guardInCombat(context: context, state: state) { return true }
+        // The meeting under the last step is behind now, whatever this step does.
+        await closeWinterOffer(context: context, state: state)
         if state.isInManor {
             try await manorStepForward(context: context, state: state)
             return true
@@ -512,6 +514,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             kmDepth: state.stepsDeep,
             priorVisits: priorVisits,
             mode: .active,
+            meetings: ForestWinter.available(isWinter: ExplorationService.isWinter(), met: state.winterMet),
             on: context.db
         )
         state.recordVisit(state.stepsDeep)
@@ -550,6 +553,8 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             try await manorRefuseStepBack(context: context, state: state)
             return true
         }
+        // The meeting under the last step is behind now — the door included.
+        await closeWinterOffer(context: context, state: state)
 
         if state.stepsDeep <= 1 {
             try await handleHomeReached(context: context, state: state)
@@ -564,6 +569,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             kmDepth: state.stepsDeep,
             priorVisits: priorVisits,
             mode: .active,
+            meetings: ForestWinter.available(isWinter: ExplorationService.isWinter(), met: state.winterMet),
             on: context.db
         )
         state.recordVisit(state.stepsDeep)
@@ -603,7 +609,9 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             case .encounterWon(_, _, _, _, let drops):
                 // Passive-only today; counted here so the switch is the whole answer.
                 for drop in drops { haul.take(drop.itemId, quantity: drop.taken) }
-            case .nothing, .trip, .encounterStarted, .encounterLost:
+            case .nothing, .trip, .encounterStarted, .encounterLost, .campfire, .sled:
+                // A meeting's roast and pay feed the haul at their own taps
+                // (`ExplorationController+Winter`).
                 break
             }
         }
@@ -681,6 +689,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         let markup = generateControllerKB(session: context.session, lingo: lingo)
         try await context.bot.sendMessage(session: context.session, text: text, parseMode: .html, replyMarkup: markup)
         try await offerManorIfDue(context: context, state: state)
+        try await offerWinterMeeting(context: context, state: state, outcome: result.outcome)
     }
 
     // MARK: - Bag
@@ -997,6 +1006,11 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             // template itself (.memory/localization.md §37). The sentence puts
             // the coin immediately before the amount, which is the worst case
             // for that bug and invisible in testing if you only try 2.
+            // Winter has its own words for the find, and no other number
+            // (`spec-winter-forest.md` §3.3).
+            if ExplorationService.isWinter() {
+                return Self.winterSilverLine(amount, lingo: lingo, locale: locale)
+            }
             let noun = lingo.localize("unit.silver", count: amount, locale: locale)
             return "🪙 " + lingo.localize("exploration.outcome.silver", locale: locale,
                                           interpolations: [
@@ -1039,12 +1053,23 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             ])
 
         case .trip(let hpLost):
+            // In winter the trip is ONLY the ice (the owner, 2026-12-01): its
+            // chance and damage stay the root's (`spec-winter-forest.md` §3.2).
+            if ExplorationService.isWinter() {
+                return Self.winterTripLine(hpLost, lingo: lingo, locale: locale)
+            }
             // Leading 🦵 is prepended here (post-interpolation) because Lingo
             // drops interpolations after a multi-UTF-16 emoji in the template.
             // ❤️ rides inside the `hp` interpolation value for the same reason.
             return "🦵 " + lingo.localize("exploration.outcome.trip", locale: locale, interpolations: [
                 "hp": "❤️ −\(hpLost)"
             ])
+
+        case .campfire(let beastId):
+            return Self.campfireLine(beastId: beastId, lingo: lingo, locale: locale)
+
+        case .sled:
+            return Self.sledLine(lingo: lingo, locale: locale)
 
         case .encounterWon(let enemy, let rounds, let hpLost, let vigorLost, let loot):
             let enemyName = "\(enemy.icon) " + lingo.localize(enemy.nameKey, locale: locale)
@@ -1108,7 +1133,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
     /// Prepend the item's glyph (e.g. 🪵 for pine lumber) to its localized
     /// name so loot lines read as "+2 🪵 Pine Lumber". Returns the bare
     /// name if the item has no icon or isn't in the catalog.
-    private func itemLabelWithIcon(_ itemId: String, lingo: Lingo, locale: String) -> String {
+    func itemLabelWithIcon(_ itemId: String, lingo: Lingo, locale: String) -> String {
         guard let item = ItemCatalog.find(itemId) else { return itemId }
         let name = lingo.localize(item.nameKey, locale: locale)
         if let icon = item.icon {
@@ -1335,6 +1360,13 @@ extension ExplorationController {
         if BagCard.isAction(data, route: .trail) {
             return try await BagCard.handle(data, query: query, message: message, context: context,
                                             route: .trail, list: { _ in try await ctrl.renderBag(context: context) })
+        }
+
+        // Winter's meetings (2026-12-01, `spec-winter-forest.md`): the hunter's
+        // fire and the trader's sled, on the message under the step that met them.
+        if data.hasPrefix("explore:fire:") || data.hasPrefix("explore:sled:") {
+            try await ctrl.onWinterButton(context: context, query: query, message: message, data: data)
+            return true
         }
 
         return false

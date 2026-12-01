@@ -980,6 +980,17 @@ enum ContentDigest {
         d.combine("silver " + ExplorationService.silverDenominations
                     .map { "\($0.amount)x\($0.weight)" }
                     .joined(separator: ","))
+        // Winter in the forest (2026-12-01): the window and both meetings,
+        // hashed in the commit that adds them — a knob is invisible to the
+        // digest until it is.
+        if let winter = ExplorationService.winterTuning {
+            let fire = winter.campfire, sled = winter.sled
+            d.combine("winter \(winter.from)..\(winter.to) "
+                      + "fire w\(fire.weight) x\(fire.roastMax) \(fire.input)>\(fire.output) "
+                      + "sled w\(sled.weight) cost\(sled.vigorCost) pay\(sled.silver) empty1in\(sled.emptyPurseOneIn)")
+        } else {
+            d.combine("winter none")
+        }
 
         // MARK: progression.json
         d.combine("progression")

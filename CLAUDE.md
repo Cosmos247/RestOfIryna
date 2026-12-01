@@ -17,7 +17,7 @@
 | `README.md` | Stack overview, architecture diagram, setup guide, dev notes |
 | `TODO.md` | Phased implementation tracker with progress markers |
 | `Prompt.md` | Compact session primer — read this at session start |
-| `content/spec/*.md` | The five approved content specifications (Phase 9) plus `king.md` (the decree chain), `spec-tinctures.md` (the fortune teller's cauldron), `spec-wagon.md` (the stable's wagon), `spec-horse.md` (the stable's Rysak) and `event-veles-night.md` (the 2026 holiday) — the rules are below, under "Content and tuning are data" |
+| `content/spec/*.md` | The five approved content specifications (Phase 9) plus `king.md` (the decree chain), `spec-tinctures.md` (the fortune teller's cauldron), `spec-wagon.md` (the stable's wagon), `spec-horse.md` (the stable's Rysak), `spec-winter-forest.md` (winter on the walk) and `event-veles-night.md` (the 2026 holiday) — the rules are below, under "Content and tuning are data" |
 | `.memory/INDEX.md` | Project memory system index |
 | `.memory/status.md` | What's implemented vs planned |
 
@@ -148,7 +148,7 @@ level's `yield`, `descriptionKey`), so the mine's ore gets them free. Auto-memor
 list — what creatures exist, at what level and archetype, what items fill which slot, what a
 set bonus may cost and where silver enters and leaves — and content work follows it, never
 goes around it. Every number in a spec is printed by `swift run roi-content spec
-<progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|events|plots>`, never typed, so a specification
+<progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|winter|events|plots>`, never typed, so a specification
 cannot drift from the generator it feeds. `opening` ROLLS rather than solves, so give it
 `-c release`.
 
@@ -417,6 +417,12 @@ pay less XP than one whose band starts shallower** (`enemy.xp_falls_with_depth`)
 pace table cannot see any of this — it assumes on-level fights and never walks from the manor;
 `content/spec/spec-bestiary.md` §10.5 describes the expedition model that can. Auto-memory
 `project-new-beasts-draft`.
+
+**Winter is a window in the data, and it moves no number but the finds'** (2026-12-01, `spec-winter-forest.md`):
+`tuning/exploration.json` → `winter` (1.12 → 1.03, Kyiv, recurring), read only through `ExplorationService.isWinter`. The trip and
+the silver find keep their numbers and change their words; the hunter's fire and the trader's sled are step events taken from the
+finds, **once a walk, the active walk only** (the 🏕 run's rows keep their finds). A meeting's button sits on its own message under
+the step, its id on the walk's row, closed by the next step; a tap carries the km and what it showed. Every line is `WinterKeys`.
 
 **The walk has no edge, so the content must not have one** (2026-10-20). Past the horizon (the deepest
 spawnable band, km 49) only rows marked `beyondHorizon` answer, through `ForestHorizon.covers`; with none

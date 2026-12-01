@@ -11,7 +11,19 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 11-23, later)* **the records synced after 11-22/23, a dead pair of locals removed, and `f319909`'s hash
+- *(this commit, 12-01)* **winter on the walk** (`content/spec/spec-winter-forest.md`, signed off) — Swift + `tuning/exploration.json` →
+  `winter` + uk/en + `AddWinterMeetingsToExplorationState`, schema stays v34, NOT deployed: from 1.12 to 1.03 (Kyiv) the trip is the ice and
+  the silver find has winter words (numbers unchanged); the hunter's fire (roasts up to 2 🥩 → 🍗, names the next band's beast) and the
+  trader's sled (🍖 2 for 15 🪙 at L1, the purse empty one help in three), each 2/100 from the finds, once a walk, the active walk only.
+  `ForestWinter` / `WinterKeys` (ROIContent), `WinterMath` (ROISim), `spec winter`, `VigorService.cost(base:for:)`, `ExpeditionHaul.spent`;
+  the digest's `tuning` moved alone (`a32cd943d2618bf1`, hash `0f30ca2b`). 710 tests, `validate --strict` clean, `simulate --strict`
+  unchanged (0 broken, 15 warnings).
+- `67821dc` (12-01) **the winter art, and «🪙 срібники» in the 🏕 report's tag** — pictures and one `uk.json` line, no Swift, the digest unmoved, NOT deployed: the owner's twenty
+  winter pictures in twenty-two slots — the capital map (`welcome`, `street_castle`, `street_lower`), the road, the manor at levels 1–7,
+  the lumberyard, the mine, the farm, the coop and the hazel cards, the workshop, the kitchen, the warehouse, the Training Ground, the trader and the palace. JPEG 1280 wide,
+  256–397 KB. Replaced files keep
+  their cached Telegram id until a restart.
+- `9510352` (11-23, later) **the records synced after 11-22/23, a dead pair of locals removed, and `f319909`'s hash
   fill** — records + one Swift line, no content, the digest unmoved, NOT deployed: `openTraderBulkPrompt`'s `lingo` / `locale`
   were left unused when its keyboard moved into `traderPromptKeyboard` (a forced rebuild of every touched file showed the two
   warnings, and no other); `status.md` gained the 11-15, 11-22 and 11-23 entries; README's roadmap the not-live list through
@@ -995,6 +1007,15 @@ Moved here from `Prompt.md` on 2026-10-09, word for word: every superseded `--co
 baseline, newest first, with what moved it. The current baseline is kept in `Prompt.md` alone;
 what each restart carried is its `## Deploy —` entry below.
 
+**The baseline the Pi ran from 2026-11-10 23:05 to 2026-11-29 17:10 (`487b6b0`, schema v33):** `records 44ac628c24ed47be` ·
+`tuning 3f1b3b14b94825c9` · `spawns fcd0d9e62756e83c` · `quests 30de20902006e3b9` · `king e3a492be1b017e81`, content hash `0b82dc59`
+(COMBINED `40f970baec4a21ce`). Plot levels, the ingot, the forest's ore, the iron package and the arena's parry (schema v34) moved
+`records`, `tuning`, `spawns`, `quests` and `king`. The tree's steps on the way, 11-11 → 11-15: before the arena's parry `records
+6771a3174556dff3`, `58430cf4`, `fa25bd84d5d463ff`; the iron package before the jobs' XP curve `tuning 3f1b3b14b94825c9`, `4380e205`,
+`ade0ede196fb4257`; before the iron package `records fda5230610ebb6be`, `quests 30de20902006e3b9`, `king e3a492be1b017e81`, `f27d770f`,
+`560130389fd644c5`; before the forest's ore `spawns fcd0d9e62756e83c`, `bbbe69b7`, `709475cebdf790ce`; plot levels alone
+`84900fd092488190` / `6bb11762` / `89ed00df91dfb17c`.
+
 **The baseline the Pi ran from 2026-11-07 21:16 to 2026-11-10 23:05 (`11d16bb`, schema v32):** `records 0b18fadaface5fa8` ·
 `tuning 3f1b3b14b94825c9` · `spawns fcd0d9e62756e83c` · `quests 30de20902006e3b9` · `king e3a492be1b017e81`, content hash `b6cb33a2`
 (COMBINED `c725c286799bc344`). The wagon and the Rysak (schema v33) moved `records` alone.
@@ -1126,7 +1147,63 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-11-22 → 23 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots; a tarot bug; the rest's timer; «Продати всі»; the records synced) — `6570c79` · `24b812c` · `ba3dd9a` · `f319909` · *(this commit)*
+## Session — 2026-12-01 (the winter art)
+
+- **The owner's winter pictures**, asked first whether to hand them over one by one or together (together: one restart for all). Ten
+  files from Telegram's temp folder (a narrow no-break space before «PM» in the names), each mapped by the owner's caption: the map into
+  all three capital slots (its ten labels match the autumn map's and the buttons), the road, `plot_forest` (Лісопилка), `plot_mine`,
+  `plot_farm`, `workshop`, `kitchen`, `warehouse`, `trader`, `palace`; then, after the list of what was still green, `plot_coop`
+  and `training` (the owner's «майданчик»); then the manor's seven levels in order — the 4th and 5th files byte-identical, level 4's
+  picture by the old set (no round tower), so `level_5` waited for its own file, which came with the hazel's. All JPEG, 1280 wide; the copy under the trader and the palace
+  describes nothing the new pictures contradict. Still green: the registration scenes alone. NOT live: a pull and a
+  restart, no build.
+- **Winter forest events, designed (not built):** ten offered for exploration; the owner detailed 2 (ice), 3 (silver), 9 (the
+  hunter's fire), answered a quiz and two open questions — `content/spec/spec-winter-forest.md`, a DRAFT awaiting the sign-off.
+  Variant 7 (the trader's sled in a drift) written out on request, not picked. Auto-memory `project-winter-step-events`.
+- **«🪙 срібняки» → «🪙 срібники»** in the 🏕 report's events tag (`uk.json`, the owner's word) — copy only, needs a restart.
+- **The sled decided** (15 🪙; once a walk for the sled and the fire; the carter's purse empty in one help of three — variant А, «Порожня
+  калита»; the help 🍖 2, not 4), then **«Так на специфікацію»** — and the build the same night: 22 new tests (`ForestWinterTests`, every
+  validator rule provoked), the digest mutation-checked (the sled's 15 → 16 moves `tuning`), the spec's §2a printed by `spec winter` and
+  §7 what the build decided (the sled's call on the offer message, the pay on the haul's silver, a stale tap strips only the button).
+  Not run in Telegram; the migration not run on any database.
+- **12-02, before the push:** the man with the sled is «незнайомець», never «візник» — the stable has its «Візник» (the owner,
+  `spec-winter-forest.md` §2.16); his empty pocket «Ох… кишеня порожня — сам їду борги збирати» (option 4 of four, «кишеня» for
+  «калита»). Folded into the winter commit.
+
+## Deploy — 2026-11-29 17:10 (`487b6b0` → `9510352`) — plot levels and the ore, the iron package, the arena's parry, the review's fixes, the tarot fallback, the rest's timer, «Продати всі»
+
+On the owner's word («Я запушив, задеплой на пай та перезапусти бота»). A pull on the Pi from `2541f1a` to `9510352` (the thirteen commits
+`bb1d339` … `9510352`), a 160 s debug build, the `--content-digest` pre-flight reading exactly the hashes `Prompt.md` expected (schema v34,
+content hash `a06463ff`, records `28cec7acf497402b`, tuning `3c0cde1786885b5b`, spawns `4f775c420e668ab1`, quests `dbc5fbf1c8f887f3`, king
+`274b31695b6c84f1`, COMBINED `2531818c4db9b5e7`; the Mac's saved log was another command's, so only the hashed lines were compared).
+**Before the restart, with the owner's OK:** `pg_dump -t king_progress -t quest_progress` (315 KB, two COPY blocks) into `/tmp` and copied to
+`~/roi-backups/roi-predeploy-20261129-170836.sql` (mode 600, sha256 equal) — a side agent's note: `/tmp` is on the root filesystem here, but
+the Pi reboots often; all 128 plots at tier 1; `decree_index` 0:15 1:7 3:2 4:2 6:1 7:1 10:1 13:2 16:1 20:2 21:3 27:7 30:2 35:1 38:2 39:1
+(50 rows); three walk rows (two stale since 10-12 / 10-17, one passive run to 17:35) and one trip, waited out to 17:10:30; the arena's lobby
+lives in memory (`ArenaStore`), nothing to read. The owner's `/news` went out at 16:02 (36 of 49 delivered) and another at 17:12.
+`pm2 restart ROI && pm2 save` at **17:10:48**; online and listening at 17:10:57, pm2 restarts 3. **The migrations, verified on the tables:**
+94 rows in `_fluent_migrations` (91 + 3); `plots.second_harvested_at` timestamptz, nullable, 0 of 128 set; `ShiftDecreesPastInserts` moved 18
+of 50 and the histogram reads 0:15 1:7 3:2 4:2 6:1 7:1 10:1 13:2 16:1 21:2 23:3 29:7 33:2 38:1 42:2 43:1 — exactly the mapping computed
+from `oldOrder` and `king.json` before the restart (38 → 42 skips all four new decrees); `KeepSmeltJobsDone` left the one open «Виплавка» at
+2/2 with `ready_notified` true and the one open «Ковальська руда» at 0 with `ready_notified` false. The ~26 `403 blocked` lines after the boot
+match every boot since 11-24. **Read off the Pi on the way:** three more reboots (11-24 01:17, 11-25 05:17, 11-25 12:17) and a `[WATCHDOG]`
+at 11-24 03:19 on the old binary — the boot clock step `6570c79` fixes, now live. **Not done:** the scratch run of the `master.ore` reset (it
+ran for real instead), the walk on the test bot, the testers' page.
+
+## Session — 2026-11-29 (the undeployed commits re-checked; the open defects into `TODO.md`; the plot `/news`; the wagon's guide; the deploy)
+
+- **Every review finding on `bb1d339` … `9510352` re-checked** (the owner: «незадеплоєні», not «незакомічені»): every pick of 11-16 / 11-22 /
+  11-23 fixed, the tree green (688 tests, `validate --strict` 0/0); open, the nine known defects — now `TODO.md`'s first "Open, decided but
+  not done" block, to be fixed AFTER the deploy (the owner's word), and Next action 4 in `Prompt.md`.
+- **The plot `/news`**: five lore variants carried by the royal scribe (the survey «люстрація», the exhausted iron vein, the first frost, the
+  Blight's smoke, a humorous decree) and a plain-words footer. `PlotLevels.grown` re-reads a stand at level-1 numbers, so the loss is more
+  than the excess over the cap — the text must name the time and ask for a harvest close to it. Which variant went out at 16:02 is the owner's.
+- **The wagon's guide** for players: the path is the stable → home → 🏠 Дім → 📦 Склад (the bag only through the warehouse) → «🫏 Віз» → the
+  card's «⬆️ 🫏 1 / Усі (N) / ✏️» → «🫏 З возом» at the door; a page of the ten screens with the real copy
+  (https://claude.ai/artifact/NK7dki3wJ8vqvq1FxWnAxd, private).
+- **The deploy** — the entry above.
+
+## Session — 2026-11-22 → 23 (the pre-deploy risks recalled, the fixes picked by quiz and built; the Pi's reboots; a tarot bug; the rest's timer; «Продати всі»; the records synced) — `6570c79` · `24b812c` · `ba3dd9a` · `f319909` · `9510352`
 
 - **The 11-16 review, recalled** (the owner: «нагадай мені список, та запропонуй вирішення»). That session (`170f720e`) wrote no
   record: three independent reviewers read the eight unpushed commits (`bb1d339` … `fc3b7e7`), found nothing blocking and thirteen

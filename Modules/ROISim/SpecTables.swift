@@ -480,6 +480,48 @@ public enum SpecTables {
         return out.joined(separator: "\n")
     }
 
+    /// Winter in the forest (`spec-winter-forest.md`): the window, the walk's
+    /// table with the two meetings' share taken from the finds, the fire's
+    /// roast and the carter's pay by level.
+    public static func winter(content: GameContent) -> String {
+        guard let tuning = content.tuning, let winter = tuning.exploration.winter else { return "" }
+        let exploration = tuning.exploration
+        let fire = winter.campfire, sled = winter.sled
+        var out: [String] = []
+        out.append("**The window**: \(winter.from) → \(winter.to), \(tuning.time.realTime.dayTimeZoneId), every year (the end is the first day after winter).")
+        out.append("")
+        out.append("| visits at the km | finds, other seasons | finds, winter | 🔥 fire | 🛷 sled |")
+        out.append("|---|---|---|---|---|")
+        for row in exploration.weightTiers {
+            out.append("| \(row.priorVisits) | \(row.loot) | \(row.loot - fire.weight - sled.weight) | \(fire.weight) | \(sled.weight) |")
+        }
+        out.append("")
+        let steps = 50
+        out.append(String(format: "Out of %d; once a meeting has come its share goes back to the finds. In a walk of %d steps the fire comes in %.1f%% of walks, the sled in %.1f%%. The 🏕 run's rows keep their finds.",
+                          exploration.eventWeightTotal, steps,
+                          100 * WinterMath.chancePerWalk(weight: fire.weight, total: exploration.eventWeightTotal, steps: steps),
+                          100 * WinterMath.chancePerWalk(weight: sled.weight, total: exploration.eventWeightTotal, steps: steps)))
+        out.append("")
+        let restores = content.itemsById[fire.output]?.effects
+            .filter { $0.kind == .restoreVigor }.map(\.amount).reduce(0, +) ?? 0
+        out.append("**The fire** roasts up to \(fire.roastMax) × `\(fire.input)` → `\(fire.output)`: +\(restores) 🍖 each, up to +\(restores * fire.roastMax).")
+        out.append("")
+        let pool = tuning.progression.vigorPool
+        let rewards = tuning.economy.questRewards
+        let share = WinterMath.paidShare(sled)
+        let purse = sled.emptyPurseOneIn > 0 ? "empty in one help of \(sled.emptyPurseOneIn)" : "never empty"
+        out.append("**The sled**: a help costs 🍖 \(sled.vigorCost); the purse is \(purse).")
+        out.append("")
+        out.append("| level | pay | on average a help |")
+        out.append("|---|---|---|")
+        for level in [1, 10, 20, 40] {
+            let pay = WinterMath.sledPay(level: level, sled: sled, silverPerLevel: rewards.silverPerLevel,
+                                         xpExponent: rewards.xpExponent, pool: pool)
+            out.append(String(format: "| %d | %d | %.1f |", level, pay, Double(pay) * share))
+        }
+        return out.joined(separator: "\n")
+    }
+
     /// The Rysak the stable hires out (`stable.json`, `spec-horse.md` §2): the
     /// same table as the wagon's, and its crossing beside the road's.
     public static func horse(content: GameContent) -> String {

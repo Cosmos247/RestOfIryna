@@ -134,13 +134,20 @@ public enum VigorService {
     /// (the dev `/drain`).
     @discardableResult
     public static func drain(_ user: User, base: Int, multiplier: Double = 1.0) -> Int {
+        drain(user, amount: cost(base: base, multiplier: multiplier, for: user))
+    }
+
+    /// What `drain(_:base:multiplier:)` would charge right now, before the
+    /// pool's clamp — the one arithmetic of a spend, so a button that prints a
+    /// cost (the sled's «💪 Підсобити · 🍖 2», 2026-12-01) prints the tap's.
+    public static func cost(base: Int, multiplier: Double = 1.0, for user: User) -> Int {
         let fortuneMult = user.activeFortuneEffect?.vigorDrainMultiplier ?? 1.0
         let scaled = Double(base) * max(0.0, multiplier) * max(0.0, fortuneMult)
         // Міцна настоянка чебрецю, last and on top of both (2026-11-07).
         if user.vigorThriftSecondsRemaining() != nil {
-            return drain(user, amount: MealMath.thriftedCost(scaled, percent: user.vigorThriftPercent))
+            return MealMath.thriftedCost(scaled, percent: user.vigorThriftPercent)
         }
-        return drain(user, amount: Int(scaled.rounded()))
+        return Int(scaled.rounded())
     }
 
     /// How much of an `amount` of Vigor would NOT fit the pool right now — the
