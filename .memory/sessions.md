@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 12-01)* **winter on the walk** (`content/spec/spec-winter-forest.md`, signed off) — Swift + `tuning/exploration.json` →
+- *(this commit, 12-03)* **speech in «…», not „…“, in the live winter texts** — `uk.json` only, no Swift, no content, the digest
+  unmoved, NOT deployed: the seven `exploration.winter.*` keys of the hunter's fire and the stranger's sled (the owner: the low-high
+  quotes «дуже погано виглядають на екрані»; the house style — the Master, the Візник, the King — was already «…»);
+  `spec-winter-forest.md` §2.17 and `.memory/localization.md` record it. Also the session's record of the Christmas event's design.
+  `validate --strict` clean. Lingo is not reloaded: it needs `pm2 restart ROI`.
+- `af37fd4` (12-01) **winter on the walk** (`content/spec/spec-winter-forest.md`, signed off) — Swift + `tuning/exploration.json` →
   `winter` + uk/en + `AddWinterMeetingsToExplorationState`, schema stays v34, NOT deployed: from 1.12 to 1.03 (Kyiv) the trip is the ice and
   the silver find has winter words (numbers unchanged); the hunter's fire (roasts up to 2 🥩 → 🍗, names the next band's beast) and the
   trader's sled (🍖 2 for 15 🪙 at L1, the purse empty one help in three), each 2/100 from the finds, once a walk, the active walk only.
@@ -1146,6 +1151,27 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-02 → 03 (the Christmas event designed by quiz; speech in «…») — this commit
+
+**The Christmas event 2026, designed, not specced, nothing built.** Picked on 11-29 from eleven variants: B «Чудесний олень»,
+C «Колядники», E «Вовченя». This session took E and B through quizzes, finished C's open points and drafted every line of copy
+(В1–В18, К1–К19, О1–О18, agreed by the owner on 12-03). The decisions, round by round, are in the auto-memory
+`project-christmas-event-2026`; the copy is in the session transcript `36eaa169-5317-4684-ae7f-73315a44f0a6`. In short:
+- **E** — every player finds a cub on the first step of the first walk after the snow of 18.12 12:00; stages by the calendar
+  (puppy 20.12, teen 27.12 with a once-a-walk chase-off in a fight, young wolf 4.01); growth is NOT tied to care; feeding
+  (1/2/3/3 🥩) and stroking are 1 🌟 each a game day (≤ 38, 46 🥩); the wolf always leaves with the deer at 6.01 12:00.
+- **C** — a window lit for 3 🌰 + 3 🫐 (a bowl of 3 kutia, 20 🍖 + 10 ОЗ); a carol lifts a plot +2 h over its capacity; the
+  caroler's 🌟 + kutia land on the host's thanks or at 12:00; the host gets 1 🌟 a carol (none for lighting); gifts are food
+  and materials, to the caroler's warehouse; caroling from 24.12 17:00.
+- **B** — a per-player km rolled at 12:00, tracks ~1 step in 4, the day's first carol names the km; the km's ordinary beast
+  guards it (the cub may chase it off); a bow is 5 🌟 (≤ 65); a shot gives 🦌 Золотий ріг — the trader will not buy it, the
+  winter sled's stranger pays 100 🪙, from the bag or the warehouse.
+- **One 🌟 total** for the finale thresholds, which the owner sets later (ceiling 181 for one player; the carols are capped by the
+  windows lit — a side agent's note, confirmed). Next: the spec (E first — it ships by 18.12), the owner's four cub pictures.
+
+**Speech in «…»** (this commit): the owner found „…“ ugly on screen; the seven live winter keys were swapped, the event's copy
+follows the same rule (auto-memory `feedback-speech-in-guillemets`).
 
 ## Deploy — 2026-12-02 00:26 (`9510352` → `af37fd4`) — the winter art, «🪙 срібники», winter on the walk
 

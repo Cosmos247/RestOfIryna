@@ -213,6 +213,14 @@ so every Ukrainian step showed a Latin unit while every other depth (the passive
 picker, the leaderboard's `leaderboard.unit.km`) read «км». It is `exploration.depth_line` now, one card
 (`ExplorationController.renderStatusCard`), with 🌲 still prepended in Swift (the emoji rule above).
 
+### Speech is set in «…», never „…“ (2026-12-03)
+
+A character's words go in guillemets — «Сідайте, погрійтесь…» — as the Master, the stable's «Візник» and the King
+already spoke. The winter texts shipped with „…“ (the hunter's fire, the stranger's sled: 7 keys) and the owner
+found them «дуже погано виглядають на екрані»; all seven were swapped and `spec-winter-forest.md` §2.17 records
+it. Shown and not taken: a dash on a new line, straight "…". `en.json` keeps its straight "…". When the quoted
+copy is itself quoted in a doc, drop the outer marks rather than nest «« »».
+
 ### ⚠️ Callback-toast keys must be plain text (no HTML)
 
 `answerCallbackQuery(text:)` (both the narrow top-strip toast AND the modal `showAlert: true` popup) renders the `text:` field as **plain text only** — Telegram does not parse HTML / Markdown there. Locale keys that feed callback-answer text must therefore be HTML-free. Affected keys today: `equip.success`, `unequip.success`, `inventory.full`, `inventory.use.unavailable`, `inventory.category.empty`, `inventory.info.placeholder`, `consume.not_raw_edible`, `consume.no_effect`, `estate.warehouse.{deposited,withdrawn,nothing_to_deposit,nothing_to_withdraw}`, `vigor.restored`, `hp.restored`. If a key is shared between a sendMessage-style render (where HTML is OK) and a callback-answer (where HTML is not), prefer plain text — the few extra emoji or numeric formatting can be added in Swift before passing to sendMessage. An audit script (Python over both `.json` files) can verify all interpolated keys are emoji-free at the start AND that every send/edit-message callsite that references an HTML-tagged key has `parseMode: .html` in scope.

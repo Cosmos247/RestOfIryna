@@ -56,6 +56,9 @@ frost, blizzard, the frozen find, the refugee, «Морозе, ходи кутю
     Поділ already has its «Візник», and the two must not read as one man. His empty pocket no longer blames the trader:
     «Ох… кишеня порожня — сам їду борги збирати» (the owner's pick of four, «кишеня» for «калита»). The code keeps `sled`, and this spec's English
     prose keeps "the carter".
+17. **Speech is set in «…», never „…“** (the owner, 2026-12-03: the low-high quotes «дуже погано виглядають на
+    екрані»): the hunter's and the stranger's lines now read like the Master's, the stable's and the King's. Shown
+    and not taken: a dash on a new line, straight "…". Ships with the next restart (Lingo is not reloaded).
 
 ## 2a. The numbers
 
@@ -133,15 +136,15 @@ walks (1 − 0.98⁵⁰).
 
 **A played sample.** A level-6 player at km 11, 🥩 ×3 in the bag from the boars of km 6–10:
 
-> 🔥 На галявині тліє вогнище. Старий мисливець підкидає хмиз і киває вам: „Сідайте, погрійтесь — мороз
-> нині лютий.“
-> „Глибше, за кілька верст, бачив сліди — 🫎 Дикий лось. Пильнуйте там.“
+> 🔥 На галявині тліє вогнище. Старий мисливець підкидає хмиз і киває вам: «Сідайте, погрійтесь — мороз
+> нині лютий.»
+> «Глибше, за кілька верст, бачив сліди — 🫎 Дикий лось. Пильнуйте там.»
 >
 > *(the walk's status card and the reply keyboard, as on every step)*
 
 and under it a second message, because the step card carries the reply keyboard:
 
-> „Сире м'ясо при собі? Давайте підсмажу — жар у мене добрий.“
+> «Сире м'ясо при собі? Давайте підсмажу — жар у мене добрий.»
 > [ 🍗 Засмажити 🥩 ×2 ]
 
 After the tap, in place of that second message:
@@ -159,8 +162,8 @@ After the tap, in place of that second message:
   beast (80–85%, ×2). Vipers, eagles and every rabid beast drop none. So on km 1–5 there is usually no
   meat, and the fire is a talk.
 - **The beast he names** is the next creature whose band starts deeper than the player's km, read from
-  the data with its icon and name. Past the last band he says «„Глибше я вже не ходжу. І вам не
-  раджу.“». He never names its strength: no screen does (the estate-scaling rule).
+  the data with its icon and name. Past the last band he says «Глибше я вже не ходжу. І вам не
+  раджу.». He never names its strength: no screen does (the estate-scaling rule).
 - **It heals nothing.** HP regenerates at the estate alone (the rule), and he does not offer to.
 - **A stale tap roasts nothing.** The button acts only while the player still stands at that fire:
   after the next step (or a step back, a fight, the walk's end) a tap answers «Вогнище лишилося
@@ -182,20 +185,20 @@ finds, at most once a walk** (its 2 go back to the finds after it). In about 64%
 **A played sample.** A level-10 player at km 14, 🍖 62/150:
 
 > 🛷 Сани з крамом застрягли в кучугурі по самі полозки. Незнайомець упирається плечем у задок, кінь пирхає й
-> буксує. Побачивши вас, незнайомець гукає: „Підсобіть, будь ласка, — не скривджу!“
+> буксує. Побачивши вас, незнайомець гукає: «Підсобіть, будь ласка, — не скривджу!»
 >
 > *(the walk's status card and the reply keyboard)*
 
 and under it a second message: **[ 💪 Підсобити · 🍖 2 ]**. After the tap, in its place:
 
 > 💪 Ви впираєтеся плечем у сани. Раз, другий — і полозки зі скрипом вилазять із кучугури. Незнайомець витирає
-> лоба й тицяє вам у руку монети: „Дякую, виручили!“
+> лоба й тицяє вам у руку монети: «Дякую, виручили!»
 > 🪙 **+17 срібників** · 🍖 **−2**
 
 or, when his purse is empty (§2.12):
 
 > 💪 Ви впираєтеся плечем у сани. Раз, другий — і полозки зі скрипом вилазять із кучугури. Незнайомець нишпорить
-> по кишенях і зітхає: „Ох… кишеня порожня — сам їду борги збирати. Вибачайте, нема чим віддячити.“
+> по кишенях і зітхає: «Ох… кишеня порожня — сам їду борги збирати. Вибачайте, нема чим віддячити.»
 > 🍖 **−2**
 
 Passing by is simply the walk's next step; the second message then reads «Незнайомець лишився позаду — ще довго
@@ -246,18 +249,18 @@ starts with one.
 | 🏕 tag, winter trip | 🧊 ожеледь | 🧊 ice |
 | silver, winter 1 | У замерзлій калюжі тьмяно блищать монети — хтось загубив гаманець ще до перших морозів. Ви вибиваєте їх із криги: %{icon} <b>%{coins}</b>. | Coins glint dully in a frozen puddle — someone lost a purse before the first frosts. You chip them out of the ice: %{icon} <b>%{coins}</b>. |
 | silver, winter 2 | З ялинової лапи зсипається сніг — і з ним дзенькає об наст стара калитка. Усередині %{icon} <b>%{coins}</b>. | Snow slides off a fir branch — and an old pouch clinks onto the crust with it. Inside: %{icon} <b>%{coins}</b>. |
-| fire | На галявині тліє вогнище. Старий мисливець підкидає хмиз і киває вам: „Сідайте, погрійтесь — мороз нині лютий.“ | A fire smoulders in a clearing. An old hunter throws on brushwood and nods to you: "Sit, warm yourself — the frost is fierce today." |
-| fire, the beast | „Глибше, за кілька верст, бачив сліди — %{enemy}. Пильнуйте там.“ | "Deeper, a few miles on, I saw tracks — %{enemy}. Mind yourself there." |
-| fire, no beast | „Глибше я вже не ходжу. І вам не раджу.“ | "I don't go any deeper. Nor should you." |
-| fire, the offer | „Сире м'ясо при собі? Давайте підсмажу — жар у мене добрий.“ | "Got raw meat on you? Let me roast it — the embers are good." |
+| fire | На галявині тліє вогнище. Старий мисливець підкидає хмиз і киває вам: «Сідайте, погрійтесь — мороз нині лютий.» | A fire smoulders in a clearing. An old hunter throws on brushwood and nods to you: "Sit, warm yourself — the frost is fierce today." |
+| fire, the beast | «Глибше, за кілька верст, бачив сліди — %{enemy}. Пильнуйте там.» | "Deeper, a few miles on, I saw tracks — %{enemy}. Mind yourself there." |
+| fire, no beast | «Глибше я вже не ходжу. І вам не раджу.» | "I don't go any deeper. Nor should you." |
+| fire, the offer | «Сире м'ясо при собі? Давайте підсмажу — жар у мене добрий.» | "Got raw meat on you? Let me roast it — the embers are good." |
 | fire, button | 🍗 Засмажити 🥩 ×N *(assembled in Swift)* | 🍗 Roast 🥩 ×N |
 | fire, done | Мисливець перевертає м'ясо на жару, і за мить віддає вам засмажене м'ясо. | The hunter turns the meat over the embers and a moment later hands it back roasted. |
 | fire, stale | Вогнище лишилося позаду. | The fire is behind you now. |
-| sled | Сани з крамом застрягли в кучугурі по самі полозки. Незнайомець упирається плечем у задок, кінь пирхає й буксує. Побачивши вас, незнайомець гукає: „Підсобіть, будь ласка, — не скривджу!“ | A loaded sled is stuck in a snowdrift up to its runners. A stranger shoulders it from behind while the horse snorts and slips. Seeing you, the stranger calls out: "Lend a hand, please — I'll make it worth your while!" |
+| sled | Сани з крамом застрягли в кучугурі по самі полозки. Незнайомець упирається плечем у задок, кінь пирхає й буксує. Побачивши вас, незнайомець гукає: «Підсобіть, будь ласка, — не скривджу!» | A loaded sled is stuck in a snowdrift up to its runners. A stranger shoulders it from behind while the horse snorts and slips. Seeing you, the stranger calls out: "Lend a hand, please — I'll make it worth your while!" |
 | sled, button | 💪 Підсобити · 🍖 N *(assembled in Swift)* | 💪 Help · 🍖 N |
-| sled, helped | Ви впираєтеся плечем у сани. Раз, другий — і полозки зі скрипом вилазять із кучугури. Незнайомець витирає лоба й тицяє вам у руку монети: „Дякую, виручили!“ | You set your shoulder to the sled. Once, twice — and the runners creak free of the drift. The stranger wipes his brow and presses coins into your hand: "Thank you, you saved us!" |
+| sled, helped | Ви впираєтеся плечем у сани. Раз, другий — і полозки зі скрипом вилазять із кучугури. Незнайомець витирає лоба й тицяє вам у руку монети: «Дякую, виручили!» | You set your shoulder to the sled. Once, twice — and the runners creak free of the drift. The stranger wipes his brow and presses coins into your hand: "Thank you, you saved us!" |
 | sled, receipt | 🪙 +N срібників · 🍖 −N *(assembled in Swift, the noun by count)* | 🪙 +N silver · 🍖 −N |
-| sled, empty purse | Ви впираєтеся плечем у сани. Раз, другий — і полозки зі скрипом вилазять із кучугури. Незнайомець нишпорить по кишенях і зітхає: „Ох… кишеня порожня — сам їду борги збирати. Вибачайте, нема чим віддячити.“ | You set your shoulder to the sled. Once, twice — and the runners creak free of the drift. The stranger rummages through his pockets and sighs: "Oh… my pocket is empty — I'm off to collect my own debts. Forgive me, I've nothing to thank you with." |
+| sled, empty purse | Ви впираєтеся плечем у сани. Раз, другий — і полозки зі скрипом вилазять із кучугури. Незнайомець нишпорить по кишенях і зітхає: «Ох… кишеня порожня — сам їду борги збирати. Вибачайте, нема чим віддячити.» | You set your shoulder to the sled. Once, twice — and the runners creak free of the drift. The stranger rummages through his pockets and sighs: "Oh… my pocket is empty — I'm off to collect my own debts. Forgive me, I've nothing to thank you with." |
 | sled, passed | Незнайомець лишився позаду — ще довго чути, як він лається на коня. | The stranger is behind you now — you can hear him cursing his horse for a long while. |
 | sled, stale | Сани лишилися позаду. | The sled is behind you now. |
 
@@ -295,8 +298,8 @@ Nothing. Every question of the draft is answered (§2); it waits for the owner's
 ## 7. What the build decided on its own (2026-12-01)
 
 1. **The sled's step line is split in two keys.** The step card reads «🛷 Сани з крамом застрягли… кінь
-   пирхає й буксує.» and the meeting's message under it carries the carter's call «Побачивши вас, незнайомець
-   гукає: „Підсобіть, будь ласка, — не скривджу!“» with the button — as the fire's card talks and its offer
+   пирхає й буксує.» and the meeting's message under it carries the carter's call: Побачивши вас, незнайомець
+   гукає: «Підсобіть, будь ласка, — не скривджу!» — with the button — as the fire's card talks and its offer
    asks. A message needs text, and the call is what the button answers.
 2. **The carter's pay goes on the walk's haul as silver**, so the manor door's «Принесено:» counts it with
    the silver found on the steps (`ExpeditionHaul.findSilver`). The roast feeds the haul through a new

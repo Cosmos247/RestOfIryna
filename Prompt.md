@@ -37,9 +37,15 @@ anything stronger still needs the re-solve (auto-memory `project-post-rebalance-
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02, before the 00:26 deploy). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi (102 s), online since the **2026-12-02 00:26:05** restart (`.memory/sessions.md` → `## Deploy — 2026-12-02`). Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848` (the pre-flight's hashed lines matched before the restart); `AddWinterMeetingsToExplorationState` verified on the table, 95 migrations. The Pi rebooted again on 11-30 09:17 (pm2 brought the bot back). Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | access | **The door is OPEN** since 2026-10-07 18:34 — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. `allowed_users` at 10-11 02:57: open 14 · invite 6 · seed 4 · manual 1 (one new open-door account since 10-09 01:47); 15,605 forest fights in `fight_log` since the door opened (read 10-22: 72% at km 1–10). Close it by removing the line and restarting; nobody already in is locked out |
-| waiting for a restart | **Nothing** — everything committed is live since 2026-12-02 00:26:05. **Never walked in Telegram before going live:** winter on the walk (the ice, the silver's words, the hunter's fire, the stranger's sled) and the winter art — the first taps are their first run, so read the log for `error` and `[SCREEN]` after the first evening |
+| waiting for a restart | **The winter texts' quotes** (this commit, 12-03): the seven `exploration.winter.*` lines in «…» instead of „…“ — `uk.json` only, so `pm2 restart ROI` (Lingo is not reloaded; no build needed on the Pi beyond the pull). Everything else committed is live since 2026-12-02 00:26:05. **Never walked in Telegram before going live:** winter on the walk (the ice, the silver's words, the hunter's fire, the stranger's sled) and the winter art — the first taps are their first run, so read the log for `error` and `[SCREEN]` after the first evening |
 
 ### Where the last sessions stopped (2026-10-24 → 11-23)
+
+**12-02 → 03 — the Christmas event designed (not specced, nothing built); speech in «…».** Caroling (C), the wolf cub (E)
+and the wondrous deer (B) are decided by quiz and their copy agreed — auto-memory `project-christmas-event-2026`,
+`.memory/sessions.md` → the 12-02 → 03 entry. **Next: the spec in `content/spec/`, E first (it must ship by 18.12), then
+C + B (by 24.12 17:00); the finale's 🌟 thresholds and the four cub pictures are the owner's.** The live winter texts' „…“
+became «…» (waits for a restart).
 
 **11-22 → 23 — the pre-deploy risks fixed by quiz; the Pi's reboots; a tarot bug; the rest's timer; «Продати всі»; the
 records synced.** Every change was decided by quiz, built, audited by an independent reviewer and committed; nothing is live.
