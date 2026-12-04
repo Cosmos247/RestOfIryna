@@ -11,7 +11,13 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-04)* **the records of the 12-04 audit** — records only (`CLAUDE.md`, `README.md`, `TODO.md`, `Prompt.md`, `.memory/`):
+- *(next commit, 12-04)* **the records of the stars build** — records only (`CLAUDE.md`, `README.md`, `TODO.md`, `Prompt.md`,
+  `.memory/`): the stars build and its audit recorded, `80b257e` filled in.
+- `80b257e` (12-04) **zlatnyks for Telegram Stars** (`content/spec/spec-stars.md`, signed off) — Swift + `treasury.json` → `stars` +
+  uk/en + `CreateStarPayments` / `AddStarsTermsVersion`, schema stays v35, NOT deployed: «💛 Допомога грі» sells 20 / 50 / 100 / 200 🟡 at
+  5 ⭐; the terms once; `StarShopService`; `/terms`, `/paysupport`, `/refund`, `/reconcile`; the ledger and the carry-over survive a wipe. 741 tests (+12,
+  `StarShopTests`); the digest moved `records` alone (`604317e843b5e3bb`, hash `e843d82c`, COMBINED `1804f99ecf9ca658`).
+- `9d648e8` (12-04) **the records of the 12-04 audit** — records only (`CLAUDE.md`, `README.md`, `TODO.md`, `Prompt.md`, `.memory/`):
   the Christmas event's build (12-02 → 03) and its audit (12-04) recorded, `28603e4` filled in, the audit's small findings left for the
   owner in `TODO.md` → Open.
 - `28603e4` (12-04) **the Christmas event «Три знаки зими» (working name), both parts — code, specs and tests** — Swift +
@@ -1170,7 +1176,35 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-12-04 (the Christmas event audited, fixed and committed) — `28603e4` · *(next commit)*
+## Session — 2026-12-04, later (zlatnyks for Telegram Stars — asked, quizzed, specced, built, audited) — `80b257e` · *(next commit)*
+
+The owner: a wipe comes before the Christmas event; first a donation system — Telegram Stars for zlatnyks, «Як це взагалі можна
+зробити?». Answered from Telegram's docs and the code (the SDK 4.6.0 already has `sendInvoice` / `answerPreCheckoutQuery` /
+`refundStarPayment`; the dispatcher's catch-all drops a `pre_checkout_query`; the last wipe truncated `users.zlatnyks`). Two quizzes:
+5 ⭐ = 1 🟡; packs 20 / 50 / 100 / 200 without discount; the shop on «💛 Допомога грі», not the Chancellery (the owner corrected the
+first quiz's previews); the unspent balance survives a wipe; stars before the wipe, on `main` with the event's code closed by its dates;
+the donation contact kept; a refund refused once spent; the terms once; `/paysupport` to the same contact; every purchase reported.
+`content/spec/spec-stars.md` written and signed off («Так на специфікацію»), then built: `StarShopDTO` / `StarPackOffer` and five
+`stars.*` validator rules (`StarShopTests`), `spec stars`, the digest line, `StarShopScreen`, `StarShopService`, the dispatcher's
+pre-checkout handler and payment intercept, `/terms`, `/paysupport`, `/refund`, the registration's carry-over claim, `support.contact`.
+What the build decided: spec §6 (schema v35, no invoice ceiling, the Chancellery's balance line, the terms' version on «✅», a refund
+from the carry-over).
+
+**Rehearsed** on an embedded Postgres 15 in the scratchpad (a harness copy, a hook after the migrations, a fake Telegram answering
+`ok`): 42 of 42 — the pre-checkout's four refusals, the credit and a duplicate delivery, the carry-over, the ledger read, every refund
+outcome including a Telegram refusal rolled back whole, the claim and the watchman's view, and a wipe keeping the ledger and the
+carry-over. Mutations: a credit that leaves the announced marker is caught by four checks; `star_payments` taken out of `preserved` is
+caught by the wipe's own guard (it refuses to finish while an unlisted table holds rows). **The audit before the commit** (the owner: «Перевір незакомічені зміни і зроби коміт»): the strings rendered by the real
+Lingo in both locales; an independent review found no double credit and four risks, all fixed (spec §6.10–14) — the SDK confirms an
+update before its handler runs, so `StarShopService.reconcile` credits what a restart cut off (a minute after boot, `/reconcile`); a
+second `/refund` answered `CHARGE_ALREADY_REFUNDED` settles an unclear one; the watchman claims a stranded carry-over; the payment
+messages name the player by the chat; a refusal names the carry-over; the failed credit's report no longer says to credit by hand; the
+charge id escaped there; an old shop tapped while registering keeps its buttons. Re-rehearsed: 53 of 53; mutations of the refunded-id
+filter and of the already-refunded catch caught by seven checks. The fake server needed ~13 s before it
+accepted connections, and the sandbox blocked it — the runs went outside it, localhost only. **Not run:** a real payment (Telegram),
+the screens in Telegram, the event's three migrations against a v34 database. Owed: `TODO.md` → Open, the stars block.
+
+## Session — 2026-12-04 (the Christmas event audited, fixed and committed) — `28603e4` · `9d648e8`
 
 **Asked:** «Перевір усі незакомічені зміни, надай репорт, розбий на коміти і зроби їх.»
 

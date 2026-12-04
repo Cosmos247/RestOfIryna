@@ -2256,6 +2256,22 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-04 — zlatnyks for Telegram Stars on «⚙️ → 💛 Допомога грі» (NOT LIVE, committed 2026-12-04 as `80b257e`; Swift + `treasury.json` →
+`stars` + uk/en + `CreateStarPayments`, `AddStarsTermsVersion`, schema stays v35; `content/spec/spec-stars.md`).** Never paid for on
+Telegram. On the test bot (ask before starting it), with a working copy of `treasury.json` holding a pack of 1 🟡 · 5 ⭐, never committed:
+- [ ] «💛 Допомога грі»: «🟡 Ваші златники: N», the lore line, the contact, four (five) pack buttons.
+- [ ] The first pack: the terms with «✅ Погоджуюсь» / «🔙 Назад»; «🔙» brings the shop back; «✅» brings it back AND sends the invoice.
+- [ ] The invoice: «5 златників», the description, «Сплатити ⭐5»; pay — «✅ Зараховано 🟡 N златників. Тепер у вас M.», no second
+      «Вам нараховано» from the watchman a minute later; the developer's silent «⭐ Покупка: …» with the number.
+- [ ] A second pack: the invoice at once, no terms.
+- [ ] `/paysupport` lists the payment with its number; `/terms` prints the terms from any screen.
+- [ ] `/refund <number>`: the star comes back, «↩️ Покупку скасовано…» to the player, the balance down; a second `/refund` says it is
+      already refunded; spend the zlatnyks first (the Chancellery) and `/refund` refuses with the balance named.
+- [ ] `/reload` a changed price while an old invoice sits in chat, then pay it: Telegram shows «Цей пакет більше не продається…».
+- [ ] The hamburger menu shows /terms and /paysupport (set at boot).
+- [ ] `/reconcile` after the payments: «Зараховано пропущених оплат: 0»; the log a minute after boot reads `[STARS] boot reconciliation`.
+- [ ] After the deploy: `star_payments`, `zlatnyk_carryover` and `users.stars_terms_version` on the Pi's tables.
+
 **Added 2026-12-03 — the Christmas event «Три знаки зими» (working name), both parts (NOT LIVE; audited and committed 2026-12-04 as `28603e4`; Swift + `events.json` →
 `christmas_2026` + `food.kutia` / `mat.golden_antler` + uk/en + `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`,
 content schema v35; `content/spec/event-christmas-2026.md` + `-part2.md`). `swift test` reaches the cub's schedule, the find's roll, the
@@ -3736,6 +3752,18 @@ in the capital, one challenging the other.
 
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
+
+**Zlatnyks for Telegram Stars (2026-12-04, built, `spec-stars.md`) — what is owed before it ships** (the owner's pick: a deploy of its own
+BEFORE the wipe, carrying the Christmas event's code closed by its dates):
+- [x] **The commit** — 2026-12-04: `80b257e`, after the audit (spec §6.10–14), and the records after it.
+- [ ] **The test-bot walk** ("Walk list", the 2026-12-04 block) — the first real payment, and a refund.
+- [ ] **The event's three migrations rehearsed against a v34 database** (they ride along), and normal play walked on the test bot.
+- [ ] **The wipe** (designed with the event): it must copy `telegram_id, zlatnyks` of every row above 0 into `zlatnyk_carryover` in the
+      same transaction BEFORE its truncate (`spec-stars.md` §4.8); `StarShopService.claimCarryover` already runs at registration's end.
+      **Only that migration, never a hand truncate in DBeaver** (the owner, 2026-12-04: keep for the future): a manual wipe copies
+      nothing — hand-credited zlatnyks are lost, and the ledger shows what was bought, not what was spent. Rehearse it on a copy of the
+      database before the deploy.
+- [ ] **Asked of nobody yet:** the terms say nothing of what happens to zlatnyks if the game closes, or of an age limit (§5.2) — the owner's.
 
 **The Christmas event «Три знаки зими» (2026-12-03, built; audited and committed 2026-12-04 as `28603e4`) — what is owed before it ships** (part 1 before Fri 18.12
 12:00, part 2 before Thu 24.12 17:00; one deploy of both before 18.12 also works):

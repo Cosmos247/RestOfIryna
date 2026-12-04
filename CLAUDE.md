@@ -17,7 +17,7 @@
 | `README.md` | Stack overview, architecture diagram, setup guide, dev notes |
 | `TODO.md` | Phased implementation tracker with progress markers |
 | `Prompt.md` | Compact session primer — read this at session start |
-| `content/spec/*.md` | The five approved content specifications (Phase 9) plus `king.md` (the decree chain), `spec-tinctures.md` (the fortune teller's cauldron), `spec-wagon.md` (the stable's wagon), `spec-horse.md` (the stable's Rysak), `spec-winter-forest.md` (winter on the walk), `event-veles-night.md` (Велесова ніч, the first holiday) and `event-christmas-2026.md` + `-part2.md` (the 2026 Christmas event) — the rules are below, under "Content and tuning are data" |
+| `content/spec/*.md` | The five approved content specifications (Phase 9) plus `king.md` (the decree chain), `spec-tinctures.md` (the fortune teller's cauldron), `spec-wagon.md` (the stable's wagon), `spec-horse.md` (the stable's Rysak), `spec-stars.md` (zlatnyks for Telegram Stars), `spec-winter-forest.md` (winter on the walk), `event-veles-night.md` (Велесова ніч, the first holiday) and `event-christmas-2026.md` + `-part2.md` (the 2026 Christmas event) — the rules are below, under "Content and tuning are data" |
 | `.memory/INDEX.md` | Project memory system index |
 | `.memory/status.md` | What's implemented vs planned |
 
@@ -148,7 +148,7 @@ level's `yield`, `descriptionKey`), so the mine's ore gets them free. Auto-memor
 list — what creatures exist, at what level and archetype, what items fill which slot, what a
 set bonus may cost and where silver enters and leaves — and content work follows it, never
 goes around it. Every number in a spec is printed by `swift run roi-content spec
-<progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|winter|events|plots>`, never typed, so a specification
+<progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|stars|winter|events|plots>`, never typed, so a specification
 cannot drift from the generator it feeds. `opening` ROLLS rather than solves, so give it
 `-c release`.
 
@@ -360,6 +360,16 @@ in `ClassChangeService.perform`: the class asked first, then the spend, the weap
 tier and wear, the pinned notes, the row and the purchase log. The confirm screen runs the same
 `apply` on a stand-in. **Never preview by mutating the session's `User`** — the watchman may save it
 mid-preview.
+
+**Zlatnyks are sold for Telegram Stars on «⚙️ → 💛 Допомога грі»** (2026-12-04, `spec-stars.md`). `StarShopService`
+is the one writer: the pre-checkout is a dispatcher handler of its own (the catch-all drops an update with no message
+and no callback, and an unanswered one fails the payment in 10 s), and `successful_payment` is taken ahead of the gate
+and of routing. **A wipe never takes real money**: `star_payments` and `zlatnyk_carryover` are keyed by Telegram
+account and in `WipeForRebalance.preserved`; the next wipe must copy the unspent balance into the carry-over before its
+truncate — so a wipe is that MIGRATION, never a truncate by hand in DBeaver. A credit moves `zlatnyks_announced` with the balance (the receipt is the announcement); `/refund` only while
+the purchase's zlatnyks are all on the balance. **The SDK confirms an update before its handler runs**, so a payment a
+restart cut off is credited by `StarShopService.reconcile` (a minute after boot, or `/reconcile`) — never credit a missed
+payment by hand: it would stand outside the ledger. Auto-memory `project-stars-for-zlatnyks`.
 
 Full reasoning: `.memory/game-core.md` §Rest and the road, `.memory/session-auth.md`;
 auto-memory `project-rest-notification-watchman`, `project-full-hp-notice-gap`,

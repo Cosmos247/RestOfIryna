@@ -1,7 +1,7 @@
 # Zlatnyks for Telegram Stars (2026-12-04)
 
 **Status: DECIDED by quiz 2026-12-04, signed off by the owner («Так на специфікацію») and BUILT the same night
-(uncommitted when this was written; §6 holds what the build decided).** The code says `stars`; the player reads
+(audited and committed 2026-12-04 as `80b257e`; §6 holds what the build decided).** The code says `stars`; the player reads
 «💛 Допомога грі» and ⭐. It joins content schema v35 under the same number (no binary reading v35 is deployed yet),
 on top of the Christmas event (`28603e4`), in a deploy of its own BEFORE the wipe; the wipe comes with the event's
 opening (§2.4). Two migrations (`CreateStarPayments`, `AddStarsTermsVersion`). Rehearsed on a scratch Postgres 15 with a

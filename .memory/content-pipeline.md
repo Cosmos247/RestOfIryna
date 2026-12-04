@@ -40,7 +40,7 @@ containment check reports that block as drifted forever and teaches everyone to
 ignore the checker. (`spec opening` is also the one table that needs `-c release`
 — it rolls 8000 fights per cell.)
 
-**`roi-content spec <progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|winter|events|plots>`** prints the
+**`roi-content spec <progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|stars|winter|events|plots>`** prints the
 tables a content specification quotes, from the code that owns the maths —
 `ProgressionMath`, `EnemyGenerator`, `BudgetMath`, `BudgetCurve`. A spec full of
 hand-typed numbers would be a fourth transcription of the same curves; this way

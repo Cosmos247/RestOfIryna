@@ -21,6 +21,14 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-04 — zlatnyks for Telegram Stars** (Swift + `treasury.json` → `stars` + uk/en + `CreateStarPayments`, `AddStarsTermsVersion`;
+schema stays v35; committed 2026-12-04 as `80b257e`, NOT deployed; `content/spec/spec-stars.md`, signed off). «⚙️ → 💛 Допомога грі» sells 20 / 50 /
+100 / 200 🟡 at 5 ⭐ each (`StarShopScreen`), the terms accepted once before the first purchase, an `XTR` invoice; `StarShopService`
+answers the pre-checkout (a dispatcher handler of its own), credits a `successful_payment` taken ahead of the gate in ONE transaction
+(`star_payments`, UNIQUE `charge_id`), and refunds by `/refund` only while the purchase's zlatnyks are all on the balance. `/terms`,
+`/paysupport`. A wipe keeps the ledger and the carry-over (`WipeForRebalance.preserved`); registration claims the carry-over. 741 tests,
+`validate --strict` clean, the digest moved `records` alone; 53 scenarios against a scratch Postgres 15 with a fake Telegram, all pass. `StarShopService.reconcile` (after boot, `/reconcile`) credits a payment a restart cut off (the audit).
+
 **2026-12-03 — the Christmas event «Три знаки зими» (working name), both parts** (Swift + `events.json` → `christmas_2026` + two
 items + uk/en + three migrations — `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables` — content schema **v35**;
 BUILT, audited and committed 2026-12-04 as `28603e4` (seven defects fixed by an independent review, part 2 §4.11–16), never run in Telegram or against a database; `content/spec/event-christmas-2026.md` (signed off) and
