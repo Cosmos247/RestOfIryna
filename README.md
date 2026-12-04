@@ -76,14 +76,14 @@ ROI is built on a router–controller state machine. Each controller represents 
 
 ```
 Modules/                          # Content pipeline (Foundation-only — no Fluent, no Telegram)
-├── ROIContent/                   # DTOs · ContentLoader · ContentValidator · GameData snapshot · LocaleIndex · pure rules the tests reach (`QuestCarryOver`, `WeaponLadderRules`, `KingChainReseat`, `EnchantLadderRules`, `FortuneStage`, `PlayerNameRules`, `LeaderboardPaging`, `TelegramHTML`, `ForestHorizon`, `DeathWipe`, `ExpeditionHaul`, `PlotBuildCost`, `PlotLevels`)
+├── ROIContent/                   # DTOs · ContentLoader · ContentValidator · GameData snapshot · LocaleIndex · pure rules the tests reach (`QuestCarryOver`, `WeaponLadderRules`, `KingChainReseat`, `EnchantLadderRules`, `FortuneStage`, `PlayerNameRules`, `LeaderboardPaging`, `TelegramHTML`, `ForestHorizon`, `DeathWipe`, `ExpeditionHaul`, `PlotBuildCost`, `PlotLevels`, the Christmas event's `EventCub` / `EventCarolsDeer`)
 ├── ROISim/                       # The combat/progression/budget MATHS (CombatMath · ProgressionMath · BudgetMath)
 │                                 #   + DuelMath (the arena round) · PassiveRoute (the governor's walk) · WearMath (a fight's wear) · HealingMath (the rest at the estate and its timer) · EnemyGenerator · FightSimulator · the balance report · SplitMix64
 └── roi-content/                  # CLI — `swift run roi-content validate [--strict]`
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 710 tests (2026-12-01); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 729 tests (2026-12-03); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -134,6 +134,13 @@ RestOfIryna/
 │   │   ├── CapitalController+Tinctures.swift # 2026-11-07 — the fortune teller's tinctures (`content/spec/spec-tinctures.md`): «🧪 Настоянки» on her screen opens the list in the same bubble, a card counts the BAG and her fee, «🧪 Зварити» and «📌 У нотатник» under it
 │   │   ├── ExplorationController+Manor.swift # 2026-10-29 — a holiday's manor on the walk (Велесова ніч): the entrance at its km, the gate's question, a step deeper that is always a fight, the step back refused, the close that walks the player out
 │   │   ├── ExplorationController+Winter.swift # 2026-12-01 — winter on the walk (`content/spec/spec-winter-forest.md`): the ice and the silver's winter lines, the hunter's fire (roasts raw meat) and the trader's sled (a hand for silver), each once a walk
+│   │   ├── ExplorationController+Cub.swift # 2026-12-03 — the Christmas wolf cub on the walk (`content/spec/event-christmas-2026.md`): the find on km 1–5 with «🐾 Забрати додому» under the step, the cub's lines at the edge, under a step and on the death screen
+│   │   ├── ExplorationController+Deer.swift # 2026-12-03 — the wondrous deer (`event-christmas-2026-part2.md`): a km a day per player, the tracks, the km's beast guarding it, «🙇 Вклонитися» / «🏹 Стріляти» / «🚶 Піти», the golden antler sold at the winter sled
+│   │   ├── CombatController+Cub.swift # 2026-12-03 — the cub's chase-off «🐺 Прожени!», once a walk from the teen stage: the fight ends with no kill (`fight_log` outcome `chased`)
+│   │   ├── EstateController+Cub.swift # 2026-12-03 — the cub's card in «🏠 Дім»: its stage, «🤍 Турбота», feed (raw meat, bag then warehouse, one transaction) and stroke once a game day
+│   │   ├── EstateController+Carols.swift # 2026-12-03 — the host's window: «🕯 Засвітити вікно» (a bowl of kutia), its status line on the manor's screen, the antler's note
+│   │   ├── CapitalController+Carols.swift # 2026-12-03 — «🌟 Колядувати» at the palace: the lit windows, a nick search, the plot picked before the road
+│   │   ├── MainController+Carols.swift # 2026-12-03 — the host's «🙏 Подякувати» / «🎁 Обдарувати» from any screen (`crl:` callbacks), the gift's ×1 · ×5 · Усі (N)
 │   │   ├── InventoryController.swift     # tree nav root → category; inline Use/Eat/Equip action buttons; while a passive run is out the bag is the governor's — shown, never changed (2026-10-12)
 │   │   ├── GuildController.swift         # Phase 7.1 — capital Guildhall (routerName "guild"): found/invite/roster/kick/promote/demote/leave/disband + item vault + silver treasury
 │   │   └── ArenaController.swift        # Phase 8.3 — capital Arena (Ристалище), routerName "arena": lobby challenge, real-time duel in simultaneous rounds (lines from the viewer's side, the result screen opens with the final round), Honor ELO, daily fight budget on the GameDay boundary
@@ -157,6 +164,8 @@ RestOfIryna/
 │   │   ├── ZlatnykPurchase.swift # 2026-10-11 — one row per Treasury purchase, written in the purchase's own transaction; history, not in `LiveReferenceQuery`
 │   │   ├── EventCatalog.swift # 2026-10-29 — façade over `events.json`: a holiday's phases (the capital's look from `artFrom` / the manor open / over) and its manor creatures, every level's line solved at install
 │   │   ├── EventBlood.swift # 2026-10-29 — the flask (`event_blood`, outside the bag, so a death never takes it) and the notice log (`event_notices`, one row per notice sent)
+│   │   ├── EventCub.swift # 2026-12-03 — a player's wolf cub (`event_cubs`): the find's game day, «🤍 Турбота», the days last fed and stroked; its stage is derived, never stored; `event_id` in `LiveReferenceQuery`
+│   │   ├── EventHolidayRows.swift # 2026-12-03 — the Christmas event's part 2: `event_light` (the 🌟 ledger, added by one SQL statement), `event_deer`, `event_windows`, `event_carols`
 │   │   ├── LearnedTechnique.swift # Phase 5.3e — Fluent model: per-user known-technique set (user_id, technique_id, learned_at). IDs are class-agnostic (`special_atk` / `special_def` / `super`); player's class resolves the concrete technique in combat. has/add/allIds mirror LearnedRecipe.
 │   │   ├── InventoryEntry.swift  # per-user item stacks in the backpack (DB) + helpers. Phase 6.5 added gear `durability`/`max_durability` (a fresh row is stamped by `GearState.fresh(for:)` with the item's own starting durability since 2026-10-05 — `maxDurability` from items.json, a weapon's ladder tier 1, 0/0 for what nothing wears) + `enchant_level` (armor, cap 5) columns
 │   │   ├── WarehouseEntry.swift  # per-user estate storage (separate table from inventory) + remove helper (Phase 5.2)
@@ -197,6 +206,9 @@ RestOfIryna/
 │   │   ├── ShiftDecreesPastInserts.swift # 2026-11-14 — data: four decrees inserted into the King's chain; every `king_progress` row keeps the decree it holds (a player past a new decree skips it), the ready marker moved with it
 │   │   ├── KeepSmeltJobsDone.swift # 2026-11-14 — data: open «Виплавка» rows done under the old ask (an ingot) set to the new target (iron smelted)
 │   │   ├── AddWinterMeetingsToExplorationState.swift # 2026-12-01 — four nullable columns on the walk's row for winter's meetings (once a walk; the message under the step)
+│   │   ├── CreateEventCubs.swift # 2026-12-03 — `event_cubs`, one row per player per holiday; listed in `WipeForRebalance.playerTables`
+│   │   ├── AddCubToExplorationState.swift # 2026-12-03 — three nullable columns on the walk's row: the cub's find message and the once-a-walk chase-off
+│   │   ├── CreateEventHolidayTables.swift # 2026-12-03 — four tables (light, deer, windows, carols) and nullable columns on `plots` (the carols' bonus), `exploration_state` (the deer's fight, its choice's message and its game day — `deer_day`, added by the 2026-12-04 audit) and `travel_state` (the carol's leg)
 │   │   ├── CreateWagons.swift # 2026-11-08 — `wagons` and `wagon_cargo`, two new tables; listed in `WipeForRebalance.playerTables`, the cargo in `LiveReferenceQuery`
 │   │   ├── CreateHorses.swift # 2026-11-09 — `horses`, one new table; listed in `WipeForRebalance.playerTables`
 │   │   ├── CreateZlatnykPurchases.swift # 2026-10-11 — `zlatnyk_purchases`, the Treasury's purchase log (who, what, price, what it did, the balance after); a new table, listed in `WipeForRebalance.playerTables`
@@ -296,6 +308,7 @@ RestOfIryna/
 │   │   ├── ManorService.swift # 2026-10-29 — a holiday manor's rules: the entrance, the refusals, the step deeper, the blood a kill pours, the close
 │   │   ├── EventRewardService.swift # 2026-11-01 — a holiday's prizes (`events.json` → `rewards`): what a flask is owed at its place, and the claim in ONE transaction (marker, zlatnyks with their announced marker, the bag, the silver)
 │   │   ├── RestNotificationService+Events.swift # 2026-10-29 — the watchman's holiday notices (decrees, the reveal, the per-reader finale), each sent once
+│   │   ├── CarolService.swift # 2026-12-03 — the Christmas carolers: the window, the carol trip (it never writes `users.location`), the plot's bonus and the 🌟 by single SQL statements, the host's answer, the 12:00 settlement and the farewell's returns
 │   │   ├── WeaponUpgradeService.swift # Phase 5.2.2 — pure: upgrade(for:on:) advances the player's equipped weapon one tier. Since 2026-10-04 two doors: the workshop (tier 2 → 3 and up, bag + warehouse) and the Master's lesson (`lesson`, tier 1 → 2, bag alone + the fee); the gate is the next rung's player level. InventoryEntry.tier bumped in place (item id never changes), EquipmentService.recomputeBonuses re-run. Result enum: success/maxTierReached/levelTooLow/missingMaterials/notEnoughSilver/notLearned/alreadyLearned/noWeaponEquipped.
 │   │   ├── EstateUpgradeService.swift # Phase 5.3c — pure: upgrade(for:on:) advances User.estateLevel one tier. Validates player-level + gold + materials, drains from combined pool. Result enum: success/maxTierReached/playerLevelTooLow/insufficientGold/missingMaterials.
 │   │   ├── BagUpgradeService.swift # Phase 5.3d — pure: upgrade(for:on:) advances User.bagTier one tier. Validates estate-tier + materials, drains from combined pool. Result enum: success(newTier, newCapacity)/maxTierReached/estateLevelTooLow/missingMaterials.
@@ -363,8 +376,9 @@ RestOfIryna/
 │   │   ├── kings_charter.jpg        # Shown in the King's Oath step (all classes); redrawn 2026-10-06 — the King seated, holding out the scroll
 │   │   └── <class>_estate_<m|f>.jpg # Rabid-dog encounter (player's first look at the estate). 6 files: warrior/archer/mage × m/f. Path from CharacterClass.journeyImageName(gender:); replaced 2026-10-06 (1280×699 JPG)
 │   ├── events/veles_night_2026/     # 2026-10-30 — Велесова ніч's own art, from its `artFrom` (Saturday 12:00) to the close (`EventArt`): capital.jpg (the map — square and both streets), palace.jpg (the empty throne), manor.jpg (the manor's first screen)
+│   ├── events/christmas_2026/       # 2026-12-03 — AWAITED, the owner's: cub_blind.jpg · cub_pup.jpg · cub_teen.jpg · cub_wolf.jpg, the cub's card by stage (the house's picture until a file is there)
 │   ├── travel/
-│   │   └── road.jpg                 # 2026-10-08 — the road card (first-person from the saddle; the autumn forest since 2026-10-31, 1024×764): setting out, turning back and the countdown are this picture with a new caption, ONE card per trip (`CapitalController.sendRoadCard` replaces the last)
+│   │   └── road.jpg                 # 2026-10-08 — the road card (first-person from the saddle; the winter forest since 2026-12-02, the autumn one 10-31 → 12-01): setting out, turning back and the countdown are this picture with a new caption, ONE card per trip (`CapitalController.sendRoadCard` replaces the last)
 │   ├── estate/                      # Per-tier estate artwork — level_<N>.jpg, N = estateLevel 1…7 (all tiers present)
 │   │   └── level_1.jpg … level_7.jpg
 │   └── capital/                     # Phase 6 — capital + per-location art; each place sends its own through sendCachedPhoto, text while the file is missing (market.jpg not supplied)
@@ -838,7 +852,7 @@ card, `266d28e`, went with it):
   plot cards swap the photo of the estate's one message, and the manor comes back on the way out.
 - the seven manor pictures, replaced by the owner's new ones (live at the second restart that night, 23:27).
 
-**Built, NOT live** (2026-11-11 → 11-23, content schema v34 with the binary and three migrations — a Pi build and a restart):
+**Live since 2026-11-29 17:10** (`9510352`, content schema v34 with the binary and three migrations):
 - **Plot levels** (`content/spec/spec-progression.md` §9). Every plot has six levels, and a full takes 5 hours at each:
   - the hazel 5 → 10 🌰, the farm and the coop 5 → 15, the lumberyard 15 → 30 🪵;
   - the mine is a «Каменярня» of 15 🪨 at level 1, then a «Рудня» and a «Шахта» up to 30 🪨 + 30 🟤 iron ore;
@@ -870,6 +884,31 @@ card, `266d28e`, went with it):
 - the trader's «how many to sell?» offers «💰 Продати всі (N) · 🪙 M», naming the wagon's load when it carries some (2026-11-23,
   a player's ask).
 - the watchdog no longer restarts a healthy bot right after the Pi boots (2026-11-22).
+
+**Live since 2026-12-02 00:26** (`af37fd4`, schema v34 and one migration):
+- the winter art: the owner's twenty pictures in twenty-two slots — the capital map, the road, the manor at every level, the plot cards,
+  the estate's rooms, the trader and the palace (2026-12-01).
+- winter on the walk, from 1.12 to 1.03 (`content/spec/spec-winter-forest.md`): the trip is the ice and the silver find has winter
+  words; a hunter's fire names the next band's beast and roasts up to two raw meat; a stranger's sled stuck in a drift pays silver for a
+  hand (🍖 2), his pocket empty one help in three; each at most once a walk, on the active walk only.
+
+**Committed, waiting for the Christmas event's deploy** (`8346e28`, `uk.json` only): the winter texts quote speech in «…», not „…“ — no
+longer a restart on its own, since `28603e4` on top brings content schema v35, which the Pi's v34 binary refuses at boot.
+
+**Built, NOT live** (`28603e4`, 2026-12-03, audited and committed 2026-12-04; content schema v35 with the binary and three migrations — a Pi build and a restart; part 1
+must ship before Fri 18.12 12:00, part 2 before Thu 24.12 17:00):
+- **the Christmas event «Три знаки зими»** (a working name; `content/spec/event-christmas-2026.md` + `-part2.md`), 18.12 12:00 → 6.01
+  12:00 — a holiday without a manor:
+  - **the wolf cub**: found on km 1–5 of an active walk and taken home; it grows through four stages on its own schedule, waits in
+    «🏠 Дім» to be fed raw meat and stroked once a day for «🤍 Турбота», walks along from the puppy stage and, from the teen, chases a beast
+    out of a fight once a walk;
+  - **the carolers** (from 24.12 17:00): a host lights a window for nuts and berries (a bowl of kutia, 20 Vigor + 10 HP); a caroler picks
+    it at the palace with a plot to praise, walks the road, and the plot grows two hours over its capacity; 🌟 light for both, a gift or a
+    thanks from the host;
+  - **the wondrous deer** (from 24.12 17:00): a km a day per player, tracks on the way, the km's own beast guarding it; a bow pays 🌟,
+    a shot gives a golden antler the winter sled's stranger buys for 100 silver;
+  - **the farewell** (6.01 12:00): the wolf leaves with the deer, the care turns into 🌟, and each player reads the holiday's total —
+    the thresholds and prizes are still to come.
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed
 commit, the digest baseline and the next step are kept in [Prompt.md](./Prompt.md).

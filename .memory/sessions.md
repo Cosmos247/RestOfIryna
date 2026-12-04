@@ -1,6 +1,6 @@
 # Session History
 
-## Commit index — live-play polish and after (2026-09-09 → 11-08)
+## Commit index — live-play polish and after (2026-09-09 onward)
 
 Hash → what it did, newest first. **Moved here from `Prompt.md` on 2026-09-15**, when that
 file stopped carrying a changelog: six of these hashes (`9a774ae`, `1e99198`, `4766947`,
@@ -11,11 +11,29 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 12-03)* **speech in «…», not „…“, in the live winter texts** — `uk.json` only, no Swift, no content, the digest
+- *(next commit, 12-04)* **the records of the 12-04 audit** — records only (`CLAUDE.md`, `README.md`, `TODO.md`, `Prompt.md`, `.memory/`):
+  the Christmas event's build (12-02 → 03) and its audit (12-04) recorded, `28603e4` filled in, the audit's small findings left for the
+  owner in `TODO.md` → Open.
+- `28603e4` (12-04) **the Christmas event «Три знаки зими» (working name), both parts — code, specs and tests** — Swift +
+  `events.json` → `christmas_2026` + `food.kutia` / `mat.golden_antler` + uk/en + `CreateEventCubs` / `AddCubToExplorationState` /
+  `CreateEventHolidayTables`, content schema **v35**, NOT deployed, never run in Telegram or on a database (`content/spec/event-christmas-2026.md`,
+  signed off; `event-christmas-2026-part2.md`): a holiday without a manor (`EventDTO.hasManor`; every manor reader asks
+  `EventCatalog.openManor` / `showingManor`, `open()` removed); the wolf cub (km 1–5, 13% a step, sure onto km 1 heading home; `CubMath`;
+  feed / stroke for «🤍 Турбота»; the chase-off, `fight_log` `chased`); the carolers (a window, «🌟 Колядувати», +2 h on a plot, 🌟 both
+  sides, the gift); the wondrous deer (a km a day, tracks, a bow 5 🌟 or the antler for 100 🪙 at the sled); the farewell's 🌟 total;
+  `spec events --event <id>`. 729 tests (+19, `EventCubTests`), `validate --strict` clean, the digest moved `records` alone
+  (`53630c280898a3e3`, hash `5c2339f5`, COMBINED `3e2552897d488840`). **Audited 12-04 before it was committed:** an independent review
+  found seven defects, fixed in this commit (`event-christmas-2026-part2.md` §4.11–16) — the carol's day and its one ending
+  (`CarolService.claimGoing`), the deer's day (`exploration_state.deer_day`), the gift's 🏕 lock and haul, the antler's button, the
+  host's bowl count, a stale window tap; the digest unmoved.
+- `8346e28` (12-03) **speech in «…», not „…“, in the live winter texts** — `uk.json` only, no Swift, no content, the digest
   unmoved, NOT deployed: the seven `exploration.winter.*` keys of the hunter's fire and the stranger's sled (the owner: the low-high
   quotes «дуже погано виглядають на екрані»; the house style — the Master, the Візник, the King — was already «…»);
   `spec-winter-forest.md` §2.17 and `.memory/localization.md` record it. Also the session's record of the Christmas event's design.
-  `validate --strict` clean. Lingo is not reloaded: it needs `pm2 restart ROI`.
+  `validate --strict` clean. Lingo is not reloaded: it needs `pm2 restart ROI` — since `28603e4` (v35) sits on top, only with the event's deploy and a Pi build.
+- `964c880` (12-02) **the 2026-12-02 00:26 deploy recorded** — records only: the Pi on `af37fd4`, the digest as expected,
+  `AddWinterMeetingsToExplorationState` verified on the table (95 migrations), the 11-30 reboot; `Prompt.md`'s state table and
+  baseline brought up to the live build (`## Deploy — 2026-12-02` below). *(Line added in the 12-03 records sync; it was missing.)*
 - `af37fd4` (12-01) **winter on the walk** (`content/spec/spec-winter-forest.md`, signed off) — Swift + `tuning/exploration.json` →
   `winter` + uk/en + `AddWinterMeetingsToExplorationState`, schema stays v34, NOT deployed: from 1.12 to 1.03 (Kyiv) the trip is the ice and
   the silver find has winter words (numbers unchanged); the hunter's fire (roasts up to 2 🥩 → 🍗, names the next band's beast) and the
@@ -1152,26 +1170,114 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-12-02 → 03 (the Christmas event designed by quiz; speech in «…») — this commit
+## Session — 2026-12-04 (the Christmas event audited, fixed and committed) — `28603e4` · *(next commit)*
 
-**The Christmas event 2026, designed, not specced, nothing built.** Picked on 11-29 from eleven variants: B «Чудесний олень»,
-C «Колядники», E «Вовченя». This session took E and B through quizzes, finished C's open points and drafted every line of copy
-(В1–В18, К1–К19, О1–О18, agreed by the owner on 12-03). The decisions, round by round, are in the auto-memory
-`project-christmas-event-2026`; the copy is in the session transcript `36eaa169-5317-4684-ae7f-73315a44f0a6`. In short:
-- **E** — every player finds a cub on the first step of the first walk after the snow of 18.12 12:00; stages by the calendar
-  (puppy 20.12, teen 27.12 with a once-a-walk chase-off in a fight, young wolf 4.01); growth is NOT tied to care; feeding
-  (1/2/3/3 🥩) and stroking are 1 🌟 each a game day (≤ 38, 46 🥩); the wolf always leaves with the deer at 6.01 12:00.
+**Asked:** «Перевір усі незакомічені зміни, надай репорт, розбий на коміти і зроби їх.»
+
+**The mechanical audit:** the 47 touched Swift files rebuilt (one warning — an unused `left` in `CarolService.arrive`, the bowl's
+portions bound and then shadowed by the caroler's carols left: the host's bowl line was wrong, fix 16 below); 729 tests;
+`validate --strict` clean; the digest exactly as the 12-03 records name it (`records 53630c280898a3e3`, hash `5c2339f5`, COMBINED
+`3e2552897d488840`); all 21 `<!-- generated -->` spec blocks reproduce from their markers (`spec opening` not re-rolled); `git diff
+--check` clean; the 151 new uk lines read — «ви», no emoji before a `%{}`, the same placeholders as en, no «слот» / «тир» / «зілля».
+
+**An independent review** (a fresh reader of the code against both specs and `CLAUDE.md`; then of the fixes) found no blocker and
+eight things; seven were real and are fixed in `28603e4`, written into `event-christmas-2026-part2.md` §4.11–16:
+- **a carol across 12:00** was counted on the day it set out — the window's count went back a day (three more carols that day) and
+  the next sweep paid it before the host could answer: `arrive` dates the carol by the day it is sung;
+- **a turn-back racing the arrival** could pay the host for a carol the caroler was never paid for: `CarolService.claimGoing` moves
+  the carol off `going` in one statement, for the arrival or the turn-back, and the second does nothing; «↩️» on the road back shows
+  the countdown, not «turned back»;
+- **the deer's choice tapped after 12:00** (or a loss, or a walk past it) spent the NEW day's deer, drawn on the same row:
+  `exploration_state.deer_day` stamps the fight's game day, and all four act on that day only; a fight won after 12:00 posts no
+  choice. The column went into `CreateEventHolidayTables`, safe only because that migration has never run on any database — if
+  `roi_test` turns out to have it in `_fluent_migrations`, the column needs a migration of its own;
+- **a gift** skipped the 🏕 bag lock on its quantity buttons and left the walk's «Принесено» counting it;
+- **the antler's button after a help** never closed (the help cleared the meeting it hung on); a tap now sells only from the
+  sled's own message;
+- **the host's bowl line** (the warning above) — and «Миска порожня — вікно згасло» went out on the caroler's last carol;
+- **a stale «Засвітити»** threw before answering; **a second «Забрати»** said the cub stayed in the drift though it was taken.
+
+**Left for the owner** (`TODO.md` → Open, the 12-03 block): the nick search that never expires; numbers typed into the copy
+(«тричі», «на 2 години», «3 порції» against `carols` data a `/reload` can change); `CreateEventHolidayTables` without a transaction
+(DDL only — the house's Create migrations have none); database errors that throw before a tap is answered (the house-wide shape);
+a carol landing in the ≤ 60 s before the farewell's sweep (the sweep pays it); a turn-back that loses to the arrival before the
+road back exists shows the main menu.
+
+**Commits:** `28603e4` (the event and the fixes), then the records (this entry). Not pushed, not deployed.
+
+## Session — 2026-12-02 → 03 (the Christmas event designed, specced and built — both parts; speech in «…») — `8346e28` · `28603e4`
+
+**The design** (recorded in `8346e28` as "designed, not specced, nothing built" — since outdated). Picked on 11-29 from eleven
+variants: B «Чудесний олень», C «Колядники», E «Вовченя», the frame «Три знаки зими» (a working name). This session took E and B
+through quizzes, finished C's open points and drafted every line of copy (В1–В18, К1–К19, О1–О18, agreed by the owner on 12-03). The
+decisions, round by round, are in the auto-memory `project-christmas-event-2026`; the played samples and the copy are in the session
+transcript `36eaa169-5317-4684-ae7f-73315a44f0a6`. As they stand after the 12-03 reworks:
+- **E** — every player finds a cub on km 1–5 of an active walk, going out or coming back: 13% a step, sure on the step onto km 1
+  heading home (reworked 12-03 from "the first step of the first walk"); always male, no name (the sex choice dropped 12-03); four
+  stages on each cub's own schedule, the days from its find split in proportion to the full holiday (reworked 12-03 from the
+  calendar); growth is NOT tied to care; a feeding (1/2/3/3 🥩) and a stroke once a game day each add 1 «🤍 Турбота» (≤ 38 for 46 🥩),
+  which becomes 🌟 one for one at the farewell; walks along from the puppy, chases a beast out of a fight once a walk from the teen;
+  the wolf always leaves with the deer at 6.01 12:00.
 - **C** — a window lit for 3 🌰 + 3 🫐 (a bowl of 3 kutia, 20 🍖 + 10 ОЗ); a carol lifts a plot +2 h over its capacity; the
-  caroler's 🌟 + kutia land on the host's thanks or at 12:00; the host gets 1 🌟 a carol (none for lighting); gifts are food
+  caroler's 🌟 + kutia land on the host's thanks or gift or at 12:00; the host gets 1 🌟 a carol (none for lighting); gifts are food
   and materials, to the caroler's warehouse; caroling from 24.12 17:00.
-- **B** — a per-player km rolled at 12:00, tracks ~1 step in 4, the day's first carol names the km; the km's ordinary beast
-  guards it (the cub may chase it off); a bow is 5 🌟 (≤ 65); a shot gives 🦌 Золотий ріг — the trader will not buy it, the
+- **B** — a per-player km a day (2 … max(5, deepest)), tracks ~1 step in 4, the day's first carol names the km; the km's ordinary
+  beast guards it (the cub may chase it off); a bow is 5 🌟 (≤ 65); a shot gives 🦌 Золотий ріг — the trader will not buy it, the
   winter sled's stranger pays 100 🪙, from the bag or the warehouse.
-- **One 🌟 total** for the finale thresholds, which the owner sets later (ceiling 181 for one player; the carols are capped by the
-  windows lit — a side agent's note, confirmed). Next: the spec (E first — it ships by 18.12), the owner's four cub pictures.
+- **One 🌟 total** for the finale's thresholds, which the owner sets later (ceiling 181 for one player; the carols are capped by
+  the windows lit).
 
-**Speech in «…»** (this commit): the owner found „…“ ugly on screen; the seven live winter keys were swapped, the event's copy
+**Speech in «…»** (`8346e28`): the owner found „…“ ugly on screen; the seven live winter keys were swapped, the event's copy
 follows the same rule (auto-memory `feedback-speech-in-guillemets`).
+
+**Part 1 — the frame and the wolf cub, specced and built** (`content/spec/event-christmas-2026.md`, signed off «Так на
+специфікацію» on 12-03, §7's own decisions and В15–В17 included). Content **schema v35**: an event's manor fields (`entranceKm`,
+`creatureLevelOffset`, `creatures`, `rooms`) are optional (`EventDTO.hasManor`), and every manor reader asks
+`EventCatalog.openManor` / `showingManor` — the flask, `ManorService`, the 🩸 board, the capital's tavern / fortune / welcome-tail /
+palace lines; `EventCatalog.open()` was removed as dead. `events.json` gained `christmas_2026` (18.12 12:00 → 6.01 12:00) with a
+`cub` block (km 1–5, 0.13 a step, the stage starts 2 / 9 / 17 of 19 days, portions 1/2/3/3 raw meat, a step line 20%) and the
+notices `snow` (18.12 12:00), `star` (24.12 17:00) and `farewell` (6.01 12:00, a new notice kind). New: `EventCub.swift`
+(ROIContent: `EventCubDTO`, `CubStage`, `CubSchedule`, `CubMath.schedule` / `findsCub`, `GameDayIndex`), the model `EventCub` with
+`CreateEventCubs` and `AddCubToExplorationState` (`cub_offer_km`, `cub_offer_message_id`, `cub_chased` nil / false / true),
+`ExplorationController+Cub`, `CombatController+Cub` (the chase-off «🐺 Прожени!», `FightLog.Outcome.chased` — a plain string
+column, no migration), `EstateController+Cub` (the card in «🏠 Дім»; feed bag-first then warehouse in one throwing transaction;
+stroke; taps refused during a walk), the 12:00 lines in `RestNotificationService.questRolloverLine`. `LiveReferenceQuery` holds
+`event_cubs.event_id` (the other new holiday tables are history). `roi-content spec events --event <id>` prints one holiday (the
+Veles spec's marker now names `--event veles_night_2026`, its block unchanged). The digest's tuning half skips holidays without a
+manor. What the build decided on its own: §9 of the spec.
+
+**Part 2 — the carolers, the deer, the farewell, specced and built** (`event-christmas-2026-part2.md`, written from the owner's
+quiz decisions; the owner: «давай одразу зробимо увесь код, потім розібʼємо на коміти і протестуємо весь івент»). New:
+`EventCarolsDeer.swift` (ROIContent: `EventCarolsDTO`, `EventDeerDTO`, `DeerMath`, `DeerTrack`, `DeerOutcome`, `CarolMath`); items
+`food.kutia` (20 Vigor + 10 HP) and `mat.golden_antler`; the `carols` and `deer` blocks; `Swift/Models/EventHolidayRows.swift`
+(`EventLight` with an atomic SQL add, `EventDeer`, `EventWindow`, `EventCarol`) + `CreateEventHolidayTables` (four tables +
+`plots.carol_bonus` / `_second`, `exploration_state.deer_fight` / `deer_offer_message_id`, `travel_state.carol_id` / `carol_leg`);
+`CarolService`; `ExplorationController+Deer`; `CapitalController+Carols` (the palace's «🌟 Колядувати», the list, the nick search,
+the plot picked BEFORE the road); `MainController+Carols` (the host's `crl:` callbacks, the gift's ×1 · ×5 · Усі (N), base64url ids
+for the 64-byte limit); `EstateController+Carols` («🕯 Засвітити вікно», the window's status line, the antler's manor note). Hooks:
+`TravelService` (carol legs; never writes `users.location`; a turn-back on the way there drops the carol), `PlotService` (the bonus
+shown and harvested by single SQL statements), `CombatController` (the deer's choice after a win or the cub's chase; lost on a flee
+or a death), `RestNotificationService` (the 12:00 settlement of unanswered carols, the deer's 12:00 line, the farewell with the 🌟
+total), the sled meeting (the antler's sale button, kept after a help). **Asked and answered this session:** the caroler returns
+to the capital by the same road; the finale shows the 🌟 total only — the prizes come later, when the owner sets the thresholds;
+the plot is chosen at the palace, before the road; a gift's quantity by buttons. What the build decided on its own: §4 of the
+spec — above all the estate's name after «маєтку» (a typed name cannot be declined), К12's accusative, the new lines «На сьогодні
+це була остання колядка.», «🌟 Світло: +N» and «🌟 За свята ви зібрали світла: N.».
+
+**Fixes found by self-review:** the cub's feed transaction now throws, so a meat count that moved rolls it back whole; the deer's
+km takes precedence over the cub's roll on the same step.
+
+**Numbers:** 729 tests (was 710; `EventCubTests` has 19), `validate --strict` clean, the digest moved **`records` alone** — the
+tree's `records 53630c280898a3e3` · `tuning a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king
+274b31695b6c84f1`, content hash `5c2339f5`, COMBINED `3e2552897d488840`, schema v35 (the Pi still runs v34 / `af37fd4`; `8346e28`
+waits for a restart). `simulate` not run: no tuning moved.
+
+**Not done:** the commit (the owner's word — done 12-04, `28603e4`, with the audit's fixes); a walk on the test bot (needs the owner's permission; the event's dates moved to
+"now" in a working copy only); a scratch-Postgres rehearsal of the three new migrations; the owner's four cub pictures
+(`Assets/events/christmas_2026/cub_blind|cub_pup|cub_teen|cub_wolf.jpg` — the card keeps the house's picture until then); the
+finale's 🌟 thresholds and prizes (the owner's numbers, and a prize mechanism still to build before 6.01); the event's display
+name; approval of the English copy; the owner's look at the copy the build changed (above). **Deadlines:** part 1 before Fri 18.12
+12:00, part 2 before Thu 24.12 17:00 — one deploy of everything before 18.12 also works.
 
 ## Deploy — 2026-12-02 00:26 (`9510352` → `af37fd4`) — the winter art, «🪙 срібники», winter on the walk
 

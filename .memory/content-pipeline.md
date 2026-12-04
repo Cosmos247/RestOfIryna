@@ -40,7 +40,7 @@ containment check reports that block as drifted forever and teaches everyone to
 ignore the checker. (`spec opening` is also the one table that needs `-c release`
 — it rolls 8000 fights per cell.)
 
-**`roi-content spec <progression|gates|bestiary|items|sets|economy|opening|king|tinctures|events>`** prints the
+**`roi-content spec <progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|winter|events|plots>`** prints the
 tables a content specification quotes, from the code that owns the maths —
 `ProgressionMath`, `EnemyGenerator`, `BudgetMath`, `BudgetCurve`. A spec full of
 hand-typed numbers would be a fourth transcription of the same curves; this way
@@ -66,7 +66,7 @@ content/data/*.json
   — every one reads Catalogs.current
 ```
 
-`content/data/` holds 24 files: `arena · bags · enemies · estate_upgrades · events · fortune · guild · items · king · manifest · market · master · plots · quests · rarities · recipes · sets · stable · tavern · trader · training_ground · treasury · weapon_upgrades · zones` (`training_ground` since schema v14, 2026-09-27; `treasury` since schema v22, 2026-10-11; `events` since schema v29, 2026-10-29 — the holidays: their times, their manor's creatures as archetype contracts scaled, `EventMath` solving each level's line at install; `stable` since schema v33, 2026-11-08 — the wagon's places and its rental lengths, `WagonCatalog`).
+`content/data/` holds 24 files: `arena · bags · enemies · estate_upgrades · events · fortune · guild · items · king · manifest · market · master · plots · quests · rarities · recipes · sets · stable · tavern · trader · training_ground · treasury · weapon_upgrades · zones` (`training_ground` since schema v14, 2026-09-27; `treasury` since schema v22, 2026-10-11; `events` since schema v29, 2026-10-29 — the holidays: their times, their manor's creatures as archetype contracts scaled, `EventMath` solving each level's line at install (the manor optional since v35, 2026-12-03, with the `cub` / `carols` / `deer` blocks); `stable` since schema v33, 2026-11-08 — the wagon's places and its rental lengths, `WagonCatalog`).
 (The list had drifted twice before 2026-09-21: `rarities` and `sets` arrived in
 Phase 6 and were never added here, and `king` in the decree chain. Counted from the
 directory, not from memory.) **No Swift catalog array
@@ -265,6 +265,21 @@ The verification has four parts:
   from the prelude, each at its own time. `event.art_window` refuses one outside preludeAt ≤ artFrom < endsAt. The
   digest's `records` names it since the same night — until then it moved only the content hash
   ([[feedback-digest-names-constants]] again).
+- **A holiday may have no manor (2026-12-03, schema v35, `event-christmas-2026.md` + `-part2.md`).** An event's
+  `entranceKm`, `creatureLevelOffset`, `creatures` and `rooms` decode as optional (absent = 0 / none;
+  `EventDTO.hasManor` = an entrance km), so a v34 binary would stop on the Christmas event — the handshake names it.
+  Three optional blocks carry the Christmas parts, each read by its own funnel: `cub` (`EventCubDTO`: the meat item,
+  km 1–5, the find chance, the stage starts in the full window's days, the portions, the step line's chance —
+  `CubMath` is the one schedule), `carols` (`EventCarolsDTO`: the start, the bowl, the daily caps, the bonus hours,
+  the kutia, the light each side) and `deer` (`EventDeerDTO`: the start, the km floor and minimum top, the tracks,
+  the bow's light, the antler and its price); the notice kind `farewell` is each reader's own finale. The validator
+  refuses manor parts without an entrance, a cub's chance outside (0, 1), a km range outside the forest, stage starts
+  not increasing inside the window, a portion below 1, a window under four days, a part starting outside its window,
+  and carols or a bow that pay nothing; every block's keys are required in both locales only with the block
+  (`EventKeys`). **`spec events --event <id>` prints one holiday**, so each spec quotes its own and a new holiday moves
+  no older spec's block. The digest's `records` hashes the three blocks; its tuning half replays only holidays with a
+  manor, so the Christmas event moved `records` alone. `event_cubs.event_id` is in `LiveReferenceQuery` (a live cub
+  keeps its holiday); `event_light` / `event_deer` / `event_windows` / `event_carols` are history, like `event_blood`.
 - **Combat curves come in two shapes and they are separate TYPES.**
   `MitigationCurveDTO` is `min(cap, DEF/(DEF+K))` where `cap` is a CEILING;
   `RatingCurveDTO` is `scale·R/(R+K)` where `scale` is a leading coefficient.

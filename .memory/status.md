@@ -21,6 +21,23 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-03 — the Christmas event «Три знаки зими» (working name), both parts** (Swift + `events.json` → `christmas_2026` + two
+items + uk/en + three migrations — `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables` — content schema **v35**;
+BUILT, audited and committed 2026-12-04 as `28603e4` (seven defects fixed by an independent review, part 2 §4.11–16), never run in Telegram or against a database; `content/spec/event-christmas-2026.md` (signed off) and
+`event-christmas-2026-part2.md`). Open 18.12 12:00 → 6.01 12:00. A holiday may have no manor now (its manor fields optional,
+`EventDTO.hasManor`; every manor reader asks `EventCatalog.openManor` / `showingManor`). **The wolf cub** (from 18.12): found on km 1–5
+of an active walk, 13% a step, sure on the step onto km 1 heading home; four stages on each cub's own schedule (`CubMath`); in «🏠 Дім»
+a card to feed (1/2/3/3 🥩, bag then warehouse) and stroke once a game day for «🤍 Турбота»; walks along from the puppy, chases a beast
+out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` outcome `chased`, no kill); the 12:00 message carries its line.
+**The carolers** (from 24.12 17:00): a window «🕯 Засвітити вікно» for 3 🌰 + 3 🫐 (a bowl of 3 🥣 Кутя, 20 🍖 + 10 ОЗ); «🌟 Колядувати»
+at the palace, the plot picked before the road; a carol lifts the plot +2 h over its capacity, 1 🌟 to the host at once, 1 🌟 + 1 kutia
+to the caroler on the host's thanks or gift (×1 · ×5 · Усі (N), to the caroler's warehouse) or at 12:00; 3 carols a day each side.
+**The wondrous deer** (from 24.12 17:00): a km a day per player (2 … max(5, deepest)), tracks under ~1 step in 4, the km's ordinary
+beast guarding it; after a win «🙇 Вклонитися» 5 🌟 or «🏹 Стріляти» → 🦌 Золотий ріг, which the winter sled's stranger buys for
+100 🪙. **The farewell** (6.01 12:00): the wolf leaves, 🤍 → 🌟 one for one, the holiday's 🌟 total shown (thresholds and prizes still
+the owner's). 729 tests, `validate --strict` clean, the digest moved `records` alone. Not done: a test-bot walk, a
+scratch-Postgres rehearsal of the migrations, the owner's four cub pictures, the finale's prizes.
+
 **2026-12-01 — winter on the walk** (Swift + `tuning/exploration.json` → `winter` + uk/en + `AddWinterMeetingsToExplorationState`,
 COMMITTED `af37fd4`, LIVE since 2026-12-02 00:26; schema stays v34; `content/spec/spec-winter-forest.md`, signed off). From 1.12 to 1.03 (Kyiv, every year)
 the trip is the ice («🧊 … ❤️ −5 ОЗ», the root's numbers) and the silver find has winter words (2 lines each); the hunter's fire
@@ -1259,7 +1276,11 @@ the player touches changed in Phase 5 and every item's stats in Phase 6; **`/rel
 still untested against a real database**, and it is now the cheapest way to ship a content
 edit. **The bot runs on the Raspberry Pi** under pm2 (app `ROI`, debug build, `pm2 save`
 so it survives a reboot); deployment steps are in README's Deployment section, and the
-rule about never restarting it without asking is in `CLAUDE.md`. **Changes are checked first on the TEST bot** (2026-10-31): `@artania_gamebot`, run from the Mac only, on its own database `roi_test` — auto-memory `project-test-bot`. Digest baseline (its one home is `Prompt.md`; this is the trail) — the tree since 2026-11-13 (plot levels, the ingot
+rule about never restarting it without asking is in `CLAUDE.md`. **Changes are checked first on the TEST bot** (2026-10-31): `@artania_gamebot`, run from the Mac only, on its own database `roi_test` — auto-memory `project-test-bot`. Digest baseline (its one home is `Prompt.md`; this is the trail) — **the tree since 2026-12-03 (the Christmas event,
+committed 2026-12-04 as `28603e4`, schema v35, NOT deployed):** `records 53630c280898a3e3` · `tuning a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests
+dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `5c2339f5`, COMBINED `3e2552897d488840`. **The Pi since the 2026-12-02 00:26
+restart (`af37fd4`, schema v34):** `records 28cec7acf497402b`, `tuning a32cd943d2618bf1` (winter on the walk), content hash `0f30ca2b`,
+COMBINED `f4fc76d631332848`, the other three lines as the tree's. Before it, the tree since 2026-11-13 (plot levels, the ingot
 and the forest's ore, schema **v34**, deployed 11-29 17:10; since 2026-11-14 with the iron package, since 11-15 with the arena's parry):
 `records 28cec7acf497402b`, `spawns 4f775c420e668ab1`, `quests dbc5fbf1c8f887f3`, `king 274b31695b6c84f1`, `tuning 3c0cde1786885b5b`
 (the jobs' XP curve, 11-14), content hash `a06463ff`, COMBINED `2531818c4db9b5e7` (before the parry `records 6771a3174556dff3`,

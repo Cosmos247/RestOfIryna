@@ -17,7 +17,7 @@
 | `README.md` | Stack overview, architecture diagram, setup guide, dev notes |
 | `TODO.md` | Phased implementation tracker with progress markers |
 | `Prompt.md` | Compact session primer — read this at session start |
-| `content/spec/*.md` | The five approved content specifications (Phase 9) plus `king.md` (the decree chain), `spec-tinctures.md` (the fortune teller's cauldron), `spec-wagon.md` (the stable's wagon), `spec-horse.md` (the stable's Rysak), `spec-winter-forest.md` (winter on the walk) and `event-veles-night.md` (the 2026 holiday) — the rules are below, under "Content and tuning are data" |
+| `content/spec/*.md` | The five approved content specifications (Phase 9) plus `king.md` (the decree chain), `spec-tinctures.md` (the fortune teller's cauldron), `spec-wagon.md` (the stable's wagon), `spec-horse.md` (the stable's Rysak), `spec-winter-forest.md` (winter on the walk), `event-veles-night.md` (Велесова ніч, the first holiday) and `event-christmas-2026.md` + `-part2.md` (the 2026 Christmas event) — the rules are below, under "Content and tuning are data" |
 | `.memory/INDEX.md` | Project memory system index |
 | `.memory/status.md` | What's implemented vs planned |
 
@@ -461,6 +461,13 @@ days, never «учора», and never claims a mechanic the game does not run** 
 **A holiday's prizes are collected in person at the palace, never credited by SQL** (2026-11-01, `events.json` → `rewards`,
 `EventRewardService.claim`): ONE transaction — `event_blood.rewarded_at` set only where still nil, the zlatnyks with their
 announced marker, the items into the bag after a fit check, the silver on a fresh row adopted into the session.
+
+**A holiday may have no manor** (2026-12-03, schema v35, the Christmas event): every manor reader — the entrance, the
+flask, the 🩸 board, the capital's holiday lines — asks `EventCatalog.openManor` / `showingManor`, never "a holiday is
+open". The cub, the carols and the deer each read their own block (`EventCatalog.openCub`, `CarolService.open`,
+`ExplorationController.openDeer`). **A carol trip never writes `users.location`** (its leg rides on `travel_state`), and
+what two players change together — a plot's carol bonus, a window, the 🌟 ledger — moves by single SQL statements, never
+a save of a stale row. `event_cubs.event_id` is a live reference; the four part-2 tables are history.
 
 ### Combat
 

@@ -270,6 +270,14 @@ fine: «Купує %{nick}» and «поки підтвердить %{nick}» (th
 and every string ends with `''`, so it passed everything — caught only because it did not flag
 the six lines everyone already knew about.
 
+**Estate names too (2026-12-03, the carols).** The player types the estate's name, so it cannot be declined
+either: `%{estate}` stands after «маєтку» — «до маєтку «%{estate}»», «під вікном маєтку «%{estate}»», «вікно
+маєтку «%{estate}» згасло» — never alone in an oblique case (the agreed К-copy had «до «Вербівки»»;
+`event-christmas-2026-part2.md` §4.1). Add `%{estate}` to the sweep. A PLOT's name is content and may decline:
+`CarolService.plotNameAccusative` turns a one-word feminine name in -а / -я into -у / -ю («звеличує 🪚 Лісопилку»,
+К12) and leaves the rest (inanimate: accusative = nominative); a past tense about the plot agrees with
+`plot.*.gender` (К7's «підросла»).
+
 ## 🫵 The player is addressed as «ви» (uk) — 2026-09-07
 
 Every uk string that speaks to the player uses the **formal plural**: `ви / вас /

@@ -2256,6 +2256,62 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-03 — the Christmas event «Три знаки зими» (working name), both parts (NOT LIVE; audited and committed 2026-12-04 as `28603e4`; Swift + `events.json` →
+`christmas_2026` + `food.kutia` / `mat.golden_antler` + uk/en + `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`,
+content schema v35; `content/spec/event-christmas-2026.md` + `-part2.md`). `swift test` reaches the cub's schedule, the find's roll, the
+blocks and every validator rule — none of the screens, the taps, the 12:00 sweep or the migrations, so this block is the proof. Walk it on
+the test bot (ask before starting it) with the event's times moved to "now" in a working copy of `events.json` only — never commit them:**
+- [ ] The opening: every player gets «❄️ Уночі впав перший великий сніг…» once.
+- [ ] The find, on an active walk: a step that lands on km 1–5 (out or back) may read «🐾 Під ялиною в заметі лежить скажена вовчиця —
+      давно замерзла.» with a second message — the rest and «🐾 Забрати додому»; with no find before it, the step onto km 1 heading home
+      always brings it (a flee onto km 1 too). The next step closes an untapped offer with «Вовченя лишилося в заметі…»; an old button
+      answers that as an alert and loses its button. The tap: «Вовченя гріється у вас за пазухою…». Never in the 🏕 run, never a second cub.
+- [ ] Found with under four days left (move the times): «Поруч сидить вовченя: худе, змерзле…», the card at the stage of the spec's §5 table.
+- [ ] «🏠 Дім» carries «🐺 Вовченя» («🐺 Вовк» from the young wolf). The card: the house's picture until the cub pictures come, the stage's
+      title and line, «🤍 Турбота: N», «Сьогодні:» and «✅ 1× 🥩 Сире м'ясо (5/1)». «🥩 Нагодувати» takes the portion from the bag, then the
+      warehouse, answers В12 + «🤍 Турбота: N» in a message of its own and redraws the card without the button; «🤍 Погладити» likewise
+      with В13; both done: «На сьогодні все. Завтра з 12:00 — знову.» Short of meat: the shortage modal, nothing taken. A double tap or
+      yesterday's card: redrawn, nothing taken. During a walk the taps are refused, the card still opens.
+- [ ] The 12:00 message carries «🐺 Вовченя чекає вас біля печі.» (without a cub «🐾 Знак у снігу досі чекає вас у лісі…»), and the
+      stage's line on a stage day.
+- [ ] From the puppy: the forest edge's line, a line under about one step in five, the death screen's «🐺 Вовченя вже вдома…».
+- [ ] From the teen: a forest fight sends the cub's stand line and carries «🐺 Прожени!» under the fight's buttons; the tap ends the fight
+      «… — <beast> тікає між ялинами. Бій скінчено.» — the km kept, no XP, no loot, no wear, no job or decree tick; `fight_log` reads
+      `chased`. Once a walk; never in the arena, the training dummy or the registration fight.
+- [ ] 24.12 17:00 (or "now"): the star and the deer's opening in one message.
+- [ ] At the manor «🕯 Засвітити вікно» asks with 3× 🌰 + 3× 🫐 as `RequirementLine`s (bag + warehouse); «Засвітити»: «Вікно засвічене.
+      У мисці …»; the manor's screen shows «Вікно світить · у мисці … · сьогодні колядували: N з 3».
+- [ ] Two accounts. The caroler at the palace: «🌟 Колядувати» → the lit windows (those nobody caroled today first), «За ніком»; a window
+      → its manor and plots («Що звеличати колядкою?…») → a plot sets out on the road (2 min, 1:30 on the Rysak, 3 with the wagon), with
+      `users.location` still `capital`. On arrival «Ви заколядували під вікном маєтку «…» — 🪚 Лісопилка підросла на +N 🪵.», then
+      «Сьогодні можна ще N колядки.» / «На сьогодні це була остання колядка.» and the road back. A turn-back on the way there drops the
+      carol (nothing counted); the road back does not turn.
+- [ ] The host: «<nick> колядує під вашим вікном і звеличує 🪚 Лісопилку: +N 🪵 понад повну.», the bowl's line, «🎁 Обдарувати» /
+      «🙏 Подякувати»; 1 🌟 at once. The plot's card shows the bonus apart («… · 🎶 +N»); a harvest takes it all, the warehouse cap still holds.
+- [ ] «🙏 Подякувати»: the caroler gets 1 🌟 + 1 🥣 Кутя (the warehouse, else the bag, else lost with its line). «🎁 Обдарувати»: the bag's
+      food and materials in a message under the question, the quantity by «×1», «×5» (only above five), «Усі (N)»; the gift lands in the
+      caroler's warehouse («На склад: …»), a full one refuses «Склад гостя повний…» and thanking still works. A double tap gives once.
+- [ ] 12:00: an unanswered carol pays the caroler («Світло з маєтку «…» дійшло…») and the host's buttons go («Настав новий день — …»).
+- [ ] The caps: 3 carols a day a caroler, 3 a day under one window, one carol a house a day; an empty bowl puts the window out.
+- [ ] The deer: the day's first carol names its km; tracks under about one step in four — far / near / close; on its km the step is a
+      fight with that km's ordinary beast after «На галявині… стоїть олень…». After a win (or the cub's chase) a message «Олень не тікає…»
+      with «🙇 Вклонитися» (5 🌟), «🏹 Стріляти» (asked first) and «🚶 Піти». A loss or a flee: the deer gone until 12:00; walking past
+      the choice ends its day too.
+- [ ] The shot: «🦌 Золотий ріг» to the bag, else the warehouse; with no room in either, «Сумка повна» and no antler lost; the deer never
+      comes again this holiday. The trader does not buy it; the winter sled offers «Продати» beside «💪 Підсобити» — 100 🪙 from the bag,
+      or from the warehouse («…сам заїду по нього до вашого маєтку») with the manor's note once; the button stays after a help and
+      goes with the next step (fixed by the 12-04 audit).
+- [ ] The 12-04 audit's fixes (`event-christmas-2026-part2.md` §4.11–16): the host's «У мисці лишилось 🥣 N» counts the bowl, and «Миска
+      порожня — вікно згасло» comes on its last portion; «↩️» on a carol's road there drops the carol (the host gets nothing), on the road
+      back it shows the countdown; a gift's «×5» refused while a 🏕 run is out; a gift on an active walk not in the door's «Принесено». With
+      the times moved: a carol set out at 11:59 counts on the new day and the host may still answer; a deer choice left open across 12:00
+      does nothing when tapped and the new day's deer still comes.
+- [ ] The farewell, 6.01 12:00 (or "now"): every carol paid and every bowl back as 1 🌰 + 1 🫐 a portion first; then each player reads
+      В18 / О18 / О17 with «🌟 Світло: +N» (none at 🤍 0) and «🌟 За свята ви зібрали світла: N.»
+- [ ] While it is open: no flask, no 🩸 board, no «King is ill» line in the capital, no manor entrance on the walk.
+- [ ] After the deploy: the three migrations on the tables (`event_cubs`, `event_light`, `event_deer`, `event_windows`, `event_carols`;
+      the new columns of `exploration_state`, `plots` and `travel_state`); `/content` reads schema v35 and the digest `Prompt.md` expects.
+
 **Added 2026-12-01 — winter on the walk (LIVE since the 2026-12-02 00:26:05 restart, `af37fd4`; Swift + `tuning/exploration.json` → `winter` + uk/en + `AddWinterMeetingsToExplorationState`,
 schema stays v34; `content/spec/spec-winter-forest.md`). `swift test` reaches the window, the weights, the beast ahead, the haul, the pay and
 every validator rule — none of the screens, the taps or the migration, so this block is the proof:**
@@ -3680,6 +3736,35 @@ in the capital, one challenging the other.
 
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
+
+**The Christmas event «Три знаки зими» (2026-12-03, built; audited and committed 2026-12-04 as `28603e4`) — what is owed before it ships** (part 1 before Fri 18.12
+12:00, part 2 before Thu 24.12 17:00; one deploy of both before 18.12 also works):
+- [x] **The commit** — 2026-12-04: `28603e4` (the event, with the audit's seven fixes, part 2 §4.11–16), the records after it.
+- [ ] **Before the test-bot walk: `deer_day`** — the audit added `exploration_state.deer_day` to `CreateEventHolidayTables` itself, which is
+      safe only because that migration has never run anywhere. If `roi_test` has it in `_fluent_migrations` (it should not — nothing of the
+      event has run), the column needs a migration of its own, or every walk query fails.
+- [ ] **The test-bot walk** ("Walk list", the 2026-12-03 block; ask before starting the bot), the times moved to "now" in a working copy only.
+- [ ] **A scratch-Postgres rehearsal** of `CreateEventCubs`, `AddCubToExplorationState` and `CreateEventHolidayTables` (auto-memory
+      `reference-deploy-rehearsal`).
+- [ ] **The owner's four cub pictures** — `Assets/events/christmas_2026/cub_blind|cub_pup|cub_teen|cub_wolf.jpg`; the card keeps the
+      house's picture until then. Measure the card's caption (under 1,024 UTF-16 units, in Ukrainian) once they are in.
+- [ ] **The finale's 🌟 thresholds and prizes** — the owner's numbers (never propose them); a prize mechanism is still to build before 6.01
+      (the farewell shows the total only).
+- [ ] **The event's display name** — «Три знаки зими» is a working name; the id `christmas_2026` stays.
+- [ ] **The English copy** — a working translation, not approved.
+- [ ] **The owner's look at the copy the build changed** (`event-christmas-2026-part2.md` §4, `event-christmas-2026.md` §9): the estate's
+      name after «маєтку» (a typed name cannot be declined); К12's accusative «звеличує 🪚 Лісопилку»; the new lines «На сьогодні це була
+      остання колядка.», «🌟 Світло: +N», «🌟 За свята ви зібрали світла: N.»; the gift's «×1» «×5» «Усі (N)».
+- [ ] **Small things the 12-04 audit left for the owner** (none blocks the deploy; ask before building any):
+  - the carols' nick search («🔎 За ніком») never expires: a number typed later for the trader's «Скільки?» is read as a nick once
+    («Засвіченого вікна з таким ніком немає»), and the next number works;
+  - three numbers are typed into the copy while the data owns them — «Сьогодні ви вже колядували тричі» (`carolerDailyCarols`), «Ділянка
+    підросте на 2 години» (`bonusHours`), «3 порції» (`bowlPortions`): a `/reload` that changes one leaves the words behind;
+  - `CreateEventHolidayTables` makes seven schema changes without `database.transaction` (DDL only, like every Create migration here; a
+    failure halfway would stop the next boots at «already exists»);
+  - database errors in the carol and cub taps throw before the tap is answered (the button spins; the house-wide shape);
+  - a turn-back that loses to the carol's arrival before the road back exists shows the main menu instead of the road (the road back
+    comes a moment later and arrives as usual); a carol landing in the ≤ 60 s before the farewell's sweep is paid by that sweep.
 
 **Known open defects — to fix AFTER the plot-levels deploy (the owner, 2026-11-29: «Усі відомі дефекти які відкриті, запиши
 в туду, буду їх виправляти після деплою патчу»).** Collected from the reviews of 11-12, 11-16, 11-22 and 11-23 by a re-check of the

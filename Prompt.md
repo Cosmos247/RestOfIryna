@@ -15,7 +15,10 @@ snapshots, reading traps and a verified FAQ: `.memory/live-ops.md`.
 
 The pre-release rebalance is done and deployed (Phases 3–11). What is in flight is **fixing what
 playing the deployed build reveals**, plus the small features the play asks for — every defect so
-far came from someone PLAYING, none from a test. The newest work, LIVE since the 2026-11-29 17:10:48 restart, is **plot levels, the mine's ore and the workshop's furnace**
+far came from someone PLAYING, none from a test. **In flight now: the Christmas event «Три знаки зими»** (a working name; both parts
+specced and BUILT 2026-12-03, audited and committed 2026-12-04 (`28603e4`), never run — `content/spec/event-christmas-2026.md` + `-part2.md`, schema v35), which must be
+live before Fri 18.12 12:00 — see "Where the last sessions stopped" and Next action 00. The newest LIVE work, since the 2026-12-02 00:26
+restart, is **winter on the walk and the winter art** (`spec-winter-forest.md`); before it, LIVE since the 2026-11-29 17:10:48 restart, **plot levels, the mine's ore and the workshop's furnace**
 (2026-11-11, `spec-progression.md` §9, schema v34 — see "Where the last sessions stopped"), with **the forest's ore in place of
 iron** (2026-11-13, `spec-bestiary.md` §13.6), which ships with it — and with them everything committed through 11-23: the iron
 package, the arena's parry, the 11-22 review's fixes, the tarot reveal's fallback, the rest's timer and «Продати всі».
@@ -29,23 +32,44 @@ each item's own (`bf15669`) and the armour's ladder through the Master's enchant
 shipped WITHOUT the bestiary re-solve, which holds only at its price — a cheaper enchant or
 anything stronger still needs the re-solve (auto-memory `project-post-rebalance-package`).
 
-### Where things stand right now (git as read 2026-11-29; the Pi as read 2026-11-29 17:13)
+### Where things stand right now (git as read 2026-12-03; the Pi as last read 2026-12-02 00:26)
 
 | | |
 |---|---|
-| HEAD | **`af37fd4`** (winter on the walk, with the 11-29 records) on **`67821dc`** (the winter art, «🪙 срібники»), pushed and live. A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
+| HEAD | the records of the 12-04 audit on **`28603e4`** (the Christmas event, both parts, with the audit's fixes) on **`8346e28`** (speech in «…» in the winter texts) on `964c880` (the 12-02 deploy's records) on `af37fd4`, committed and **NOT pushed** (`main` is 4 ahead of `origin/main`). The tree is clean. A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02, before the 00:26 deploy). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi (102 s), online since the **2026-12-02 00:26:05** restart (`.memory/sessions.md` → `## Deploy — 2026-12-02`). Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848` (the pre-flight's hashed lines matched before the restart); `AddWinterMeetingsToExplorationState` verified on the table, 95 migrations. The Pi rebooted again on 11-30 09:17 (pm2 brought the bot back). Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
+| the tree | content schema **v35** (the Pi runs v34 — the handshake refuses a mismatch, so the event's content and binary ship together, a build on the Pi included); **729 tests**, `validate --strict` clean; the tree's digest is under "The baseline and the simulator", marked as not deployed |
 | access | **The door is OPEN** since 2026-10-07 18:34 — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. `allowed_users` at 10-11 02:57: open 14 · invite 6 · seed 4 · manual 1 (one new open-door account since 10-09 01:47); 15,605 forest fights in `fight_log` since the door opened (read 10-22: 72% at km 1–10). Close it by removing the line and restarting; nobody already in is locked out |
-| waiting for a restart | **The winter texts' quotes** (this commit, 12-03): the seven `exploration.winter.*` lines in «…» instead of „…“ — `uk.json` only, so `pm2 restart ROI` (Lingo is not reloaded; no build needed on the Pi beyond the pull). Everything else committed is live since 2026-12-02 00:26:05. **Never walked in Telegram before going live:** winter on the walk (the ice, the silver's words, the hunter's fire, the stranger's sled) and the winter art — the first taps are their first run, so read the log for `error` and `[SCREEN]` after the first evening |
+| waiting for a restart | **The winter texts' quotes** (`8346e28`, 12-03, not pushed yet): the seven `exploration.winter.*` lines in «…» instead of „…“ — `uk.json` only, but **no longer a restart on their own**: `28603e4` sits on top with content schema v35, so a `git pull` on the Pi brings v35 content, and the Pi's v34 binary refuses it at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`) — a bare `pm2 restart ROI` after that pull leaves the bot down. The quotes ship with the Christmas event: pull, a Pi build, the digest, the migrations, then the restart. Everything else committed is live since 2026-12-02 00:26:05; the Christmas event (`28603e4`), once pushed, needs a Pi build, three migrations and a restart. **Never walked in Telegram before going live:** winter on the walk (the ice, the silver's words, the hunter's fire, the stranger's sled) and the winter art — the first taps are their first run, so read the log for `error` and `[SCREEN]` after the first evening |
 
-### Where the last sessions stopped (2026-10-24 → 11-23)
+### Where the last sessions stopped (2026-10-24 → 12-04)
 
-**12-02 → 03 — the Christmas event designed (not specced, nothing built); speech in «…».** Caroling (C), the wolf cub (E)
-and the wondrous deer (B) are decided by quiz and their copy agreed — auto-memory `project-christmas-event-2026`,
-`.memory/sessions.md` → the 12-02 → 03 entry. **Next: the spec in `content/spec/`, E first (it must ship by 18.12), then
-C + B (by 24.12 17:00); the finale's 🌟 thresholds and the four cub pictures are the owner's.** The live winter texts' „…“
-became «…» (waits for a restart).
+**12-04 — the Christmas event audited, fixed and committed (`28603e4`, NOT live).** The owner: «Перевір усі незакомічені зміни, надай
+репорт, розбий на коміти і зроби їх». The mechanical audit was clean but for one compiler warning (an unused `left` that hid a real bug,
+below); an independent review of the code, then of its fixes, found seven defects, all fixed in `28603e4` and written into
+`event-christmas-2026-part2.md` §4.11–16: a carol counts on the day it is sung (one set out before 12:00 went back a day and was paid
+before the host could answer); a carol has one ending — the arrival and a turn-back each claim it in one SQL statement; the deer's
+choice, a loss and a walk past it act on the day its fight began (`exploration_state.deer_day`, added to the never-run
+`CreateEventHolidayTables`); a gift obeys the 🏕 bag lock and leaves the walk's «Принесено»; the antler's button after a help closes
+with the next step; the host's «У мисці лишилось 🥣 N» counts the bowl, not the caroler's carols; a stale window tap answers before a
+throw, a second «Забрати» no longer says the cub stayed in the drift. Small ones left for the owner: `TODO.md` → Open, the 12-03 block.
+`.memory/sessions.md` → the 12-04 entry.
+
+**12-02 → 03 — the Christmas event «Три знаки зими» designed, specced and BUILT, both parts (committed 12-04 as `28603e4`, NOT live); speech in «…»
+(`8346e28`, ships with the event's deploy — the Pi's v34 binary cannot boot on the v35 content above it).** Picked on 11-29 (C, E, B); this session decided them by quiz and agreed the copy (В1–В18, К1–К19,
+О1–О18), specced part 1 (`content/spec/event-christmas-2026.md`, signed off «Так на специфікацію») and part 2
+(`event-christmas-2026-part2.md`, from the quiz decisions) and — «давай одразу зробимо увесь код» — built both: a holiday without a manor
+(schema v35; every manor reader asks `EventCatalog.openManor` / `showingManor`), the wolf cub (found on km 1–5 of an active walk, «🏠 Дім»,
+«🤍 Турбота», the chase-off from the teen), the carolers (a window, «🌟 Колядувати», +2 h on a plot, 🌟 to both sides, the gift), the
+wondrous deer (a km a day per player, a bow for 5 🌟 or the golden antler sold at the winter sled) and the farewell's 🌟 total; three
+migrations. Asked and answered: the caroler returns to the capital by the same road; the finale shows the 🌟 total only, the prizes come
+with the owner's thresholds; the plot is chosen at the palace before the road; a gift's quantity by buttons. Self-review: the cub's feed
+transaction now throws (rolled back whole); the deer's km goes before the cub's roll. 729 tests, `validate --strict` clean, the digest
+moved `records` alone. **Still owed:** the commit, the test-bot walk, the migrations' rehearsal, the owner's four cub pictures, the
+finale's thresholds and a prize mechanism, the display name, the English copy, the owner's look at the copy the build changed —
+`TODO.md` → Open, the 12-03 block; `.memory/sessions.md` → the 12-02 → 03 entry. **Deadlines:** part 1 before Fri 18.12 12:00, part 2
+before Thu 24.12 17:00.
 
 **11-22 → 23 — the pre-deploy risks fixed by quiz; the Pi's reboots; a tarot bug; the rest's timer; «Продати всі»; the
 records synced.** Every change was decided by quiz, built, audited by an independent reviewer and committed; nothing is live.
@@ -294,7 +318,22 @@ the dead `walkRoomDoubleSpeed` knob (deleting it moves the digest a restart is c
 
 ### Next action
 
-**00 — (done 2026-11-29 17:10:48) The deploy of the thirteen commits** (`bb1d339` … `9510352`), on the owner's word («Я запушив,
+**00 — The Christmas event: walk, rehearse, deploy before Fri 18.12 12:00.** Built 12-03, audited and committed 12-04 (`28603e4`, the
+records after it; NOT pushed). In order, each on the owner's word:
+1. ~~Split and commit~~ — done 12-04: `28603e4` (the event with the audit's fixes) and the records commit after it.
+2. **The test-bot walk** — ASK before starting `@artania_gamebot`; the event's times moved to "now" in a working copy of `events.json`
+   only, never committed; two accounts for the carols. `TODO.md` → Walk list, the 2026-12-03 block.
+3. **Rehearse the three migrations** (`CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`) on a scratch Postgres
+   (auto-memory `reference-deploy-rehearsal`).
+4. **The owner's four cub pictures** (`Assets/events/christmas_2026/cub_blind|cub_pup|cub_teen|cub_wolf.jpg`); the card keeps the house's
+   picture without them; measure its caption once they are in.
+5. **The deploy** ("Deploying to the Pi" at the end of this section): v35 content and the binary together, the three migrations verified on the tables,
+   the pre-flight reading the tree's digest below; `8346e28`'s quotes ride along. Part 1 live before 18.12 12:00, part 2 before 24.12
+   17:00 — one deploy before 18.12 covers both.
+6. Before 6.01: the finale's thresholds and a prize mechanism (the owner's numbers — never propose them), the display name, the English
+   copy, the owner's look at the copy the build changed (`TODO.md` → Open, the 12-03 block).
+
+**00 (11-29) — (done 2026-11-29 17:10:48) The deploy of the thirteen commits** (`bb1d339` … `9510352`), on the owner's word («Я запушив,
 задеплой на пай та перезапусти бота»). Done: the pull, a 160 s debug build, the digest's hashes as expected, the owner's `/news` at 16:02,
 the backup of `king_progress` + `quest_progress` (`~/roi-backups/` on the Pi), all 128 plots at level 1, a trip waited out, the restart,
 the three migrations verified on the tables (`.memory/sessions.md` → `## Deploy — 2026-11-29`). Not done before it, on the owner's word to
@@ -398,7 +437,7 @@ and still open:
 detached debug build, then the free pre-flight
 `ROI_PROJECT_PATH=/home/rpi5/RestOfIryna ./.build/debug/RestOfIryna --content-digest`, which must
 match the Mac BEFORE the restart is ordered — then **ASK before `pm2 restart ROI`**. A content or
-schema change ships `content/data` and the binary TOGETHER (the handshake — **v34** on the Pi and in the tree —
+schema change ships `content/data` and the binary TOGETHER (the handshake — **v34** on the Pi, **v35** in the tree since 2026-12-03 —
 refuses a mismatch, a `/reload` included). After a migration, verify the TABLE, not the log line. Recipe and
 traps: auto-memory `linux-build-gap`, `project-pi-deploy-swiftenv`, `reference-deploy-rehearsal`. The Pi's
 binary is `af37fd4`'s (built on the Pi 2026-12-02), and a change with no Swift needs no build there. Restart with
@@ -406,7 +445,9 @@ plain `pm2 restart ROI` (no `--update-env`).
 
 ### The baseline and the simulator
 
-**The current baseline — on the Pi and in the tree since 2026-12-02 00:26:05 (`af37fd4`, schema v34):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED `f4fc76d631332848`). Winter on the walk moved `tuning` alone (it read `3c0cde1786885b5b`, hash `a06463ff`, COMBINED `2531818c4db9b5e7` on the Pi from 11-29 17:10). **This is the one
+**The current baseline — on the Pi since 2026-12-02 00:26:05 (`af37fd4`, schema v34; the tree's too until 2026-12-03):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED `f4fc76d631332848`). Winter on the walk moved `tuning` alone (it read `3c0cde1786885b5b`, hash `a06463ff`, COMBINED `2531818c4db9b5e7` on the Pi from 11-29 17:10). **The tree's, NOT deployed (2026-12-03, the Christmas event, committed 12-04 as `28603e4`, schema v35):** `records 53630c280898a3e3` · `tuning
+a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `5c2339f5`, COMBINED
+`3e2552897d488840` — `records` alone moved; the Pi's pre-flight must read these before the event's restart. **This is the one
 place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines — superseded", and the
 tree's steps in the Commit index.
 A knob is invisible to the digest until it is hashed (auto-memory `feedback-digest-names-constants`).
@@ -423,9 +464,9 @@ play at ~600–640 days (auto-memory `project-expedition-model`, `.memory/rebala
 /content   /reload                           # dev-only, in Telegram: inspect and hot-swap
 swift run roi-content validate --strict      # content integrity; exit 1 on any error
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
-swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · events · plots
+swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 710 tests, ~7s
+swift test                                   # 729 tests, ~7s
 ```
 
 
