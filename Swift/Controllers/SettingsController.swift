@@ -68,12 +68,12 @@ final class SettingsController: TGControllerBase, @unchecked Sendable {
         return true
     }
         
-    /// Who to contact to support the game financially — the owner's text
-    /// (2026-10-04). Sent with the settings keyboard, so the screen stays put.
+    /// «💛 Допомога грі»: zlatnyks for Telegram Stars and, under them, who to
+    /// contact to support the game otherwise — the owner's text (2026-10-04),
+    /// kept on the owner's word (2026-12-04, `spec-stars.md`). `StarShopScreen`
+    /// draws it.
     private func onSupport(context: Context) async throws -> Bool {
-        let text = context.lingo.localize("settings.support.text", locale: context.session.locale)
-        try await context.bot.sendMessage(session: context.session, text: text, parseMode: .html,
-                                          replyMarkup: generateControllerKB(session: context.session, lingo: context.lingo))
+        try await StarShopScreen.send(context: context)
         return true
     }
 
@@ -126,6 +126,12 @@ extension SettingsController {
         // The question at the estate's door can still be in chat when the player
         // opens settings; the delete below would swallow the answer.
         if data.hasPrefix(CapitalController.roadCallbackPrefix) {
+            return try await MainController.onCallbackQuery(context: context)
+        }
+
+        // «💛 Допомога грі»'s packs and terms (2026-12-04) live on this screen;
+        // the delete below would take the shop away under the player's finger.
+        if data.hasPrefix(StarShopScreen.callbackPrefix) {
             return try await MainController.onCallbackQuery(context: context)
         }
 

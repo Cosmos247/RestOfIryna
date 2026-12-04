@@ -594,6 +594,24 @@ public enum SpecTables {
         return out.joined(separator: "\n")
     }
 
+    /// The zlatnyks «💛 Допомога грі» sells for Telegram Stars (`treasury.json`
+    /// → `stars`, `spec-stars.md`), and what the Chancellery's goods cost in
+    /// stars through them.
+    public static func stars(content: GameContent) -> String {
+        guard let shop = content.starShop else { return "No `stars` block: no zlatnyk is sold for stars." }
+        var out = ["| pack | 🟡 | ⭐ |", "|---|---|---|"]
+        for (index, pack) in shop.packs.enumerated() {
+            out.append("| \(index + 1) | \(pack) | \(shop.stars(for: pack)) |")
+        }
+        out.append("")
+        out.append("One zlatnyk: **\(shop.starsPerZlatnyk) ⭐**, in every pack. Terms version \(shop.termsVersion).")
+        for item in content.treasuryItems {
+            out.append("")
+            out.append("`\(item.id)` (\(item.price) 🟡) costs **\(shop.stars(for: item.price)) ⭐**.")
+        }
+        return out.joined(separator: "\n")
+    }
+
     /// Each rental length with its price per hour and per minute.
     private static func hireTable(_ lengths: [WagonLengthDTO]) -> [String] {
         var out = ["| length | minutes | silver | per hour | per minute |", "|---|---|---|---|---|"]

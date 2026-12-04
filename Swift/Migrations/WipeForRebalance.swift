@@ -76,6 +76,11 @@ struct WipeForRebalance: AsyncMigration {
     static let preserved: Set<String> = [
         "_fluent_migrations", "_fluent_migrations_lock",
         "allowed_users",
+        // Real money (2026-12-04, `spec-stars.md` §4.7–4.8): the ledger of
+        // zlatnyks bought for stars, and the unspent balance a wipe carries to
+        // the account's next registration. Keyed by Telegram account, never by
+        // the player row a wipe deletes.
+        "star_payments", "zlatnyk_carryover",
     ]
 
     enum WipeError: Error, CustomStringConvertible, LocalizedError {

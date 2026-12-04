@@ -5,5 +5,15 @@
       "kind" : "class_change",
       "price" : 100
     }
-  ]
+  ],
+  "stars" : {
+    "packs" : [
+      20,
+      50,
+      100,
+      200
+    ],
+    "starsPerZlatnyk" : 5,
+    "termsVersion" : 1
+  }
 }

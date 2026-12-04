@@ -72,6 +72,25 @@ final class GlobalCommandsController: @unchecked Sendable {
         await dispatcher.add(TGCommandHandler(commands: ["/link"]) { [weak self] update in
             try await self?.handleLink(update: update)
         })
+
+        // Zlatnyks for Telegram Stars (2026-12-04, `spec-stars.md`): Telegram
+        // requires a bot that sells to answer `/terms` and `/paysupport`;
+        // `/refund` is the developer's, the only way to return stars.
+        await dispatcher.add(TGCommandHandler(commands: ["/terms"]) { [weak self] update in
+            try await self?.handleTerms(update: update)
+        })
+
+        await dispatcher.add(TGCommandHandler(commands: ["/paysupport"]) { [weak self] update in
+            try await self?.handlePaySupport(update: update)
+        })
+
+        await dispatcher.add(TGCommandHandler(commands: ["/refund"]) { [weak self] update in
+            try await self?.handleRefund(update: update)
+        })
+
+        await dispatcher.add(TGCommandHandler(commands: ["/reconcile"]) { [weak self] update in
+            try await self?.handleReconcile(update: update)
+        })
     }
 
     // MARK: - Command Handlers
@@ -395,5 +414,110 @@ final class GlobalCommandsController: @unchecked Sendable {
 
         \(enjoyChatting).
         """
+    }
+
+    // MARK: - Stars (2026-12-04, `spec-stars.md`)
+
+    /// `/terms` — the purchase terms, from any screen, accepted or not.
+    private func handleTerms(update: TGUpdate) async throws {
+        guard let fromId = update.message?.from ?? update.editedMessage?.from else { return }
+        guard await accessControl.isAllowed(fromId.id, on: db) else { return }
+        let session = try await User.cachedSession(for: fromId, db: db)
+        try await bot.sendMessage(session: session, text: StarShopScreen.termsText(lingo: lingo, locale: session.locale),
+                                  parseMode: .html)
+    }
+
+    /// `/paysupport` — the player's last payments with their numbers, and the
+    /// contact «💛 Допомога грі» names (§2.9, §4.10). Read from the ledger by
+    /// Telegram account, so it answers across a wipe.
+    private func handlePaySupport(update: TGUpdate) async throws {
+        guard let fromId = update.message?.from ?? update.editedMessage?.from else { return }
+        guard await accessControl.isAllowed(fromId.id, on: db) else { return }
+        let session = try await User.cachedSession(for: fromId, db: db)
+        let locale = session.locale
+        let payments = try await StarShopService.recent(for: fromId.id, on: db)
+
+        let format = DateFormatter()
+        format.dateFormat = "dd.MM HH:mm"
+        format.timeZone = TimeZone(identifier: GameDay.timeZoneID) ?? TimeZone(identifier: "UTC")!
+
+        var lines = ["<b>\(lingo.localize("stars.support.title", locale: locale))</b>", ""]
+        if payments.isEmpty {
+            lines.append(lingo.localize("stars.support.none", locale: locale))
+        } else {
+            lines.append(lingo.localize("stars.support.recent", locale: locale))
+            for payment in payments {
+                var row = "• " + lingo.localize("stars.support.row", locale: locale, interpolations: [
+                    "date": format.string(from: payment.createdAt),
+                    "zlatnyks": "🟡 \(payment.zlatnyks)",
+                    "stars": "⭐ \(payment.stars)",
+                    "charge": "<code>\(TelegramHTML.escaped(payment.chargeId))</code>"])
+                if payment.refundedAt != nil {
+                    row += " — " + lingo.localize("stars.support.refunded", locale: locale)
+                }
+                lines.append(row)
+            }
+        }
+        lines.append("")
+        lines.append(lingo.localize("stars.support.contact", locale: locale,
+                                    interpolations: ["contact": lingo.localize("support.contact", locale: locale)]))
+        try await bot.sendMessage(session: session, text: lines.joined(separator: "\n"), parseMode: .html)
+    }
+
+    /// `/refund <номер платежу>` — developers only (§2.7, §4.9): the stars go
+    /// back only while the purchase's zlatnyks are all still on the balance,
+    /// and are taken with them.
+    private func handleRefund(update: TGUpdate) async throws {
+        guard let fromId = update.message?.from ?? update.editedMessage?.from else { return }
+        guard developerUsers.contains(fromId.id) else { return }
+        let session = try await User.cachedSession(for: fromId, db: db)
+        let locale = session.locale
+        let parts = (update.message?.text ?? "").components(separatedBy: " ").filter { !$0.isEmpty }
+        guard parts.count == 2 else {
+            try await bot.sendMessage(session: session, text: lingo.localize("stars.dev.refund.usage", locale: locale),
+                                      parseMode: .html)
+            return
+        }
+        let reply: String
+        switch try await StarShopService.refund(chargeId: parts[1], bot: bot, on: db) {
+        case .refunded(let telegramId, let stars, let zlatnyks):
+            reply = "✅ " + lingo.localize("stars.dev.refund.done", locale: locale, interpolations: [
+                "stars": "⭐ \(stars)", "zlatnyks": "🟡 \(zlatnyks)"])
+            let playerLocale = await StarShopService.locale(of: telegramId, on: db)
+            let notice = "↩️ " + lingo.localize("stars.refunded", locale: playerLocale, interpolations: [
+                "stars": "⭐ \(stars)", "zlatnyks": "🟡 \(zlatnyks)"])
+            _ = try? await bot.sendMessage(params: TGSendMessageParams(chatId: .chat(telegramId), text: notice, parseMode: .html))
+        case .notFound:
+            reply = "❌ " + lingo.localize("stars.dev.refund.not_found", locale: locale)
+        case .alreadyRefunded:
+            reply = "❌ " + lingo.localize("stars.dev.refund.already", locale: locale)
+        case .spent(let balance, let zlatnyks):
+            reply = "❌ " + lingo.localize("stars.dev.refund.spent", locale: locale, interpolations: [
+                "balance": "🟡 \(balance)", "zlatnyks": "🟡 \(zlatnyks)"])
+        case .telegramRefused(let reason):
+            reply = "❌ " + lingo.localize("stars.dev.refund.telegram", locale: locale, interpolations: [
+                "error": TelegramHTML.escaped(reason)])
+        }
+        try await bot.sendMessage(session: session, text: reply, parseMode: .html)
+    }
+
+    /// `/reconcile` — developers only: credits every payment Telegram holds that
+    /// the ledger lacks (`StarShopService.reconcile`, which also runs at boot).
+    /// What a failed credit's report sends the developer to, instead of a hand
+    /// credit that would leave the ledger without the payment.
+    private func handleReconcile(update: TGUpdate) async throws {
+        guard let fromId = update.message?.from ?? update.editedMessage?.from else { return }
+        guard developerUsers.contains(fromId.id) else { return }
+        let session = try await User.cachedSession(for: fromId, db: db)
+        let locale = session.locale
+        let reply: String
+        do {
+            let credited = try await StarShopService.reconcile(bot: bot, db: db, lingo: lingo)
+            reply = "✅ " + lingo.localize("stars.dev.reconcile.done", locale: locale, interpolations: ["count": "\(credited)"])
+        } catch {
+            reply = "❌ " + lingo.localize("stars.dev.reconcile.failed", locale: locale, interpolations: [
+                "error": TelegramHTML.escaped("\(error)")])
+        }
+        try await bot.sendMessage(session: session, text: reply, parseMode: .html)
     }
 }

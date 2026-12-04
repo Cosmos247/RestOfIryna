@@ -36,7 +36,7 @@ public class TGControllerBase: @unchecked Sendable {
     
     public func unmatched(context: Context) async throws -> Bool {
         guard let message = context.update.message else { return false }
-        let globalCommands = ["/buttons", "/help", "/settings"]
+        let globalCommands = ["/buttons", "/help", "/settings", "/terms", "/paysupport"]
         if let text = message.text {
             return globalCommands.contains(text) == false
         } else {

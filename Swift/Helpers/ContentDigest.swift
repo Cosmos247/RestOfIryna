@@ -157,6 +157,11 @@ enum ContentDigest {
         // The Treasury (2026-10-11): what each entry does and what it costs in
         // zlatnyks. A price is a balance number like any other here.
         for item in TreasuryCatalog.items { digest.combine("treasury \(item.id):\(item.kind)@\(item.price)") }
+        // Zlatnyks for Telegram Stars (2026-12-04): the packs, the rate and the
+        // terms' version — a raised version asks every buyer again.
+        if let shop = Catalogs.current.starShop {
+            digest.combine("stars \(shop.packs.map(String.init).joined(separator: ","))×\(shop.starsPerZlatnyk) terms \(shop.termsVersion)")
+        }
         // The wagon (2026-11-08): its places and every length's price, read
         // through the façade the stable and the fit checks ask.
         digest.combine("wagon \(WagonCatalog.capacity) road \(WagonCatalog.travelMinutes)")

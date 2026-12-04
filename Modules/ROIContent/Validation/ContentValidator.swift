@@ -3135,6 +3135,43 @@ public enum ContentValidator {
                      id: item.id)
             }
         }
+        issues += validateStarShop(treasury.stars, file: file)
+        return issues
+    }
+
+    /// `treasury.json` → `stars`: the zlatnyks «💛 Допомога грі» sells for
+    /// Telegram Stars (2026-12-04, `spec-stars.md`). Each rule has a failing
+    /// case in `StarShopTests`. Telegram documents no ceiling for one invoice,
+    /// so none is guessed here.
+    private static func validateStarShop(_ shop: StarShopDTO?, file: String) -> [ContentIssue] {
+        guard let shop else {
+            return [.init(severity: .warning, file: file, path: "stars", id: nil, rule: "stars.no_shop",
+                          message: "no `stars` block — no zlatnyk is sold for Telegram Stars")]
+        }
+        var issues: [ContentIssue] = []
+        func fail(_ path: String, _ rule: String, _ message: String) {
+            issues.append(.init(severity: .error, file: file, path: "stars." + path, id: nil, rule: rule, message: message))
+        }
+        if shop.starsPerZlatnyk < 1 {
+            fail("starsPerZlatnyk", "stars.rate_not_positive",
+                 "a zlatnyk costs \(shop.starsPerZlatnyk) ⭐ — an invoice must ask for at least one star")
+        }
+        if shop.termsVersion < 1 {
+            fail("termsVersion", "stars.terms_version_not_positive",
+                 "termsVersion is \(shop.termsVersion) — a player who accepted nothing holds no version, so it starts at 1")
+        }
+        if shop.packs.isEmpty {
+            fail("packs", "stars.no_packs", "the shop lists no pack — remove the block to sell nothing")
+        }
+        for (index, pack) in shop.packs.enumerated() where pack < 1 {
+            fail("packs[\(index)]", "stars.pack_not_positive", "a pack of \(pack) zlatnyks gives nothing for the stars")
+        }
+        // Ascending, and so without a repeat: the screen lists them in this
+        // order, and two buttons for one pack would be one pack shown twice.
+        for index in shop.packs.indices.dropFirst() where shop.packs[index] <= shop.packs[index - 1] {
+            fail("packs[\(index)]", "stars.packs_not_ascending",
+                 "\(shop.packs[index]) after \(shop.packs[index - 1]) — list the packs from the smallest up, each once")
+        }
         return issues
     }
 

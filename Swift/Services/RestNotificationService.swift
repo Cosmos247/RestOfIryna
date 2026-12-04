@@ -314,6 +314,13 @@ public enum RestNotificationService {
     /// notice the sweep could not record would repeat every minute. A
     /// correction downward is recorded and not announced.
     private static func notifyZlatnyksCredited(db: any Database, bot: TGBot, lingo: Lingo) async {
+        // A wipe's carry-over registration could not claim (2026-12-04,
+        // `spec-stars.md` §4.8) lands here first, so this sweep announces it.
+        do {
+            try await StarShopService.claimAllCarryovers(on: db)
+        } catch {
+            appState?.logger.error("[STARS] the sweep's carry-over claim failed: \(error)")
+        }
         guard let changes = try? await ZlatnykService.unannounced(on: db) else { return }
         for change in changes {
             do {

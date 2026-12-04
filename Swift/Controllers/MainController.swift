@@ -933,6 +933,13 @@ extension MainController {
             try await onCarolHostCallback(data, query: query, message: message, context: context)
             return true
         }
+        // «💛 Допомога грі»'s packs and terms (2026-12-04, `spec-stars.md`): the
+        // player may have left ⚙️ Налаштування before tapping, and the default
+        // below would delete the shop.
+        if data.hasPrefix(StarShopScreen.callbackPrefix) {
+            try await StarShopScreen.onCallback(data, query: query, message: message, context: context)
+            return true
+        }
 
         // Default: delete inline message
         let chatId = TGChatId.chat(message.chat.id)

@@ -354,6 +354,10 @@ public func configure(logger: Logger) async throws {
     // windows and the carols; the carols' plot bonus; the deer's fight and the
     // carol's trip on their rows. New tables and nullable columns only.
     migrations.add(CreateEventHolidayTables())
+    // Zlatnyks for Telegram Stars (2026-12-04, `spec-stars.md`): the ledger and
+    // the wipe's carry-over, both kept by any wipe, and the accepted terms.
+    migrations.add(CreateStarPayments())
+    migrations.add(AddStarsTermsVersion())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.
@@ -643,6 +647,21 @@ public func configure(logger: Logger) async throws {
 
     // Start the bot
     try await appState.bot.start()
+
+    // Zlatnyks for Telegram Stars (2026-12-04): credit any payment the last
+    // run confirmed to Telegram but never wrote — the SDK moves the poll's
+    // offset before the handler runs. A minute in, so this boot's own backlog
+    // is credited by its updates first; `credit` is idempotent either way.
+    Task.detached {
+        try? await Task.sleep(for: .seconds(60))
+        guard let bot = appState?.bot, let db = appState?.db, let lingo = appState?.lingo else { return }
+        do {
+            let credited = try await StarShopService.reconcile(bot: bot, db: db, lingo: lingo)
+            appState?.logger.info("[STARS] boot reconciliation: \(credited) missed payment(s) credited")
+        } catch {
+            appState?.logger.error("[STARS] boot reconciliation failed: \(error)")
+        }
+    }
     // A poll loop that stops coming back leaves the process `online` and the
     // game dead; this ends it so pm2 can start it again.
     PollWatchdog.start(logger: logger)
@@ -657,7 +676,10 @@ public func configure(logger: Logger) async throws {
         let cmds = [
             TGBotCommand(command: "menu",     description: lingo.localize("menu.cmd.description", locale: code)),
             TGBotCommand(command: "help",     description: lingo.localize("menu.cmd.help",        locale: code)),
-            TGBotCommand(command: "settings", description: lingo.localize("menu.cmd.settings",    locale: code))
+            TGBotCommand(command: "settings", description: lingo.localize("menu.cmd.settings",    locale: code)),
+            // Telegram's rule for a bot that sells (2026-12-04, `spec-stars.md`).
+            TGBotCommand(command: "terms",      description: lingo.localize("menu.cmd.terms",      locale: code)),
+            TGBotCommand(command: "paysupport", description: lingo.localize("menu.cmd.paysupport", locale: code))
         ]
         _ = try? await appState.bot.setMyCommands(params: TGSetMyCommandsParams(commands: cmds, languageCode: code))
     }

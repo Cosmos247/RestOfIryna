@@ -34,8 +34,22 @@ final class TGDispatcher: TGDefaultDispatcher, @unchecked Sendable {
         )
         await globalCommands.registerHandlers(dispatcher: self)
 
+        // Telegram's «do you accept this payment?» (2026-12-04, `spec-stars.md`
+        // §4.5). It carries no message and no callback, so the catch-all below
+        // returns on it — and an unanswered one fails the payment after 10 s.
+        await addPreCheckoutHandler()
+
         // Register catch-all router handler
         await addRouterHandler()
+    }
+
+    // MARK: - Payments
+
+    private func addPreCheckoutHandler() async {
+        await add(TGBaseHandler({ [weak self] update in
+            guard let self, let query = update.preCheckoutQuery else { return }
+            await StarShopService.answerPreCheckout(query, bot: self.bot, db: self.db, lingo: self.lingo)
+        }))
     }
 
     // MARK: - Router Handler (Lowest Priority - Catch-all)
@@ -43,6 +57,23 @@ final class TGDispatcher: TGDefaultDispatcher, @unchecked Sendable {
     private func addRouterHandler() async {
         await add(TGBaseHandler({ [weak self] update in
             guard let self = self else { return }
+
+            // A paid invoice (2026-12-04, `spec-stars.md` §4.6) — ahead of the
+            // gate and of routing: the stars are already taken, and the screen
+            // the player stands on would read the receipt as a stray message.
+            // The player is the private chat itself: a service message may
+            // carry no `from`, or the bot's own.
+            if let message = update.message, message.successfulPayment != nil || message.refundedPayment != nil {
+                let payer = message.from.flatMap { $0.isBot ? nil : $0 }
+                    ?? TGUser(id: message.chat.id, isBot: false, firstName: message.chat.firstName ?? "?",
+                              username: message.chat.username)
+                if let payment = message.successfulPayment {
+                    await StarShopService.receive(payment, from: payer, bot: self.bot, db: self.db, lingo: self.lingo)
+                } else if let refund = message.refundedPayment {
+                    await StarShopService.noteRefunded(refund, from: payer, db: self.db, lingo: self.lingo)
+                }
+                return
+            }
 
             let unsafeMessage = update.editedMessage?.from ?? update.message?.from
             guard let entity = unsafeMessage ?? update.callbackQuery?.from else { return }

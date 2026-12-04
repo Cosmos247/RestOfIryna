@@ -18,6 +18,11 @@ public enum TreasuryCatalog {
         items.first { $0.id == id }
     }
 
+    /// The zlatnyks «💛 Допомога грі» sells for Telegram Stars
+    /// (`spec-stars.md`). Nil: none are sold, and the screen keeps only its
+    /// contact.
+    public static var stars: StarShopDTO? { Catalogs.current.starShop }
+
     /// The `treasury.item.<id>` key the list's button and the card's title print.
     public static func nameKey(_ item: TreasuryItemDTO) -> String {
         "treasury.item.\(item.id)"

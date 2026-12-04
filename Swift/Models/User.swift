@@ -256,6 +256,13 @@ final public class User: Model, @unchecked Sendable {
     @OptionalField(key: "vigor_thrift_until")
     var vigorThriftUntil: Date?
 
+    /// The purchase terms' version the player accepted with «✅ Погоджуюсь»
+    /// (2026-12-04, `spec-stars.md` §4.3); nil until then. Only the player's own
+    /// tap writes it, so it rides in the session like any field. The balance it
+    /// buys does NOT — that is `users.zlatnyks`, read through `ZlatnykService`.
+    @OptionalField(key: "stars_terms_version")
+    var starsTermsVersion: Int?
+
     /// Guards for `RestNotificationService`. The draw cooldown, once elapsed,
     /// stays elapsed — so "the cards are ready" needs a flag or it would be
     /// said every minute; `questRolloverStamp` holds the `GameDay` key of the

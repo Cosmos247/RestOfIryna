@@ -65,6 +65,9 @@ public final class GameContent: Sendable {
     public let trainingGroundLevels: [TrainingGroundLevelDTO]
     /// The Treasury's goods, in the order it lists them.
     public let treasuryItems: [TreasuryItemDTO]
+    /// The zlatnyks sold for Telegram Stars (`spec-stars.md`). Nil: none are
+    /// sold.
+    public let starShop: StarShopDTO?
     /// The wagon the stable hires out (`stable.json`). Nil only in a
     /// hand-built fixture; the bot then offers no wagon.
     public let wagon: WagonDTO?
@@ -112,6 +115,7 @@ public final class GameContent: Sendable {
         self.kingDecrees = bundle.king?.decrees ?? []
         self.trainingGroundLevels = (bundle.trainingGround?.levels ?? []).sorted { $0.level < $1.level }
         self.treasuryItems = bundle.treasury?.items ?? []
+        self.starShop = bundle.treasury?.stars
         self.wagon = bundle.stable?.wagon
         self.horse = bundle.stable?.horse
         self.events = bundle.events?.events ?? []

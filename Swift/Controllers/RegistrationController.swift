@@ -301,6 +301,16 @@ final class Registration: TGControllerBase, @unchecked Sendable {
         // that is already saved.
         _ = try? await PlotService.plantGranted(for: context.session, on: context.db)
 
+        // The zlatnyks a wipe carried over (2026-12-04, `spec-stars.md` §4.8):
+        // onto the new row, and the watchman announces them. Best-effort: a
+        // failure leaves the carry-over where it is, and the watchman's sweep
+        // claims it a minute later (`StarShopService.claimAllCarryovers`).
+        do {
+            try await StarShopService.claimCarryover(for: context.session, on: context.db)
+        } catch {
+            appState?.logger.error("[STARS] carry-over claim failed for \(context.session.telegramId): \(error)")
+        }
+
         // The welcome says where it stands, in the buttons' own words, so the
         // line cannot drift from the buttons it names. 🌳 is the plot's icon,
         // prepended in Swift — the house rule for a leading emoji.
@@ -350,6 +360,14 @@ extension Registration {
         guard let query = context.update.callbackQuery else { return false }
         guard let message = query.message else { return false }
         guard let data = query.data else { return false }
+
+        // An old «💛 Допомога грі» from before a wipe, tapped while registering
+        // again (2026-12-04): answered by the shop, whose pre-checkout then
+        // asks the player to finish registration first — never a spinning
+        // button. Ahead of the strip below, which would leave the shop bare.
+        if data.hasPrefix(StarShopScreen.callbackPrefix) {
+            return try await MainController.onCallbackQuery(context: context)
+        }
 
         // Strip the inline keyboard from the source message so its buttons can't be
         // re-clicked, but keep the message (text + artwork) in chat history — the

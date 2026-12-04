@@ -15,9 +15,86 @@ import Foundation
 public struct TreasuryFileDTO: Codable, Sendable, Equatable {
     /// In the order the Treasury lists them.
     public let items: [TreasuryItemDTO]
+    /// What zlatnyks cost in Telegram Stars (2026-12-04, `spec-stars.md`).
+    /// Absent: the bot sells none, and «💛 Допомога грі» keeps only its
+    /// contact. Optional so the hand-built fixtures need not carry one.
+    public let stars: StarShopDTO?
 
-    public init(items: [TreasuryItemDTO]) {
+    public init(items: [TreasuryItemDTO], stars: StarShopDTO? = nil) {
         self.items = items
+        self.stars = stars
+    }
+}
+
+/// The zlatnyks «💛 Допомога грі» sells for Telegram Stars (`spec-stars.md`
+/// §2, the owner's quizzes of 2026-12-04).
+///
+/// A pack is a count of zlatnyks and its price is that count times ONE rate,
+/// so a pack can never be cheaper per zlatnyk than another — «без знижки» is
+/// the arithmetic, not a rule someone has to keep.
+public struct StarShopDTO: Codable, Sendable, Equatable {
+    /// The zlatnyks each pack gives, in the order the screen lists them.
+    public let packs: [Int]
+    /// The price of one zlatnyk in stars.
+    public let starsPerZlatnyk: Int
+    /// The version of the purchase terms. Raised, it asks every player to
+    /// accept them again before the next purchase.
+    public let termsVersion: Int
+
+    public init(packs: [Int], starsPerZlatnyk: Int, termsVersion: Int) {
+        self.packs = packs
+        self.starsPerZlatnyk = starsPerZlatnyk
+        self.termsVersion = termsVersion
+    }
+
+    /// What `zlatnyks` cost in stars.
+    public func stars(for zlatnyks: Int) -> Int { zlatnyks * starsPerZlatnyk }
+
+    /// Whether the pack a button or an invoice names is on sale NOW at the
+    /// price it names — a `/reload` may have moved either since it was drawn.
+    public func sells(zlatnyks: Int, forStars stars: Int) -> Bool {
+        packs.contains(zlatnyks) && self.stars(for: zlatnyks) == stars
+    }
+}
+
+/// What an invoice and the buttons before it carry: the pack and the price the
+/// player was shown, `zl:<zlatnyks>:<stars>` — so the pre-checkout answer and
+/// the payment act on what the screen showed, never on "the current pack".
+public struct StarPackOffer: Sendable, Equatable {
+    public let zlatnyks: Int
+    public let stars: Int
+
+    public init(zlatnyks: Int, stars: Int) {
+        self.zlatnyks = zlatnyks
+        self.stars = stars
+    }
+
+    /// The invoice payload (1–128 bytes for Telegram).
+    public var payload: String { "zl:\(zlatnyks):\(stars)" }
+
+    /// `zl:<zlatnyks>:<stars>` with both numbers positive, or nil.
+    public init?(payload: String) {
+        let parts = payload.split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[0] == "zl" else { return nil }
+        self.init(numbers: parts[1], parts[2])
+    }
+
+    /// `<zlatnyks>:<stars>` — the tail of a `stars:` button's callback.
+    public init?(callbackTail tail: Substring) {
+        let parts = tail.split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count == 2 else { return nil }
+        self.init(numbers: parts[0], parts[1])
+    }
+
+    public var callbackTail: String { "\(zlatnyks):\(stars)" }
+
+    private init?(numbers zlatnyks: Substring, _ stars: Substring) {
+        // Digits only: `Int("+5")` parses, and a payload is not a place for signs.
+        guard zlatnyks.allSatisfy(\.isASCII), stars.allSatisfy(\.isASCII),
+              zlatnyks.allSatisfy(\.isNumber), stars.allSatisfy(\.isNumber),
+              let z = Int(zlatnyks), let s = Int(stars), z > 0, s > 0 else { return nil }
+        self.zlatnyks = z
+        self.stars = s
     }
 }
 

@@ -217,5 +217,9 @@ public enum ContentSchema {
     /// may be absent, and an optional `cub` block carries the wolf cub. A v34
     /// binary would stop on the Christmas event's missing `entranceKm`; the
     /// handshake names the cause instead.
+    /// Zlatnyks for Telegram Stars (2026-12-04, `spec-stars.md`) joined v35
+    /// under the same number: `treasury.json` gains an optional `stars` block,
+    /// and no binary that reads v35 had been deployed yet — the Pi still ran
+    /// v34.
     public static let current: Int = 35
 }
