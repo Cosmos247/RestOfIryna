@@ -944,7 +944,7 @@ public enum PassiveExpeditionService {
             }
         case .encounterLost:
             run.outcomeCounts["encounter_lost", default: 0] += 1
-        case .encounterStarted, .campfire, .sled:
+        case .encounterStarted, .campfire, .sled, .cubFound:
             // Passive simulation never receives these — `rollStep` emits a
             // fight hand-off and winter's meetings for `mode: .active` only
             // (a meeting asks a question nobody answers in the run). Listed

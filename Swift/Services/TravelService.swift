@@ -135,6 +135,24 @@ public enum TravelService {
     ) async throws -> TravelState? {
         guard let trip = try await TravelState.current(for: user, on: db) else { return nil }
         let now = Date()
+        // A carol's road (2026-12-03): on the way there a turn-back drops the
+        // carol and walks back to the capital; the road back is the capital's
+        // already, so it does not turn.
+        if trip.carolId != nil {
+            if trip.carolLeg == "back" { return trip }
+            // The carol's one ending: an arrival that got there first owns it
+            // and set out on the road back (the review of 2026-12-04).
+            if let carolId = trip.carolId, try await !CarolService.claimGoing(carolId, as: .missed, on: db) {
+                return try await TravelState.current(for: user, on: db)
+            }
+            let crossing = trip.crossingSeconds ?? travelSeconds
+            let walked = crossing - min(crossing, max(0, trip.endsAt.timeIntervalSince(now)))
+            let state = try await TravelState.begin(for: user, destination: .capital,
+                                                    endsAt: now.addingTimeInterval(walked),
+                                                    crossingSeconds: crossing, on: db)
+            scheduleArrival(stateId: state.id, endsAt: state.endsAt, db: db, bot: bot, lingo: lingo)
+            return state
+        }
         // How far the player still is from the CURRENT destination — which is
         // what locates them on the road. `createdAt` cannot: it stamps when this
         // ROW was made, and a turn-back row is made in the MIDDLE of the road,
@@ -231,6 +249,15 @@ public enum TravelService {
         // `RestNotificationService` already follows.
         let user = await sessionCache.peek(telegramId: state.user.telegramId) ?? state.user
         let destination = state.destination
+
+        // A Christmas carol's road there (2026-12-03): the carol lands and the
+        // road back begins — no arrival, the caroler never left the capital's
+        // `location`. The road back arrives as any trip to the capital does.
+        if state.carolId != nil, state.carolLeg == "out" {
+            try? await state.delete(on: db)
+            await CarolService.arrive(trip: state, user: user, db: db, bot: bot, lingo: lingo)
+            return
+        }
 
         user.location = destination.rawValue
         // Player is back in town — set routerName so the next interaction

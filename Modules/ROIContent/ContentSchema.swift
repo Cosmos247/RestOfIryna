@@ -212,5 +212,10 @@ public enum ContentSchema {
     /// binary that reads v34 had been deployed yet — the Pi still ran v33.
     /// So did the arena's whole parry (2026-11-15): `arena.json` → `duel` drops
     /// `blockFraction`, and `riposteFraction` is a whole blow.
-    public static let current: Int = 34
+    /// v35 (2026-12-03): a holiday without a manor (`event-christmas-2026.md`).
+    /// An event's `entranceKm`, `creatureLevelOffset`, `creatures` and `rooms`
+    /// may be absent, and an optional `cub` block carries the wolf cub. A v34
+    /// binary would stop on the Christmas event's missing `entranceKm`; the
+    /// handshake names the cause instead.
+    public static let current: Int = 35
 }

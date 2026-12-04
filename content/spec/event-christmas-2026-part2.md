@@ -1,0 +1,132 @@
+# Content spec — «Три знаки зими» (the 2026 Christmas event), part 2: the carolers, the wondrous deer, the finale
+
+**Status: BUILT 2026-12-03 with part 1, audited and committed 2026-12-04 (§4.11–16: what the audit fixed), not walked, not
+deployed — 729 tests, `validate --strict` clean, the digest's `records` moved alone. Written 2026-12-03 from the owner's quiz
+decisions (2026-11-29 → 12-03) and the copy the owner agreed (К1–К19,
+О1–О18, 12-03); the owner asked to build it at once with part 1 («давай одразу зробимо увесь код, потім розібʼємо на
+коміти і протестуємо весь івент»). Part 1 — the frame and the wolf cub — is `event-christmas-2026.md`; its rules
+(schema v35, the cub, `CubMath`) hold here. The decision record is the auto-memory `project-christmas-event-2026`; the
+played samples and the copy are in the session transcript `36eaa169-5317-4684-ae7f-73315a44f0a6`.**
+
+Both parts must ship before **Thu 24.12, 17:00**, when the star is lit; part 1 before **Fri 18.12, 12:00**.
+
+## 1. Decided (the owner)
+
+**The light.** One 🌟 total a player for the whole holiday — the carols, the deer and the cub's care — against the
+finale's thresholds. **The finale shows the total only for now; the prizes come later** with the owner's numbers.
+The word is «🌟 світло» («зірка» is the carolers' star at the palace).
+
+**The carolers (C).**
+1. From **24.12, 17:00** (the star is lit, К1) to the finale, at any hour.
+2. **A window** is lit at the manor for **3 🌰 Лісові горіхи + 3 🫐 Лісові ягоди** from the bag and the warehouse — no
+   kitchen: a bowl of **3 🥣 Кутя**. It shines while the bowl holds kutia and takes **3 carolers a game day**.
+3. **A caroler** goes to the palace, «🌟 Колядувати», picks a lit window (those nobody has caroled today first; or by
+   nick). **The plot to praise is chosen there, before the road** (12-03). The road there and back is the normal crossing
+   (2 min, 1:30 on the Rysak, 3 with the wagon). **3 carols a game day**, the same house **once a game day**.
+4. **A carol** lifts the chosen plot **+2 hours of its production above its capacity**, at once, always the same; a second
+   carol on a plot adds 2 more hours. The cub is never praised. The plot card shows the bonus apart
+   («🪚 Лісопилка 18/18 🪵 · 🎶 +7»); a harvest takes it all.
+5. **The host** gets **1 🌟 at once** for every carol under the window (none for lighting it), and a message with
+   «🎁 Обдарувати» and «🙏 Подякувати».
+6. **The caroler** gets **1 🌟 and 1 🥣 Кутя** when the host taps either button, or at the next **12:00** — then the
+   host's buttons go. The portion leaves the bowl at the carol. **Kutia** goes to the warehouse, else the bag, else is
+   lost (a line says so); the 🌟 always lands.
+7. **«🎁 Обдарувати»**: food and materials from the host's bag; the quantity is **buttons ×1 · ×5 · Усі (N)** (12-03; a
+   lone unit is not asked); the gift goes to the **caroler's warehouse** — with no room there it does not leave and the
+   host may still thank.
+8. **Kutia** restores **20 🍖 + 10 ОЗ**, a holiday dish outside the food price rule.
+9. **The day's first carol names the deer's km** to the caroler (О4).
+10. **At the close** every unanswered carol is credited; a bowl's leftover goes back to the host's warehouse as
+    **1 🌰 + 1 🫐 a portion** (up to the cap), never as kutia.
+
+**The deer (B).**
+1. From **24.12, 17:00** to the finale: **13 game days**.
+2. **Each player's own km**, a new one at 12:00: from km 2 to the deepest the player has reached, at least km 5.
+3. **Tracks** under about **one step in four** while the deer is ahead: far (more than 5 km), near (2–5 km), close (the
+   next km).
+4. **On the deer's km** the step starts a fight with **the ordinary beast of that km** (estate-tier strength, as always).
+   The cub's chase-off saves the deer too. A **lost or fled fight**: the deer is gone **until 12:00**.
+5. **After a win**: «🙇 Вклонитися» — **5 🌟**; «🏹 Стріляти» — asked first, then **🦌 Золотий ріг** (the bag, else the
+   warehouse when the bag is full) and the deer never comes to this player again this holiday; «🚶 Піти». Any choice
+   ends the deer's day.
+6. **The antler**: the trader never buys it. **The stranger of the winter sled buys it for 100 🪙** — always (no empty
+   pocket for it), on a button of its own beside «💪 Підсобити» (no help needed), whether the antler is in the bag or the
+   warehouse. From the warehouse he «calls at the manor for it»: the manor shows О15 once. An antler in the bag is lost
+   with the bag on a death.
+7. **The 🏕 run never meets the deer** and shows no tracks.
+
+**The finale (6.01, 12:00).** The deer takes the wolves (part 1 §4.8): the cub's 🤍 becomes 🌟 one for one; every
+player reads В18, О18 or О17 and the holiday's 🌟 total.
+
+## 2. The copy
+
+К1–К19 and О1–О18 as agreed on 12-03, with that day's edits: К7 without the «waiting for the host» line; К12 with
+«🌟 Світло: +1 (усього 🌟 N).»; К13's «Склад гостя повний…»; К17's gift receipt with «На склад: …» and the lost-kutia
+line; О9's full-bag variant; О18. К1 and О1 are one message at 24.12 17:00. Speech is set in «…». **New, for the
+owner's eye:** the finale's total — «🌟 За свята ви зібрали світла: %{n}.» — and the gift's buttons «×1» «×5» «Усі (N)».
+
+## 3. For the build
+
+1. **Data** (`events.json` → `christmas_2026`): a `carols` block (the start, the bowl's items and portions, the daily
+   caps, the bonus hours, the kutia, the light a carol pays each side) and a `deer` block (the start, the km floor and
+   the minimum top, the tracks' chance and bands, the bow's light, the antler and its price); the notices `star`
+   (24.12 17:00) and `finale` (6.01 12:00, a kind of its own: each player's text). Items `food.kutia` and
+   `mat.golden_antler`. The digest names every number.
+2. **The ledger** `event_light` (player, holiday, total). **The deer** `event_deer` (player, holiday, the day, its km,
+   the day's outcome, shot, the antler's manor note). **Windows** `event_windows` (host, holiday, portions left, the day
+   and its carols). **Carols** `event_carols` (caroler, host, holiday, day, plot slot, status, the host's message id,
+   when credited). **Plots** gain the carols' bonus per stream. **The walk's row** gains the deer's fight and its choice
+   message. **The trip's row** gains the carol's host, plot and leg.
+3. **A carol trip never writes `users.location`**: it leaves from the capital and comes back there, so the trip rows
+   carry the leg; a turn-back on the way there cancels the carol, on the way back is refused.
+4. **Two players, one plot**: the bonus is added by an atomic `+=` and a harvest subtracts what it took — never a
+   whole-row save of a stale plot.
+5. **The host's buttons** are claimed in `MainController` with the flask and the prizes, so any screen forwards them; a
+   host in a fight answers after it.
+6. **The 12:00 sweep** credits the day's unanswered carols, closes the hosts' buttons (К15) and tells the carolers
+   (К17); the deer's day turns over by its row's day stamp.
+7. **The finale** is one per-player notice: pending carols credited, 🤍 → 🌟, the leftover bowls returned (К18), then
+   the text — written in the same step as its marker, so a repeat pays nothing.
+
+## 4. What the build decided on its own (2026-12-03) — for the owner's eye
+
+1. **An estate's name cannot be declined** — the player types it — so the copy names it after «маєтку»: «до маєтку
+   «Вербівка»», «під вікном маєтку «Вербівка»», «вікно маєтку «Вербівка» згасло», «Світло з маєтку «Вербівка» дійшло»
+   (К4, К5, К7, К8, К17). The agreed lines declined it («до «Вербівки»»).
+2. **К12's plot is in the accusative** («звеличує 🪚 Лісопилку»): a feminine one-word name in -а/-я takes -у/-ю, the
+   others (inanimate) keep their form. К7's «підросла» agrees with the plot's gender (`plot.*.gender`).
+3. **New lines** the agreed copy did not cover: «На сьогодні це була остання колядка.» (К7 when no carol is left), the
+   farewell's «🌟 Світло: +N» and «🌟 За свята ви зібрали світла: N.»; the gift's buttons «×1», «×5» (only when more than
+   five are held) and «Усі (N)».
+4. **The deer's km is drawn at the first read of a game day** (a step, the 12:00 message), not by a job at 12:00 — the
+   same for the player. On its km the deer goes before the cub's roll: the deer comes once a day on its own km.
+5. **A carol trip** carries the carol and its leg on the trip's row and never writes `users.location`; a turn-back on the
+   way there drops the carol (it counts nothing) and walks back to the capital; the road back does not turn.
+6. **The host's gift list** is a message of its own under the question; the gift needs room in the caroler's warehouse
+   for itself and the kutia. A host in a fight answers after it (the fight's router keeps its callbacks).
+7. **A shot with no room in the bag or the warehouse** is refused with the bag's «Сумка повна» alert, so no antler is lost.
+8. **The antler's button stays after a help** on the sled; it closes with the walk's next step.
+9. **The 12:00 settlement** runs on every sweep for carols of an earlier day; the farewell settles every carol and
+   returns every bowl before the first reader's text.
+10. **The light** is added by one SQL statement, so a carol credited by one player's tap and a bow by another never lose
+    each other's light. The plot's bonus likewise, added and taken by single statements.
+
+**Fixed by the audit before the commit (2026-12-04)** — an independent review of the code found these; each is the rule above
+holding where the build had let it slip, not a new mechanic:
+
+11. **A carol counts on the day it is sung.** One set out before 12:00 and sung after it belongs to the new day — the window's
+    three, the caroler's three, and the host's answer until the next 12:00. (The build dated it by the setting out: the window's
+    count went back a day and the next sweep paid the carol before the host could answer.)
+12. **A carol has one ending.** The arrival and a turn-back each move the carol off «on the road» in one SQL statement, and the
+    one that comes second does nothing: the host is never paid for a carol the caroler is not paid for. «↩️» on the road back
+    shows what is left of it, not «turned back».
+13. **The deer's choice belongs to its day.** The walk's row stamps the game day its fight began (`exploration_state.deer_day`):
+    a choice tapped after 12:00, a loss or a walk past it after 12:00 act on that day's deer only, and a fight won after 12:00
+    posts no choice — the new day's deer, drawn on the same row, is never spent by yesterday's.
+14. **A gift leaves the host's bag by the bag's rules:** refused while a 🏕 run holds it (the list already was, the quantity
+    buttons were not), and on an active walk it leaves the walk's «Принесено».
+15. **The antler's button after a help closes with the next step** (§4.8 said so; the help forgot its message), and a tap sells
+    only from the sled's own message.
+16. **The host's «У мисці лишилось 🥣 N» counts the bowl** — the build passed the caroler's carols left today, so the line was
+    wrong and «Миска порожня — вікно згасло» went out on the caroler's last carol instead of the bowl's last portion.
+

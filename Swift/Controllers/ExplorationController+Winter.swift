@@ -130,9 +130,13 @@ extension ExplorationController {
         case .sled:
             let cost = VigorService.cost(base: winter.sled.vigorCost, for: context.session)
             let label = "💪 " + lingo.localize(WinterKeys.sledButton, locale: locale) + " · 🍖 \(cost)"
-            return (lingo.localize(WinterKeys.sledOffer, locale: locale), TGInlineKeyboardMarkup(inlineKeyboard: [[
-                TGInlineKeyboardButton(text: label, callbackData: "explore:sled:\(km):\(cost)")
-            ]]))
+            var rows = [[TGInlineKeyboardButton(text: label, callbackData: "explore:sled:\(km):\(cost)")]]
+            // The Christmas deer's antler (2026-12-03): the stranger buys it,
+            // whether or not he is helped.
+            if let horn = await Self.antlerSaleButton(context.session, km: km, on: context.db, lingo: lingo) {
+                rows.append([horn])
+            }
+            return (lingo.localize(WinterKeys.sledOffer, locale: locale), TGInlineKeyboardMarkup(inlineKeyboard: rows))
         }
     }
 
@@ -149,7 +153,19 @@ extension ExplorationController {
     /// Saves the row: some callers end the walk or turn into the manor without
     /// saving it again.
     func closeWinterOffer(context: Context, state: ExplorationState) async {
-        guard let kind = state.openWinterOffer else { return }
+        guard let kind = state.openWinterOffer else {
+            // A help leaves the Christmas antler's sale on the sled's message
+            // (2026-12-03), its id kept with no meeting open: the step closes
+            // it too, keeping the words (the review of 2026-12-04).
+            if let messageId = state.winterOfferMessageId {
+                _ = try? await context.bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
+                    chatId: .chat(context.session.telegramId), messageId: messageId,
+                    replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
+                state.winterOfferMessageId = nil
+                try? await state.save(on: context.db)
+            }
+            return
+        }
         if let messageId = state.winterOfferMessageId {
             await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: false,
                              text: winterLeftText(kind, lingo: context.lingo, locale: context.session.locale),
@@ -308,6 +324,10 @@ extension ExplorationController {
         }
         state.recordHaul { $0.findSilver(pay) }
         state.clearWinterOffer()
+        // The antler's sale stays open after a help (2026-12-03): its message
+        // stays the walk's, so the next step closes it (`closeWinterOffer`).
+        let horn = await Self.antlerSaleButton(user, km: state.stepsDeep, on: context.db, lingo: lingo)
+        if horn != nil { state.winterOfferMessageId = message.messageId }
         // The Vigor, the pay and the offer's close are ONE transaction: a pay
         // written without its close would let a second tap pay again. The
         // session cache takes the player after the commit (`saveAndCache`'s
@@ -323,7 +343,8 @@ extension ExplorationController {
             receipt = "🪙 +\(pay) " + lingo.localize("unit.silver", count: pay, locale: locale) + " · " + receipt
         }
         let story = lingo.localize(empty ? WinterKeys.sledEmptyPurse : WinterKeys.sledHelped, locale: locale)
-        await editScreen(message, text: "💪 " + story + "\n" + receipt, replyMarkup: nil, bot: context.bot)
+        await editScreen(message, text: "💪 " + story + "\n" + receipt,
+                         replyMarkup: horn.map { TGInlineKeyboardMarkup(inlineKeyboard: [[$0]]) }, bot: context.bot)
         _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
     }
 }

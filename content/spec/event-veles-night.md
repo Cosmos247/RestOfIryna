@@ -332,7 +332,7 @@ with the estate:
 The lines and the blood, printed by the code that draws them (no estate scaling; crit and dodge are
 ratings):
 
-<!-- generated: swift run roi-content spec events -->
+<!-- generated: swift run roi-content spec events --event veles_night_2026 -->
 **veles_night_2026** — prelude 2026-10-31T09:00:00+02:00 · pictures from 2026-10-31T12:00:00+02:00 · opens 2026-10-31T18:00:00+02:00 · closes 2026-11-01T18:00:00+02:00 · the manor at km 5 · a depth-d creature is level max(1, player − 8 + d)
 
 | level | 🦇 bat (`skirmisher` ×0.7 HP, ×0.7 ATK) | 🐀 rat (`normal` ×1 HP, ×1 ATK) |

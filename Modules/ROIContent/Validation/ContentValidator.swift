@@ -3263,12 +3263,18 @@ public enum ContentValidator {
                      "preludeAt ≤ artFrom < endsAt does not hold — the pictures would show before the holiday or never",
                      id: id)
             }
-            if event.entranceKm < 1 {
-                fail(path + ".entranceKm", "event.bad_entrance", "the manor stands at km \(event.entranceKm) — the walk starts at km 1",
+            if let km = event.entranceKm, km < 1 {
+                fail(path + ".entranceKm", "event.bad_entrance", "the manor stands at km \(km) — the walk starts at km 1",
                      id: id)
             }
+            // A holiday without a manor (2026-12-03) carries none of its parts:
+            // creatures, rooms or finds with no entrance are content nothing reads.
+            if !event.hasManor, !event.creatures.isEmpty || !event.rooms.isEmpty || !event.findList.isEmpty {
+                fail(path, "event.manor_parts_without_entrance",
+                     "creatures, rooms or finds without an entranceKm — no walk would ever reach them", id: id)
+            }
 
-            if event.creatures.isEmpty {
+            if event.hasManor, event.creatures.isEmpty {
                 fail(path + ".creatures", "event.no_creatures", "the manor holds no creature — every step would find nothing",
                      id: id)
             }
@@ -3332,7 +3338,7 @@ public enum ContentValidator {
                      "the finds take \(findChance) of the steps — no creature would ever stand, and no blood be poured", id: id)
             }
 
-            if event.rooms.isEmpty {
+            if event.hasManor, event.rooms.isEmpty {
                 fail(path + ".rooms", "event.no_rooms", "the manor has no room to describe its first depth", id: id)
             }
             issues += duplicates(event.rooms.map(\.id), file: name, collection: path + ".rooms")
@@ -3427,6 +3433,104 @@ public enum ContentValidator {
                 }
                 if rewards.everyone.isEmpty && rewards.places.isEmpty {
                     fail(rpath, "event.rewards_empty", "a prize list that pays nobody anything", id: id)
+                }
+            }
+
+            // The wolf cub (2026-12-03, `event-christmas-2026.md`): what a feeding
+            // takes, where a step finds it, and a schedule that fits the window.
+            if let cub = event.cub {
+                let cpath = path + ".cub"
+                if !bundle.items.contains(where: { $0.id == cub.itemId }) {
+                    fail(cpath + ".itemId", "event.cub_unknown_item",
+                         "no item \"\(cub.itemId)\" — a feeding would take nothing", id: id)
+                }
+                if cub.minKm < 1 || cub.maxKm < cub.minKm {
+                    fail(cpath, "event.cub_km_range",
+                         "km \(cub.minKm)…\(cub.maxKm) — a walk's steps land on km 1 and on, and the range must not be empty",
+                         id: id)
+                }
+                if !(cub.findChance > 0 && cub.findChance < 1) {
+                    fail(cpath + ".findChance", "event.cub_find_chance",
+                         "findChance \(cub.findChance) is outside 0 < chance < 1 — the guarantee alone would bring it, or every step",
+                         id: id)
+                }
+                if !(0...1).contains(cub.stepLineChance) {
+                    fail(cpath + ".stepLineChance", "event.cub_step_line_chance",
+                         "stepLineChance \(cub.stepLineChance) is not a chance (0…1)", id: id)
+                }
+                if cub.portions.count != CubStage.allCases.count || cub.portions.contains(where: { $0 < 1 }) {
+                    fail(cpath + ".portions", "event.cub_portions",
+                         "one portion of at least 1 for each of the \(CubStage.allCases.count) stages (blind, puppy, teen, young wolf)",
+                         id: id)
+                }
+                // The window in game days, read the way the bot reads it.
+                let realTime = bundle.tuning?.time.realTime
+                let window: (first: String, days: Int)? = {
+                    guard let opens, let ends, let realTime else { return nil }
+                    return GameDayIndex.window(opens: opens, ends: ends, rolloverHour: realTime.dayRolloverHour,
+                                               timeZoneId: realTime.dayTimeZoneId)
+                }()
+                if let window, window.days < CubStage.allCases.count {
+                    fail(cpath, "event.cub_window_short",
+                         "the holiday has \(window.days) game day(s) — a cub found on its first could not pass through four stages",
+                         id: id)
+                }
+                let starts = cub.stageStarts
+                let increasing = zip(starts, starts.dropFirst()).allSatisfy { $0 < $1 }
+                if starts.count != CubStage.allCases.count - 1 || !increasing || (starts.first ?? 0) < 1
+                    || (window.map { (starts.last ?? 0) >= $0.days } ?? false) {
+                    fail(cpath + ".stageStarts", "event.cub_stage_starts",
+                         "\(starts) — three days (puppy, teen, young wolf), increasing, after the first and inside the holiday's game days",
+                         id: id)
+                }
+            }
+
+            // Part 2 (2026-12-03): the carolers and the deer — each starts inside
+            // the holiday, takes real items and pays something.
+            let itemIds = Set(bundle.items.map(\.id))
+            func startsInside(_ text: String, _ field: String) {
+                guard let at = time(text, field), let opens, let ends else { return }
+                if !(opens <= at && at < ends) {
+                    fail(path + "." + field, "event.part_starts_outside",
+                         "\(text) is outside opensAt ..< endsAt — it would never come", id: id)
+                }
+            }
+            if let carols = event.carols {
+                let cpath = path + ".carols"
+                startsInside(carols.startsAt, "carols.startsAt")
+                for (i, input) in carols.bowlInputs.enumerated() where !itemIds.contains(input.itemId) || input.count < 1 {
+                    fail("\(cpath).bowlInputs[\(i)]", "event.carols_bowl_input",
+                         "\(input.count)× \(input.itemId) — a bowl takes at least one of a real item", id: id)
+                }
+                if carols.bowlInputs.isEmpty {
+                    fail(cpath + ".bowlInputs", "event.carols_bowl_input", "a bowl that costs nothing", id: id)
+                }
+                if !itemIds.contains(carols.kutiaItemId) {
+                    fail(cpath + ".kutiaItemId", "event.carols_unknown_item", "no item \"\(carols.kutiaItemId)\"", id: id)
+                }
+                if carols.bowlPortions < 1 || carols.windowDailyCarols < 1 || carols.carolerDailyCarols < 1 {
+                    fail(cpath, "event.carols_counts", "a bowl's portions and the daily carols are at least 1", id: id)
+                }
+                if !(carols.bonusHours > 0) || carols.carolerLight < 0 || carols.hostLight < 0
+                    || carols.carolerLight + carols.hostLight < 1 {
+                    fail(cpath, "event.carols_pays_nothing", "a carol that lifts no plot or pays no light", id: id)
+                }
+            }
+            if let deer = event.deer {
+                let dpath = path + ".deer"
+                startsInside(deer.startsAt, "deer.startsAt")
+                if deer.minKm < 1 || deer.minTopKm < deer.minKm {
+                    fail(dpath, "event.deer_km_range", "km \(deer.minKm)…\(deer.minTopKm) — from km 1, the top not below the floor",
+                         id: id)
+                }
+                if !(0...1).contains(deer.trackChance) || deer.farBeyond < 2 {
+                    fail(dpath, "event.deer_tracks", "trackChance is a chance and «far» starts beyond 2 km at least", id: id)
+                }
+                if deer.bowLight < 1 {
+                    fail(dpath + ".bowLight", "event.deer_bow_pays_nothing", "a bow that pays no light", id: id)
+                }
+                if !itemIds.contains(deer.antlerItemId) || deer.antlerPrice < 1 {
+                    fail(dpath, "event.deer_antler", "the antler must be a real item with a price above 0", id: id)
                 }
             }
 

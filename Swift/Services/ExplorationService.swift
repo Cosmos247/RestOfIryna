@@ -54,6 +54,10 @@ public enum StepOutcome: Sendable {
     /// Winter (§3.5): the trader's sled in a drift. The help is a tap on the
     /// meeting's own message; the step itself costs only the walk.
     case sled
+    /// The Christmas event's wolf cub (2026-12-03, `event-christmas-2026.md`
+    /// §4.1): the step IS the find — no fight, no find of its own. «🐾 Забрати
+    /// додому» is a tap on the find's own message, never part of the step.
+    case cubFound
     /// Active mode: an enemy is in front of the player and the controller
     /// should hand off to CombatController. The fight isn't resolved yet —
     /// no HP / vigor has been spent on the encounter itself (only the
@@ -223,8 +227,14 @@ public enum ExplorationService {
     /// in winter, each not yet met this walk — `ForestWinter.available`). Their
     /// weights come out of the find bucket; the 🏕 run passes none, so its
     /// rows keep their finds.
+    ///
+    /// `cub` is the holiday's cub block when this step may bring the player's
+    /// wolf cub (an active walk, the holiday open, no cub yet — the caller
+    /// asks), with whether the step heads home: `CubMath.findsCub` decides,
+    /// before every other bucket, like the holiday pumpkin.
     public static func rollStep(for user: User, kmDepth: Int, priorVisits: Int = 0, mode: ExplorationMode = .active,
-                                meetings: Set<WinterMeeting> = [], on db: any Database) async throws -> StepResult {
+                                meetings: Set<WinterMeeting> = [], cub: (dto: EventCubDTO, homeward: Bool)? = nil,
+                                deer: Bool = false, on db: any Database) async throws -> StepResult {
         // Hunger is the state a step BEGINS in, so it is read before the step
         // pays for itself. Read after the drain (until 2026-10-08), the step
         // that spent the last Vigor — paid in full, 2 → 0 — was charged for
@@ -295,6 +305,20 @@ public enum ExplorationService {
         // Every exit pairs its event with the tick, so no branch can drop it.
         func step(_ outcome: StepOutcome) -> StepResult {
             StepResult(outcome: outcome, starvationHpLost: starvationLoss)
+        }
+
+        // The wolf cub (2026-12-03): rolled first, on the active walk only, by
+        // the one rule (`CubMath.findsCub`) — a step that brings it brings
+        // nothing else. Not on a step hunger has just ended.
+        if mode == .active, let cub, user.hp > 0,
+           CubMath.findsCub(km: kmDepth, homeward: cub.homeward, roll: Double.random(in: 0..<1), cub: cub.dto) {
+            return step(.cubFound)
+        }
+        // The Christmas deer (2026-12-03): on its km the step is the fight with
+        // the ordinary beast of that km — the forest's own encounter, scaled by
+        // the estate as always (the caller decides the km).
+        if mode == .active, deer, user.hp > 0 {
+            return step(try await rollEncounter(for: user, kmDepth: kmDepth, mode: mode, on: db))
         }
 
         // Pick the event bucket.

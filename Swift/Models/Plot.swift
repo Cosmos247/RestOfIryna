@@ -56,6 +56,15 @@ public final class Plot: Model, @unchecked Sendable {
     @OptionalField(key: "second_harvested_at")
     public var secondHarvestedAt: Date?
 
+    /// Units above capacity the Christmas carols lifted the plot by, per stream
+    /// (2026-12-03, `event-christmas-2026-part2.md`): added by an atomic `+=`
+    /// from the caroler's side, taken whole by a harvest. Nil is none.
+    @OptionalField(key: "carol_bonus")
+    public var carolBonus: Int?
+
+    @OptionalField(key: "carol_bonus_second")
+    public var carolBonusSecond: Int?
+
     /// Set true by the background ticker when this plot first reaches its
     /// cap; reset to false on harvest. Prevents repeat "ready" notifications.
     @Field(key: "notified_full")

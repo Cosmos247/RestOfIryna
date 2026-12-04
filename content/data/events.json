@@ -180,6 +180,84 @@
           "id" : "water"
         }
       ]
+    },
+    {
+      "carols" : {
+        "bonusHours" : 2,
+        "bowlInputs" : [
+          {
+            "count" : 3,
+            "itemId" : "food.forest_nuts"
+          },
+          {
+            "count" : 3,
+            "itemId" : "food.forest_berries"
+          }
+        ],
+        "bowlPortions" : 3,
+        "carolerDailyCarols" : 3,
+        "carolerLight" : 1,
+        "hostLight" : 1,
+        "kutiaItemId" : "food.kutia",
+        "startsAt" : "2026-12-24T17:00:00+02:00",
+        "windowDailyCarols" : 3
+      },
+      "cub" : {
+        "findChance" : 0.13,
+        "itemId" : "food.raw_meat",
+        "maxKm" : 5,
+        "minKm" : 1,
+        "portions" : [
+          1,
+          2,
+          3,
+          3
+        ],
+        "stageStarts" : [
+          2,
+          9,
+          17
+        ],
+        "stepLineChance" : 0.2
+      },
+      "deer" : {
+        "antlerItemId" : "mat.golden_antler",
+        "antlerPrice" : 100,
+        "bowLight" : 5,
+        "farBeyond" : 5,
+        "minKm" : 2,
+        "minTopKm" : 5,
+        "startsAt" : "2026-12-24T17:00:00+02:00",
+        "trackChance" : 0.25
+      },
+      "endsAt" : "2027-01-06T12:00:00+02:00",
+      "id" : "christmas_2026",
+      "notices" : [
+        {
+          "at" : "2026-12-18T12:00:00+02:00",
+          "icon" : "❄️",
+          "id" : "snow",
+          "kind" : "plain",
+          "until" : "2026-12-19T12:00:00+02:00"
+        },
+        {
+          "at" : "2026-12-24T17:00:00+02:00",
+          "icon" : "🌟",
+          "id" : "star",
+          "kind" : "plain",
+          "until" : "2026-12-25T12:00:00+02:00"
+        },
+        {
+          "at" : "2027-01-06T12:00:00+02:00",
+          "icon" : "🦌",
+          "id" : "farewell",
+          "kind" : "farewell",
+          "until" : "2027-01-13T12:00:00+02:00"
+        }
+      ],
+      "opensAt" : "2026-12-18T12:00:00+02:00",
+      "preludeAt" : "2026-12-18T12:00:00+02:00",
+      "rollovers" : []
     }
   ]
 }

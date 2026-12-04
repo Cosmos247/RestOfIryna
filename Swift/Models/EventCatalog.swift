@@ -125,6 +125,35 @@ public struct GameEvent: Sendable {
     public func blood(creatureId: String, depth: Int) -> Int {
         EventMath.blood(depth: depth, divisor: dto.creature(creatureId)?.bloodDivisor ?? 1)
     }
+
+    // MARK: The wolf cub (2026-12-03, `event-christmas-2026.md`)
+
+    /// The holiday's game days: the first one's key and how many there are.
+    public var cubWindow: (first: String, days: Int)? {
+        GameDayIndex.window(opens: opens, ends: ends, rolloverHour: GameDay.rolloverHour,
+                            timeZoneId: GameDay.timeZoneID)
+    }
+
+    /// The holiday's day `stamp` is (0 for its first), or nil outside it.
+    public func cubDay(ofStamp stamp: String) -> Int? {
+        guard let window = cubWindow, let day = GameDayIndex.days(from: window.first, to: stamp),
+              day >= 0, day < window.days else { return nil }
+        return day
+    }
+
+    /// A cub's stages, from the game day it was found (`EventCub.foundDay`).
+    public func cubSchedule(foundStamp: String) -> CubSchedule? {
+        guard let cub = dto.cub, let window = cubWindow,
+              let found = GameDayIndex.days(from: window.first, to: foundStamp) else { return nil }
+        return CubMath.schedule(foundDay: max(0, found), windowDays: window.days, fullStarts: cub.stageStarts)
+    }
+
+    /// A cub's stage at `now` — the last stage once the holiday is past.
+    public func cubStage(foundStamp: String, now: Date = Date()) -> CubStage? {
+        guard let plan = cubSchedule(foundStamp: foundStamp), let window = cubWindow,
+              let today = GameDayIndex.days(from: window.first, to: GameDay.stamp(now)) else { return nil }
+        return plan.stage(onDay: today)
+    }
 }
 
 // MARK: - Art
@@ -177,10 +206,25 @@ public enum EventCatalog {
         all.first { $0.showsArt(at: now) }
     }
 
-    /// The holiday open now (`opensAt` ..< `endsAt`) — also the one whose
-    /// blood board the journal shows, and only while it is (2026-11-02).
-    public static func open(at now: Date = Date()) -> GameEvent? {
-        all.first { $0.isOpen(at: now) }
+    /// The holiday with a MANOR open now (Велесова ніч) — the entrance, the
+    /// flask, the 🩸 board (2026-11-02: only while it is) and the capital's
+    /// holiday lines ask this, never `open`: a holiday without a manor
+    /// (2026-12-03, the Christmas event) must leave all of them shut.
+    public static func openManor(at now: Date = Date()) -> GameEvent? {
+        all.first { $0.dto.hasManor && $0.isOpen(at: now) }
+    }
+
+    /// The holiday with a manor whose «King is ill» words the capital wears now
+    /// (`artFrom` ..< `endsAt`): the palace's line and the square's welcome.
+    /// The pictures go by `showingArt`, which needs no manor — a holiday with
+    /// no file for a slot leaves the usual art.
+    public static func showingManor(at now: Date = Date()) -> GameEvent? {
+        all.first { $0.dto.hasManor && $0.showsArt(at: now) }
+    }
+
+    /// The holiday with a wolf cub open now (2026-12-03).
+    public static func openCub(at now: Date = Date()) -> GameEvent? {
+        all.first { $0.dto.cub != nil && $0.isOpen(at: now) }
     }
 
     /// The holiday whose `day` is this game day, with the day's row — the 12:00

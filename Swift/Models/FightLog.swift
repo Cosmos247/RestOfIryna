@@ -95,6 +95,10 @@ final public class FightLog: Model, @unchecked Sendable {
 
     public enum Outcome: String, Sendable {
         case win, death, flee
+        /// The wolf cub chased the beast away (2026-12-03, `event-christmas-2026.md`
+        /// §4.6): no kill, no XP, no loot, no wear. A plain string in the column,
+        /// so no migration.
+        case chased
     }
 
     @ID(key: .id)

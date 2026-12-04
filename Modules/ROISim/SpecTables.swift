@@ -292,11 +292,21 @@ public enum SpecTables {
     /// `events.json` (2026-10-29): each holiday's window and its manor — the
     /// creatures' lines by level, as `EventMath.line` solves them, and the
     /// blood a kill pays by depth. `content/spec/event-veles-night.md` quotes it.
-    public static func events(content: GameContent) -> String {
+    /// `only`: one holiday's tables (`--event <id>`), so each holiday's spec
+    /// quotes its own and a new holiday moves no older spec's block.
+    public static func events(content: GameContent, only: String? = nil) -> String {
         guard let tuning = content.tuning, let budget = content.budget else { return "" }
         var out: [String] = []
-        for event in content.events {
-            out.append("**\(event.id)** — prelude \(event.preludeAt) · pictures from \(event.artFrom ?? event.preludeAt) · opens \(event.opensAt) · closes \(event.endsAt) · the manor at km \(event.entranceKm) · a depth-d creature is level max(1, player \(event.creatureLevelOffset >= 0 ? "+" : "−") \(abs(event.creatureLevelOffset)) + d)")
+        for event in content.events where only == nil || event.id == only {
+            // A holiday without a manor (2026-12-03) prints its window and its cub.
+            guard let entranceKm = event.entranceKm else {
+                out.append("**\(event.id)** — opens \(event.opensAt) · closes \(event.endsAt) · no manor")
+                out.append("")
+                if let cub = event.cub { out += cubTables(cub, event: event, tuning: tuning) }
+                out += partTwoTables(event)
+                continue
+            }
+            out.append("**\(event.id)** — prelude \(event.preludeAt) · pictures from \(event.artFrom ?? event.preludeAt) · opens \(event.opensAt) · closes \(event.endsAt) · the manor at km \(entranceKm) · a depth-d creature is level max(1, player \(event.creatureLevelOffset >= 0 ? "+" : "−") \(abs(event.creatureLevelOffset)) + d)")
             out.append("")
             out.append("| level | " + event.creatures.map { "\($0.icon) \($0.id) (`\($0.archetype)` ×\(format($0.hpScale)) HP, ×\(format($0.attackScale)) ATK)" }.joined(separator: " | ") + " |")
             out.append("|---|" + event.creatures.map { _ in "---|" }.joined())
@@ -338,8 +348,57 @@ public enum SpecTables {
                 out.append("| \(rewards.places.count + 1) and below | — | — | \(items) |")
                 out.append("")
             }
+            if let cub = event.cub { out += cubTables(cub, event: event, tuning: tuning) }
         }
         return out.joined(separator: "\n")
+    }
+
+    /// The carolers and the deer (2026-12-03, `event-christmas-2026-part2.md`):
+    /// their numbers as the data holds them.
+    static func partTwoTables(_ event: EventDTO) -> [String] {
+        var out: [String] = []
+        if let c = event.carols {
+            let bowl = c.bowlInputs.map { "\($0.count)× `\($0.itemId)`" }.joined(separator: " + ")
+            out.append("**The carols** — from \(c.startsAt). A window: \(bowl) → \(c.bowlPortions) × `\(c.kutiaItemId)`; it takes \(c.windowDailyCarols) carols a game day, a caroler makes \(c.carolerDailyCarols). A carol lifts a plot \(format(c.bonusHours)) h of its production above capacity and pays \(c.hostLight) 🌟 to the host at once, \(c.carolerLight) 🌟 + 1 kutia to the caroler on the host's answer or at 12:00.")
+            out.append("")
+        }
+        if let d = event.deer {
+            out.append("**The deer** — from \(d.startsAt). A day's km: \(d.minKm) … max(\(d.minTopKm), the deepest km banked). Tracks under \(percent(d.trackChance)) of steps while it is ahead: far beyond \(d.farBeyond) km, near 2–\(d.farBeyond), close at 1. A bow: \(d.bowLight) 🌟. A shot: `\(d.antlerItemId)`, which the stranger of the winter sled buys for \(d.antlerPrice) 🪙.")
+            out.append("")
+        }
+        return out
+    }
+
+    /// The wolf cub (2026-12-03, `event-christmas-2026.md` §5): where it is
+    /// found, each find day's schedule (`CubMath.schedule`, the bot's own), and
+    /// the care of a cub found on the first day and fed daily.
+    static func cubTables(_ cub: EventCubDTO, event: EventDTO, tuning: TuningBundleDTO) -> [String] {
+        var out: [String] = []
+        let real = tuning.time.realTime
+        guard let opens = EventClock.date(event.opensAt), let ends = EventClock.date(event.endsAt),
+              let window = GameDayIndex.window(opens: opens, ends: ends, rolloverHour: real.dayRolloverHour,
+                                               timeZoneId: real.dayTimeZoneId)
+        else { return ["the cub: the holiday's window does not read"] }
+        let out5 = 1 - pow(1 - cub.findChance, Double(cub.maxKm - cub.minKm + 1))
+        out.append("**The cub** — found on km \(cub.minKm)–\(cub.maxKm) of an active walk, \(percent(cub.findChance)) a step, guaranteed on the step that lands on km \(cub.minKm) heading home. A walk to km \(cub.maxKm) or deeper meets it going out in \(Int((out5 * 100).rounded()))% of walks. A line under a step: \(percent(cub.stepLineChance)). The holiday's game days: \(window.days), from \(window.first).")
+        out.append("")
+        out.append("| found | days left | stage on finding | puppy | teen | young wolf |")
+        out.append("|---|---|---|---|---|---|")
+        for found in 0..<window.days {
+            let plan = CubMath.schedule(foundDay: found, windowDays: window.days, fullStarts: cub.stageStarts)
+            let cells = [CubStage.pup, .teen, .wolf].map { stage -> String in
+                guard let day = plan.starts[stage.rawValue] else { return "—" }
+                return day == found ? "found" : GameDayIndex.label(window.first, plus: day)
+            }
+            out.append("| \(GameDayIndex.label(window.first, plus: found)) | \(window.days - found) | \(plan.firstStage.key) | " + cells.joined(separator: " | ") + " |")
+        }
+        out.append("")
+        let full = CubMath.schedule(foundDay: 0, windowDays: window.days, fullStarts: cub.stageStarts)
+        let meat = (0..<window.days).reduce(0) { $0 + cub.portion(full.stage(onDay: $1)) }
+        let portions = CubStage.allCases.map { "\($0.key) \(cub.portion($0))" }.joined(separator: " · ")
+        out.append("**Care** — a feeding takes `\(cub.itemId)`: \(portions); a feeding and a stroke a game day, 1 🤍 each. Found on day 0 and cared for daily: \(window.days * 2) 🤍 for \(meat) of `\(cub.itemId)`.")
+        out.append("")
+        return out
     }
 
     /// 0.1 → «10%», 0.125 → «12.5%».

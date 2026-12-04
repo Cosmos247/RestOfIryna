@@ -85,7 +85,7 @@ public enum LeaderboardBoard: String, CaseIterable, Sendable {
     /// close, the latest holiday's result. The keyboard draws the tab by this
     /// rule, and a «🩸» left in chat after the close falls back by it.
     public func isShown(at now: Date = Date()) -> Bool {
-        self != .blood || EventCatalog.open(at: now) != nil
+        self != .blood || EventCatalog.openManor(at: now) != nil
     }
 
     public var icon: String {
@@ -263,7 +263,7 @@ public enum LeaderboardService {
     /// table, `.with` for the name. The rows outlive the close — the palace
     /// pays the prizes against them — only the board does not.
     private static func bloodView(page requested: Int, for user: User, on db: any Database) async throws -> LeaderboardView {
-        guard let event = EventCatalog.open() else {
+        guard let event = EventCatalog.openManor() else {
             return LeaderboardView(rows: [], viewer: nil, page: 1, pageCount: 1)
         }
         func board() -> QueryBuilder<EventBlood> {

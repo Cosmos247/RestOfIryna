@@ -210,6 +210,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     override func unmatched(context: Context) async throws -> Bool {
         guard try await super.unmatched(context: context) else { return false }
 
+        // The carols' search by nick (2026-12-03).
+        if try await handleCarolSearchInput(context: context) { return true }
+
         // Trader bulk-N prompt — incoming text is the quantity the
         // player typed in response to "Скільки X?". Consume here so we
         // don't fall through to the welcome render.
@@ -461,7 +464,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         // holiday says he is ill (2026-10-29), the raving from his windows:
         // from the holiday's `artFrom` with the square's picture (2026-10-31,
         // the owner), not with the first decree.
-        let tailKey = EventCatalog.showingArt()?.keys.welcomeTail ?? "capital.welcome.tail"
+        let tailKey = EventCatalog.showingManor()?.keys.welcomeTail ?? "capital.welcome.tail"
         let text = lingo.localize("capital.welcome", locale: user.locale) + " "
             + lingo.localize(tailKey, locale: user.locale)
         let markup = Controllers.capitalController.generateControllerKB(session: user, lingo: lingo)
@@ -558,7 +561,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// MainController's travel guard, and Explore lends its slot to Turn back
     /// for as long as the road lasts. The card carries that keyboard, which is
     /// what lets any road screen put Turn back back if a colder path dropped it.
-    private static func sendRoadCard(context: Context, text: String) async throws {
+    static func sendRoadCard(context: Context, text: String) async throws {
         let telegramId = context.session.telegramId
         let markup = Controllers.mainController.mainKeyboard(session: context.session, lingo: context.lingo, traveling: true)
         let sent = try await sendCachedPhoto(
@@ -1840,6 +1843,11 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         // The stable on Поділ (2026-11-08). Only here, like the Treasury: a
         // stale hire button tapped away from the capital never reaches a hire —
         // and `WagonService.hire` refuses off the capital on its own as well.
+        // The Christmas carols at the palace (2026-12-03).
+        if data.hasPrefix("carol:") {
+            try await Self.onCarolCallback(data, query: query, messageId: message.messageId, isPhoto: isPhoto, context: context)
+            return true
+        }
         if data.hasPrefix("stable:") {
             try await Self.onStableCallback(data, query: query, messageId: message.messageId, isPhoto: isPhoto,
                                             context: context)
@@ -2805,6 +2813,8 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         }
         rows.append([TGInlineKeyboardButton(text: lingo.localize("treasury.button.open", locale: locale),
                                             callbackData: "treasury:open")])
+        // The Christmas carols (2026-12-03), while they run.
+        if let carols = Self.carolPalaceRow(lingo: lingo, locale: locale) { rows.append(carols) }
         return TGInlineKeyboardMarkup(inlineKeyboard: rows)
     }
 
@@ -2822,7 +2832,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         // the palace's PICTURE company (2026-10-31, the owner): both from the
         // holiday's `artFrom`, so the empty throne is never written under the
         // King sitting on it.
-        let bodyKey = EventCatalog.showingArt()?.keys.palace ?? Location.palace.bodyKey
+        let bodyKey = EventCatalog.showingManor()?.keys.palace ?? Location.palace.bodyKey
         return "<b>\(title)</b>\n\n"
             + lingo.localize(bodyKey, locale: locale) + "\n\n"
             + KingCard.block(standing, for: session, lingo: lingo, locale: locale)
@@ -3966,7 +3976,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         var intro = lingo.localize("capital.fortune.intro", gender: session.gender, locale: locale)
         // While a holiday's manor is open (2026-10-29) the fortune teller has
         // one more thing to say before the cards.
-        if let event = EventCatalog.open() {
+        if let event = EventCatalog.openManor() {
             intro += "\n\n<i>" + lingo.localize(event.keys.fortune, gender: session.gender, locale: locale) + "</i>"
         }
         var lines: [String] = ["<b>\(title)</b>", "", intro, ""]
@@ -4359,7 +4369,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// holiday's manor is open (2026-10-29), the rumour he passes on after it.
     static func tavernBody(session: User, lingo: Lingo) -> String {
         var body = lingo.localize(Location.tavern.bodyKey, gender: session.gender, locale: session.locale)
-        if let event = EventCatalog.open() {
+        if let event = EventCatalog.openManor() {
             body += "\n\n<i>" + lingo.localize(event.keys.tavern, gender: session.gender, locale: session.locale) + "</i>"
         }
         return body

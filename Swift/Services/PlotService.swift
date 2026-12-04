@@ -28,6 +28,7 @@
 
 import Fluent
 import Foundation
+import SQLKit
 
 public enum PlotService {
 
@@ -71,6 +72,12 @@ public enum PlotService {
     /// `lastHarvestedAt`, a second since `secondHarvestedAt` (2026-11-12,
     /// `PlotLevels.amounts`). Pure — no DB writes. Empty for a type that grows
     /// nothing.
+    /// The Christmas carols' bonus above capacity, stream by stream
+    /// (2026-12-03, `event-christmas-2026-part2.md`).
+    public static func carolBonus(of plot: Plot) -> [Int] {
+        [plot.carolBonus ?? 0, plot.carolBonusSecond ?? 0]
+    }
+
     public static func streams(for plot: Plot, at now: Date = Date()) -> [StreamState] {
         guard let tuning = PlotCatalog.tuning(forRaw: plot.plotType, tier: plot.tier) else { return [] }
         let elapsed = clocks(of: plot, at: now)
@@ -155,7 +162,12 @@ public enum PlotService {
         // One instant for the amounts and for the leftovers the clocks keep.
         let now = Date()
         let states = streams(for: plot, at: now)
-        let yields = states.filter { $0.amount > 0 }.map { HarvestYield(itemId: $0.itemId, amount: $0.amount) }
+        // The Christmas carols' bonus (2026-12-03), read fresh: another
+        // player's carol may have added to it since this plot was loaded.
+        let bonus = carolBonus(of: (try? await Plot.find(plot.id, on: db)) ?? plot)
+        let yields = states.enumerated().map { index, state in
+            HarvestYield(itemId: state.itemId, amount: state.amount + (index < bonus.count ? bonus[index] : 0))
+        }.filter { $0.amount > 0 }
         guard !yields.isEmpty else { return .empty }
         let totalToAdd = yields.reduce(0) { $0 + $1.amount }
 
@@ -192,6 +204,17 @@ public enum PlotService {
         plot.secondHarvestedAt = kept.second.map { now.addingTimeInterval(-$0) }
         plot.notifiedFull = false
         try await plot.save(on: db)
+        // The bonus taken leaves by one statement, so a carol landing between
+        // the read and here keeps its own.
+        if bonus.contains(where: { $0 > 0 }), let plotId = plot.id, let sql = db as? any SQLDatabase {
+            let first = bonus.first ?? 0
+            let second = bonus.count > 1 ? bonus[1] : 0
+            try await sql.raw("""
+                UPDATE plots SET carol_bonus = GREATEST(COALESCE(carol_bonus, 0) - \(bind: first), 0),
+                  carol_bonus_second = GREATEST(COALESCE(carol_bonus_second, 0) - \(bind: second), 0)
+                WHERE id = \(bind: plotId)
+                """).run()
+        }
         // A harvest leaves nothing behind that can be read later —
         // `lastHarvestedAt` starts at the moment the plot was claimed and is
         // reset by every harvest — so the King's decree has to be told here or

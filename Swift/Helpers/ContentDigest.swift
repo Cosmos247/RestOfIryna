@@ -169,7 +169,7 @@ enum ContentDigest {
         // derived from the tuning and replayed in that half.
         for event in EventCatalog.all {
             let dto = event.dto
-            digest.combine("event \(dto.id) \(event.prelude.timeIntervalSince1970)/\(event.opens.timeIntervalSince1970)/\(event.ends.timeIntervalSince1970) km\(dto.entranceKm) L\(dto.creatureLevelOffset)")
+            digest.combine("event \(dto.id) \(event.prelude.timeIntervalSince1970)/\(event.opens.timeIntervalSince1970)/\(event.ends.timeIntervalSince1970) km\(dto.entranceKm.map(String.init) ?? "-") L\(dto.creatureLevelOffset)")
             // When the capital wears it (2026-10-31, `artFrom`): it moved only
             // the content hash until it was named here.
             digest.combine("event art \(event.artFrom.timeIntervalSince1970)")
@@ -190,6 +190,20 @@ enum ContentDigest {
             if let rewards = dto.rewards {
                 for item in rewards.everyone { digest.combine("reward all \(item.itemId)×\(item.count)") }
                 for row in rewards.places { digest.combine("reward #\(row.place) s\(row.silver) z\(row.zlatnyks)") }
+            }
+            // The wolf cub (2026-12-03): where a step finds it, its schedule and
+            // what a feeding takes. A holiday without one adds nothing, so
+            // Велесова ніч's lines read as they did.
+            if let cub = dto.cub {
+                digest.combine("cub \(cub.itemId) km\(cub.minKm)-\(cub.maxKm) p\(cub.findChance) starts\(cub.stageStarts) portions\(cub.portions) line\(cub.stepLineChance)")
+            }
+            // Part 2 (2026-12-03): the carols' and the deer's numbers.
+            if let c = dto.carols {
+                let bowl = c.bowlInputs.map { "\($0.itemId)×\($0.count)" }.joined(separator: ",")
+                digest.combine("carols \(c.startsAt) bowl[\(bowl)]=\(c.bowlPortions) day\(c.windowDailyCarols)/\(c.carolerDailyCarols) h\(c.bonusHours) \(c.kutiaItemId) light\(c.carolerLight)+\(c.hostLight)")
+            }
+            if let d = dto.deer {
+                digest.combine("deer \(d.startsAt) km\(d.minKm)/\(d.minTopKm) tracks\(d.trackChance)>\(d.farBeyond) bow\(d.bowLight) \(d.antlerItemId)@\(d.antlerPrice)")
             }
         }
 
@@ -1101,7 +1115,9 @@ enum ContentDigest {
         // the reference characters (`EventMath.line`), so a tuning edit moves it
         // without touching `events.json`. Replayed through the installed
         // snapshot: the level a depth fights at, the line there, the blood.
-        for event in EventCatalog.all {
+        // A holiday without a manor (2026-12-03) fights nothing, so it adds
+        // nothing here: a new such holiday moves `records` alone.
+        for event in EventCatalog.all where event.dto.hasManor {
             d.combine("event \(event.id)")
             for creature in event.dto.creatures {
                 for (playerLevel, depth) in [(1, 1), (5, 3), (13, 1), (13, 10), (19, 7), (40, 30)] {

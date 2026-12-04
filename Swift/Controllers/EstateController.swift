@@ -180,9 +180,7 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         context.session.routerName = routerName
         try await context.session.saveAndCache(in: context.db)
 
-        let text = renderRoot(session: context.session, lingo: context.lingo)
-        let upgradeReady = ReadyChecks.estateUpgrade(context.session, held: try await ReadyChecks.held(for: context.session, on: context.db))
-        let inline = rootKeyboard(estateLevel: context.session.estateLevel, upgradeReady: upgradeReady, lingo: context.lingo, locale: context.session.locale)
+        let (text, inline) = try await rootScreen(context: context)
 
         // Per-level artwork at `Assets/estate/level_<N>.jpg`.
         // `sendCachedPhoto` reuses Telegram's file_id cache; the photo is
@@ -203,6 +201,21 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
     }
 
     // MARK: - View rendering
+
+    /// The manor's first screen — its text and buttons — with the Christmas
+    /// window's line and button while the carols run (2026-12-03).
+    func rootScreen(context: Context) async throws -> (String, TGInlineKeyboardMarkup) {
+        let session = context.session
+        let text = renderRoot(session: session, lingo: context.lingo)
+            + (await Self.rootHolidayLines(for: session, on: context.db, lingo: context.lingo))
+        let upgradeReady = ReadyChecks.estateUpgrade(session, held: try await ReadyChecks.held(for: session, on: context.db))
+        var inline = rootKeyboard(estateLevel: session.estateLevel, upgradeReady: upgradeReady, lingo: context.lingo,
+                                  locale: session.locale)
+        if let row = await Self.windowRow(for: session, on: context.db, lingo: context.lingo) {
+            inline = TGInlineKeyboardMarkup(inlineKeyboard: inline.inlineKeyboard + [row])
+        }
+        return (text, inline)
+    }
 
     fileprivate func renderRoot(session: User, lingo: Lingo) -> String {
         let locale = session.locale
@@ -319,6 +332,24 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         return TGInlineKeyboardMarkup(inlineKeyboard: rows)
     }
 
+    /// «🏠 Дім» — its text and its buttons, for `estate:home` and for the cub's
+    /// card when its holiday has gone.
+    func homeText(lingo: Lingo, locale: String) -> String {
+        renderHome(lingo: lingo, locale: locale)
+    }
+
+    func homeMarkup(context: Context) async -> TGInlineKeyboardMarkup {
+        let session = context.session
+        var trainingReady = false
+        if session.trainingGroundLevel == 0, session.estateLevel >= EstateTierGates.trainingGround,
+           let held = try? await ReadyChecks.held(for: session, on: context.db) {
+            trainingReady = ReadyChecks.training(session, held: held)
+        }
+        let cubLabel = await Self.cubButtonLabel(for: session, on: context.db, lingo: context.lingo)
+        return homeKeyboard(estateLevel: session.estateLevel, trainingReady: trainingReady, cubLabel: cubLabel,
+                            lingo: context.lingo, locale: session.locale)
+    }
+
     fileprivate func renderHome(lingo: Lingo, locale: String) -> String {
         let title = lingo.localize("estate.home", locale: locale)
         let description = lingo.localize("estate.home.description", locale: locale)
@@ -332,7 +363,8 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
     /// (e.g. the player tapped a button rendered before they regressed).
     /// `trainingReady`: the Training Ground is unbuilt and its build card is all
     /// green. Once built, this button only opens the room.
-    fileprivate func homeKeyboard(estateLevel: Int, trainingReady: Bool, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
+    fileprivate func homeKeyboard(estateLevel: Int, trainingReady: Bool, cubLabel: String? = nil, lingo: Lingo,
+                                  locale: String) -> TGInlineKeyboardMarkup {
         let workshop = lingo.localize("estate.workshop", locale: locale)
         let kitchen = lingo.localize("estate.kitchen", locale: locale)
         let warehouse = lingo.localize("estate.warehouse", locale: locale)
@@ -349,6 +381,10 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         if estateLevel >= EstateTierGates.trainingGround {
             let training = ReadyMark.label(lingo.localize("estate.training.title", locale: locale), ready: trainingReady)
             rows.append([TGInlineKeyboardButton(text: training, callbackData: "estate:home:training")])
+        }
+        // The Christmas event's wolf cub (2026-12-03), while it lives here.
+        if let cubLabel {
+            rows.append([TGInlineKeyboardButton(text: cubLabel, callbackData: "estate:home:cub")])
         }
         rows.append([TGInlineKeyboardButton(text: back, callbackData: "estate:root")])
         return TGInlineKeyboardMarkup(inlineKeyboard: rows)
@@ -720,13 +756,18 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         }
 
         let states = PlotService.streams(for: plot, at: now)
+        // The Christmas carols' bonus (2026-12-03), apart from the plot's own.
+        let bonus = PlotService.carolBonus(of: plot)
         var lines = [
             "\(icon) \(header)",
             "",
             lingo.localize(PlotCatalog.descriptionKey(for: type), locale: locale),
             ""
         ]
-        lines += states.map(stream)
+        lines += states.enumerated().map { index, state in
+            let extra = index < bonus.count ? bonus[index] : 0
+            return stream(state) + (extra > 0 ? " · 🎶 +\(extra)" : "")
+        }
         // A full takes the same time at every level, so the card says how long
         // instead of a rate an hour — 12 a full is 2.4 an hour, which no row of
         // whole units could print (2026-11-11). `Countdown` writes the duration.
@@ -736,7 +777,7 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         if PlotCatalog.stepCost(for: type, toLevel: plot.tier + 1) == nil {
             lines.append(lingo.localize("estate.plot.top_level", locale: locale))
         }
-        if states.allSatisfy({ $0.amount == 0 }) {
+        if states.allSatisfy({ $0.amount == 0 }), bonus.allSatisfy({ $0 == 0 }) {
             lines.append("")
             // 💤 in Swift, not in the template — the house rule for a leading
             // emoji, and the same one the toast this replaces followed.
@@ -1213,6 +1254,14 @@ extension EstateController {
         if data == "estate:home:training" || data.hasPrefix("estate:training:") || data.hasPrefix("estate:plot:train:") {
             return try await handleTraining(data: data, query: query, message: message, context: context)
         }
+        // The Christmas carols' window (2026-12-03).
+        if data.hasPrefix("estate:window:") {
+            return try await Self.handleWindow(data: data, query: query, message: message, context: context)
+        }
+        // The Christmas event's wolf cub (2026-12-03): its card and its two taps.
+        if data == "estate:home:cub" || data.hasPrefix("estate:cub:") {
+            return try await handleCub(data: data, query: query, message: message, context: context)
+        }
 
         let text: String
         let inline: TGInlineKeyboardMarkup
@@ -1332,16 +1381,10 @@ extension EstateController {
         } else {
             switch data {
             case "estate:root":
-                text = ctrl.renderRoot(session: context.session, lingo: context.lingo)
-                let upgradeReady = ReadyChecks.estateUpgrade(context.session, held: try await ReadyChecks.held(for: context.session, on: context.db))
-                inline = ctrl.rootKeyboard(estateLevel: context.session.estateLevel, upgradeReady: upgradeReady, lingo: context.lingo, locale: locale)
+                (text, inline) = try await ctrl.rootScreen(context: context)
             case "estate:home":
-                text = ctrl.renderHome(lingo: context.lingo, locale: locale)
-                var trainingReady = false
-                if context.session.trainingGroundLevel == 0, context.session.estateLevel >= EstateTierGates.trainingGround {
-                    trainingReady = ReadyChecks.training(context.session, held: try await ReadyChecks.held(for: context.session, on: context.db))
-                }
-                inline = ctrl.homeKeyboard(estateLevel: context.session.estateLevel, trainingReady: trainingReady, lingo: context.lingo, locale: locale)
+                text = ctrl.homeText(lingo: context.lingo, locale: locale)
+                inline = await ctrl.homeMarkup(context: context)
             case "estate:home:workshop" where context.session.estateLevel < EstateTierGates.workshop:
                 // Stale callback: room not unlocked yet. Surface a clean alert
                 // and leave the screen as-is. 🔒 prepended in Swift — leading
@@ -2576,6 +2619,7 @@ extension EstateController {
         // while the keyboard offers to collect it.
         let now = Date()
         let standing = PlotService.streams(for: plot, at: now).reduce(0) { $0 + $1.amount }
+            + PlotService.carolBonus(of: plot).reduce(0, +)
         // The step up, while one is left (2026-11-11), with «✅» when its card
         // would read all green.
         let nextLevel = PlotCatalog.stepCost(for: type, toLevel: plot.tier + 1) == nil ? nil : plot.tier + 1

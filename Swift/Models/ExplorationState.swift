@@ -228,6 +228,39 @@ final public class ExplorationState: Model, @unchecked Sendable {
     @OptionalField(key: "winter_offer_message_id")
     public var winterOfferMessageId: Int?
 
+    // MARK: - The wolf cub (2026-12-03, `event-christmas-2026.md`)
+
+    /// The find's message («🐾 Забрати додому») standing open under the last
+    /// step — the km it stands at and the message's id, so the next step can
+    /// close it and a tap can tell its own message from an older one. Both nil
+    /// once it is closed.
+    @OptionalField(key: "cub_offer_km")
+    public var cubOfferKm: Int?
+
+    @OptionalField(key: "cub_offer_message_id")
+    public var cubOfferMessageId: Int?
+
+    /// The chase-off, once a walk: nil — the cub cannot chase in the fight
+    /// standing now; false — it can (stamped when the fight begins, because the
+    /// fight's keyboard is built with no database); true — it has, this walk.
+    @OptionalField(key: "cub_chased")
+    public var cubChased: Bool?
+
+    /// The fight standing now guards the Christmas deer (2026-12-03): a win
+    /// posts its choice. `deer_offer_message_id` is that choice's message, so
+    /// the next step can close it.
+    @OptionalField(key: "deer_fight")
+    public var deerFight: Bool?
+
+    @OptionalField(key: "deer_offer_message_id")
+    public var deerOfferMessageId: Int?
+
+    /// The game day the deer's fight began (the review of 2026-12-04): its
+    /// choice, a loss and a walk past it act on that day's deer only, never on
+    /// the next day's, which the first read after 12:00 draws on the same row.
+    @OptionalField(key: "deer_day")
+    public var deerDay: String?
+
     @Timestamp(key: "created_at", on: .create)
     public var createdAt: Date?
 
@@ -267,6 +300,12 @@ final public class ExplorationState: Model, @unchecked Sendable {
         self.winterOffer = nil
         self.winterOfferKm = nil
         self.winterOfferMessageId = nil
+        self.cubOfferKm = nil
+        self.cubOfferMessageId = nil
+        self.cubChased = nil
+        self.deerFight = nil
+        self.deerOfferMessageId = nil
+        self.deerDay = nil
     }
 }
 
@@ -466,6 +505,12 @@ extension ExplorationState {
         winterOffer = nil
         winterOfferKm = nil
         winterOfferMessageId = nil
+    }
+
+    /// Forget the cub's open find. Caller saves.
+    public func clearCubOffer() {
+        cubOfferKm = nil
+        cubOfferMessageId = nil
     }
 
     /// Step through the manor's gate: depth 0, an empty run. Caller saves.

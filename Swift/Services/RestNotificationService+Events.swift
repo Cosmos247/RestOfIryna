@@ -55,6 +55,12 @@ extension RestNotificationService {
 
         // One read of the board for the whole finale, not one per reader.
         let standings = notice.kind == .finale ? (try? await EventStandings.load(event, on: db)) : nil
+        // The Christmas farewell (2026-12-03): every carol paid and every bowl
+        // returned before anyone reads their total. Idempotent — a later sweep
+        // finds nothing left to settle.
+        if notice.kind == .farewell {
+            await CarolService.closeHoliday(event, db: db, bot: bot, lingo: lingo)
+        }
         for user in due {
             guard let userId = user.id else { continue }
             do {
@@ -62,16 +68,19 @@ extension RestNotificationService {
             } catch {
                 continue
             }
-            let body: String
+            let text: String
             switch notice.kind {
             case .plain, .rewards:
-                body = lingo.localize(event.keys.notice(notice.dto.id), locale: user.locale,
+                text = "\(notice.dto.icon) " + lingo.localize(event.keys.notice(notice.dto.id), locale: user.locale,
                                       interpolations: EventNoticeText.timeValues(event, lingo: lingo, locale: user.locale))
             case .finale:
-                body = EventNoticeText.finale(notice, of: event, standings: standings ?? EventStandings(rows: []),
-                                              for: user, lingo: lingo)
+                text = "\(notice.dto.icon) " + EventNoticeText.finale(notice, of: event,
+                                                                    standings: standings ?? EventStandings(rows: []),
+                                                                    for: user, lingo: lingo)
+            case .farewell:
+                text = await EventNoticeText.farewell(event, for: user, db: db, lingo: lingo)
             }
-            await push("\(notice.dto.icon) \(body)", to: user, bot: bot)
+            await push(text, to: user, bot: bot)
         }
     }
 }
@@ -121,6 +130,34 @@ struct EventStandings: Sendable {
 // MARK: - Text
 
 enum EventNoticeText {
+
+    /// The Christmas farewell (2026-12-03, part 2): the deer takes the wolf —
+    /// or the wolf goes alone, the deer shot — and the cub's care becomes light
+    /// one for one; then the holiday's total. Written once, under its marker.
+    static func farewell(_ event: GameEvent, for user: User, db: any Database, lingo: Lingo) async -> String {
+        let keys = event.keys
+        let locale = user.locale
+        guard let userId = user.id else { return "" }
+        var lines: [String] = []
+        if let cub = try? await EventCub.find(for: user, eventId: event.id, on: db) {
+            let shot = (try? await EventDeer.query(on: db).filter(\.$user.$id == userId)
+                .filter(\.$eventId == event.id).first())?.shot ?? false
+            let warm = cub.care > 0
+            if warm { _ = try? await EventLight.add(cub.care, userId: userId, eventId: event.id, on: db) }
+            let key = shot ? (warm ? keys.farewellAlone : keys.farewellAloneCold)
+                           : (warm ? keys.farewellDeer : keys.farewellDeerCold)
+            lines.append((shot ? "🐺 " : "🦌 ") + lingo.localize(key, locale: locale))
+            if warm {
+                lines.append("🌟 " + lingo.localize(keys.farewellGain, locale: locale, interpolations: ["n": "\(cub.care)"]))
+            }
+        } else {
+            lines.append("🦌 " + lingo.localize(keys.farewellNoCub, locale: locale))
+        }
+        let total = (try? await EventLight.total(userId: userId, eventId: event.id, on: db)) ?? 0
+        lines.append("🌟 " + lingo.localize(keys.farewellTotal, locale: locale, interpolations: ["n": "\(total)"]))
+        return lines.joined(separator: "\n")
+    }
+
 
     /// The close as the copy prints it, from the data that owns it: «%{close}»
     /// is the hour (`18:00`), «%{deadline}» the day and the hour («неділі,

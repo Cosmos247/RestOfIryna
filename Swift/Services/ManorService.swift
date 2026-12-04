@@ -30,7 +30,7 @@ public enum ManorService {
     /// palace (the caller asks `EventBlood.hasFlask`).
     public static func entranceDue(for state: ExplorationState, now: Date = Date()) -> GameEvent? {
         guard !state.isPassive, !state.isInCombat, !state.isInManor,
-              let event = EventCatalog.open(at: now),
+              let event = EventCatalog.openManor(at: now),
               state.stepsDeep == event.dto.entranceKm,
               state.manorOffered != event.id else { return nil }
         return event

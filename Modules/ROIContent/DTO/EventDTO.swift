@@ -43,13 +43,17 @@ public struct EventDTO: Codable, Sendable, Equatable {
     /// 12:00, not with the 09:00 decree). Optional in the file — absent, from
     /// `preludeAt`; it always ends at `endsAt`.
     public let artFrom: String?
-    /// The km of an active walk where the manor stands.
-    public let entranceKm: Int
+    /// The km of an active walk where the manor stands. Nil for a holiday with
+    /// no manor (2026-12-03, the Christmas event): then `creatures` and `rooms`
+    /// are empty and every manor screen stays shut (`hasManor`).
+    public let entranceKm: Int?
     /// The depth-`d` creature is level `max(1, playerLevel + offset + d)`.
+    /// Absent in the file, 0.
     public let creatureLevelOffset: Int
-    /// Drawn by `weight` at every depth.
+    /// Drawn by `weight` at every depth. Absent in the file, none.
     public let creatures: [EventCreatureDTO]
-    /// The manor's rooms by depth; the first starts at depth 1.
+    /// The manor's rooms by depth; the first starts at depth 1. Absent in the
+    /// file, none.
     public let rooms: [EventRoomDTO]
     /// One-off messages to every player, in send order.
     public let notices: [EventNoticeDTO]
@@ -61,11 +65,19 @@ public struct EventDTO: Codable, Sendable, Equatable {
     /// What the holiday pays once it is over (2026-11-01, the owner), collected
     /// in person at the palace. Optional in the file: absent, it pays nothing.
     public let rewards: EventRewardsDTO?
+    /// The wolf cub every player finds (2026-12-03, `event-christmas-2026.md`).
+    /// Optional: a holiday without one has no cub.
+    public let cub: EventCubDTO?
+    /// The carolers (2026-12-03, `event-christmas-2026-part2.md`). Optional.
+    public let carols: EventCarolsDTO?
+    /// The wondrous deer (2026-12-03). Optional.
+    public let deer: EventDeerDTO?
 
     public init(id: String, preludeAt: String, opensAt: String, endsAt: String, artFrom: String? = nil,
-                entranceKm: Int, creatureLevelOffset: Int, creatures: [EventCreatureDTO], rooms: [EventRoomDTO],
+                entranceKm: Int?, creatureLevelOffset: Int, creatures: [EventCreatureDTO], rooms: [EventRoomDTO],
                 notices: [EventNoticeDTO], rollovers: [EventRolloverDTO], finds: [EventFindDTO]? = nil,
-                rewards: EventRewardsDTO? = nil) {
+                rewards: EventRewardsDTO? = nil, cub: EventCubDTO? = nil, carols: EventCarolsDTO? = nil,
+                deer: EventDeerDTO? = nil) {
         self.id = id
         self.preludeAt = preludeAt
         self.opensAt = opensAt
@@ -79,7 +91,42 @@ public struct EventDTO: Codable, Sendable, Equatable {
         self.rollovers = rollovers
         self.finds = finds
         self.rewards = rewards
+        self.cub = cub
+        self.carols = carols
+        self.deer = deer
     }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, preludeAt, opensAt, endsAt, artFrom, entranceKm, creatureLevelOffset, creatures, rooms, notices,
+             rollovers, finds, rewards, cub, carols, deer
+    }
+
+    /// The manor's fields may be absent (a holiday without a manor, schema
+    /// v35); everything else is as the file says.
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        preludeAt = try c.decode(String.self, forKey: .preludeAt)
+        opensAt = try c.decode(String.self, forKey: .opensAt)
+        endsAt = try c.decode(String.self, forKey: .endsAt)
+        artFrom = try c.decodeIfPresent(String.self, forKey: .artFrom)
+        entranceKm = try c.decodeIfPresent(Int.self, forKey: .entranceKm)
+        creatureLevelOffset = try c.decodeIfPresent(Int.self, forKey: .creatureLevelOffset) ?? 0
+        creatures = try c.decodeIfPresent([EventCreatureDTO].self, forKey: .creatures) ?? []
+        rooms = try c.decodeIfPresent([EventRoomDTO].self, forKey: .rooms) ?? []
+        notices = try c.decode([EventNoticeDTO].self, forKey: .notices)
+        rollovers = try c.decode([EventRolloverDTO].self, forKey: .rollovers)
+        finds = try c.decodeIfPresent([EventFindDTO].self, forKey: .finds)
+        rewards = try c.decodeIfPresent(EventRewardsDTO.self, forKey: .rewards)
+        cub = try c.decodeIfPresent(EventCubDTO.self, forKey: .cub)
+        carols = try c.decodeIfPresent(EventCarolsDTO.self, forKey: .carols)
+        deer = try c.decodeIfPresent(EventDeerDTO.self, forKey: .deer)
+    }
+
+    /// Whether the holiday has a manor in the forest (Велесова ніч). Every
+    /// manor screen — the entrance, the flask, the 🩸 board, the capital's
+    /// «King is ill» lines — asks this, never whether some event is open.
+    public var hasManor: Bool { entranceKm != nil }
 
     /// The finds, none when the file names none.
     public var findList: [EventFindDTO] { finds ?? [] }
@@ -192,6 +239,9 @@ public enum EventNoticeKind: String, CaseIterable, Sendable {
     /// One locale string, sent only to a reader owed a prize not yet collected
     /// (2026-11-01: the King's summons to the palace).
     case rewards
+    /// The Christmas finale (2026-12-03, part 2): each reader's own farewell —
+    /// the deer and the wolf, the cub's light credited, the holiday's total.
+    case farewell
 }
 
 // MARK: - The prizes

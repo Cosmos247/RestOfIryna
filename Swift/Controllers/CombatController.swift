@@ -101,6 +101,10 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
                 router[lingo.localize("combat.tech.back",            locale: loc)] = onTechBack
                 router[lingo.localize("combat.button.training_exit", locale: loc)] = onTrainingExit
             }
+            // The wolf cub's chase-off (2026-12-03), its label in every locale.
+            for label in Self.cubChaseLabels(lingo: lingo) {
+                router[label] = onCubChase
+            }
             // Legacy fallback: inline combat buttons lingering in chat history
             // from before the reply-keyboard switch still emit callbacks.
             router[.callback_query(data: nil)] = T.onCallbackQuery
@@ -199,6 +203,9 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         } else {
             trailing = TGKeyboardButton(text: lingo.localize(Self.fleeKeyPrefix + cls.rawValue, locale: locale))
         }
+        // The wolf cub's chase-off (2026-12-03): a row of its own under the
+        // fight's, while the cub can chase in this fight.
+        let cubRow: [[TGKeyboardButton]] = cubChaseButton(session: session, state: state, lingo: lingo).map { [[$0]] } ?? []
         // The techniques row only exists once the first kind is unlockable
         // (the lowest `requiredLevel`). Below that the menu behind it has nothing to list but its
         // own "nothing yet" note, so the button is a dead key on the busiest
@@ -207,10 +214,10 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         // stay synchronous — `generateControllerKB` has no database.
         guard Self.techniquesUnlocked(for: session) else {
             let rows = trailing.map { [[attack, defend], [$0]] } ?? [[attack, defend]]
-            return TGReplyKeyboardMarkup(keyboard: rows, resizeKeyboard: true)
+            return TGReplyKeyboardMarkup(keyboard: rows + cubRow, resizeKeyboard: true)
         }
         let tech = TGKeyboardButton(text: lingo.localize("combat.button.techniques", locale: locale))
-        return TGReplyKeyboardMarkup(keyboard: [[attack, defend], [tech] + (trailing.map { [$0] } ?? [])],
+        return TGReplyKeyboardMarkup(keyboard: [[attack, defend], [tech] + (trailing.map { [$0] } ?? [])] + cubRow,
                                      resizeKeyboard: true)
     }
 
@@ -628,6 +635,12 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
                 line += "\n\(broken)"
             }
 
+            // The Christmas deer's guard fled from: the deer is gone till 12:00.
+            if let deerLine = await ExplorationController.deerLostLine(state: state, death: false, user: player,
+                                                                       on: context.db, lingo: lingo, locale: locale) {
+                line += "\n" + deerLine
+            }
+
             // Step out of the encounter: clear combat fields, walk back one km.
             // Through `moveTo` like every other depth change — it only lowers
             // here, so the run's high-water mark is untouched, but a rule with
@@ -638,6 +651,8 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
             try await player.saveAndCache(in: context.db)
 
             try await handBackToExploration(context: context, prefix: line)
+            // A flee back onto km 1 must not skip the cub's guaranteed find (§4.1).
+            try? await ExplorationController.offerCubAfterFlee(context: context, state: state)
             return true
         }
 
@@ -1230,6 +1245,8 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         try await context.session.saveAndCache(in: context.db)
 
         try await handBackToExploration(context: context, prefix: finalPrefix)
+        // The Christmas deer's guard beaten: the deer's choice (part 2).
+        try await ExplorationController.postDeerChoice(context: context, state: state)
 
         // The level-up gets its own bubble, sent last so it sits under the
         // kill report and the status card rather than inside them.
@@ -1373,7 +1390,11 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
             + " " + lingo.localize("combat.defeat.enemy_left", locale: locale, interpolations: [
                 "hp": "❤️ \(enemyHP)/\(enemy.hp)"
             ])
-        let cause = roundLines + [defeat] + Self.brokenGearLines(brokeOnLoss, lingo: lingo, locale: locale)
+        var cause = roundLines + [defeat] + Self.brokenGearLines(brokeOnLoss, lingo: lingo, locale: locale)
+        if let deerLine = await ExplorationController.deerLostLine(state: state, death: true, user: context.session,
+                                                                   on: context.db, lingo: lingo, locale: locale) {
+            cause.append(deerLine)
+        }
         try await ExplorationController.handleDeath(context: context, causeNarrative: cause.joined(separator: "\n"),
                                                     manor: ManorDeath(state: state))
     }
@@ -1394,7 +1415,7 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
     /// After victory or successful flee: switch routerName back to
     /// ExplorationController and re-render the active expedition view so
     /// the player sees `[Step fwd] [Step back] / [Bag]` again.
-    private func handBackToExploration(context: Context, prefix: String) async throws {
+    func handBackToExploration(context: Context, prefix: String) async throws {
         let exploration = Controllers.explorationController
         context.session.routerName = exploration.routerName
         try await context.session.saveAndCache(in: context.db)
@@ -1429,7 +1450,7 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
     /// the creature through it). If the state is missing or stale (combat
     /// fields cleared, enemy id no longer in catalog) we bail back to the
     /// exploration entry view.
-    private func loadCombat(context: Context) async throws -> (ExplorationState, Enemy)? {
+    func loadCombat(context: Context) async throws -> (ExplorationState, Enemy)? {
         guard let state = try await ExplorationState.current(for: context.session, on: context.db),
               state.isInCombat,
               let enemy = state.combatEnemy(for: context.session) else {

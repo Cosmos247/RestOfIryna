@@ -107,6 +107,9 @@ public enum RestNotificationService {
         }
         await notifyZlatnyksCredited(db: db, bot: bot, lingo: lingo)
         await notifyEvents(users: users, db: db, bot: bot, lingo: lingo, now: now)
+        // The Christmas carols (2026-12-03): a carol from an earlier game day
+        // that its host never answered is paid now, and the host's buttons go.
+        await CarolService.settle(db: db, bot: bot, lingo: lingo)
         await settleWagons(db: db, bot: bot, lingo: lingo, now: now)
         await announceEndedHorses(db: db, bot: bot, lingo: lingo, now: now)
     }
@@ -238,7 +241,36 @@ public enum RestNotificationService {
         if (try? await QuestService.hasCarriedJob(for: user, on: db, now: now)) == true {
             body += " " + lingo.localize("quest.rollover.locked", locale: user.locale)
         }
+        // The Christmas event's wolf cub (2026-12-03, `event-christmas-2026.md`
+        // §4.5): the reminder rides on this message, never a push of its own.
+        if let cubLines = await cubRolloverLines(user: user, db: db, lingo: lingo, now: now) {
+            body += "\n" + cubLines
+        }
+        // The deer, a new km every day until it is shot (part 2, О2).
+        if let deer = await ExplorationController.deerToday(user, on: db, now: now), !deer.row.shot {
+            body += "\n🦌 " + lingo.localize(deer.event.keys.deerDaily, locale: user.locale)
+        }
         return "\(icon) \(body)"
+    }
+
+    /// The cub's lines for the 12:00 message while its holiday is open: the
+    /// stage that begins today, then «waiting by the stove» — or, with no cub
+    /// yet, that the sign still waits in the forest.
+    private static func cubRolloverLines(user: User, db: any Database, lingo: Lingo, now: Date) async -> String? {
+        guard let event = EventCatalog.openCub(at: now) else { return nil }
+        let keys = event.keys
+        guard let cub = try? await EventCub.find(for: user, eventId: event.id, on: db),
+              let plan = event.cubSchedule(foundStamp: cub.foundDay),
+              let today = event.cubDay(ofStamp: GameDay.stamp(now)) else {
+            return "🐾 " + lingo.localize(keys.cubDailyUnfound, locale: user.locale)
+        }
+        let stage = plan.stage(onDay: today)
+        var lines: [String] = []
+        if let starting = plan.stageStarting(onDay: today) {
+            lines.append("🐺 " + lingo.localize(keys.cubStageNews(starting), locale: user.locale))
+        }
+        lines.append("🐺 " + lingo.localize(keys.cubDaily(wolf: stage == .wolf), locale: user.locale))
+        return lines.joined(separator: "\n")
     }
 
     // MARK: - A task is ready

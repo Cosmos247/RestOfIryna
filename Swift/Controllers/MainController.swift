@@ -137,6 +137,12 @@ final class MainController: TGControllerBase, @unchecked Sendable {
             try await showMainMenu(context: context)
             return true
         }
+        // A caroler's road back does not turn (2026-12-03): what is left of it,
+        // never «turned back» (the review of 2026-12-04).
+        if turned.carolLeg == "back" {
+            try await CapitalController.showTravelInProgress(context: context, trip: turned)
+            return true
+        }
         try await CapitalController.showTurnedBack(context: context, trip: turned)
         return true
     }
@@ -920,6 +926,11 @@ extension MainController {
         // the King's words must not be deleted by the default below.
         if data.hasPrefix(CapitalController.rewardCallbackPrefix) {
             try await CapitalController.onRewardCallback(data, query: query, message: message, context: context)
+            return true
+        }
+        // A Christmas carol's host answering (2026-12-03), from any screen.
+        if data.hasPrefix(carolHostPrefix) {
+            try await onCarolHostCallback(data, query: query, message: message, context: context)
             return true
         }
 

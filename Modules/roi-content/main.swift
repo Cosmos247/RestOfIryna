@@ -198,7 +198,7 @@ case "spec":
         case "wagon":       print(SpecTables.wagon(content: content))
         case "horse":       print(SpecTables.horse(content: content))
         case "winter":      print(SpecTables.winter(content: content))
-        case "events":      print(SpecTables.events(content: content))
+        case "events":      print(SpecTables.events(content: content, only: value(for: "--event", in: args)))
         case "plots":       print(SpecTables.plots(content: content))
         default:
             print("spec: pick a table — progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · winter · events · plots")

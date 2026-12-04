@@ -44,6 +44,16 @@ final public class TravelState: Model, @unchecked Sendable {
     @OptionalField(key: "crossing_seconds")
     public var crossingSeconds: Double?
 
+    /// A Christmas carol's trip (2026-12-03): the carol it carries and its leg,
+    /// `out` to the host's window or `back` to the capital. Nil on every other
+    /// trip. A carol trip leaves from the capital and comes back there, so it
+    /// never writes `users.location`.
+    @OptionalField(key: "carol_id")
+    public var carolId: UUID?
+
+    @OptionalField(key: "carol_leg")
+    public var carolLeg: String?
+
     @Timestamp(key: "created_at", on: .create)
     public var createdAt: Date?
 

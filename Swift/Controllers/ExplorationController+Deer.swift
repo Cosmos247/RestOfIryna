@@ -1,0 +1,371 @@
+//
+//  ExplorationController+Deer.swift
+//  RestOfIryna
+//
+//  Created by Dmytro Ihnatyuhin on 03.12.2026.
+//
+//  The Christmas event's wondrous deer on the walk (`event-christmas-2026-part2.md`
+//  §1 B): each player's own km a day, tracks under about one step in four while
+//  it is ahead, the ordinary beast of its km guarding it, and — after a win or the
+//  cub's chase-off — its choice on a message of its own: «🙇 Вклонитися» (5 🌟),
+//  «🏹 Стріляти» (asked first; the antler; never again this holiday), «🚶 Піти».
+//  A lost or fled fight ends its day; so does walking past its choice. The antler
+//  sells to the stranger of the winter sled for 100 🪙, from the bag or the
+//  warehouse.
+//
+
+import Fluent
+import Foundation
+@preconcurrency import Lingo
+import SwiftTelegramBot
+
+extension ExplorationController {
+
+    // MARK: - The deer's day
+
+    /// The holiday with a deer, open now and past the deer's start.
+    static func openDeer(at now: Date = Date()) -> (event: GameEvent, dto: EventDeerDTO)? {
+        for event in EventCatalog.all {
+            guard let dto = event.dto.deer, event.isOpen(at: now),
+                  let starts = EventClock.date(dto.startsAt), now >= starts else { continue }
+            return (event, dto)
+        }
+        return nil
+    }
+
+    /// The player's deer row for today — its km drawn at the first read of a
+    /// game day (2026-12-03: «a new km at 12:00»), never again once shot.
+    static func deerToday(_ user: User, on db: any Database,
+                          now: Date = Date()) async -> (event: GameEvent, dto: EventDeerDTO, row: EventDeer)? {
+        guard let (event, dto) = openDeer(at: now), let userId = user.id else { return nil }
+        let today = GameDay.stamp(now)
+        let range = DeerMath.kmRange(deepestKm: user.deepestKm, deer: dto)
+        do {
+            if let row = try await EventDeer.query(on: db).filter(\.$user.$id == userId)
+                .filter(\.$eventId == event.id).first() {
+                if row.day != today, !row.shot {
+                    row.day = today
+                    row.km = Int.random(in: range)
+                    row.outcome = nil
+                    try await row.save(on: db)
+                }
+                return (event, dto, row)
+            }
+            let row = EventDeer(userId: userId, eventId: event.id, day: today, km: Int.random(in: range))
+            try await row.save(on: db)
+            return (event, dto, row)
+        } catch {
+            return nil
+        }
+    }
+
+    /// The deer still out today (not met, not shot): its row, or nil.
+    static func deerOut(_ user: User, on db: any Database) async -> (event: GameEvent, dto: EventDeerDTO, row: EventDeer)? {
+        guard let today = await deerToday(user, on: db), !today.row.shot, today.row.dayOutcome == nil else { return nil }
+        return today
+    }
+
+    /// Whether the step that just landed on the walk's km starts the deer's
+    /// fight: an active walk going deeper, onto the deer's km.
+    func deerDue(state: ExplorationState, context: Context) async -> Bool {
+        guard state.mode == .active, !state.isInManor,
+              let out = await Self.deerOut(context.session, on: context.db) else { return false }
+        return out.row.km == state.stepsDeep
+    }
+
+    /// The tracks under a step (about one in four) while the deer is ahead.
+    static func deerTracksLine(_ user: User, km: Int, on db: any Database, lingo: Lingo, locale: String) async -> String? {
+        guard let out = await deerOut(user, on: db), Double.random(in: 0..<1) < out.dto.trackChance,
+              let track = DeerMath.track(km: km, deerKm: out.row.km, deer: out.dto) else { return nil }
+        return "🦌 " + lingo.localize(out.event.keys.deerTrack(track), locale: locale)
+    }
+
+    /// The scene before the deer's fight (О5): the deer, and its beast.
+    static func deerSceneLine(enemy: Enemy, lingo: Lingo, locale: String) -> String? {
+        guard let (event, _) = openDeer() else { return nil }
+        let name = "\(enemy.icon) " + lingo.localize(enemy.nameKey, locale: locale)
+        return "🦌 " + lingo.localize(event.keys.deerScene, locale: locale, interpolations: ["enemy": name])
+    }
+
+    /// The day ends with `outcome` (a lost fight, a choice).
+    static func endDeerDay(_ user: User, outcome: DeerOutcome, on db: any Database) async {
+        guard let today = await deerToday(user, on: db), today.row.dayOutcome == nil else { return }
+        today.row.outcome = outcome.rawValue
+        if outcome == .shot { today.row.shot = true }
+        try? await today.row.save(on: db)
+    }
+
+    /// A lost or fled deer fight: the deer is gone till 12:00. The line (О11)
+    /// for the flee or the death screen, or nil when this was not its fight.
+    static func deerLostLine(state: ExplorationState, death: Bool, user: User, on db: any Database,
+                             lingo: Lingo, locale: String) async -> String? {
+        guard state.deerFight == true else { return nil }
+        state.deerFight = nil
+        // A fight across 12:00 lost yesterday's deer, which is gone with its day.
+        guard state.deerDay == GameDay.stamp() else { return nil }
+        await endDeerDay(user, outcome: .lost, on: db)
+        guard let (event, _) = openDeer() else { return nil }
+        return "🦌 " + lingo.localize(death ? event.keys.deerDeath : event.keys.deerFled, locale: locale)
+    }
+
+    // MARK: - The choice
+
+    private func deerChoiceMarkup(_ event: GameEvent, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
+        TGInlineKeyboardMarkup(inlineKeyboard: [[
+            TGInlineKeyboardButton(text: "🙇 " + lingo.localize(event.keys.deerBow, locale: locale), callbackData: "explore:deer:bow"),
+            TGInlineKeyboardButton(text: "🏹 " + lingo.localize(event.keys.deerShoot, locale: locale), callbackData: "explore:deer:shoot"),
+            TGInlineKeyboardButton(text: "🚶 " + lingo.localize(event.keys.deerLeave, locale: locale), callbackData: "explore:deer:leave"),
+        ]])
+    }
+
+    /// After the deer's fight was won, or its beast chased off: the choice (О6),
+    /// under the walk's screen. Called by `CombatController`.
+    static func postDeerChoice(context: Context, state: ExplorationState) async throws {
+        guard state.deerFight == true else { return }
+        state.deerFight = nil
+        // A fight won across 12:00 guarded yesterday's deer, gone with its day.
+        guard state.deerDay == GameDay.stamp(),
+              let (event, _) = openDeer(), await deerOut(context.session, on: context.db) != nil else {
+            try await state.save(on: context.db)
+            return
+        }
+        let ctrl = Controllers.explorationController
+        let lingo = context.lingo
+        let locale = context.session.locale
+        let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
+            chatId: .chat(context.session.telegramId),
+            text: "🦌 " + lingo.localize(event.keys.deerChoice, locale: locale),
+            parseMode: .html,
+            replyMarkup: .inlineKeyboardMarkup(ctrl.deerChoiceMarkup(event, lingo: lingo, locale: locale))
+        ))
+        state.deerOfferMessageId = sent.messageId
+        try await state.save(on: context.db)
+    }
+
+    /// The walk moves on past an open choice: the deer is left (О10). Saves the row.
+    func closeDeerOffer(context: Context, state: ExplorationState) async {
+        guard let messageId = state.deerOfferMessageId else { return }
+        state.deerOfferMessageId = nil
+        try? await state.save(on: context.db)
+        // Walked past after 12:00: yesterday's deer, not the new day's.
+        if state.deerDay == GameDay.stamp() {
+            await Self.endDeerDay(context.session, outcome: .left, on: context.db)
+        }
+        if let (event, _) = Self.openDeer() {
+            await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: false,
+                             text: "🚶 " + context.lingo.localize(event.keys.deerLeft, locale: context.session.locale),
+                             replyMarkup: nil, bot: context.bot)
+        }
+    }
+
+    /// `explore:deer:bow|shoot|shootok|shootno|leave`.
+    func onDeerButton(context: Context, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage,
+                      data: String) async throws {
+        let lingo = context.lingo
+        let locale = context.session.locale
+        let action = String(data.dropFirst("explore:deer:".count))
+        do {
+            let state = try await ExplorationState.current(for: context.session, on: context.db)
+            // A choice tapped after 12:00 answers yesterday's deer: the new
+            // day's, drawn on the same row, is not its to spend.
+            guard let state, state.mode == .active, !state.isInCombat, state.deerOfferMessageId == message.messageId,
+                  let out = await Self.deerOut(context.session, on: context.db), out.row.day == state.deerDay else {
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+                _ = try? await context.bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
+                    chatId: .chat(message.chat.id), messageId: message.messageId,
+                    replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
+                return
+            }
+            let keys = out.event.keys
+            switch action {
+            case "shoot":
+                // An irreversible choice is asked first (the house rule).
+                let markup = TGInlineKeyboardMarkup(inlineKeyboard: [[
+                    TGInlineKeyboardButton(text: "🏹 " + lingo.localize(keys.deerShootYes, locale: locale),
+                                           callbackData: "explore:deer:shootok"),
+                    TGInlineKeyboardButton(text: "🔙 " + lingo.localize(keys.deerShootNo, locale: locale),
+                                           callbackData: "explore:deer:shootno"),
+                ]])
+                await editScreen(message, text: "🏹 " + lingo.localize(keys.deerShootAsk, locale: locale),
+                                 replyMarkup: markup, bot: context.bot)
+            case "shootno":
+                await editScreen(message, text: "🦌 " + lingo.localize(keys.deerChoice, locale: locale),
+                                 replyMarkup: deerChoiceMarkup(out.event, lingo: lingo, locale: locale), bot: context.bot)
+            case "bow":
+                state.deerOfferMessageId = nil
+                try await state.save(on: context.db)
+                out.row.outcome = DeerOutcome.bowed.rawValue
+                try await out.row.save(on: context.db)
+                guard let userId = context.session.id else { break }
+                let total = try await EventLight.add(out.dto.bowLight, userId: userId, eventId: out.event.id, on: context.db)
+                let gain = "🌟 " + lingo.localize(keys.lightGain, locale: locale,
+                                                 interpolations: ["n": "\(out.dto.bowLight)", "total": "🌟 \(total)"])
+                await editScreen(message, text: "🙇 " + lingo.localize(keys.deerBowed, locale: locale) + "\n" + gain,
+                                 replyMarkup: nil, bot: context.bot)
+            case "shootok":
+                guard let text = try await shootDeer(out, state: state, context: context) else {
+                    _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(
+                        callbackQueryId: query.id, text: lingo.localize("capital.market.err.bag_full", locale: locale,
+                                                                   interpolations: ["free": "0", "need": "1"]),
+                        showAlert: true))
+                    return
+                }
+                await editScreen(message, text: text, replyMarkup: nil, bot: context.bot)
+            case "leave":
+                state.deerOfferMessageId = nil
+                try await state.save(on: context.db)
+                out.row.outcome = DeerOutcome.left.rawValue
+                try await out.row.save(on: context.db)
+                await editScreen(message, text: "🚶 " + lingo.localize(keys.deerLeft, locale: locale),
+                                 replyMarkup: nil, bot: context.bot)
+            default:
+                break
+            }
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+        } catch {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            throw error
+        }
+    }
+
+    /// The shot: the antler into the bag (the walk's haul), else the warehouse,
+    /// and the deer never again this holiday. Nil when neither store has room.
+    private func shootDeer(_ out: (event: GameEvent, dto: EventDeerDTO, row: EventDeer), state: ExplorationState,
+                           context: Context) async throws -> String? {
+        let user = context.session
+        let lingo = context.lingo
+        let locale = user.locale
+        let antler = out.dto.antlerItemId
+        let toBag = try await InventoryEntry.canAccept(antler, quantity: 1, for: user, on: context.db)
+        let warehouseRoom = WarehouseService.capForLevel(user.estateLevel)
+            - (try await WarehouseService.slotsUsed(for: user, on: context.db))
+        guard toBag || warehouseRoom >= 1 else { return nil }
+        try await context.db.transaction { tx in
+            if toBag {
+                try await InventoryEntry.add(antler, quantity: 1, to: user, on: tx)
+            } else {
+                try await WarehouseEntry.add(antler, quantity: 1, to: user, on: tx)
+            }
+            out.row.outcome = DeerOutcome.shot.rawValue
+            out.row.shot = true
+            try await out.row.save(on: tx)
+            state.deerOfferMessageId = nil
+            if toBag { state.recordHaul { $0.take(antler, quantity: 1) } }
+            try await state.save(on: tx)
+        }
+        let item = ItemCatalog.find(antler)
+        let name = (item?.icon.map { "\($0) " } ?? "") + lingo.localize(item.map { ItemDisplay.nameKey(for: $0, tier: 1) } ?? antler,
+                                                                        locale: locale)
+        let got = lingo.localize(toBag ? out.event.keys.deerShotGot : out.event.keys.deerShotStored, locale: locale,
+                                 interpolations: ["item": name])
+        return "🏹 " + lingo.localize(out.event.keys.deerShot, locale: locale) + "\n" + got
+    }
+
+    // MARK: - The antler at the sled
+
+    /// The holiday whose deer leaves this antler, and where the player keeps
+    /// one: the bag first. Any holiday with a deer — the sled comes all winter.
+    static func heldAntler(_ user: User, on db: any Database) async -> (event: GameEvent, dto: EventDeerDTO, inBag: Bool)? {
+        guard let userId = user.id else { return nil }
+        for event in EventCatalog.all {
+            guard let dto = event.dto.deer else { continue }
+            let bag = (try? await InventoryEntry.totalQuantity(of: dto.antlerItemId, for: userId, on: db)) ?? 0
+            if bag > 0 { return (event, dto, true) }
+            let wh = (try? await WarehouseEntry.totalQuantity(of: dto.antlerItemId, for: userId, on: db)) ?? 0
+            if wh > 0 { return (event, dto, false) }
+        }
+        return nil
+    }
+
+    /// «🦌 Продати Золотий ріг · 🪙 100» under the sled, when an antler is held.
+    static func antlerSaleButton(_ user: User, km: Int, on db: any Database, lingo: Lingo) async -> TGInlineKeyboardButton? {
+        guard let held = await heldAntler(user, on: db) else { return nil }
+        let locale = user.locale
+        let item = ItemCatalog.find(held.dto.antlerItemId)
+        let name = item.map { lingo.localize(ItemDisplay.nameKey(for: $0, tier: 1), locale: locale) } ?? held.dto.antlerItemId
+        let label = "🦌 " + lingo.localize(held.event.keys.deerSaleButton, locale: locale) + " \(name) · 🪙 \(held.dto.antlerPrice)"
+        return TGInlineKeyboardButton(text: label, callbackData: "explore:horn:\(km)")
+    }
+
+    /// `explore:horn:<km>` — the stranger buys the antler, always, for its
+    /// price: from the bag in his hands, or from the warehouse «calling at the
+    /// manor for it» (the manor says so once, О15).
+    func onAntlerSale(context: Context, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage,
+                      data: String) async throws {
+        let lingo = context.lingo
+        let locale = context.session.locale
+        let km = Int(data.dropFirst("explore:horn:".count)) ?? -1
+        do {
+            let state = try await ExplorationState.current(for: context.session, on: context.db)
+            guard let state, state.mode == .active, !state.isInCombat, state.stepsDeep == km,
+                  state.winterMet.contains(.sled), state.winterOfferMessageId == message.messageId,
+                  let userId = context.session.id,
+                  let held = await Self.heldAntler(context.session, on: context.db) else {
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+                _ = try? await context.bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
+                    chatId: .chat(message.chat.id), messageId: message.messageId,
+                    replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
+                return
+            }
+            let user = context.session
+            let price = held.dto.antlerPrice
+            try await context.db.transaction { tx in
+                let removed = held.inBag
+                    ? try await InventoryEntry.remove(held.dto.antlerItemId, quantity: 1, from: user, on: tx)
+                    : try await WarehouseEntry.remove(held.dto.antlerItemId, quantity: 1, from: user, on: tx)
+                guard removed else { throw CubSaleError.moved }
+                guard let row = try await User.find(userId, on: tx) else { throw CubSaleError.moved }
+                row.silver += price
+                try await row.save(on: tx)
+                user.silver = row.silver
+                if !held.inBag {
+                    try await EventDeer.query(on: tx).filter(\.$user.$id == userId).filter(\.$eventId == held.event.id)
+                        .set(\.$saleNote, to: true).update()
+                }
+                if held.inBag { state.recordHaul { $0.drop(held.dto.antlerItemId, quantity: 1) } }
+                state.recordHaul { $0.findSilver(price) }
+                // Sold after a help: nothing is left on the message to close.
+                if state.openWinterOffer == nil { state.winterOfferMessageId = nil }
+                try await state.save(on: tx)
+            }
+            await sessionCache.update(user)
+            let story = lingo.localize(held.inBag ? held.event.keys.deerSaleBag : held.event.keys.deerSaleWarehouse,
+                                       locale: locale)
+            let receipt = "🪙 +\(price) " + lingo.localize("unit.silver", count: price, locale: locale)
+            // The sled's help, if it still stands, keeps its button.
+            var rows: [[TGInlineKeyboardButton]] = []
+            if state.openWinterOffer == .sled, let (_, markup) = try await winterOffer(.sled, km: km, context: context) {
+                rows = markup.inlineKeyboard.filter { row in row.allSatisfy { !($0.callbackData ?? "").hasPrefix("explore:horn:") } }
+            }
+            try await context.bot.sendMessage(session: user, text: "🦌 " + story + "\n" + receipt, parseMode: .html,
+                                              replyMarkup: nil)
+            _ = try? await context.bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
+                chatId: .chat(message.chat.id), messageId: message.messageId,
+                replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: rows)))
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+        } catch {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            throw error
+        }
+    }
+
+    /// The manor's line after an antler went from the warehouse (О15), once.
+    static func takeAntlerSaleNote(_ user: User, on db: any Database, lingo: Lingo) async -> String? {
+        guard let userId = user.id else { return nil }
+        for event in EventCatalog.all {
+            guard let dto = event.dto.deer,
+                  let row = try? await EventDeer.query(on: db).filter(\.$user.$id == userId)
+                    .filter(\.$eventId == event.id).first(), row.saleNote else { continue }
+            row.saleNote = false
+            try? await row.save(on: db)
+            let item = ItemCatalog.find(dto.antlerItemId)
+            let name = (item?.icon.map { "\($0) " } ?? "")
+                + (item.map { lingo.localize(ItemDisplay.nameKey(for: $0, tier: 1), locale: user.locale) } ?? dto.antlerItemId)
+            return "🛷 " + lingo.localize(event.keys.deerSaleNote, locale: user.locale, interpolations: ["item": name])
+        }
+        return nil
+    }
+}
+
+/// An antler that moved between the check and the sale.
+private enum CubSaleError: Error { case moved }

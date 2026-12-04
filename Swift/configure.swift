@@ -345,6 +345,15 @@ public func configure(logger: Logger) async throws {
     // 2026-12-01, `spec-winter-forest.md`: four nullable columns on the walk's
     // row for winter's two meetings (once a walk; the message under the step).
     migrations.add(AddWinterMeetingsToExplorationState())
+    // 2026-12-03, `event-christmas-2026.md`: the wolf cub — a player's cub, and
+    // three nullable columns on the walk's row (the find's open message, the
+    // once-a-walk chase-off).
+    migrations.add(CreateEventCubs())
+    migrations.add(AddCubToExplorationState())
+    // 2026-12-03, `event-christmas-2026-part2.md`: the light, the deer, the
+    // windows and the carols; the carols' plot bonus; the deer's fight and the
+    // carol's trip on their rows. New tables and nullable columns only.
+    migrations.add(CreateEventHolidayTables())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

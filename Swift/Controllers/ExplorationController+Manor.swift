@@ -145,7 +145,7 @@ extension ExplorationController {
             return
         case .elsewhere:
             let alert = lingo.localize(keys.entranceElsewhere, locale: locale,
-                                       interpolations: ["km": "\(event.dto.entranceKm)"])
+                                       interpolations: ["km": "\(event.dto.entranceKm ?? 0)"])
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(
                 callbackQueryId: query.id, text: alert, showAlert: true))
             return

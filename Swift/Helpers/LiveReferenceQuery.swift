@@ -86,6 +86,10 @@ public enum LiveReferenceQuery {
         // and `event_notices.event_id` are history and stay out of this list.
         let manors = try await ExplorationState.query(on: db).unique().all(\.$manorEventId)
         live.append(ids("exploration_state", "manor_event_id", .event, manors.compactMap { $0 }))
+        // A player's wolf cub (2026-12-03): unlike the flask, a live thing whose
+        // card, walk and 12:00 line read the holiday, so its event must stay.
+        let cubs = try await EventCub.query(on: db).unique().all(\.$eventId)
+        live.append(ids("event_cubs", "event_id", .event, cubs))
         let stances = try await ExplorationState.query(on: db).unique().all(\.$combatStance)
         live.append(ids("exploration_state", "combat_stance", .stance, stances.compactMap { $0 }))
         let fortunes = try await User.query(on: db).unique().all(\.$activeFortuneCardId)

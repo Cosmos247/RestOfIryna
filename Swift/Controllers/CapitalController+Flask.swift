@@ -38,7 +38,7 @@ extension CapitalController {
     /// The story and the scribe under the palace card, while the manor is open
     /// and the player has not taken its flask.
     func sendFlaskRevealIfDue(context: Context) async throws {
-        guard let event = EventCatalog.open(),
+        guard let event = EventCatalog.openManor(),
               try await !EventBlood.hasFlask(context.session, eventId: event.id, on: context.db) else { return }
         let lingo = context.lingo, locale = context.session.locale
         try await context.bot.sendMessage(session: context.session,

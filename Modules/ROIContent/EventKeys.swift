@@ -125,6 +125,242 @@ public struct EventKeys: Sendable {
     public var tavern: String { "\(stem).capital.tavern" }
     public var fortune: String { "\(stem).capital.fortune" }
 
+    // MARK: The wolf cub (2026-12-03, `event-christmas-2026.md`)
+    //
+    // Every icon (🐺 🐾 🥩 🤍) is prepended in Swift: Lingo drops a `%{}` that
+    // follows a supplementary-plane emoji. From the young-wolf stage the noun
+    // is «Вовк» and a past tense is masculine, so the lines that name the
+    // animal come in two: `.cub` and `.wolf`.
+
+    private var cubStem: String { "\(stem).cub" }
+
+    // The walk's step card and the find's own message (`ExplorationController+Cub`).
+
+    /// The step card's line: the frozen she-wolf (both finds).
+    public var cubFindScene: String { "\(cubStem).find.scene" }
+    /// The find's message, found blind (four days or more left) or grown.
+    public var cubFindNewborn: String { "\(cubStem).find.newborn" }
+    public var cubFindGrown: String { "\(cubStem).find.grown" }
+    public var cubFindButton: String { "\(cubStem).find.button" }
+    /// The message closed by the next step; also the alert of a stale «Забрати».
+    public var cubFindPassed: String { "\(cubStem).find.passed" }
+    public var cubFindTaken: String { "\(cubStem).find.taken" }
+
+    // The 12:00 new-day message (`RestNotificationService`).
+
+    public func cubDaily(wolf: Bool) -> String { "\(cubStem).daily.\(wolf ? "wolf" : "cub")" }
+    public var cubDailyUnfound: String { "\(cubStem).daily.unfound" }
+    /// The day a stage begins (puppy, teen, young wolf).
+    public func cubStageNews(_ stage: CubStage) -> String { "\(cubStem).stage.\(stage.key).news" }
+
+    // The card in «🏠 Дім» (`EstateController+Cub`).
+
+    public func cubButton(wolf: Bool) -> String { "\(cubStem).button.\(wolf ? "wolf" : "cub")" }
+    public func cubCardTitle(_ stage: CubStage) -> String { "\(cubStem).card.\(stage.key).title" }
+    public func cubCardBody(_ stage: CubStage) -> String { "\(cubStem).card.\(stage.key).body" }
+    /// `%{n}`.
+    public var cubCardCare: String { "\(cubStem).card.care" }
+    public var cubCardToday: String { "\(cubStem).card.today" }
+    public var cubCardFed: String { "\(cubStem).card.fed" }
+    public var cubCardDone: String { "\(cubStem).card.done" }
+    public var cubCardFeed: String { "\(cubStem).card.feed" }
+    public var cubCardStroke: String { "\(cubStem).card.stroke" }
+    public func cubFed(_ stage: CubStage) -> String { "\(cubStem).fed.\(stage.key)" }
+    public func cubStroked(_ stage: CubStage) -> String { "\(cubStem).stroked.\(stage.key)" }
+
+    // The walk (`ExplorationController+Cub`): the start of an active walk, a
+    // step card, and the death screen.
+
+    public func cubEdge(_ stage: CubStage) -> String { "\(cubStem).edge.\(stage.key)" }
+    /// One of `cubStepLineCount` lines under a step, numbered from 1.
+    public func cubStepLine(_ number: Int, wolf: Bool) -> String {
+        "\(cubStem).step.\(number).\(wolf ? "wolf" : "cub")"
+    }
+    public static let cubStepLineCount = 4
+    public func cubDeath(wolf: Bool) -> String { "\(cubStem).death.\(wolf ? "wolf" : "cub")" }
+
+    // The forest fight (`CombatController+Cub`): the line over the keyboard,
+    // the button, and the ending (`%{enemy}`).
+
+    public func cubChaseStand(wolf: Bool) -> String { "\(cubStem).chase.stand.\(wolf ? "wolf" : "cub")" }
+    public var cubChaseButton: String { "\(cubStem).chase.button" }
+    public func cubChaseDone(wolf: Bool) -> String { "\(cubStem).chase.done.\(wolf ? "wolf" : "cub")" }
+
+    /// Every key the cub prints.
+    public var cubKeys: [String] {
+        var keys = [cubFindScene, cubFindNewborn, cubFindGrown, cubFindButton, cubFindPassed, cubFindTaken,
+                    cubDailyUnfound, cubCardCare, cubCardToday, cubCardFed, cubCardDone, cubCardFeed, cubCardStroke,
+                    cubChaseButton]
+        for wolf in [false, true] {
+            keys += [cubDaily(wolf: wolf), cubButton(wolf: wolf), cubDeath(wolf: wolf),
+                     cubChaseStand(wolf: wolf), cubChaseDone(wolf: wolf)]
+            keys += (1...Self.cubStepLineCount).map { cubStepLine($0, wolf: wolf) }
+        }
+        for stage in CubStage.allCases {
+            keys += [cubCardTitle(stage), cubCardBody(stage), cubFed(stage), cubStroked(stage)]
+            if stage != .blind { keys += [cubStageNews(stage), cubEdge(stage)] }
+        }
+        return keys
+    }
+
+    // MARK: Part 2 — the light, the carolers, the deer, the finale (2026-12-03,
+    // `event-christmas-2026-part2.md`). Every icon is prepended in Swift; a
+    // total that names 🌟 carries it inside its value, never before a `%{}`.
+
+    // The light's receipt, on the bow, the host's carol and the caroler's
+    // receipts (`%{n}`, `%{total}`), and its word inside a list of what came.
+    public var lightGain: String { "\(stem).light.gain" }
+    public var lightWord: String { "\(stem).light.word" }
+
+    // The palace (`CapitalController+Carols`).
+    public var carolButton: String { "\(stem).carol.button" }
+    /// `%{n}`.
+    public var carolListHeader: String { "\(stem).carol.list.header" }
+    /// `%{done}`, `%{cap}`, `%{total}`.
+    public var carolListToday: String { "\(stem).carol.list.today" }
+    /// `%{estate}`, `%{nick}` · `%{n}`, `%{cap}`.
+    public var carolRowFresh: String { "\(stem).carol.list.row.fresh" }
+    public var carolRowCount: String { "\(stem).carol.list.row.count" }
+    public var carolSearchButton: String { "\(stem).carol.list.search" }
+    public var carolSearchPrompt: String { "\(stem).carol.search.prompt" }
+    public var carolSearchNone: String { "\(stem).carol.search.none" }
+    public var carolNoWindows: String { "\(stem).carol.refuse.no_windows" }
+    /// `%{time}`.
+    public var carolLimit: String { "\(stem).carol.refuse.limit" }
+    /// `%{estate}`.
+    public var carolSameHouse: String { "\(stem).carol.refuse.same_house" }
+    /// The window under the caroler's eyes (`%{estate}`, `%{level}`, `%{host}`).
+    public var carolPickTitle: String { "\(stem).carol.pick.title" }
+    /// «Господиня» / «Господар» — `.m` / `.f` in uk, by the host's gender.
+    public var carolHostWord: String { "\(stem).carol.host_word" }
+    public var carolPickPrompt: String { "\(stem).carol.pick.prompt" }
+
+    // The road and the carol (`TravelService` + `CapitalController+Carols`).
+    /// `%{estate}`, `%{time}`.
+    public var carolRoad: String { "\(stem).carol.road" }
+    /// `%{estate}`, `%{plot}`, `%{grew}`, `%{bonus}`.
+    public var carolDone: String { "\(stem).carol.done" }
+    /// «підріс» / «підросла» / «підросло» / «підросли» — `.m`/`.f`/`.n`/`.pl`.
+    public var carolGrew: String { "\(stem).carol.grew" }
+    /// `%{n}` (by count) — carols left today; `carolDoneNone` when none.
+    public var carolDoneLeft: String { "\(stem).carol.done.left" }
+    public var carolDoneNone: String { "\(stem).carol.done.none" }
+    public var carolDoneBack: String { "\(stem).carol.done.back" }
+    /// `%{estate}`.
+    public var carolWindowGone: String { "\(stem).carol.window_gone" }
+
+    // The host (`MainController` → `CarolHostService`).
+    /// `%{nick}`, `%{plot}`, `%{bonus}`.
+    public var carolHostCame: String { "\(stem).carol.host.came" }
+    /// `%{bowl}`.
+    public var carolHostBowlLeft: String { "\(stem).carol.host.bowl_left" }
+    /// `%{guest}`, `%{parts}`.
+    public var carolHostAsk: String { "\(stem).carol.host.ask" }
+    /// «колядниця» / «колядник» — `.m` / `.f` in uk, by the caroler's gender.
+    public var carolGuestWord: String { "\(stem).carol.guest_word" }
+    public var carolHostGift: String { "\(stem).carol.host.gift" }
+    public var carolHostThank: String { "\(stem).carol.host.thank" }
+    /// `%{nick}`, `%{parts}`.
+    public var carolHostThanked: String { "\(stem).carol.host.thanked" }
+    public var carolHostAuto: String { "\(stem).carol.host.auto" }
+    public var giftPick: String { "\(stem).gift.pick" }
+    /// `%{n}`.
+    public var giftHowMany: String { "\(stem).gift.how_many" }
+    /// `%{n}`.
+    public var giftAll: String { "\(stem).gift.all" }
+    /// `%{nick}`, `%{parts}`.
+    public var giftSent: String { "\(stem).gift.sent" }
+    public var giftFull: String { "\(stem).gift.full" }
+
+    // The caroler's receipts (the host's taps, the 12:00 sweep).
+    /// `%{nick}`, `%{parts}`, `%{total}`.
+    public var carolThanks: String { "\(stem).carol.thanks" }
+    public var carolGifted: String { "\(stem).carol.gifted" }
+    /// `%{gift}`.
+    public var carolGiftStored: String { "\(stem).carol.gift_stored" }
+    /// `%{estate}`, `%{parts}`, `%{total}`.
+    public var carolAuto: String { "\(stem).carol.auto" }
+    public var carolKutiaLost: String { "\(stem).carol.kutia_lost" }
+
+    // The host's window at the manor (`EstateController+Carols`).
+    public var windowButton: String { "\(stem).window.button" }
+    public var windowAskTitle: String { "\(stem).window.ask.title" }
+    public var windowAskBody: String { "\(stem).window.ask.body" }
+    public var windowAskLight: String { "\(stem).window.ask.light" }
+    /// `%{bowl}`.
+    public var windowLit: String { "\(stem).window.lit" }
+    /// `%{bowl}`, `%{n}`, `%{cap}`.
+    public var windowStatus: String { "\(stem).window.status" }
+    public var windowEmpty: String { "\(stem).window.empty" }
+    /// `%{parts}` — the finale's leftover.
+    public var windowClosed: String { "\(stem).window.closed" }
+
+    // The deer — the 12:00 message, the walk, the fight's end, the sled.
+    public var deerDaily: String { "\(stem).deer.daily" }
+    public func deerTrack(_ track: DeerTrack) -> String { "\(stem).deer.track.\(track.rawValue)" }
+    /// `%{km}` — the day's first carol.
+    public var deerHint: String { "\(stem).deer.hint" }
+    /// `%{enemy}`.
+    public var deerScene: String { "\(stem).deer.scene" }
+    public var deerChoice: String { "\(stem).deer.choice" }
+    public var deerBow: String { "\(stem).deer.bow" }
+    public var deerShoot: String { "\(stem).deer.shoot" }
+    public var deerLeave: String { "\(stem).deer.leave" }
+    public var deerBowed: String { "\(stem).deer.bowed" }
+    public var deerShootAsk: String { "\(stem).deer.shoot.ask" }
+    public var deerShootYes: String { "\(stem).deer.shoot.yes" }
+    public var deerShootNo: String { "\(stem).deer.shoot.no" }
+    public var deerShot: String { "\(stem).deer.shot" }
+    /// `%{item}`.
+    public var deerShotGot: String { "\(stem).deer.shot.got" }
+    public var deerShotStored: String { "\(stem).deer.shot.stored" }
+    public var deerLeft: String { "\(stem).deer.left" }
+    public var deerFled: String { "\(stem).deer.fled" }
+    public var deerDeath: String { "\(stem).deer.death" }
+    public var deerSaleButton: String { "\(stem).deer.sale.button" }
+    public var deerSaleBag: String { "\(stem).deer.sale.bag" }
+    public var deerSaleWarehouse: String { "\(stem).deer.sale.warehouse" }
+    /// `%{item}` — the manor, once after a sale from the warehouse.
+    public var deerSaleNote: String { "\(stem).deer.sale.note" }
+
+    // The finale (the watchman, `notice` of kind `farewell`).
+    public var farewellDeer: String { "\(stem).farewell.deer" }
+    public var farewellDeerCold: String { "\(stem).farewell.deer.cold" }
+    public var farewellAlone: String { "\(stem).farewell.alone" }
+    public var farewellAloneCold: String { "\(stem).farewell.alone.cold" }
+    public var farewellNoCub: String { "\(stem).farewell.no_cub" }
+    /// `%{n}` — the cub's care turned into light.
+    public var farewellGain: String { "\(stem).farewell.gain" }
+    /// `%{n}`.
+    public var farewellTotal: String { "\(stem).farewell.total" }
+
+    /// Every key part 2 prints, for the blocks the event has.
+    public func partTwoKeys(carols: Bool, deer: Bool, farewell: Bool) -> [String] {
+        var keys: [String] = []
+        if carols || deer || farewell { keys += [lightGain, lightWord] }
+        if carols {
+            keys += [carolButton, carolListHeader, carolListToday, carolRowFresh, carolRowCount, carolSearchButton,
+                     carolSearchPrompt, carolSearchNone, carolNoWindows, carolLimit, carolSameHouse, carolPickTitle,
+                     carolHostWord, carolPickPrompt, carolRoad, carolDone, carolGrew, carolDoneLeft, carolDoneNone,
+                     carolDoneBack, carolWindowGone, carolHostCame, carolHostBowlLeft, carolHostAsk, carolGuestWord,
+                     carolHostGift, carolHostThank, carolHostThanked, carolHostAuto, giftPick, giftHowMany, giftAll,
+                     giftSent, giftFull, carolThanks, carolGifted, carolGiftStored, carolAuto, carolKutiaLost,
+                     windowButton, windowAskTitle, windowAskBody, windowAskLight, windowLit, windowStatus, windowEmpty,
+                     windowClosed]
+        }
+        if deer {
+            keys += [deerDaily, deerHint, deerScene, deerChoice, deerBow, deerShoot, deerLeave, deerBowed,
+                     deerShootAsk, deerShootYes, deerShootNo, deerShot, deerShotGot, deerShotStored, deerLeft, deerFled,
+                     deerDeath, deerSaleButton, deerSaleBag, deerSaleWarehouse, deerSaleNote]
+            keys += DeerTrack.allCases.map(deerTrack)
+        }
+        if farewell {
+            keys += [farewellDeer, farewellDeerCold, farewellAlone, farewellAloneCold, farewellNoCub, farewellGain,
+                     farewellTotal]
+        }
+        return keys
+    }
+
     /// Every key the event prints, with the path in `events.json` that asks
     /// for it. The validator requires all of them in both locales.
     public static func required(for event: EventDTO, at index: Int) -> [(key: String, path: String)] {
@@ -132,7 +368,10 @@ public struct EventKeys: Sendable {
         let base = "events[\(index)]"
         var out: [(String, String)] = []
         for (i, notice) in event.notices.enumerated() {
-            out.append((keys.notice(notice.id), "\(base).notices[\(i)]"))
+            // A farewell's text is each reader's own (`farewell*`, below).
+            if notice.kind != EventNoticeKind.farewell.rawValue {
+                out.append((keys.notice(notice.id), "\(base).notices[\(i)]"))
+            }
             if notice.kind == EventNoticeKind.finale.rawValue {
                 out.append((keys.finaleMine, "\(base).notices[\(i)]"))
                 out.append((keys.finaleNone, "\(base).notices[\(i)]"))
@@ -147,12 +386,25 @@ public struct EventKeys: Sendable {
             out.append((keys.rolloverFlaskTaken, "\(base).rollovers"))
             out.append((keys.rolloverFlaskWaiting, "\(base).rollovers"))
         }
-        for key in [keys.entrance, keys.entranceButton, keys.entranceNoFlask, keys.entranceGone, keys.entranceElsewhere,
-                    keys.confirm, keys.confirmBlood, keys.confirmBag, keys.confirmBagEmpty,
-                    keys.confirmEnter, keys.confirmStay, keys.manorGate, keys.manorTitle, keys.manorBlood, keys.noWayBack,
-                    keys.closed, keys.death, keys.deathBlood, keys.deathLoss, keys.deathLossNone,
-                    keys.palace, keys.welcomeTail, keys.tavern, keys.fortune,
-                    keys.palaceStory, keys.palaceScribe, keys.palaceTake, keys.flaskTaken] {
+        // The manor and the capital's «King is ill» lines, only for a holiday
+        // with a manor (2026-12-03: the Christmas event has none).
+        if event.hasManor {
+            for key in [keys.entrance, keys.entranceButton, keys.entranceNoFlask, keys.entranceGone, keys.entranceElsewhere,
+                        keys.confirm, keys.confirmBlood, keys.confirmBag, keys.confirmBagEmpty,
+                        keys.confirmEnter, keys.confirmStay, keys.manorGate, keys.manorTitle, keys.manorBlood, keys.noWayBack,
+                        keys.closed, keys.death, keys.deathBlood, keys.deathLoss, keys.deathLossNone,
+                        keys.palace, keys.welcomeTail, keys.tavern, keys.fortune,
+                        keys.palaceStory, keys.palaceScribe, keys.palaceTake, keys.flaskTaken] {
+                out.append((key, base))
+            }
+        }
+        if event.cub != nil {
+            for key in keys.cubKeys {
+                out.append((key, "\(base).cub"))
+            }
+        }
+        let farewell = event.notices.contains { $0.kind == EventNoticeKind.farewell.rawValue }
+        for key in keys.partTwoKeys(carols: event.carols != nil, deer: event.deer != nil, farewell: farewell) {
             out.append((key, base))
         }
         for (i, room) in event.rooms.enumerated() {

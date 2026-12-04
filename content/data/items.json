@@ -534,6 +534,32 @@
       "stackable" : true,
       "tier" : 3,
       "type" : "artifact"
+    },
+    {
+      "effects" : [
+        {
+          "amount" : 20,
+          "kind" : "restore_vigor"
+        },
+        {
+          "amount" : 10,
+          "kind" : "restore_hp"
+        }
+      ],
+      "icon" : "🥣",
+      "id" : "food.kutia",
+      "rarity" : "common",
+      "stackable" : true,
+      "tier" : 1,
+      "type" : "food"
+    },
+    {
+      "icon" : "🦌",
+      "id" : "mat.golden_antler",
+      "rarity" : "common",
+      "stackable" : true,
+      "tier" : 2,
+      "type" : "material"
     }
   ]
 }
