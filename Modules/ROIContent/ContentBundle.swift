@@ -61,6 +61,10 @@ public struct ContentBundle: Sendable {
     /// `stable.json` (schema v33) — the wagon and the Rysak the stable on Поділ hires out.
     /// Optional only so hand-built test fixtures need not carry one.
     public let stable: StableFileDTO?
+    /// `referrals.json` (schema v35, 2026-12-05) — the invite-a-friend
+    /// programme's milestones. Optional only so hand-built test fixtures need
+    /// not carry one.
+    public let referrals: ReferralFileDTO?
     /// `events.json` (schema v29) — the holidays: when each runs and what its
     /// manor holds. Optional only so hand-built test fixtures need not carry one.
     public let events: EventFileDTO?
@@ -103,6 +107,7 @@ public struct ContentBundle: Sendable {
         trainingGround: TrainingGroundFileDTO? = nil,
         treasury: TreasuryFileDTO? = nil,
         stable: StableFileDTO? = nil,
+        referrals: ReferralFileDTO? = nil,
         events: EventFileDTO? = nil,
         zones: ZoneFileDTO? = nil,
         tuning: TuningBundleDTO? = nil,
@@ -135,6 +140,7 @@ public struct ContentBundle: Sendable {
         self.trainingGround = trainingGround
         self.treasury = treasury
         self.stable = stable
+        self.referrals = referrals
         self.events = events
         self.zones = zones
         self.tuning = tuning

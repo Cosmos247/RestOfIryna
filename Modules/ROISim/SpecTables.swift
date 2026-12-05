@@ -612,6 +612,35 @@ public enum SpecTables {
         return out.joined(separator: "\n")
     }
 
+    /// The invite-a-friend programme (`referrals.json`, `spec-referrals.md`):
+    /// what each side is owed at each milestone, the food in Vigor against the
+    /// pool at that level, and in silver at the tavern's prices.
+    public static func referrals(content: GameContent) -> String {
+        guard let file = content.referrals else { return "No `referrals.json`: no invitations." }
+        let pool = content.tuning?.progression.vigorPool
+        let tavern = Dictionary((content.tavern?.food ?? []).map { ($0.itemId, $0.priceSilver) },
+                                uniquingKeysWith: { first, _ in first })
+        var out = ["| the newcomer reaches | each side gets | the food restores | at the tavern's prices |",
+                   "|---|---|---|---|"]
+        var totalSilver = 0
+        for milestone in file.milestones {
+            totalSilver += milestone.silver
+            let items = milestone.items.map { "\($0.count)× `\($0.itemId)`" }.joined(separator: " + ")
+            let vigor = milestone.items.reduce(0) { sum, item in
+                sum + item.count * (content.itemsById[item.itemId]?.effects
+                    .filter { $0.kind == .restoreVigor }.map(\.amount).reduce(0, +) ?? 0)
+            }
+            let share = pool.map { String(format: " — %.0f%% of the L%d pool (%d)", 100 * Double(vigor) / Double($0.maxVigor(at: milestone.level)),
+                                          milestone.level, $0.maxVigor(at: milestone.level)) } ?? ""
+            let priced = milestone.items.allSatisfy { tavern[$0.itemId] != nil }
+                ? "\(milestone.items.reduce(0) { $0 + $1.count * (tavern[$1.itemId] ?? 0) }) 🪙" : "—"
+            out.append("| level \(milestone.level) | 🪙 \(milestone.silver)\(items.isEmpty ? "" : " + " + items) | \(vigor) 🍖\(share) | \(priced) |")
+        }
+        out.append("")
+        out.append("Per friend who reaches the last milestone: **\(totalSilver) 🪙** for each side. Invitations count from \(file.opensAt ?? "always").")
+        return out.joined(separator: "\n")
+    }
+
     /// Each rental length with its price per hour and per minute.
     private static func hireTable(_ lengths: [WagonLengthDTO]) -> [String] {
         var out = ["| length | minutes | silver | per hour | per minute |", "|---|---|---|---|---|"]

@@ -1,0 +1,35 @@
+{
+  "milestones" : [
+    {
+      "items" : [
+        {
+          "count" : 4,
+          "itemId" : "food.roasted_meat"
+        }
+      ],
+      "level" : 5,
+      "silver" : 200
+    },
+    {
+      "items" : [
+        {
+          "count" : 2,
+          "itemId" : "food.hunters_stew"
+        }
+      ],
+      "level" : 10,
+      "silver" : 500
+    },
+    {
+      "items" : [
+        {
+          "count" : 2,
+          "itemId" : "food.clay_baked_meat"
+        }
+      ],
+      "level" : 20,
+      "silver" : 1000
+    }
+  ],
+  "opensAt" : "2026-12-18T12:00:00+02:00"
+}

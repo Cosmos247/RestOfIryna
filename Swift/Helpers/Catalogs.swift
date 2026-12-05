@@ -81,6 +81,8 @@ final class DomainContent: Sendable {
     let treasuryItems: [TreasuryItemDTO]
     /// The zlatnyks sold for Telegram Stars (`treasury.json` → `stars`).
     let starShop: StarShopDTO?
+    /// The invite-a-friend programme (`referrals.json`).
+    let referrals: ReferralFileDTO?
     /// The wagon the stable hires out (`stable.json`): its places for
     /// materials and its lengths, shortest first. A bundle without the file —
     /// only ever a hand-built fixture — offers no wagon: 0 places, no length.
@@ -291,6 +293,7 @@ final class DomainContent: Sendable {
         self.trainingGroundLevels = content.trainingGroundLevels
         self.treasuryItems = content.treasuryItems
         self.starShop = content.starShop
+        self.referrals = content.referrals
         self.wagonCapacity = content.wagon?.capacity ?? 0
         self.wagonTravelMinutes = content.wagon?.travelMinutes ?? content.tuning?.time.gameTime.travelMinutes ?? 0
         self.wagonLengths = content.wagon?.lengths ?? []

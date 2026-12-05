@@ -68,6 +68,9 @@ public final class GameContent: Sendable {
     /// The zlatnyks sold for Telegram Stars (`spec-stars.md`). Nil: none are
     /// sold.
     public let starShop: StarShopDTO?
+    /// The invite-a-friend programme (`spec-referrals.md`). Nil only in a
+    /// hand-built fixture; the bot then offers no invitations.
+    public let referrals: ReferralFileDTO?
     /// The wagon the stable hires out (`stable.json`). Nil only in a
     /// hand-built fixture; the bot then offers no wagon.
     public let wagon: WagonDTO?
@@ -116,6 +119,7 @@ public final class GameContent: Sendable {
         self.trainingGroundLevels = (bundle.trainingGround?.levels ?? []).sorted { $0.level < $1.level }
         self.treasuryItems = bundle.treasury?.items ?? []
         self.starShop = bundle.treasury?.stars
+        self.referrals = bundle.referrals
         self.wagon = bundle.stable?.wagon
         self.horse = bundle.stable?.horse
         self.events = bundle.events?.events ?? []

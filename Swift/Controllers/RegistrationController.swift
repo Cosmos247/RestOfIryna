@@ -365,7 +365,7 @@ extension Registration {
         // again (2026-12-04): answered by the shop, whose pre-checkout then
         // asks the player to finish registration first — never a spinning
         // button. Ahead of the strip below, which would leave the shop bare.
-        if data.hasPrefix(StarShopScreen.callbackPrefix) {
+        if data.hasPrefix(StarShopScreen.callbackPrefix) || data.hasPrefix(ReferralScreen.callbackPrefix) {
             return try await MainController.onCallbackQuery(context: context)
         }
 

@@ -65,6 +65,9 @@ struct WipeForRebalance: AsyncMigration {
         "tavern_game_messages",
         "wagons", "wagon_cargo",
         "horses",
+        // The invite-a-friend programme (2026-12-05): who invited whom and what
+        // they are owed is game state; the codes are not (below).
+        "referrals", "referral_rewards",
     ]
 
     /// Tables the wipe must not touch and must not judge.
@@ -81,6 +84,9 @@ struct WipeForRebalance: AsyncMigration {
         // the account's next registration. Keyed by Telegram account, never by
         // the player row a wipe deletes.
         "star_payments", "zlatnyk_carryover",
+        // Invitation codes (2026-12-05, `spec-referrals.md` §4.2): links already
+        // posted in chats must keep working after a wipe.
+        "referral_codes",
     ]
 
     enum WipeError: Error, CustomStringConvertible, LocalizedError {

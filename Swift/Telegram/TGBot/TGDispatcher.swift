@@ -88,7 +88,7 @@ final class TGDispatcher: TGDefaultDispatcher, @unchecked Sendable {
             // puts them on the list and walks them on into registration.
             if !(await accessControl.isAllowed(entity.id, on: self.db)) {
                 if appState.openAccess {
-                    await self.admitThroughOpenDoor(entity)
+                    await self.admitThroughOpenDoor(entity, update: update)
                 } else {
                     guard await self.redeemInvite(update: update, entity: entity) else { return }
                 }
@@ -130,13 +130,17 @@ final class TGDispatcher: TGDefaultDispatcher, @unchecked Sendable {
     /// an invitation nobody sent. A failed write is logged and the player is
     /// let through regardless: the door is open, and their next message,
     /// still a cache miss, tries the write again.
-    private func admitThroughOpenDoor(_ entity: TGUser) async {
+    private func admitThroughOpenDoor(_ entity: TGUser, update: TGUpdate) async {
         do {
             let added = try await accessControl.grant(entity.id,
                                                       username: entity.username,
                                                       source: .open,
                                                       on: self.db)
             guard added else { return }
+            // A brand-new account: if it came by a friend's link, the
+            // invitation is recorded now and never later (2026-12-05,
+            // `spec-referrals.md` §4.3).
+            await ReferralService.record(referred: entity.id, payload: Self.invitePayload(in: update), on: self.db)
             log.info("[ACCESS] admitted \(entity.id) (@\(entity.username ?? "no username")) through the open door")
             await notifyOwner("""
                 [ACCESS] \(entity.id) (@\(entity.username ?? "no username")) \

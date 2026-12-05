@@ -106,6 +106,8 @@ public enum RestNotificationService {
             await notifyTasksReady(user: user, db: db, bot: bot, lingo: lingo)
         }
         await notifyZlatnyksCredited(db: db, bot: bot, lingo: lingo)
+        // The invite-a-friend programme (2026-12-05): milestones newly reached.
+        await ReferralService.sweep(db: db, bot: bot, lingo: lingo)
         await notifyEvents(users: users, db: db, bot: bot, lingo: lingo, now: now)
         // The Christmas carols (2026-12-03): a carol from an earlier game day
         // that its host never answered is paid now, and the host's buttons go.

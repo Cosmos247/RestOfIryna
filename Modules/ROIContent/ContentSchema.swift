@@ -221,5 +221,7 @@ public enum ContentSchema {
     /// under the same number: `treasury.json` gains an optional `stars` block,
     /// and no binary that reads v35 had been deployed yet — the Pi still ran
     /// v34.
+    /// So did the invite-a-friend programme (2026-12-05, `spec-referrals.md`):
+    /// a required `referrals.json`. Read by no deployed binary either.
     public static let current: Int = 35
 }

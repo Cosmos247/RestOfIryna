@@ -42,6 +42,7 @@ public enum ContentLoader {
     private static let trainingFile = "training_ground.json"
     private static let treasuryFile = "treasury.json"
     private static let stableFile   = "stable.json"
+    private static let referralsFile = "referrals.json"
     private static let eventsFile   = "events.json"
     private static let zonesFile    = "zones.json"
     private static let raritiesFile = "rarities.json"
@@ -123,6 +124,9 @@ public enum ContentLoader {
         let stableData = try read(stableFile, in: root, into: &hashState)
         let stableFileDTO: StableFileDTO = try decode(stableData, as: StableFileDTO.self, file: stableFile)
 
+        let referralsData = try read(referralsFile, in: root, into: &hashState)
+        let referralsFileDTO: ReferralFileDTO = try decode(referralsData, as: ReferralFileDTO.self, file: referralsFile)
+
         let eventsData = try read(eventsFile, in: root, into: &hashState)
         let eventsFileDTO: EventFileDTO = try decode(eventsData, as: EventFileDTO.self, file: eventsFile)
 
@@ -184,6 +188,7 @@ public enum ContentLoader {
             trainingGround: trainingFileDTO,
             treasury: treasuryFileDTO,
             stable: stableFileDTO,
+            referrals: referralsFileDTO,
             events: eventsFileDTO,
             zones: zoneFile,
             tuning: TuningBundleDTO(

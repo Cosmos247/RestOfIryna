@@ -131,7 +131,7 @@ extension SettingsController {
 
         // «💛 Допомога грі»'s packs and terms (2026-12-04) live on this screen;
         // the delete below would take the shop away under the player's finger.
-        if data.hasPrefix(StarShopScreen.callbackPrefix) {
+        if data.hasPrefix(StarShopScreen.callbackPrefix) || data.hasPrefix(ReferralScreen.callbackPrefix) {
             return try await MainController.onCallbackQuery(context: context)
         }
 

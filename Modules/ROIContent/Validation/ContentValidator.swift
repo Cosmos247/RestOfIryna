@@ -42,6 +42,7 @@ public enum ContentValidator {
         issues += validateKingChain(bundle)
         issues += validateTrainingGround(bundle)
         issues += validateTreasury(bundle)
+        issues += validateReferrals(bundle)
         issues += validateStable(bundle)
         issues += validateEvents(bundle)
         if let localizations {
@@ -3136,6 +3137,64 @@ public enum ContentValidator {
             }
         }
         issues += validateStarShop(treasury.stars, file: file)
+        return issues
+    }
+
+    /// `referrals.json` — the invite-a-friend programme (2026-12-05,
+    /// `spec-referrals.md`). Each rule has a failing case in `ReferralTests`.
+    /// A milestone pays both sides, so one that pays nothing is a broken
+    /// promise, and a gear item would need a `GearState` the claim never makes.
+    private static func validateReferrals(_ bundle: ContentBundle) -> [ContentIssue] {
+        guard let file = bundle.referrals else { return [] }
+        let name = "referrals.json"
+        var issues: [ContentIssue] = []
+        func fail(_ path: String, _ rule: String, _ message: String, id: String? = nil) {
+            issues.append(.init(severity: .error, file: name, path: path, id: id, rule: rule, message: message))
+        }
+        if let opensAt = file.opensAt, EventClock.date(opensAt) == nil {
+            fail("opensAt", "referral.bad_time", "\"\(opensAt)\" is not an ISO 8601 time with its offset")
+        }
+        if file.milestones.isEmpty {
+            issues.append(.init(severity: .warning, file: name, path: "milestones", id: nil, rule: "referral.no_milestones",
+                                message: "no milestone — an invitation would never pay anyone"))
+        }
+        let maxLevel = bundle.tuning?.progression.maxLevel
+        let itemsById = Dictionary(bundle.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for (index, milestone) in file.milestones.enumerated() {
+            let path = "milestones[\(index)]"
+            // Above 1: a new account is level 1, so a milestone at 1 is a
+            // payment for registering, which the programme was built to avoid.
+            if milestone.level < 2 || (maxLevel.map { milestone.level > $0 } ?? false) {
+                fail(path + ".level", "referral.level_out_of_range",
+                     "level \(milestone.level) — a milestone lies above 1 and within the level cap")
+            }
+            if index > 0, milestone.level <= file.milestones[index - 1].level {
+                fail(path + ".level", "referral.levels_not_ascending",
+                     "\(milestone.level) after \(file.milestones[index - 1].level) — list the milestones from the lowest up, each once")
+            }
+            if milestone.silver < 0 {
+                fail(path + ".silver", "referral.silver_negative", "a reward cannot take silver away")
+            }
+            if milestone.silver == 0 && milestone.items.isEmpty {
+                fail(path, "referral.pays_nothing", "level \(milestone.level) pays neither silver nor an item")
+            }
+            issues += duplicates(milestone.items.map(\.itemId), file: name, collection: path + ".items")
+            for (i, item) in milestone.items.enumerated() {
+                let ipath = "\(path).items[\(i)]"
+                if let dto = itemsById[item.itemId] {
+                    if dto.slot != nil {
+                        fail(ipath + ".itemId", "referral.gear_item",
+                             "\"\(item.itemId)\" is worn gear — the claim makes no `GearState`", id: item.itemId)
+                    }
+                } else {
+                    fail(ipath + ".itemId", "referral.unknown_item", "no item \"\(item.itemId)\"", id: item.itemId)
+                }
+                if item.count < 1 {
+                    fail(ipath + ".count", "referral.item_count", "count \(item.count) — a reward gives at least one",
+                         id: item.itemId)
+                }
+            }
+        }
         return issues
     }
 

@@ -162,6 +162,15 @@ enum ContentDigest {
         if let shop = Catalogs.current.starShop {
             digest.combine("stars \(shop.packs.map(String.init).joined(separator: ","))×\(shop.starsPerZlatnyk) terms \(shop.termsVersion)")
         }
+        // The invite-a-friend programme (2026-12-05): when it opens and what
+        // each milestone pays each side.
+        if let referrals = Catalogs.current.referrals {
+            digest.combine("referrals from \(referrals.opensAt ?? "always")")
+            for milestone in referrals.milestones {
+                digest.combine("referral L\(milestone.level)@\(milestone.silver)")
+                for item in milestone.items { digest.combine("\(item.itemId)x\(item.count)") }
+            }
+        }
         // The wagon (2026-11-08): its places and every length's price, read
         // through the façade the stable and the fit checks ask.
         digest.combine("wagon \(WagonCatalog.capacity) road \(WagonCatalog.travelMinutes)")

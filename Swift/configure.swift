@@ -358,6 +358,9 @@ public func configure(logger: Logger) async throws {
     // the wipe's carry-over, both kept by any wipe, and the accepted terms.
     migrations.add(CreateStarPayments())
     migrations.add(AddStarsTermsVersion())
+    // The invite-a-friend programme (2026-12-05, `spec-referrals.md`): the
+    // codes (kept by any wipe), the invitations and the rewards.
+    migrations.add(CreateReferrals())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

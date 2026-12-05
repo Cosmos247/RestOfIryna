@@ -940,6 +940,12 @@ extension MainController {
             try await StarShopScreen.onCallback(data, query: query, message: message, context: context)
             return true
         }
+        // The invite-a-friend programme's «🎁 Забрати» (2026-12-05,
+        // `spec-referrals.md`), from the shop's screen or a milestone's notice.
+        if data.hasPrefix(ReferralScreen.callbackPrefix) {
+            try await ReferralScreen.onCallback(data, query: query, message: message, context: context)
+            return true
+        }
 
         // Default: delete inline message
         let chatId = TGChatId.chat(message.chat.id)
