@@ -33,7 +33,8 @@ which holds only at its price — a cheaper enchant or anything stronger still n
 
 | | |
 |---|---|
-| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit; the docs trim `b1588ae`; the double-tap stamps and the photo fallback `4e700dd` with its records commit. Read HEAD off the machine; every hash and what it did is the **Commit index** in `.memory/sessions.md` |
+| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit; the docs trim `b1588ae`; the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, each
+with its records commit. Read HEAD off the machine; every hash and what it did is the **Commit index** in `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | the tree | content schema **v35** (the event, `treasury.json` → `stars`, `referrals.json`); the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included; **756 tests**, `validate --strict` clean |
@@ -42,14 +43,15 @@ which holds only at its price — a cheaper enchant or anything stronger still n
 
 ### Where the last sessions stopped
 
+**12-05, late night, later — the second and third picks BUILT and committed (NOT live): `5d2fae3` and `49cb899` + records.** «Перше враження»:
+the fortune screen after a draw, «Тінь лісу» as the archer's one name, five declined plurals. «Баланс» (content only, the digest's
+`records` moved — the baseline below): the staff's t3 at 1 🧱, the forest pie at 10 HP alone, the arena riposte left as is. **Waiting on the owner:** the name refusal (the
+name rules may change first) and `/help` (reworked separately). `.memory/sessions.md` → the 12-05 late-night, later entry.
+
 **12-05, late night — the triage's first pick BUILT (NOT live): «Надійність» and «Гроші».** Every known paid button names
 what its question showed (a double tap pays once), `sendCachedPhoto` sends the text alone when a picture does not go, the
-tarot cards are 1280-px JPEGs. Audited and committed (`4e700dd` + records); the walk is `TODO.md` → Walk list, the 2026-12-05
-night block. `.memory/sessions.md` → the 12-05 late-night entry.
-
-**12-05, later — the deferred list and the wipe triage (PROPOSED); the records sync.** The owner asked for everything put
-off, then for a split into what matters for the wipe and what can follow the release — `TODO.md` → Open → "Triage for the
-wipe". `.memory/sessions.md` → the 12-05 later entry.
+tarot cards are 1280-px JPEGs. Audited and committed (`4e700dd` + `7f3732a`); the walk is `TODO.md` → Walk list, the 2026-12-05
+night block. `.memory/sessions.md` → the 12-05 late-night entry. The triage itself: `TODO.md` → Open → "Triage for the wipe".
 
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
@@ -57,7 +59,8 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 
 **W — The wipe before the Christmas event** (the work in flight; each step on the owner's word):
 1. **The owner's next pick from the triage** — `TODO.md` → Open → "Triage for the wipe" (PROPOSED 12-05). «Надійність» and «Гроші» are
-   built (12-05 late night, NOT live); ask which group next. Build nothing from it unasked (auto-memory `feedback-unanswered-means-nothing`).
+   built (`4e700dd`), «Перше враження» (`5d2fae3`) and «Баланс» (`49cb899`) too but the name refusal and `/help` (both the owner's, later); left: «Новачки» and the
+   required items; ask which next. Build nothing from it unasked (auto-memory `feedback-unanswered-means-nothing`).
 2. **The stars' deploy, BEFORE the wipe** (`80b257e`, `spec-stars.md` §2.4): the test-bot walk with a 1 🟡 · 5 ⭐ pack in a working copy
    (`TODO.md` → Walk list, the 2026-12-04 block — a real payment, `/refund`, `/reconcile`); the six migrations rehearsed against a v34
    database (auto-memory `reference-deploy-rehearsal`); then the deploy ("Deploying to the Pi" below) — it carries the event closed by
@@ -116,9 +119,9 @@ no Swift needs no build there. Restart with plain `pm2 restart ROI` (no `--updat
 
 **On the Pi since 2026-12-02 00:26:05 (`af37fd4`, schema v34):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` ·
 `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED
-`f4fc76d631332848`). **The tree's since 2026-12-05 (`4d8dc47`, schema v35):** `records c4133f984fe153fa`, the other four as on the
-Pi, COMBINED `9fe2517eb4b9fb79` — the event, the stars and the referral programme each moved `records` alone; the Pi's pre-flight
-must read these before the next restart. **This is the one place the current baseline is kept**; the superseded ones are in
+`f4fc76d631332848`). **The tree's since 2026-12-05, late night (`49cb899`, the «Баланс» content edit; schema v35):** `records 17f00c936b6588ef`, the other four as on the Pi, content hash `0eca8656`, COMBINED `38d47024eee3daac` — the
+event, the stars, the referral programme and the staff's t3 / the pie each moved `records` alone (the tree at `4d8dc47`…`7f3732a`:
+`records c4133f984fe153fa`, COMBINED `9fe2517eb4b9fb79`); the Pi's pre-flight must read these before the next restart. **This is the one place the current baseline is kept**; the superseded ones are in
 `.memory/sessions.md` → "Digest baselines — superseded", and the tree's steps in the Commit index.
 A knob is invisible to the digest until it is hashed (auto-memory `feedback-digest-names-constants`).
 

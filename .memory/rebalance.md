@@ -2660,3 +2660,22 @@ replay, not because enemy selection shifted.
 - **The trader had an unguarded money printer.** `sell ≤ buy` per unit was held
   by convention alone; it is now `trader.arbitrage`, compared by
   cross-multiplication so unequal packet sizes stay exact.
+
+## The arena riposte's level gap, measured — 2026-12-05 (left as is, the owner's pick)
+
+The riposte (a chosen Defend answering an Attack) is `CombatMath.chipDamage` at `riposteFraction` 1.0: no `levelDiffMultiplier`
+(±6% a level on an attack), no crit, no miss. A temporary probe (deleted) ran 20,000 duels a pairing through `DuelMath.resolveRound`,
+`ReferenceCharacter` kits at each side's own level, both choosers uniform over Attack / Defend / technique; the weaker side's wins,
+warrior / archer / mage:
+
+| pairing | today | the riposte scaled by the gap |
+|---|---|---|
+| L10 v L10 | 50.0 / 49.7 / 50.2% | same |
+| L10 v L13 | 9.5 / 15.7 / 16.2% | 5.2 / 10.9 / 11.7% |
+| L10 v L15 | 1.7 / 5.0 / 5.1% | 0.3 / 1.9 / 2.0% |
+| L10 v L20 | 0.0 / 0.1 / 0.1% | 0.0 / 0.0 / 0.0% |
+| L20 v L23 | 15.2 / 20.8 / 20.8% | 9.4 / 15.3 / 15.7% |
+| L20 v L25 | 4.5 / 10.4 / 9.4% | 1.3 / 4.6 / 4.6% |
+
+The 11-16 probe's 7.0 / 15.0% (three down) was a different setup. The owner kept the riposte as the weaker side's chance (a
+challenge must be accepted); a level window on challenges was offered and not picked. Do not re-raise without new evidence.

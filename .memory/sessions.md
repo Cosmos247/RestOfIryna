@@ -11,7 +11,17 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-05)* **the records of the double-tap stamps** — records only (`CLAUDE.md`'s two rules, `README.md`, `TODO.md`'s
+- *(next commit, 12-05)* **the records of «Перше враження» and «Баланс»** — records only (`TODO.md`'s triage, closed items and walk
+  blocks, `Prompt.md` and its baseline, README, `status.md`, `rebalance.md`'s riposte measurement, the file map) and the audit.
+- `49cb899` (12-05) **«Баланс», the triage's third pick** — content only (`weapon_upgrades.json`, `items.json`): the staff's
+  t3 asks 1 🧱 (54 🪙, was 102); the forest pie heals 10, not 8 — the one exception to the quarter rule; the arena riposte left as
+  is after a fresh measurement (`.memory/rebalance.md`). The digest moved `records` alone (`17f00c936b6588ef`, COMBINED
+  `38d47024eee3daac`); `spec economy`'s ladder block refreshed; 756 tests. NOT LIVE.
+- `5d2fae3` (12-05) **«Перше враження», the triage's second pick** — Swift + uk/en, no content, the digest unmoved: the fortune
+  screen redrawn after a draw, a second card and too little silver (no «🔮 Тягнути карту» left over a drawn card); the archer's
+  defence named «Тінь лісу» on the effect line and the activation too (the owner's pick); five uk lines declined by count
+  (`.one/.few/.many`). 756 tests. NOT LIVE.
+- `7f3732a` (12-05) **the records of the double-tap stamps** — records only (`CLAUDE.md`'s two rules, `README.md`, `TODO.md`'s
   walk block and closed items, `Prompt.md`, `.memory/` and the live-ops rows) and the audit's account.
 - `4e700dd` (12-05) **a double tap pays once; a refused picture goes as text; the tarot as JPEG** — Swift + the 22 card
   pictures, no content, no copy, no migration, the digest unmoved: every known paid yes names what its question showed (the
@@ -1196,7 +1206,46 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-12-05, late night (the triage's first pick: «Надійність» and «Гроші» — quizzed, built, audited) — `4e700dd`
+## Session — 2026-12-05, late night, later still (the triage's third pick: «Баланс») — `49cb899`
+
+**Asked** (the owner): the remaining groups, then «Баланс» by quiz. Each item laid out with its formula and real numbers first:
+the t3 rungs at the trader's prices (sword 50, bow 38, staff 102 — 3 clay at 24, the rarest find); the food rule (Vigor = the
+inputs' price, HP a quarter: the pie 32 → 8) with the L10 HP pools; the arena riposte measured fresh in a temporary probe
+(20,000 duels a pairing; `.memory/rebalance.md` → the 12-05 section). **Answers:** the staff 1 🧱 and the riposte left as is,
+first time; the pie's quiz was rejected to ask «а якщо 10?» — shown both shapes (the pie alone, level with the T4 roast; or ⁵⁄₁₆ for
+every taught dish: 5/10/12/13/17/23) and why a recipe change cannot reach 10 without becoming the roast (38 🪙) — and the owner
+picked the pie alone.
+
+**Built.** `weapon_upgrades.json` staff t3 clay 3 → 1; `items.json` `food.berry_tart` `restore_hp` 8 → 10 — both hand-edited and
+re-checked against the house re-emit. **Verified:** `validate --strict` clean; 756 tests; every `spec` table generated before and
+after (`opening` and `bestiary` in release): only `spec economy` moved — the staff's ladder 7,646 → 7,598 and the two totals —
+refreshed in `spec-economy.md`; the hand table in `spec-items.md` §9 got its t3 row, total and a dated amendment; `content/recipes.md`
+notes the pie's exception. The digest moved `records` alone. Auto-memory `project-food-is-priced-not-picked` gained the exception,
+`project-arena-technique-cycle` the decision.
+
+**Audited** (the owner's short-form prompt, both picks together): the draw buttons live on the fortune screen alone, so the new
+redraws can only land on it; the touched Swift recompiled with no warning; 756 tests; `validate --strict` clean; `simulate --strict`
+0 broken bands, 15 warnings (the baseline's); the docs grepped for the old staff price and pie HP — only dated history keeps them.
+Fixed: the triage's done-list reordered so each pick reads in its place. Committed as `5d2fae3` and `49cb899`, then the records.
+
+## Session — 2026-12-05, late night, later (the triage's second pick: «Перше враження») — `5d2fae3`
+
+**Asked** (the owner): the deferred list refreshed, then the next group — «Перше враження» picked from a quiz. Read off the code
+first: «Скільки Лісові горіхи продати?» had been closed on 11-04 (the prompts quote the name), so five items were left. Announced
+as built without questions: the fortune screen after a draw and the five plurals. Quizzed: the archer's name, the name refusal,
+`/help` and a contact in it. **The owner answered one** — «Тінь лісу» stays, the effect line follows the button — and rejected the
+rest to say: `/help` is reworked separately, and the name rules may change today, so the refusal waits for them. Built nothing for
+either (auto-memory `feedback-unanswered-means-nothing`).
+
+**Built.** `handleFortuneDraw` and `handleFortuneSecond` redraw the tapped screen (`editToFortune`) after a success and after too
+little silver, not only on the cooldown. uk `combat.effect.shadow_veil` is «Тінь лісу — N раунд(и/ів) ухилення ×M» and the
+activation ends «Тінь не розвіється одразу» (en's effect line «Shadow Veil», as its button). `combat.effect.armor_split`,
+`combat.effect.shadow_veil`, `exploration.outcome.encounter.won` / `.lost` and `exploration.passive.report.starvation` carry
+`.one` / `.few` / `.many` in uk.json and go through `localize(_:count:)`; en keeps the plain key. **Verified:** build clean, 756
+tests, `validate --strict` clean, the digest unmoved; every new line rendered from uk.json for 1, 3, 5, 11 and 21 («за 21 раунд»,
+«після 21 раунду»). Not walked: the "Walk list" 2026-12-05 night, later block.
+
+## Session — 2026-12-05, late night (the triage's first pick: «Надійність» and «Гроші» — quizzed, built, audited) — `4e700dd` · `7f3732a`
 
 **Asked** (the owner): the deferred list again, then the triage, then «Почнемо з розділу Надійність та Гроші» — questions as a quiz
 and a plan. Every item was read off the code first (the 11-09 double-tap audit, the 11-22 tarot report, the 11-29 open defects).

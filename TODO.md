@@ -2257,6 +2257,19 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-05, night, later — «Баланс» (NOT LIVE, committed as `49cb899`; content only — `items.json`, `weapon_upgrades.json`; the
+digest moves `records` alone; a `/reload` on a binary that already has the schema):**
+- [ ] A mage's workshop card for the staff's t3: «1× 🧱 Дика глина» among the materials (was 3).
+- [ ] 🥧 Лісовий пиріг in the bag, the kitchen card and the tavern's card: «+10 ОЗ», Vigor still 32, the tavern's price still 80.
+
+**Added 2026-12-05, night, later — «Перше враження» (NOT LIVE, committed as `5d2fae3`; Swift + uk/en, no content, the digest unmoved):**
+- [ ] The fortune teller: «🔮 Тягнути карту» → the card arrives below, and the screen above now shows the running card and when the
+      next comes — no «Тягнути карту» left on it. The same after «🔮 Друга карта», and after a tap with too little silver.
+- [ ] The archer in a fight: «🌑 Тінь лісу» → «… Тінь не розвіється одразу.», and the card's effect line reads «🌑 Тінь лісу — 1 раунд
+      ухилення ×2.».
+- [ ] The plurals: a passive report with fights won in 1, 3 and 5 rounds («перемога за 1 раунд / 3 раунди / 5 раундів»), a fight lost
+      («після 3 раундів»), hunger («Голод точив вас 2 кроки»), the warrior's split armour («Розколота броня — 2 удари»).
+
 **Added 2026-12-05, night — a double tap pays once; a refused picture goes as text; the tarot as JPEG (NOT LIVE, committed 2026-12-05 as `4e700dd`;
 Swift + the 22 card pictures — no content, no copy, no migration, the digest unmoved).** Ask before starting the test bot. Old buttons
 left in chat from before the build redraw their screen and pay nothing:
@@ -3801,19 +3814,23 @@ migration and nobody's rules change mid-game. The owner's next answer was «З �
 **Picked first, 2026-12-05 night: «Надійність» and «Гроші» — built, NOT LIVE** (the quiz: only the newest tavern result replays; the
 weapon's and the bag's confirms in the same pass; the tarot as 1280-px JPEG). Every known paid button now names what its question
 showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 22 cards went from 69 MB to 10 MB. The walk is the
-2026-12-05 night block of the "Walk list". The tiers below stay PROPOSED.
+2026-12-05 night block of the "Walk list". Committed as `4e700dd`. The tiers below stay PROPOSED, the done items taken out.
 - **Before the wipe — required:** the wipe's own migration (copy the unspent zlatnyks into `zlatnyk_carryover`, keep
   `allowed_users`, `star_payments`, `zlatnyk_carryover`, `referral_codes`; rehearse on a copy); `referrals.json` → `opensAt` =
   the wipe's moment; the stars' terms (zlatnyks if the game closes, an age limit); the Christmas event's display name, English
   copy and the owner's look at the changed copy; **old chat buttons** — every player's history keeps the old game's inline
   buttons, which will act on the new character (review the ones that spend or grant; the 11-12 «old estate buttons during an
-  expedition» check belongs here); the test-bot walks.
+  expedition» check belongs here; since `4e700dd` the paid ones without a stamp only redraw — the King's, the jobs', the plots', the
+  trader's and the free ones are still to read); the test-bot walks.
 - **Before the wipe — strongly advised:** the 90-minute 🏕 run for L1–5 (a model says 40–60% deaths; read real reports first);
   cheaper Vigor (PUT OFF 11-04 — the opening is Vigor-bankrupt and after the wipe everyone walks it); «Камінь і залізо» before
-  «Добра земля» (free to reorder with no progress standing); the staff's t3 3 🧱; the forest pie's 12 HP; the arena riposte's
-  level gap; the four paid buttons that can pay twice and the smelt's double tap; the fortune screen after a draw; the archer's
-  two defence names; the undeclined plurals; «Скільки Лісові горіхи продати?»; the apostrophe in the name refusal; `/help`'s
-  template; the 22 tarot PNGs as JPEGs; the text fallback for the road, arrival and manor photos.
+  «Добра земля» (free to reorder with no progress standing); the apostrophe in the name refusal (WAITS: the owner may change
+  the name rules first, 12-05); `/help`'s template (the owner: reworked separately, later).
+  Done — the first pick «Надійність» + «Гроші» (`4e700dd`): the paid buttons that paid twice and the smelt's double tap; the
+  tarot as JPEG; the text fallback for every picture. The second, «Перше враження» (`5d2fae3`, NOT LIVE): the fortune screen after
+  a draw, the archer's one name «Тінь лісу» (the owner's pick), the five declined plurals; «Скільки Лісові горіхи продати?» had
+  been closed on 11-04 by quoting the name. The third, «Баланс» (`49cb899`, NOT LIVE): the staff's t3 at 1 🧱 (54 🪙); the forest
+  pie at 10 HP, alone (the owner's picks); the arena riposte's level gap LEFT AS IS (the owner, after the measurement).
 - **After the release:** the zlatnyk wagon, class sets, the inviters' leaderboard, Telegram's affiliate programme, the event
   drops, repair for hides, the Master's «Відновити»; the event's finale thresholds and prizes (before 6.01) and the cub pictures;
   «Принесено» undercount, the trader's «❌ Скасувати», two questions open in town, the stale fortune button, `ILIKE` wildcards;
@@ -3888,7 +3905,7 @@ to be built before it. The detail stays in the blocks named:
       (`CapitalController.swift`) takes the pending transfer without comparing its `promptMessageId` with the tapped message,
       so the question the trader is waiting on goes and the tapped one stays. Older than «Продати всі» (found in its 11-23
       review). Shape: take the pending only when it is the tapped message, otherwise delete the tapped message alone.
-- [ ] **The fortune screen still offers «🔮 Тягнути карту» after a draw** — the reveal is a new message and `handleFortuneDraw`
+- [x] **The fortune screen still offers «🔮 Тягнути карту» after a draw** — **Done 2026-12-05 (NOT LIVE):** a draw, the second card and «not enough silver» redraw the tapped screen too. Was: the reveal is a new message and `handleFortuneDraw`
       redraws the tapped screen only on the cooldown, which invited the second tap of 11-22. Redraw it on a success and on «not
       enough silver» too. The 11-22 tarot block below.
 - [x] **Three more photos lose their message when Telegram refuses the picture** — **Done 2026-12-05** (NOT LIVE): `sendCachedPhoto` sends the text alone on any failure but a 403 (`[PHOTO]` in the log), the tarot's own fallback folded into it; the 22 cards are 1280-px JPEGs. Was: the tarot's defect: the road card
@@ -3896,7 +3913,9 @@ to be built before it. The detail stays in the blocks named:
       a failure only logged) and the holiday manor's entrance (`ExplorationController+Manor`). The option: the text fallback
       inside `sendCachedPhoto` itself, leaving a 403 (a blocked player) alone. With it, the 22 tarot PNGs of 3.0–3.5 MB.
       The 11-22 tarot block below.
-- [ ] **The arena's riposte ignores the level gap** — `CombatMath.chipDamage` (`Modules/ROISim/CombatMath.swift`) has no
+- [x] **The arena's riposte ignores the level gap** — **CLOSED 2026-12-05: left as is, the owner's pick** (measured 12-05 over 20,000 duels a pairing, full kits, random choosers, the weaker side's wins warrior / archer /
+mage: L10 v L13 9.5 / 16 / 16% (5 / 11 / 12% with the gap on the riposte), L10 v L15 1.7 / 5 / 5% (0.3 / 2 / 2%), L20 v L23
+15 / 21 / 21% (9 / 15 / 16%)); the riposte stays the weaker side's chance, and a challenge must be accepted. Was: `CombatMath.chipDamage` (`Modules/ROISim/CombatMath.swift`) has no
       `levelDiffMultiplier` and no crit, while the attack has both. Measured: the weaker side wins 7.0% (warrior) / 15.0% (mage)
       three levels down, ≤ 0.1% ten down. The older gap under it: a challenge pairs any two levels. The 11-16 block below.
 - [ ] **Old chat buttons after the deploy** — an old ingot card's «🔨 Створити» takes 2 🪵 it never listed; an old mine build card
@@ -3951,13 +3970,13 @@ written. Fixed in code (`renderFortuneReveal` falls back to text; the cooldown t
   estate's and registration's photos (a tap repairs them). The fallback could live in `sendCachedPhoto` itself, which already
   sends text for a MISSING asset (and `editScreen(_:art:)` already redraws without a refused picture) — one implementation
   instead of the tarot's own; it would need to leave a 403 (a blocked player) alone. Not asked.
-- **The fortune screen after a draw still offers «🔮 Тягнути карту»** (the reveal is a new message), which invited the second
+- **Done 2026-12-05 (NOT LIVE).** **The fortune screen after a draw still offers «🔮 Тягнути карту»** (the reveal is a new message), which invited the second
   tap; redrawing the tapped screen on a success and on «not enough silver» would close it (the review's suggestion). Not asked.
 - Persisting `PhotoCache`'s file_ids across restarts would end the re-uploads for every picture — not asked.
 
 **From the 2026-11-16 pre-deploy review — proposed on 2026-11-22 to leave as they are (the review's advice); the owner
 was not quizzed on these, so each is still open (`king.md` §6.10):**
-- **The arena's riposte ignores the level gap** (`CombatMath.chipDamage` has no `levelDiffMultiplier`, no crit). Measured
+- **CLOSED 2026-12-05 — left as is (the owner's pick, after a fresh measurement: the "Known open defects" block).** **The arena's riposte ignores the level gap** (`CombatMath.chipDamage` has no `levelDiffMultiplier`, no crit). Measured
   11-16 in a temporary probe: the weaker side now wins 7.0% (warrior) / 15.0% (mage) three levels down, ≤ 0.1% ten down
   — the stronger still wins ≥ 85%. The real gap is older: a challenge pairs any two levels.
 - **Done 2026-12-05 (NOT LIVE).** **A double tap on the single «🔥 Виплавити» and on «🔥 ×5» smelts twice** (`craft:<id>` has no stamp; «×5» repeats
@@ -4129,22 +4148,24 @@ found while building it, NOT raised with the owner yet — build nothing unasked
 **From the 2026-10-23 night session** — the clay price raised to 24 / 12 and «Мʼясо в глині» re-cut to
 2 🥩 + 1 🥔 + 🧱 + 🪵 = 54 Vigor (built, `spec-bestiary.md` §13.5; it closes the clay price the forage session
 postponed); raised in the same report, NOT answered — build nothing unasked:
-- **The staff's t3 rung keeps its 3 🧱.** At 24 it costs 102 🪙 against the sword's 50 and the bow's 38 (the
+- **Done 2026-12-05 (the owner's pick, NOT LIVE): 1 🧱, 54 🪙.** **The staff's t3 rung keeps its 3 🧱.** At 24 it costs 102 🪙 against the sword's 50 and the bow's 38 (the
   whole staff ladder is still the cheapest of the three, 7,390). «1 🧱 instead of 3» (54 🪙) was offered.
 
 Asked to be recorded by the owner the same night, answering «Що таке "Серпанок тіні"?» — NOT decided,
 build nothing unasked:
-- **One effect, two names.** The archer's special defence is «🌑 Тінь лісу» on the button and «🌑 Серпанок
+- **Done 2026-12-05 (NOT LIVE):** «Тінь лісу» everywhere (the owner's pick): the effect line and the activation's last sentence («Тінь не розвіється
+  одразу»); en's effect line «Shadow Veil». **One effect, two names.** The archer's special defence is «🌑 Тінь лісу» on the button and «🌑 Серпанок
   тіні» on the fight card — `combat.effect.shadow_veil`, the dodge ×2 that lingers into the next round; the
   activation line ends «Серпанок не розвіється одразу».
-- **Five uk lines print a number with an undeclined noun** — «раунд(ів)», «удар(ів)», «крок(ів)»:
+- **Done 2026-12-05 (NOT LIVE):** `.one` / `.few` / `.many` in uk.json and `localize(_:count:)` at the four call sites. **Five uk lines print a number with an undeclined noun** — «раунд(ів)», «удар(ів)», «крок(ів)»:
   `combat.effect.shadow_veil`, `combat.effect.armor_split`, `exploration.outcome.encounter.won` and `.lost`
   (the passive report's fight lines), `exploration.passive.report.starvation`. The house rule is
   `lingo.localize(key, count:)` with `.one` / `.few` / `.many` (`CLAUDE.md` → Localization).
 
 **From the 2026-10-23 archer session** — the archer's Defend renamed «💨 Ухилитися» (built); then asked,
 NOT decided:
-- **The forest pie at 12 HP instead of 8.** Every taught dish restores ¼ of its inputs' price in HP (the
+- **Done 2026-12-05 (the owner's pick, NOT LIVE): the pie alone at 10 HP** — level with the T4 roast, under the T5 stew; ⅜ for
+  every dish (pie 12) and ⁵⁄₁₆ for every dish (pie 10) were shown and not picked; Vigor and the tavern price unchanged. **The forest pie at 12 HP instead of 8.** Every taught dish restores ¼ of its inputs' price in HP (the
   pie: 32 silver → 32 Vigor, 8 HP), and no validator checks it. Two shapes shown: the pie alone at 12 (it
   would out-heal the dearer T4 roast, 10, and T5 stew, 11), or every taught dish at ⅜ of the price (pancakes
   6, pie 12, roast 14, stew 16, clay-baked meat 20 — 19 before the 10-23 night re-cut — feast 27). Vigor
@@ -4235,7 +4256,7 @@ built since 2026-10-12, above):
 - **«❌ Скасувати» on an older trader question deletes the NEWER pending one**, not the one tapped
   (`cancelTraderBulkPrompt` deletes `pending.promptMessageId`); the tapped bubble stays. Older than «Продати всі», found by
   its review (2026-11-23). Not fixed — not asked.
-- **The trader's prompt reads «Скільки Лісові горіхи продати?»** — the item name in the nominative
+- **Closed 2026-11-04 (found stale 12-05):** the prompts quote the name — «Скільки «Лісові горіхи» продати?». **The trader's prompt reads «Скільки Лісові горіхи продати?»** — the item name in the nominative
   where Ukrainian needs the genitive (`capital.trader.bulkN.sell_prompt` / `buy_prompt`). Offered
   to rephrase on 10-11, no answer; copy is the owner's.
 - **Two open questions: the older one takes the number** (found 2026-10-12, not fixed). In town a

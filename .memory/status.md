@@ -21,6 +21,14 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-05, late night, later still — «Баланс»** (content only; `49cb899`, NOT deployed; the digest's
+`records` moved): the staff's t3 asks 1 🧱; the forest pie heals 10 (the one exception to "HP = a quarter of the price"); the arena
+riposte's level gap left as is (measured, `.memory/rebalance.md`).
+
+**2026-12-05, late night, later — «Перше враження»** (Swift + uk/en; `5d2fae3`, NOT deployed): the fortune
+screen no longer offers «🔮 Тягнути карту» over a drawn card; the archer's defence is «Тінь лісу» on every line; five uk lines
+declined by count. The name refusal and `/help` wait on the owner.
+
 **2026-12-05, late night — a double tap pays once; a refused picture goes as text** (Swift + the tarot's pictures; no content, no
 migration, the digest unmoved; committed as `4e700dd`, NOT deployed). Every known paid yes names what its question showed
 — the Master's armour and the tavern's dish the balance, a craft / smelt / tincture `CraftMath.covered`, the weapon and the bag the

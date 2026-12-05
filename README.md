@@ -929,6 +929,9 @@ must ship before Fri 18.12 12:00, part 2 before Thu 24.12 17:00):
   a tincture what the card counted, the weapon and the bag the tier, a tavern roll the round count (only the newest result
   replays) — so the second of two fast taps redraws the screen and pays nothing; `sendCachedPhoto` sends the text alone when
   a picture does not go (anything but a blocked player); the 22 tarot cards are 1280-px JPEGs (10 MB, were 69 MB of PNG).
+- **first-impression fixes** (`5d2fae3`, 2026-12-05, Swift + uk/en): the fortune screen redrawn after a draw, the archer's defence named
+  «Тінь лісу» on every line, five Ukrainian lines declined by count («1 раунд / 3 раунди / 5 раундів»).
+- **balance before the wipe** (`49cb899`, 2026-12-05, content only): the staff's t3 asks 1 🧱 (54 🪙, was 102); the forest pie heals 10, not 8.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed
