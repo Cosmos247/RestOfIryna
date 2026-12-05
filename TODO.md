@@ -2022,8 +2022,9 @@ Full plan: `~/.claude/plans/roi-session-primer-eventual-wirth.md`
       `unit.zlatnyk` (.one/.few/.many; en `zlatnyks`), **only while the balance is above 0** (the
       owner's answer: nothing reminds a free player of the shop). Not the main menu — status lives
       in the profile.
-- [ ] A purchase flow in the bot, if ever — Telegram Stars only (the only way a bot may sell
-      digital goods). For now the owner credits by hand.
+- [x] A purchase flow in the bot — Telegram Stars only (the only way a bot may sell digital goods): BUILT 2026-12-04
+      (`80b257e`, `content/spec/spec-stars.md`), NOT live — packs on «⚙️ → 💛 Допомога грі», `/terms`, `/paysupport`,
+      `/refund`, `/reconcile`. Hand credits in DBeaver still work for gifts and rewards.
 - [x] **The Chancellery, selling the class change** (2026-10-11, the owner's quizzes; deployed 2026-10-11 13:21): «🟡 Канцелярія»
       (renamed from «Скарбниця» the same night — the guild already has one; the code keeps `treasury`)
       under the palace card. It opens to the Chancellery (the balance, «Як отримати златники — ⚙️ Налаштування
@@ -3769,6 +3770,29 @@ in the capital, one challenging the other.
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
 
+**Triage for the wipe (2026-12-05, PROPOSED in the chat, not yet confirmed by the owner).** The owner asked for every deferred
+item, then for a split into what matters for the wipe and what can follow the release. The argument: the wipe is the cheapest
+moment for any balance or decree-order change — every player restarts at level 1 on the first decree, so nothing needs a
+migration and nobody's rules change mid-game. The owner's next answer was «З чого почнемо?» left open.
+- **Before the wipe — required:** the wipe's own migration (copy the unspent zlatnyks into `zlatnyk_carryover`, keep
+  `allowed_users`, `star_payments`, `zlatnyk_carryover`, `referral_codes`; rehearse on a copy); `referrals.json` → `opensAt` =
+  the wipe's moment; the stars' terms (zlatnyks if the game closes, an age limit); the Christmas event's display name, English
+  copy and the owner's look at the changed copy; **old chat buttons** — every player's history keeps the old game's inline
+  buttons, which will act on the new character (review the ones that spend or grant; the 11-12 «old estate buttons during an
+  expedition» check belongs here); the test-bot walks.
+- **Before the wipe — strongly advised:** the 90-minute 🏕 run for L1–5 (a model says 40–60% deaths; read real reports first);
+  cheaper Vigor (PUT OFF 11-04 — the opening is Vigor-bankrupt and after the wipe everyone walks it); «Камінь і залізо» before
+  «Добра земля» (free to reorder with no progress standing); the staff's t3 3 🧱; the forest pie's 12 HP; the arena riposte's
+  level gap; the four paid buttons that can pay twice and the smelt's double tap; the fortune screen after a draw; the archer's
+  two defence names; the undeclined plurals; «Скільки Лісові горіхи продати?»; the apostrophe in the name refusal; `/help`'s
+  template; the 22 tarot PNGs as JPEGs; the text fallback for the road, arrival and manor photos.
+- **After the release:** the zlatnyk wagon, class sets, the inviters' leaderboard, Telegram's affiliate programme, the event
+  drops, repair for hides, the Master's «Відновити»; the event's finale thresholds and prizes (before 6.01) and the cub pictures;
+  «Принесено» undercount, the trader's «❌ Скасувати», two questions open in town, the stale fortune button, `ILIKE` wildcards;
+  the monochrome icons, level-name descriptions, t6–t9 weapon descriptions, the emblem, the class-change banner's gender,
+  Defend's silent lines; `HealingService.tick`'s test, `is_persistent`, `/menu` global, guild-name rule, the capital square's
+  re-send, the `treasury` rename, the spark's validator ceiling, the Master and a piece at 1/1.
+
 **The invite-a-friend programme (2026-12-05, built, `spec-referrals.md`) — what is owed before it opens:**
 - [x] **The commit** — 2026-12-05: `4d8dc47`, after the audit (spec §7.8–12), and the records after it.
 - [ ] **`referrals.json` → `opensAt` set to the wipe's exact moment** — it holds 18.12 12:00 (the event's opening) as a
@@ -4203,9 +4227,10 @@ built since 2026-10-12, above):
   callbacks) — offered after the player-facing rename; no answer.
 - **The class name is not feminized** in the class-change banner («Тепер ви — ⚔️ Лицар»), as in the
   profile («Дарина — Лицар») and at registration — noticed, not asked.
-- **Telegram sells digital goods for Stars only.** If players pay outside the bot specifically for
+- ~~**Telegram sells digital goods for Stars only.** If players pay outside the bot specifically for
   zlatnyks, that rule is the risk; gifts and rewards are outside it. Raised as a caution, left with
-  the owner.
+  the owner.~~ CLOSED 2026-12-04: zlatnyks are sold for Stars inside the bot (`80b257e`, `spec-stars.md`); the
+  donation contact on «💛 Допомога грі» earns nothing in the game.
 - Declined that night. The guards are in `CLAUDE.md` and auto-memory
   `project-premium-currency-zlatnyk`:
   - for sale: a new name, a new estate name, the notebook 3 → 6, a supporter mark, a gender change

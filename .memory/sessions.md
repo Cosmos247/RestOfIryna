@@ -11,7 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-05)* **the records of the referral programme** — records only (`CLAUDE.md`, `README.md`, `TODO.md`,
+- *(next commit, 12-05)* **the 12-05 records sync** — records + one Swift line: the ad texts persisted as `content/ads.md`; the
+  wipe triage (PROPOSED) in `TODO.md` → Open; the Stars items of 10-11 closed; README's live commit (`af37fd4`) and its «Built, NOT
+  live» list (stars, referrals); `live-ops.md`'s refund / reconcile / `opensAt` procedures; the JSON re-emit re-checked on 32 files;
+  `ReferralScreen`'s empty `if` branch folded (no behaviour change); `Prompt.md` re-oriented on the wipe. The digest unmoved.
+- `6f96eb6` (12-05) **the records of the referral programme** — records only (`CLAUDE.md`, `README.md`, `TODO.md`,
   `Prompt.md`, `.memory/`): the referral build and its audit recorded, `4d8dc47` filled in.
 - `4d8dc47` (12-05) **the invite-a-friend programme** (`content/spec/spec-referrals.md`, signed off) — Swift + `referrals.json` +
   uk/en + `CreateReferrals`, schema stays v35, NOT deployed: both sides at the newcomer's levels 5 / 10 / 20, 200 / 500 / 1,000 🪙 +
@@ -1182,10 +1186,33 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-12-05 (ads for channels and chats; the invite-a-friend programme — asked, quizzed, specced, built, audited) — `4d8dc47` · *(next commit)*
+## Session — 2026-12-05, later (the deferred list; the wipe triage; the records sync) — *(next commit)*
+
+**The deferred list.** The owner: «Чи був якийсь список того, що я відкладав на пізніший час?» — read off `TODO.md` → "Open, decided
+but not done" (~960 lines) and `Prompt.md` → 4–7, and shown in the chat by theme: the 11-29 known defects («after the plot-levels
+deploy»), the owner's other deferrals (cheaper Vigor 11-04, the monochrome icons 11-11, the zlatnyk wagon 11-09, the event drops 11-07,
+«Принесено» 10-30, class sets, the referral leaderboard and Telegram's affiliate programme 12-05), the debts before launch, and the
+unanswered questions. Found on the way: the 10-11 «Telegram's Stars-only rule» item is closed by the stars build (now marked).
+
+**The wipe triage — PROPOSED, not confirmed.** Asked to split the list into what matters for the wipe and what can follow the
+release, I argued the wipe is the cheapest moment for any balance or decree-order change (everyone restarts at L1 on the first decree:
+no migration, nobody's rules change mid-game) and proposed three tiers: required (the wipe's migration with the carry-over copy,
+`opensAt`, the stars' terms, the event's name / English / copy, **old chat buttons acting on the new character**, the walks), strongly
+advised (the 90-minute 🏕 run for L1–5, cheaper Vigor, «Камінь і залізо» before «Добра земля», the staff's t3 clay, the forest pie, the
+riposte's level gap, the double-tap buttons, first-impression copy, the tarot PNGs, the photo fallbacks), and after the release
+(everything else). The owner's «З чого почнемо?» is open — `TODO.md` → Open → "Triage for the wipe".
+
+**The records sync** (the owner's long-form audit): the ad texts went into the repo as `content/ads.md` (the three channel variants
+and the ten audience posts, with the lines that date); README's live commit was stale (`2541f1a` → `af37fd4`) and its «Built, NOT
+live» list gained the stars and the referral programme; `live-ops.md` gained the refund / reconcile procedure and how to open the
+referral programme; the house JSON re-emit was re-checked on all 32 files; `ReferralScreen`'s empty `if` branch was folded into one
+condition (753 tests, behaviour unchanged); `Prompt.md` was re-oriented on the wipe; auto-memory gained `project-wipe-before-christmas`
+and `feedback-ads-detailed-per-audience`, and `project-premium-currency-zlatnyk` points at the stars.
+
+## Session — 2026-12-05 (ads for channels and chats; the invite-a-friend programme — asked, quizzed, specced, built, audited) — `4d8dc47` · `6f96eb6`
 
 **Ads.** The owner asked for a description of the game for channel owners, then more detailed variants, then ten posts for
-chats, then longer ones for different interests and ages. Written in the chat only (not in the repo), every fact checked
+chats, then longer ones for different interests and ages. Written in the chat (persisted later that day as `content/ads.md`), every fact checked
 against the code and the data (the in-game names: шинок «Королівська печатка», Ристалище, the leagues Новак → Чемпіон, the
 dishes). Two lines date: the winter paragraph (till 1.03) and «срібло не купується».
 

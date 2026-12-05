@@ -680,7 +680,7 @@ tick as one number. The pattern worth knowing: each was a place where the code w
 and could not say so, or where a number was shown in a unit it was not measured in.
 
 **The game is in a public test since 2026-10-07** — the bot's door is open to anyone who writes
-to it (`ROI_OPEN_ACCESS`); the Pi runs `2541f1a` since the 2026-11-10 restarts (the deployed commit is kept in
+to it (`ROI_OPEN_ACCESS`); the Pi runs `af37fd4` since the 2026-12-02 00:26 restart (the deployed commit is kept in
 [Prompt.md](./Prompt.md)). Everything below is live:
 - since the 2026-09-28 restart: the bestiary's first tier and a roster re-solved against the gear
   players actually carry; mob XP halved on what the live database showed, loose silver on the
@@ -913,6 +913,18 @@ must ship before Fri 18.12 12:00, part 2 before Thu 24.12 17:00):
     a shot gives a golden antler the winter sled's stranger buys for 100 silver;
   - **the farewell** (6.01 12:00): the wolf leaves with the deer, the care turns into 🌟, and each player reads the holiday's total —
     the thresholds and prizes are still to come.
+
+**Built, NOT live — for the wipe before the Christmas event:**
+- **zlatnyks for Telegram Stars** (`80b257e`, 2026-12-04, `content/spec/spec-stars.md`; two migrations, content schema v35):
+  «⚙️ → 💛 Допомога грі» sells 20 / 50 / 100 / 200 🟡 at 5 ⭐ each, the terms accepted once before the first purchase, `/terms` and
+  `/paysupport` for players, `/refund` and `/reconcile` for the developer; a payment confirmed but never credited (a restart in
+  between) is credited by the reconciliation a minute after each boot; the ledger and the carry-over survive a wipe. It ships in a
+  deploy of its own BEFORE the wipe, carrying the event's code closed by its dates.
+- **the invite-a-friend programme** (`4d8dc47`, 2026-12-05, `content/spec/spec-referrals.md`; one migration): a link per account on
+  the same screen; when a brand-new account invited by it reaches level 5, 10 and 20, both sides are owed 200 / 500 / 1,000 🪙 and
+  food, collected by «🎁 Забрати» milestone by milestone as the bag takes it; opens at `referrals.json` → `opensAt` — the wipe's
+  moment, still a placeholder.
+- Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed
 commit, the digest baseline and the next step are kept in [Prompt.md](./Prompt.md).

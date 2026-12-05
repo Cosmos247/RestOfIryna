@@ -127,9 +127,9 @@ enum ReferralScreen {
             var banner = "🎁 " + receiptText(receipt.paid, lingo: lingo, locale: locale)
             if receipt.left > 0 { banner += "\n" + lingo.localize("referral.receipt.rest", locale: locale) }
             await Controllers.mainController.postStatusBanner(banner, context: context)
-            if receipt.left > 0, origin == .notice {
-                // The notice keeps its button while something is still owed.
-            } else {
+            // A notice keeps its button while something is still owed; the
+            // screen is always redrawn to show what is left.
+            if receipt.left == 0 || origin == .screen {
                 try? await settle()
             }
         } catch ReferralService.Refusal.nothingOwed {

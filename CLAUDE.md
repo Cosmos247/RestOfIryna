@@ -84,7 +84,8 @@ Per-file annotations: `.memory/file-map.md` (canonical, updated per session).
 
 `Localizations/` — `en.json`, `uk.json`. `Assets/` — the artwork (registration, estate, capital, travel, and
 `events/<event>/` — a holiday's own art, sent from its `artFrom` to its close: `EventArt`).
-`content/data/` — the game itself as JSON. `content/lore.md` — the world (families, zones, visual reference); `content/bestiary.md` and `recipes.md` are pre-rebalance reference docs, the bestiary one marked SUPERSEDED.
+`content/data/` — the game itself as JSON. `content/lore.md` — the world (families, zones, visual reference); `content/ads.md` —
+ad texts for channels and chats (2026-12-05); `content/bestiary.md` and `recipes.md` are pre-rebalance reference docs, the bestiary one marked SUPERSEDED.
 
 ## Game and Content Rules
 
@@ -374,7 +375,8 @@ payment by hand: it would stand outside the ledger. Auto-memory `project-stars-f
 **The invite-a-friend programme** (2026-12-05, `spec-referrals.md`, on «💛 Допомога грі»): `ReferralService` records an
 invitation only at an account's FIRST contact (the open door's `added`) and only from `referrals.json` → `opensAt`; the
 watchman detects a milestone with ONE `INSERT … ON CONFLICT DO NOTHING RETURNING` into `referral_rewards`, whose UNIQUE
-key is the marker. Both sides collect by «🎁 Забрати» — never written into a bag by itself, refused on any walk.
+key is the marker. Both sides collect by «🎁 Забрати» — never written into a bag by itself, refused on any walk, and paid
+milestone by milestone while the bag takes the food (all-or-nothing locked a popular inviter out for good).
 `referral_codes` is never wiped. **`opensAt` must be the wipe's exact moment**: an account that first writes before it
 is never counted. Auto-memory `project-referral-programme`.
 
@@ -1147,7 +1149,7 @@ Optional:
 - Hand-edit `content/data/*.json` in the house style already there (`"key" : value`, keys
   sorted, 2-space indent) — a default python re-emit reformats every line and buries the real
   change. The one proven exception: `json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False,
-  separators=(',', ' : ')) + "\n"` reproduces all 29 files byte for byte (re-checked 2026-10-11); Swift's `JSONEncoder` and
+  separators=(',', ' : ')) + "\n"` reproduces all 32 files byte for byte (re-checked 2026-12-05); Swift's `JSONEncoder` and
   a DTO round-trip do NOT. Auto-memory `reference-house-json-style`.
 - Never interpolate an Optional directly into a player-facing string (`"\(item.icon)"` prints `Optional("🪖")`) — unwrap it (`item.icon.map { "\($0) " } ?? ""`). A clean build won't catch this; verify new strings actually render. (Same vigilance as the Lingo emoji-before-`%{}` rule in `.memory/localization.md`.)
 - Text nobody curated — a Telegram name, validator prose, anything stored as typed — goes through `TelegramHTML.escaped` before an HTML message. Telegram refuses the whole message, and the throw takes the rest of the handler with it: «<🌷RILENX🌷>» in the welcome kept a player on registration step 0 (2026-10-13).

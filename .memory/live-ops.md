@@ -114,6 +114,34 @@ Do not delete your message before ✅: the copies are made from it (nobody reach
 The log line is `[NEWS] <developer> sent message <id>: S of N delivered, F not`.
 Try it on the test bot first (`roi_test` has its own players).
 
+## Zlatnyks for Telegram Stars — refunds and missed payments (built 2026-12-04, `80b257e`, NOT live)
+
+From a developer account, no restart (`content/spec/spec-stars.md`):
+- **Every purchase** reaches the developers as a silent «⭐ Покупка: <нік> (<telegram id>) — 🟡 100 за ⭐ 500 · `<номер>`». The
+  number is what `/refund` takes; the player sees his own list under `/paysupport`.
+- **`/refund <номер>`** returns the stars and takes the zlatnyks back, in one transaction — only while the purchase's zlatnyks are
+  all still on the balance (or in the carry-over after a wipe). «Не повернуто: на балансі 🟡 40, а покупка дала 🟡 100» means they
+  are spent. **«Telegram не підтвердив повернення…»** means nothing changed in the game; if the stars did reach the player (a lost
+  answer), run `/refund` again — Telegram answers `CHARGE_ALREADY_REFUNDED` and the bot then takes the zlatnyks.
+- **«⚠️ Telegram повідомив про повернення, якого немає в журналі…»** is a refund the ledger lacks (a chargeback, or a refund whose
+  commit failed): nothing was taken; `/refund` with that number settles it if the zlatnyks are still there.
+- **«⚠️ Оплату отримано, але златники НЕ нараховано…»**, or a player who paid and got nothing: run **`/reconcile`** (it also runs by
+  itself a minute after every boot). It credits every invoice payment Telegram holds that the ledger lacks. **Never credit a missed
+  payment by hand in DBeaver** — it would stand outside the ledger: no `/refund`, no `/paysupport`, and a second credit if Telegram
+  ever redelivered the update.
+- The log prefix is `[STARS]`. The ledger is `star_payments` (keyed by `telegram_id`, never wiped); the carry-over is
+  `zlatnyk_carryover`.
+
+## The invite-a-friend programme — opening it (built 2026-12-05, `4d8dc47`, NOT live)
+
+- It opens at `content/data/referrals.json` → `opensAt` (ISO 8601 with its offset). **Set it to the wipe's exact moment** and
+  `/reload`: an account that first writes to the bot before `opensAt` is never counted, and one invited before the wipe would lose
+  its invitation with the wiped game. It holds 18.12 12:00 as a placeholder.
+- The link shows only while invitations can count — `opensAt` passed AND `ROI_OPEN_ACCESS` on; with the door shut a friend's link is
+  refused at the gate like any stranger.
+- The log prefix is `[REFERRAL]`; the tables are `referral_codes` (never wiped), `referrals`, `referral_rewards` (one row per side
+  per milestone; `claimed_at` set by «🎁 Забрати»).
+
 ## Is the bot alive?
 
 - **The freeze signature:** `getWebhookInfo` → `pending_update_count` rising AND

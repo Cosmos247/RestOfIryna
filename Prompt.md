@@ -15,9 +15,11 @@ snapshots, reading traps and a verified FAQ: `.memory/live-ops.md`.
 
 The pre-release rebalance is done and deployed (Phases 3–11). What is in flight is **fixing what
 playing the deployed build reveals**, plus the small features the play asks for — every defect so
-far came from someone PLAYING, none from a test. **In flight now: the Christmas event «Три знаки зими»** (a working name; both parts
-specced and BUILT 2026-12-03, audited and committed 2026-12-04 (`28603e4`), never run — `content/spec/event-christmas-2026.md` + `-part2.md`, schema v35), which must be
-live before Fri 18.12 12:00 — see "Where the last sessions stopped" and Next action 00. The newest LIVE work, since the 2026-12-02 00:26
+far came from someone PLAYING, none from a test. **In flight now: the WIPE before the Christmas event**, and what ships around it — the
+Christmas event «Три знаки зими» (a working name; built 12-03, committed 12-04 as `28603e4`, never run, schema v35; must be live before
+Fri 18.12 12:00), **zlatnyks for Telegram Stars** (`80b257e`, 12-04 — a deploy of its own BEFORE the wipe) and **the invite-a-friend
+programme** (`4d8dc47`, 12-05 — opens at the wipe's moment). The wipe's own migration is not written yet, and the owner has a proposed
+triage of every deferred item to pick from — see "Where the last sessions stopped" and Next action W. The newest LIVE work, since the 2026-12-02 00:26
 restart, is **winter on the walk and the winter art** (`spec-winter-forest.md`); before it, LIVE since the 2026-11-29 17:10:48 restart, **plot levels, the mine's ore and the workshop's furnace**
 (2026-11-11, `spec-progression.md` §9, schema v34 — see "Where the last sessions stopped"), with **the forest's ore in place of
 iron** (2026-11-13, `spec-bestiary.md` §13.6), which ships with it — and with them everything committed through 11-23: the iron
@@ -32,23 +34,33 @@ each item's own (`bf15669`) and the armour's ladder through the Master's enchant
 shipped WITHOUT the bestiary re-solve, which holds only at its price — a cheaper enchant or
 anything stronger still needs the re-solve (auto-memory `project-post-rebalance-package`).
 
-### Where things stand right now (git as read 2026-12-03; the Pi as last read 2026-12-02 00:26)
+### Where things stand right now (git as read 2026-12-05; the Pi as last read 2026-12-02 00:26)
 
 | | |
 |---|---|
-| HEAD | the records of the referral programme on **`4d8dc47`** (the invite-a-friend programme, `spec-referrals.md`) on the records of the stars build on **`80b257e`** (zlatnyks for Telegram Stars, `spec-stars.md`) on the records of the 12-04 audit on **`28603e4`** (the Christmas event, both parts, with the audit's fixes) on **`8346e28`** (speech in «…» in the winter texts) on `964c880` (the 12-02 deploy's records) on `af37fd4`, committed and **NOT pushed** (`main` is 8 ahead of `origin/main`). The tree is clean. A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
+| HEAD | the 12-05 records sync (the next commit, uncommitted when written) on `6f96eb6` (the records of the referral programme) on **`4d8dc47`** (the invite-a-friend programme, `spec-referrals.md`) on the records of the stars build on **`80b257e`** (zlatnyks for Telegram Stars, `spec-stars.md`) on the records of the 12-04 audit on **`28603e4`** (the Christmas event, both parts, with the audit's fixes) on **`8346e28`** (speech in «…» in the winter texts) on `964c880` (the 12-02 deploy's records) on `af37fd4`, committed and **NOT pushed** (`main` is 8 ahead of `origin/main`, 9 with the records sync). A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02, before the 00:26 deploy). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi (102 s), online since the **2026-12-02 00:26:05** restart (`.memory/sessions.md` → `## Deploy — 2026-12-02`). Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848` (the pre-flight's hashed lines matched before the restart); `AddWinterMeetingsToExplorationState` verified on the table, 95 migrations. The Pi rebooted again on 11-30 09:17 (pm2 brought the bot back). Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
-| the tree | content schema **v35** (the Pi runs v34 — the handshake refuses a mismatch, so the event's content and binary ship together, a build on the Pi included); **729 tests**, `validate --strict` clean; the tree's digest is under "The baseline and the simulator", marked as not deployed |
+| the tree | content schema **v35** (the event, `treasury.json` → `stars` and `referrals.json` all joined it; the Pi runs v34 — the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included); **753 tests**, `validate --strict` clean; the tree's digest is under "The baseline and the simulator", marked as not deployed |
 | access | **The door is OPEN** since 2026-10-07 18:34 — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. `allowed_users` at 10-11 02:57: open 14 · invite 6 · seed 4 · manual 1 (one new open-door account since 10-09 01:47); 15,605 forest fights in `fight_log` since the door opened (read 10-22: 72% at km 1–10). Close it by removing the line and restarting; nobody already in is locked out |
-| waiting for a restart | **The winter texts' quotes** (`8346e28`, 12-03, not pushed yet): the seven `exploration.winter.*` lines in «…» instead of „…“ — `uk.json` only, but **no longer a restart on their own**: `28603e4` sits on top with content schema v35, so a `git pull` on the Pi brings v35 content, and the Pi's v34 binary refuses it at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`) — a bare `pm2 restart ROI` after that pull leaves the bot down. The quotes ship with the Christmas event: pull, a Pi build, the digest, the migrations, then the restart. Everything else committed is live since 2026-12-02 00:26:05; the Christmas event (`28603e4`), once pushed, needs a Pi build, three migrations and a restart. **Never walked in Telegram before going live:** winter on the walk (the ice, the silver's words, the hunter's fire, the stranger's sled) and the winter art — the first taps are their first run, so read the log for `error` and `[SCREEN]` after the first evening |
+| waiting for a restart | **The winter texts' quotes** (`8346e28`, 12-03, not pushed yet): the seven `exploration.winter.*` lines in «…» instead of „…“ — `uk.json` only, but **no longer a restart on their own**: `28603e4` sits on top with content schema v35, so a `git pull` on the Pi brings v35 content, and the Pi's v34 binary refuses it at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`) — a bare `pm2 restart ROI` after that pull leaves the bot down. The quotes ship with the next deploy: pull, a Pi build, the digest, the migrations, then the restart. Everything else committed is live since 2026-12-02 00:26:05. **The next deploy carries everything on `main`** — the event (closed by its dates), the stars and the referral programme (closed until `opensAt`) — with **six migrations**: `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`. **Never walked in Telegram before going live:** winter on the walk (the ice, the silver's words, the hunter's fire, the stranger's sled) and the winter art — the first taps are their first run, so read the log for `error` and `[SCREEN]` after the first evening |
 
-### Where the last sessions stopped (2026-10-24 → 12-04)
+### Where the last sessions stopped (2026-10-24 → 12-05)
+
+**12-05, later — the deferred list and the wipe triage (PROPOSED); the records sync.** The owner asked for everything put off, then for
+a split into what matters for the wipe and what can follow the release. Proposed (not confirmed): the wipe is the cheapest moment for any
+balance or decree-order change, so — required: the wipe's migration with the carry-over copy, `opensAt`, the stars' terms, the event's
+name / English / copy, **old chat buttons acting on the new character**, the walks; strongly advised: the 90-minute 🏕 run for L1–5,
+cheaper Vigor, «Камінь і залізо» before «Добра земля», the staff's t3 clay, the forest pie, the riposte's level gap, the double-tap
+buttons, first-impression copy, the tarot PNGs, the photo fallbacks; everything else after the release. **The owner's «З чого почнемо?» is
+open** — `TODO.md` → Open → "Triage for the wipe". The records sync put the ad texts into `content/ads.md` and the stars' and referral
+programme's procedures into `.memory/live-ops.md`. `.memory/sessions.md` → the 12-05 later entry.
 
 **12-05 — the invite-a-friend programme, asked, quizzed, specced, BUILT, audited and committed (`4d8dc47`, NOT live).** Both sides at the
 newcomer's levels 5 / 10 / 20, 200 / 500 / 1,000 🪙 + food, brand-new accounts only, «🎁 Забрати» on «💛 Допомога грі»
 (`content/spec/spec-referrals.md`). **`referrals.json` → `opensAt` holds 18.12 12:00 as a placeholder — set it to the wipe's exact
-moment.** Also written in the chat that day: ad texts for channels and chats (not in the repo). `.memory/sessions.md` → the 12-05 entry.
+moment.** The audit made the claim pay milestone by milestone while the bag takes the food. Also that day: ad texts for channels and
+chats (`content/ads.md`). `.memory/sessions.md` → the 12-05 entry.
 
 **12-04, later — zlatnyks for Telegram Stars, asked, quizzed, specced, BUILT, audited and committed (`80b257e`, NOT live).** The owner: a wipe before
 the event, and first a donation system. Two quizzes, then `content/spec/spec-stars.md` («Так на специфікацію»): «💛 Допомога грі» sells
@@ -329,26 +341,32 @@ the dead `walkRoomDoubleSpeed` knob (deleting it moves the digest a restart is c
 
 ### Next action
 
-**0000 — The invite-a-friend programme: set `opensAt`, walk.** Built, audited and committed 12-05 (`4d8dc47`). It rides on `main` with the
-stars' deploy, closed until `opensAt`; set that to the wipe's exact moment (a `/reload`), walk it on the test bot with two accounts
-(`TODO.md` → Walk list, the 2026-12-05 block), verify `CreateReferrals` on the Pi's tables after the deploy.
-
-**000 — Zlatnyks for Telegram Stars: commit, walk, deploy BEFORE the wipe** (the owner's pick, `spec-stars.md` §2.4). Built, audited and
-committed 12-04 (`80b257e`). The test-bot walk with a 1 🟡 · 5 ⭐ pack in a working copy (`TODO.md` → Walk list, the
-2026-12-04 block) — the first real payment and a `/refund`; the event's three migrations rehearsed against a v34 database, since they
-ride along; then the deploy (v35 content and the binary together, `CreateStarPayments` and `AddStarsTermsVersion` verified on the
-tables). The wipe itself is designed with the event and must copy the unspent balance into `zlatnyk_carryover` before its truncate.
+**W — The wipe before the Christmas event** (the work in flight; each step on the owner's word):
+1. **The owner's pick from the triage** — `TODO.md` → Open → "Triage for the wipe" (PROPOSED 12-05); «З чого почнемо?» was left open.
+   Build nothing from it unasked (auto-memory `feedback-unanswered-means-nothing`).
+2. **The stars' deploy, BEFORE the wipe** (`80b257e`, `spec-stars.md` §2.4): the test-bot walk with a 1 🟡 · 5 ⭐ pack in a working copy
+   (`TODO.md` → Walk list, the 2026-12-04 block — a real payment, `/refund`, `/reconcile`); the six migrations rehearsed against a v34
+   database (auto-memory `reference-deploy-rehearsal`); then the deploy ("Deploying to the Pi" below) — it carries the event closed by
+   its dates and the referral programme closed until `opensAt`. The stars' terms (closure, age) are the owner's before it.
+3. **The wipe's migration** — not written; designed with the owner (what resets: `WipeForRebalance.playerTables`; what stays:
+   `allowed_users`, `star_payments`, `zlatnyk_carryover`, `referral_codes`), copying `telegram_id, zlatnyks` above 0 into
+   `zlatnyk_carryover` in the same transaction BEFORE the truncate (`spec-stars.md` §4.8); rehearsed on a copy; **only a migration, never a
+   hand truncate in DBeaver** (auto-memory `project-wipe-before-christmas`).
+4. **`referrals.json` → `opensAt` = the wipe's exact moment** (a `/reload`), and the referral walk with two accounts (`TODO.md` → Walk list,
+   the 2026-12-05 block); verify `CreateReferrals` on the Pi's tables after the deploy.
+5. **The Christmas event** — 00 below: the walk, the cub pictures, the name, the English, the copy; live before 18.12 12:00; the finale's
+   thresholds before 6.01.
 
 **00 — The Christmas event: walk, rehearse, deploy before Fri 18.12 12:00.** Built 12-03, audited and committed 12-04 (`28603e4`, the
 records after it; NOT pushed). In order, each on the owner's word:
 1. ~~Split and commit~~ — done 12-04: `28603e4` (the event with the audit's fixes) and the records commit after it.
 2. **The test-bot walk** — ASK before starting `@artania_gamebot`; the event's times moved to "now" in a working copy of `events.json`
    only, never committed; two accounts for the carols. `TODO.md` → Walk list, the 2026-12-03 block.
-3. **Rehearse the three migrations** (`CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`) on a scratch Postgres
-   (auto-memory `reference-deploy-rehearsal`).
+3. **Rehearse the migrations** — the event's three (`CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`) with the
+   stars' two and the referral programme's one (W2), on a scratch Postgres seeded as v34 (auto-memory `reference-deploy-rehearsal`).
 4. **The owner's four cub pictures** (`Assets/events/christmas_2026/cub_blind|cub_pup|cub_teen|cub_wolf.jpg`); the card keeps the house's
    picture without them; measure its caption once they are in.
-5. **The deploy** ("Deploying to the Pi" at the end of this section): v35 content and the binary together, the three migrations verified on the tables,
+5. **The deploy** ("Deploying to the Pi" at the end of this section) — since 12-04 the stars' deploy (W2) carries the event too: v35 content and the binary together, the six migrations verified on the tables,
    the pre-flight reading the tree's digest below; `8346e28`'s quotes ride along. Part 1 live before 18.12 12:00, part 2 before 24.12
    17:00 — one deploy before 18.12 covers both.
 6. Before 6.01: the finale's thresholds and a prize mechanism (the owner's numbers — never propose them), the display name, the English
@@ -389,7 +407,8 @@ whether the ⊞ icon is in the input field; `/menu` re-sends them).
 (11-17 / 11-18 / 11-21) that the deploy's `ContinuousClock` ends. After the deploy a new line in `~/.pm2/logs/ROI-out.log` is a
 freeze the limiter fix did not cover — check `last -x reboot` first (`.memory/live-ops.md` → "Is the bot alive?").
 
-**4 — After the deploy, the known open defects** (the owner, 2026-11-29: fixed after the deploy, not before) — `TODO.md` →
+**4 — After the deploy, the known open defects** (the owner, 2026-11-29: fixed after the deploy, not before; the 12-05 triage proposes
+several of them before the wipe) — `TODO.md` →
 "Open, decided but not done" → its first block: the smelt's and four live buttons' double taps, the trader's «❌ Скасувати»,
 the fortune screen after a draw, three photos without a text fallback, the arena riposte's level gap, old chat buttons, the
 untested `HealingService.tick`, and one 11-12 finding to check first. The rest of "Open" are questions for the owner (5). **The winter art**
@@ -431,7 +450,7 @@ untested `HealingService.tick`, and one 11-12 finding to check first. The rest o
   older one takes a typed number (found 10-12); the guild invite's `ILIKE` wildcards; the lone
   unit's one-tap sale (chosen knowingly — the «1» / «Усі (N)» buttons if it bites; the trader gained «Продати всі» on 11-23);
 - **the 10-11 block:** rename the code's `treasury` to `chancellery`? The unfeminized class name in
-  the class-change banner; Telegram's Stars-only rule if zlatnyks are paid for outside the bot;
+  the class-change banner (Telegram's Stars-only rule: CLOSED 12-04 — zlatnyks are sold for Stars in the bot);
 - **the 10-10 block:** repairing at the estate for hides; a stale fortune button that deletes the
   photo off the capital.
 
@@ -466,7 +485,7 @@ plain `pm2 restart ROI` (no `--update-env`).
 
 ### The baseline and the simulator
 
-**The current baseline — on the Pi since 2026-12-02 00:26:05 (`af37fd4`, schema v34; the tree's too until 2026-12-03):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED `f4fc76d631332848`). Winter on the walk moved `tuning` alone (it read `3c0cde1786885b5b`, hash `a06463ff`, COMBINED `2531818c4db9b5e7` on the Pi from 11-29 17:10). **The tree's since 2026-12-05 (the referral programme, `4d8dc47`):** `records c4133f984fe153fa`, the other four as below, COMBINED `9fe2517eb4b9fb79` — `records` alone moved. **Before it, The tree's since 2026-12-04 (zlatnyks for stars, `80b257e`, on top of the event):** `records 604317e843b5e3bb`, the other four
+**The current baseline — on the Pi since 2026-12-02 00:26:05 (`af37fd4`, schema v34; the tree's too until 2026-12-03):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED `f4fc76d631332848`). Winter on the walk moved `tuning` alone (it read `3c0cde1786885b5b`, hash `a06463ff`, COMBINED `2531818c4db9b5e7` on the Pi from 11-29 17:10). **The tree's since 2026-12-05 (the referral programme, `4d8dc47`):** `records c4133f984fe153fa`, the other four as below, COMBINED `9fe2517eb4b9fb79` — `records` alone moved (the 12-05 records sync moved nothing). **Before it, the tree's since 2026-12-04 (zlatnyks for stars, `80b257e`, on top of the event):** `records 604317e843b5e3bb`, the other four
 as below, content hash `e843d82c`, COMBINED `1804f99ecf9ca658` — `records` alone moved. **Before it (2026-12-03, the Christmas event, committed 12-04 as `28603e4`, schema v35):** `records 53630c280898a3e3` · `tuning
 a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `5c2339f5`, COMBINED
 `3e2552897d488840` — `records` alone moved; the Pi's pre-flight must read these before the event's restart. **This is the one
