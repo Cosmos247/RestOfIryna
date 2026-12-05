@@ -83,7 +83,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 741 tests (2026-12-04); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 753 tests (2026-12-05); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -129,6 +129,7 @@ RestOfIryna/
 │   │   ├── CapitalController.swift       # Phase 6.0–6.5 — travel-gated hub, split across two streets since 2026-09-20 (👑 Замкова: Базар / Ристалище / Гільдії / Палац · 🏘 Поділ: Крамар / Майстер / Шинок / Ворожка · the square holds only the two roads); Trader (buy/sell + ✏️ N) + Tavern (food + dice/darts) + Fortune Teller + Master (armor buy/repair/enchant) + Market/Базар (player-to-player listings + 🤝 Trade); 1 stub left (Arena)
 │   │   ├── CapitalController+Treasury.swift # 2026-10-11 — the palace's «🟡 Канцелярія» (code: `treasury`): the Chancellery, the class change card, the «now → after» preview and the purchase, each a caption edit of the palace photo; screens built by pure functions a rehearsal reads
 │   │   ├── StarShopScreen.swift # 2026-12-04 — «⚙️ → 💛 Допомога грі»: zlatnyks for Telegram Stars — the balance, the packs, the owner's contact; the terms with «✅ Погоджуюсь» before the first purchase; the `XTR` invoice (`spec-stars.md`)
+│   │   ├── ReferralScreen.swift # 2026-12-05 — the invite-a-friend block on «💛 Допомога грі»: the link, the friends, «🎁 Забрати», «📤 Поділитися» (`spec-referrals.md`)
 │   │   ├── CapitalController+Flask.swift # 2026-10-30 — a holiday's reveal in the palace (Велесова ніч): the story and the scribe under the palace card until the flask is taken; «🩸 Взяти флягу» (`event:flask:<event>`, claimed in `MainController`) makes the empty `event_blood` row that lets a walk through the manor's gate
 │   │   ├── CapitalController+Rewards.swift # 2026-11-01 — a holiday's prizes in the palace after the close: the King's words, the place and «💰» under the palace card, «🎁 Отримати нагороду» (`event:reward:`, claimed in `MainController`)
 │   │   ├── CapitalController+Stable.swift # 2026-11-08 — the stable on Поділ (`content/spec/spec-wagon.md`, `spec-horse.md`): the Rysak «🐴 Рисак» and the wagon «🫏 Віз» hired for 1 год / 3 год / 1 день / 7 днів, a column each, each asked first; the answer names its length and price
@@ -306,6 +307,7 @@ RestOfIryna/
 │   │   ├── RecipeNoteService.swift # 2026-10-10 — the journal's recipe notes: `toggle` (pin / unpin, 3 at most → `.full`), `remove` (the «❌»), `isPinned` (a card's button), and `live` — every reader's door, which asks the player's rows and DELETES what is finished (a reached tier/level, an enchanted or gone piece, content a reload removed). The one event, a craft, is cleared by `recipeMade` from `CraftingService.craft`
 │   │   ├── ZlatnykService.swift # 2026-10-11 — the zlatnyk balance, read from the database on every screen and deliberately NOT a field of `User`: the owner credits it by hand in DBeaver, and the session cache would show a stale number. `balance(of:on:)` (the profile), `unannounced(on:)` + `markAnnounced(_:on:)` (the watchman: the marker moves BY the difference read). `spend` is ONE statement taking from both columns, run inside the purchase's transaction
 │   │   ├── StarShopService.swift # 2026-12-04 — every write to money bought for stars: the pre-checkout answer, the credit (ledger + balance in one transaction, a duplicate delivery credits nothing), the `/refund`, the reconciliation with Telegram's star transactions (after boot, `/reconcile`), the wipe's carry-over claimed at registration or by the watchman (`spec-stars.md`)
+│   │   ├── ReferralService.swift # 2026-12-05 — the invite-a-friend programme: codes kept by every wipe, the invitation at first contact, milestones by the watchman, the claim (`spec-referrals.md`)
 │   │   ├── ClassChangeService.swift # 2026-10-11 — the Treasury's class change: `apply` (the one transformation: class, stat line, the weapon reforged at its tier and wear, bonuses), `preview` (that, on a stand-in) and `perform` (ONE transaction: class asked, spend, rows, notes, log; refused in an arena duel)
 │   │   ├── ManorService.swift # 2026-10-29 — a holiday manor's rules: the entrance, the refusals, the step deeper, the blood a kill pours, the close
 │   │   ├── EventRewardService.swift # 2026-11-01 — a holiday's prizes (`events.json` → `rewards`): what a flask is owed at its place, and the claim in ONE transaction (marker, zlatnyks with their announced marker, the bag, the silver)

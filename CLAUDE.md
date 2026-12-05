@@ -17,7 +17,7 @@
 | `README.md` | Stack overview, architecture diagram, setup guide, dev notes |
 | `TODO.md` | Phased implementation tracker with progress markers |
 | `Prompt.md` | Compact session primer — read this at session start |
-| `content/spec/*.md` | The five approved content specifications (Phase 9) plus `king.md` (the decree chain), `spec-tinctures.md` (the fortune teller's cauldron), `spec-wagon.md` (the stable's wagon), `spec-horse.md` (the stable's Rysak), `spec-stars.md` (zlatnyks for Telegram Stars), `spec-winter-forest.md` (winter on the walk), `event-veles-night.md` (Велесова ніч, the first holiday) and `event-christmas-2026.md` + `-part2.md` (the 2026 Christmas event) — the rules are below, under "Content and tuning are data" |
+| `content/spec/*.md` | The five approved content specifications (Phase 9) plus `king.md` (the decree chain), `spec-tinctures.md` (the fortune teller's cauldron), `spec-wagon.md` (the stable's wagon), `spec-horse.md` (the stable's Rysak), `spec-stars.md` (zlatnyks for Telegram Stars), `spec-referrals.md` (the invite-a-friend programme), `spec-winter-forest.md` (winter on the walk), `event-veles-night.md` (Велесова ніч, the first holiday) and `event-christmas-2026.md` + `-part2.md` (the 2026 Christmas event) — the rules are below, under "Content and tuning are data" |
 | `.memory/INDEX.md` | Project memory system index |
 | `.memory/status.md` | What's implemented vs planned |
 
@@ -148,7 +148,7 @@ level's `yield`, `descriptionKey`), so the mine's ore gets them free. Auto-memor
 list — what creatures exist, at what level and archetype, what items fill which slot, what a
 set bonus may cost and where silver enters and leaves — and content work follows it, never
 goes around it. Every number in a spec is printed by `swift run roi-content spec
-<progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|stars|winter|events|plots>`, never typed, so a specification
+<progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|stars|referrals|winter|events|plots>`, never typed, so a specification
 cannot drift from the generator it feeds. `opening` ROLLS rather than solves, so give it
 `-c release`.
 
@@ -370,6 +370,13 @@ truncate — so a wipe is that MIGRATION, never a truncate by hand in DBeaver. A
 the purchase's zlatnyks are all on the balance. **The SDK confirms an update before its handler runs**, so a payment a
 restart cut off is credited by `StarShopService.reconcile` (a minute after boot, or `/reconcile`) — never credit a missed
 payment by hand: it would stand outside the ledger. Auto-memory `project-stars-for-zlatnyks`.
+
+**The invite-a-friend programme** (2026-12-05, `spec-referrals.md`, on «💛 Допомога грі»): `ReferralService` records an
+invitation only at an account's FIRST contact (the open door's `added`) and only from `referrals.json` → `opensAt`; the
+watchman detects a milestone with ONE `INSERT … ON CONFLICT DO NOTHING RETURNING` into `referral_rewards`, whose UNIQUE
+key is the marker. Both sides collect by «🎁 Забрати» — never written into a bag by itself, refused on any walk.
+`referral_codes` is never wiped. **`opensAt` must be the wipe's exact moment**: an account that first writes before it
+is never counted. Auto-memory `project-referral-programme`.
 
 Full reasoning: `.memory/game-core.md` §Rest and the road, `.memory/session-auth.md`;
 auto-memory `project-rest-notification-watchman`, `project-full-hp-notice-gap`,

@@ -2256,6 +2256,22 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-05 — the invite-a-friend programme on «⚙️ → 💛 Допомога грі» (NOT LIVE, committed 2026-12-05 as `4d8dc47`; Swift +
+`referrals.json` + uk/en + `CreateReferrals`, schema stays v35; `content/spec/spec-referrals.md`).** Opens at `referrals.json` →
+`opensAt`; on the test bot set it in a working copy to a past time, never committed. Two accounts (the second a brand-new one):
+- [ ] «💛 Допомога грі» on the first account: «👥 Запросіть друзів…», the link, «Прийшло друзів: поки нікого.», «📤 Поділитися»
+      opens Telegram's share sheet with «🌲 Королівству потрібні сміливці…» and the link.
+- [ ] The second account opens the link (its first contact ever): nothing new in its welcome; the first account's screen lists
+      «новий гравець — рівень 1», then the nick once registered.
+- [ ] Raise the second account to 5 (DBeaver `users.level`, or play): within a minute both get the notice — «👥 <нік> уже
+      5-го рівня. Корона дякує вам за нового Намісника.» (Намісницю for a woman) and «👥 Ви вже 5-го рівня…» — each with
+      «🎁 Забрати: 🪙 200 · 🍗 ×4».
+- [ ] «🎁 Забрати» from the notice: the banner «🎁 Отримано: 🪙 200 · 🍗 Смажене мʼясо ×4», the notice loses its button, the
+      screen's button is gone; a second tap anywhere: «Нагороду вже забрано.»
+- [ ] On a walk: «Нагороду можна забрати, коли повернетеся з лісу.»; with a full bag: the room it needs, nothing taken; with room
+      for part of it: what fits is paid and «Решта нагороди чекає — звільніть місце в сумці.»
+- [ ] After the deploy: `referral_codes`, `referrals`, `referral_rewards` on the Pi's tables.
+
 **Added 2026-12-04 — zlatnyks for Telegram Stars on «⚙️ → 💛 Допомога грі» (NOT LIVE, committed 2026-12-04 as `80b257e`; Swift + `treasury.json` →
 `stars` + uk/en + `CreateStarPayments`, `AddStarsTermsVersion`, schema stays v35; `content/spec/spec-stars.md`).** Never paid for on
 Telegram. On the test bot (ask before starting it), with a working copy of `treasury.json` holding a pack of 1 🟡 · 5 ⭐, never committed:
@@ -3752,6 +3768,14 @@ in the capital, one challenging the other.
 
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
+
+**The invite-a-friend programme (2026-12-05, built, `spec-referrals.md`) — what is owed before it opens:**
+- [x] **The commit** — 2026-12-05: `4d8dc47`, after the audit (spec §7.8–12), and the records after it.
+- [ ] **`referrals.json` → `opensAt` set to the wipe's exact moment** — it holds 18.12 12:00 (the event's opening) as a
+      placeholder; an account that first writes to the bot between the wipe and `opensAt` is never counted. A `/reload` moves it.
+- [ ] **The test-bot walk** ("Walk list", the 2026-12-05 block).
+- [ ] The next wipe's migration keeps `referral_codes` (it is in `WipeForRebalance.preserved`) and takes `referrals` and
+      `referral_rewards` (in `playerTables`).
 
 **Zlatnyks for Telegram Stars (2026-12-04, built, `spec-stars.md`) — what is owed before it ships** (the owner's pick: a deploy of its own
 BEFORE the wipe, carrying the Christmas event's code closed by its dates):

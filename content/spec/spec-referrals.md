@@ -1,7 +1,7 @@
 # Invite a friend — the referral programme (2026-12-05)
 
-**Status: DECIDED by quiz 2026-12-05, signed off by the owner («Так») and BUILT the same day (uncommitted when this was
-written; §7 holds what the build decided).** The code says `referral`;
+**Status: DECIDED by quiz 2026-12-05, signed off by the owner («Так») and BUILT the same day, audited and committed as `4d8dc47` (§7 holds what
+the build and the audit decided).** The code says `referral`;
 the player reads «👥 Запросити друзів» on «⚙️ → 💛 Допомога грі». It is for the players who come AFTER the wipe, so it
 ships with the wipe and the Christmas event (`spec-stars.md` §2.4: stars go first, the wipe with the event).
 

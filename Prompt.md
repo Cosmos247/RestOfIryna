@@ -36,7 +36,7 @@ anything stronger still needs the re-solve (auto-memory `project-post-rebalance-
 
 | | |
 |---|---|
-| HEAD | the records of the stars build on **`80b257e`** (zlatnyks for Telegram Stars, `spec-stars.md`) on the records of the 12-04 audit on **`28603e4`** (the Christmas event, both parts, with the audit's fixes) on **`8346e28`** (speech in «…» in the winter texts) on `964c880` (the 12-02 deploy's records) on `af37fd4`, committed and **NOT pushed** (`main` is 6 ahead of `origin/main`). The tree is clean. A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
+| HEAD | the records of the referral programme on **`4d8dc47`** (the invite-a-friend programme, `spec-referrals.md`) on the records of the stars build on **`80b257e`** (zlatnyks for Telegram Stars, `spec-stars.md`) on the records of the 12-04 audit on **`28603e4`** (the Christmas event, both parts, with the audit's fixes) on **`8346e28`** (speech in «…» in the winter texts) on `964c880` (the 12-02 deploy's records) on `af37fd4`, committed and **NOT pushed** (`main` is 8 ahead of `origin/main`). The tree is clean. A commit cannot carry its own hash, so read HEAD off the machine; every hash and what it did is the **Commit index** at the top of `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02, before the 00:26 deploy). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi (102 s), online since the **2026-12-02 00:26:05** restart (`.memory/sessions.md` → `## Deploy — 2026-12-02`). Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848` (the pre-flight's hashed lines matched before the restart); `AddWinterMeetingsToExplorationState` verified on the table, 95 migrations. The Pi rebooted again on 11-30 09:17 (pm2 brought the bot back). Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | the tree | content schema **v35** (the Pi runs v34 — the handshake refuses a mismatch, so the event's content and binary ship together, a build on the Pi included); **729 tests**, `validate --strict` clean; the tree's digest is under "The baseline and the simulator", marked as not deployed |
@@ -44,6 +44,11 @@ anything stronger still needs the re-solve (auto-memory `project-post-rebalance-
 | waiting for a restart | **The winter texts' quotes** (`8346e28`, 12-03, not pushed yet): the seven `exploration.winter.*` lines in «…» instead of „…“ — `uk.json` only, but **no longer a restart on their own**: `28603e4` sits on top with content schema v35, so a `git pull` on the Pi brings v35 content, and the Pi's v34 binary refuses it at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`) — a bare `pm2 restart ROI` after that pull leaves the bot down. The quotes ship with the Christmas event: pull, a Pi build, the digest, the migrations, then the restart. Everything else committed is live since 2026-12-02 00:26:05; the Christmas event (`28603e4`), once pushed, needs a Pi build, three migrations and a restart. **Never walked in Telegram before going live:** winter on the walk (the ice, the silver's words, the hunter's fire, the stranger's sled) and the winter art — the first taps are their first run, so read the log for `error` and `[SCREEN]` after the first evening |
 
 ### Where the last sessions stopped (2026-10-24 → 12-04)
+
+**12-05 — the invite-a-friend programme, asked, quizzed, specced, BUILT, audited and committed (`4d8dc47`, NOT live).** Both sides at the
+newcomer's levels 5 / 10 / 20, 200 / 500 / 1,000 🪙 + food, brand-new accounts only, «🎁 Забрати» on «💛 Допомога грі»
+(`content/spec/spec-referrals.md`). **`referrals.json` → `opensAt` holds 18.12 12:00 as a placeholder — set it to the wipe's exact
+moment.** Also written in the chat that day: ad texts for channels and chats (not in the repo). `.memory/sessions.md` → the 12-05 entry.
 
 **12-04, later — zlatnyks for Telegram Stars, asked, quizzed, specced, BUILT, audited and committed (`80b257e`, NOT live).** The owner: a wipe before
 the event, and first a donation system. Two quizzes, then `content/spec/spec-stars.md` («Так на специфікацію»): «💛 Допомога грі» sells
@@ -324,6 +329,10 @@ the dead `walkRoomDoubleSpeed` knob (deleting it moves the digest a restart is c
 
 ### Next action
 
+**0000 — The invite-a-friend programme: set `opensAt`, walk.** Built, audited and committed 12-05 (`4d8dc47`). It rides on `main` with the
+stars' deploy, closed until `opensAt`; set that to the wipe's exact moment (a `/reload`), walk it on the test bot with two accounts
+(`TODO.md` → Walk list, the 2026-12-05 block), verify `CreateReferrals` on the Pi's tables after the deploy.
+
 **000 — Zlatnyks for Telegram Stars: commit, walk, deploy BEFORE the wipe** (the owner's pick, `spec-stars.md` §2.4). Built, audited and
 committed 12-04 (`80b257e`). The test-bot walk with a 1 🟡 · 5 ⭐ pack in a working copy (`TODO.md` → Walk list, the
 2026-12-04 block) — the first real payment and a `/refund`; the event's three migrations rehearsed against a v34 database, since they
@@ -457,7 +466,7 @@ plain `pm2 restart ROI` (no `--update-env`).
 
 ### The baseline and the simulator
 
-**The current baseline — on the Pi since 2026-12-02 00:26:05 (`af37fd4`, schema v34; the tree's too until 2026-12-03):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED `f4fc76d631332848`). Winter on the walk moved `tuning` alone (it read `3c0cde1786885b5b`, hash `a06463ff`, COMBINED `2531818c4db9b5e7` on the Pi from 11-29 17:10). **The tree's since 2026-12-04 (zlatnyks for stars, `80b257e`, on top of the event):** `records 604317e843b5e3bb`, the other four
+**The current baseline — on the Pi since 2026-12-02 00:26:05 (`af37fd4`, schema v34; the tree's too until 2026-12-03):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED `f4fc76d631332848`). Winter on the walk moved `tuning` alone (it read `3c0cde1786885b5b`, hash `a06463ff`, COMBINED `2531818c4db9b5e7` on the Pi from 11-29 17:10). **The tree's since 2026-12-05 (the referral programme, `4d8dc47`):** `records c4133f984fe153fa`, the other four as below, COMBINED `9fe2517eb4b9fb79` — `records` alone moved. **Before it, The tree's since 2026-12-04 (zlatnyks for stars, `80b257e`, on top of the event):** `records 604317e843b5e3bb`, the other four
 as below, content hash `e843d82c`, COMBINED `1804f99ecf9ca658` — `records` alone moved. **Before it (2026-12-03, the Christmas event, committed 12-04 as `28603e4`, schema v35):** `records 53630c280898a3e3` · `tuning
 a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `5c2339f5`, COMBINED
 `3e2552897d488840` — `records` alone moved; the Pi's pre-flight must read these before the event's restart. **This is the one
@@ -477,9 +486,9 @@ play at ~600–640 days (auto-memory `project-expedition-model`, `.memory/rebala
 /content   /reload                           # dev-only, in Telegram: inspect and hot-swap
 swift run roi-content validate --strict      # content integrity; exit 1 on any error
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
-swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · winter · events [--event <id>] · plots
+swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 741 tests, ~7s
+swift test                                   # 753 tests, ~9s
 ```
 
 

@@ -11,7 +11,13 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-04)* **the records of the stars build** — records only (`CLAUDE.md`, `README.md`, `TODO.md`, `Prompt.md`,
+- *(next commit, 12-05)* **the records of the referral programme** — records only (`CLAUDE.md`, `README.md`, `TODO.md`,
+  `Prompt.md`, `.memory/`): the referral build and its audit recorded, `4d8dc47` filled in.
+- `4d8dc47` (12-05) **the invite-a-friend programme** (`content/spec/spec-referrals.md`, signed off) — Swift + `referrals.json` +
+  uk/en + `CreateReferrals`, schema stays v35, NOT deployed: both sides at the newcomer's levels 5 / 10 / 20, 200 / 500 / 1,000 🪙 +
+  food; brand-new accounts only; «🎁 Забрати» on «💛 Допомога грі» and under the milestone notices; opens at `opensAt` (a placeholder,
+  18.12 12:00). 753 tests (+12, `ReferralTests`); the digest moved `records` alone (`c4133f984fe153fa`, COMBINED `9fe2517eb4b9fb79`).
+- `f911e2f` (12-04) **the records of the stars build** — records only (`CLAUDE.md`, `README.md`, `TODO.md`, `Prompt.md`,
   `.memory/`): the stars build and its audit recorded, `80b257e` filled in.
 - `80b257e` (12-04) **zlatnyks for Telegram Stars** (`content/spec/spec-stars.md`, signed off) — Swift + `treasury.json` → `stars` +
   uk/en + `CreateStarPayments` / `AddStarsTermsVersion`, schema stays v35, NOT deployed: «💛 Допомога грі» sells 20 / 50 / 100 / 200 🟡 at
@@ -1176,7 +1182,36 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-12-04, later (zlatnyks for Telegram Stars — asked, quizzed, specced, built, audited) — `80b257e` · *(next commit)*
+## Session — 2026-12-05 (ads for channels and chats; the invite-a-friend programme — asked, quizzed, specced, built, audited) — `4d8dc47` · *(next commit)*
+
+**Ads.** The owner asked for a description of the game for channel owners, then more detailed variants, then ten posts for
+chats, then longer ones for different interests and ages. Written in the chat only (not in the repo), every fact checked
+against the code and the data (the in-game names: шинок «Королівська печатка», Ристалище, the leagues Новак → Чемпіон, the
+dishes). Two lines date: the winter paragraph (till 1.03) and «срібло не купується».
+
+**The referral programme.** «Я хочу одразу зробити для нових гравців після вайпу реферальне посилання та програму…». Options
+laid out (what exists: deep links, `allowed_users` surviving the wipe; the forks; Telegram's own affiliate programme), then four
+quizzes: both sides, the same reward; milestones at the newcomer's levels **5, 10, 20** (the owner's own answer over my two);
+silver and food, never zlatnyks; brand-new accounts only; no limit; on «💛 Допомога грі»; no leaderboard, no affiliate
+programme now; **200 / 500 / 1,000 🪙**; collected by a button. The copy by quiz: no line in the newcomer's welcome (the owner:
+not needed), the Crown's thanks with «🎁 Забрати» on the notice, «🌲 Королівству потрібні сміливці…» to share; the newcomer's
+own notice was my proposal, accepted with the spec («Так»). Built: `referrals.json` + `ReferralFileDTO` / `ReferralCode`, eight
+`referral.*` rules (`ReferralTests`), `spec referrals`, the digest line, `CreateReferrals`, `ReferralService`, `ReferralScreen`,
+the screen's block, the open door's record, the watchman's sweep. What the build decided: spec §7 — above all **`opensAt`**,
+because the code ships with the stars before the wipe (its 18.12 12:00 is a placeholder for the wipe's moment), and the claim
+refused on any walk. Rehearsed on a scratch Postgres: 20 of 20; two guard mutations caught by seven checks; the strings
+rendered by the real Lingo in both locales.
+
+**The audit before the commit** (the owner: «перевір всі зміни… зроби коміти»): an independent review found no double payment
+and no SQL fault, and one real bug — the all-or-nothing claim locked a popular inviter out for good (seven friends at level 5
+owe 28 portions against a first bag of 25). Fixed (spec §7.8–12): the claim pays milestone by milestone while the bag takes the
+food, the rest stays owed and the banner says so; the invitation (intro, link, share) shows only while it can count — `opensAt`
+passed AND the door open — while the tally and «🎁 Забрати» stay; the receipt before the redraw; a 🏕 run whose report waits at
+home no longer refuses; «levels» in English; no intro without milestones; no link for an empty username. Re-rehearsed: 24 of 24
+(the partial claim: 4 of 7 milestones paid, then a refusal naming 4 needed / 3 free). Left as they are (reported): a claim tapped
+mid-fight answers silently as every callback there does; an invitation whose first-contact write fails is lost (logged).
+
+## Session — 2026-12-04, later (zlatnyks for Telegram Stars — asked, quizzed, specced, built, audited) — `80b257e` · `f911e2f`
 
 The owner: a wipe comes before the Christmas event; first a donation system — Telegram Stars for zlatnyks, «Як це взагалі можна
 зробити?». Answered from Telegram's docs and the code (the SDK 4.6.0 already has `sendInvoice` / `answerPreCheckoutQuery` /

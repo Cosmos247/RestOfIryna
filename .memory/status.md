@@ -21,6 +21,12 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-05 — the invite-a-friend programme** (Swift + `referrals.json` + uk/en + `CreateReferrals`; schema stays v35;
+committed 2026-12-05 as `4d8dc47`, NOT deployed; `content/spec/spec-referrals.md`, signed off). Both sides are owed 200 / 500 / 1,000 🪙 +
+food when a brand-new account invited by link reaches 5 / 10 / 20; «🎁 Забрати» on «💛 Допомога грі» and under the milestone
+notices (`ReferralScreen`); the watchman records milestones (`ReferralService.sweep`); opens at `opensAt` (a placeholder until the
+wipe's moment is known). 753 tests; 24 scenarios on a scratch Postgres. The claim pays milestone by milestone while the bag takes the food (the audit).
+
 **2026-12-04 — zlatnyks for Telegram Stars** (Swift + `treasury.json` → `stars` + uk/en + `CreateStarPayments`, `AddStarsTermsVersion`;
 schema stays v35; committed 2026-12-04 as `80b257e`, NOT deployed; `content/spec/spec-stars.md`, signed off). «⚙️ → 💛 Допомога грі» sells 20 / 50 /
 100 / 200 🟡 at 5 ⭐ each (`StarShopScreen`), the terms accepted once before the first purchase, an `XTR` invoice; `StarShopService`
