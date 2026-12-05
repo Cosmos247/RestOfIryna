@@ -786,8 +786,9 @@ has — list → detail → act, and `ItemCard` before every purchase. Auto-memo
 
 **The game has no callback dedupe, so a yes that spends must name what its question showed** (two fast taps
 both run, the second after the first). A ladder's yes carries the level or tier (`master:enchantok:<row>:<level>`,
-`estate:upgrade:confirm:<tier>`, `estate:training:confirm:<level>`) and a mismatch is `.stale`: redraw, pay nothing. Never let a yes
-read "the next rung" off the current state. Still open: `project-double-tap-audit`.
+`estate:upgrade:confirm:<tier>`, `weapon:` / `bag:upgrade:confirm:<tier>`), a purchase the balance, a craft or a brew what the card
+counted (`CraftMath.covered`), a tavern roll the round count; a mismatch — and a bare pre-stamp button — is `.stale`: redraw, pay
+nothing. Never let a yes read "the next rung" off the current state. Auto-memory `project-double-tap-audit`.
 
 **«✅» after a button's name means every line on the card behind it is green**:
 recipes, the armour's enchant, the plot picker and the single upgrades; `ReadyMark` writes it, `ReadyChecks` asks what that card prints,
@@ -934,8 +935,8 @@ swapping an asset file on disk, restart the bot so the stale in-memory file_id i
 NEW file needs no restart: a missing asset is never cached.) The call: `.memory/controller-pattern.md`.
 
 **A screen that gains art turns every in-place redraw into a CAPTION edit, capped at 1,024
-characters against a message's 4,096** — and neither `sendCachedPhoto` nor `editScreen` trims,
-so an overlong caption is a screen that never draws. Before a file goes into a slot, measure the
+characters against a message's 4,096** — and neither `sendCachedPhoto` nor `editScreen` trims:
+an overlong caption arrives as text without its picture, and an edit over one never draws. Before a file goes into a slot, measure the
 screen's worst case in Ukrainian (in UTF-16, like an alert), every sub-screen edited over the
 same message included. Auto-memory `project-screen-art-slots`.
 
@@ -956,10 +957,9 @@ outlive the state they act on. Store the id beside that state (`PendingChallenge
 and close the bubble on EVERY path that ends it, not just the happy one — `editScreen(...,
 replyMarkup: nil)` with the outcome in place of the question. Auto-memory `project-close-the-bubble-you-opened`.
 
-**A photo that is a state change's only RECEIPT falls back to text when Telegram refuses the picture**
-(`400 IMAGE_PROCESS_FAILED`) — the write has already happened, so the words must arrive without the picture; the
-photos that do not yet: `TODO.md`. Auto-memory
-`project-tarot-reveal-fallback`.
+**A picture that does not go falls back to text inside `sendCachedPhoto`** (any error but a blocked player's 403 —
+`IMAGE_PROCESS_FAILED`, an overlong caption, a timeout; `[PHOTO]` in the log): the photo is often a write's only RECEIPT, so never add a per-call fallback beside it.
+Auto-memory `project-tarot-reveal-fallback`.
 
 Photos are **kept in chat history** — nothing is deleted (auto-memory
 `project-tavern-dice-cleanup`). **One exception: the road card.** A trip shows ONE card

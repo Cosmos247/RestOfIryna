@@ -21,6 +21,12 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-05, late night — a double tap pays once; a refused picture goes as text** (Swift + the tarot's pictures; no content, no
+migration, the digest unmoved; committed as `4e700dd`, NOT deployed). Every known paid yes names what its question showed
+— the Master's armour and the tavern's dish the balance, a craft / smelt / tincture `CraftMath.covered`, the weapon and the bag the
+tier, a tavern roll the round count (only the newest result replays) — closing the 11-09 audit's list. `sendCachedPhoto` sends the
+text alone when a picture does not go (anything but a 403); the 22 tarot cards are 1280-px JPEGs. 756 tests.
+
 **2026-12-05 — the invite-a-friend programme** (Swift + `referrals.json` + uk/en + `CreateReferrals`; schema stays v35;
 committed 2026-12-05 as `4d8dc47`, NOT deployed; `content/spec/spec-referrals.md`, signed off). Both sides are owed 200 / 500 / 1,000 🪙 +
 food when a brand-new account invited by link reaches 5 / 10 / 20; «🎁 Забрати» on «💛 Допомога грі» and under the milestone
@@ -123,7 +129,7 @@ the wagon is left behind. 599 tests.
 **2026-11-09 — the stable's Rysak «🐴 Рисак»** (Swift + `stable.json` → `horse` under schema v33 + uk/en + `CreateHorses`, LIVE since 11-10 23:05 with the wagon;
 `spec-horse.md`). Every trip set out while its hire runs takes 1 min 30 s, for 1 год / 3 год / 1 день / 7 днів at 50 / 100 / 340 / 1,080 🪙; a wagon alongside
 keeps its 3 min; alone it asks nothing at the door. Its end is one notice from the watchman. A double tap on «✅ Найняти» pays once, the wagon's too (`WagonMath.hireStamp`). The digest moved `records` alone. 612 tests.
-**A double tap** (2026-11-09, later, LIVE since 11-10 23:05, Swift only): the Master's enchant, the estate upgrade and the Training Ground each pay once now; four other live buttons still can pay twice (`TODO.md` → Open).
+**A double tap** (2026-11-09, later, LIVE since 11-10 23:05, Swift only): the Master's enchant, the estate upgrade and the Training Ground each pay once now; four other live buttons still could pay twice (closed 2026-12-05, NOT live — above).
 **The estate's rooms and plots wear their own pictures** (2026-11-10, LIVE since 11-10 23:05, went live unwalked; `editScreen(_:art:…)`, `EstateController.screenArt`, nine files in `Assets/estate/`): the photo of the estate's one message is swapped in place and the manor put back on the way out.
 
 **«✅» after a button's name** (2026-11-09, night, LIVE since 11-10 23:05, Swift only; `ReadyMark`, `ReadyChecks`): when every line on the card behind it is green, on the recipes, the armour's enchant, the plot picker and the single upgrades. The tincture list has no 🧪.

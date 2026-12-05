@@ -2257,6 +2257,25 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-05, night — a double tap pays once; a refused picture goes as text; the tarot as JPEG (NOT LIVE, committed 2026-12-05 as `4e700dd`;
+Swift + the 22 card pictures — no content, no copy, no migration, the digest unmoved).** Ask before starting the test bot. Old buttons
+left in chat from before the build redraw their screen and pay nothing:
+- [ ] The Master: «🛡 Купити» → a piece → «✅ Так» twice fast: one piece, one payment, one banner, the list. Buying another the
+      ordinary way works.
+- [ ] The tavern: «🍲 Меню» → a dish → «🪙 Купити» twice fast: one dish, one banner, the menu.
+- [ ] The fortune teller: «🧪 Настоянки» → a card with enough for two → «🧪 Зварити» twice fast: one tincture, one banner, the card
+      with what is left; tap it again: the second brews.
+- [ ] The furnace: «🔥 Виплавити» twice fast: one ingot; «🔥 ×5» twice fast with ore for ten or more: five. The kitchen's
+      «🍳 Приготувати» and «🍳 ×5» the same; «🍳 Усі (N)» still cooks N. The workshop's «🔨 Створити» twice fast: one.
+- [ ] The weapon's «🔨 Перекувати» twice fast with the level and the materials for two rungs: one rung. The bag's «🧵 Зшити»
+      likewise: one tier.
+- [ ] Dice: a stake → «🎲 Кинути кубики» twice fast: one round, the picture back at the stakes. «🔄 Зіграти ще раз» twice fast:
+      one round; only the newest result keeps its buttons. A double tap after a tie: still one round. Darts the same.
+- [ ] After a restart: an old «🔄 Зіграти ще раз» loses its buttons and plays nothing; a «Кинути» on the tavern's picture shows the
+      stakes again.
+- [ ] Tarot: a card's picture arrives (a JPEG), quickly the first time after a restart. After the first evening,
+      `grep '\[PHOTO\]' ~/.pm2/logs/ROI-out.log` names any picture Telegram refused — its text must have arrived.
+
 **Added 2026-12-05 — the invite-a-friend programme on «⚙️ → 💛 Допомога грі» (NOT LIVE, committed 2026-12-05 as `4d8dc47`; Swift +
 `referrals.json` + uk/en + `CreateReferrals`, schema stays v35; `content/spec/spec-referrals.md`).** Opens at `referrals.json` →
 `opensAt`; on the test bot set it in a working copy to a past time, never committed. Two accounts (the second a brand-new one):
@@ -3779,6 +3798,10 @@ buttons, `CapitalController.pushTradeInvite`'s discarded message id, the photos 
 item, then for a split into what matters for the wipe and what can follow the release. The argument: the wipe is the cheapest
 moment for any balance or decree-order change — every player restarts at level 1 on the first decree, so nothing needs a
 migration and nobody's rules change mid-game. The owner's next answer was «З чого почнемо?» left open.
+**Picked first, 2026-12-05 night: «Надійність» and «Гроші» — built, NOT LIVE** (the quiz: only the newest tavern result replays; the
+weapon's and the bag's confirms in the same pass; the tarot as 1280-px JPEG). Every known paid button now names what its question
+showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 22 cards went from 69 MB to 10 MB. The walk is the
+2026-12-05 night block of the "Walk list". The tiers below stay PROPOSED.
 - **Before the wipe — required:** the wipe's own migration (copy the unspent zlatnyks into `zlatnyk_carryover`, keep
   `allowed_users`, `star_payments`, `zlatnyk_carryover`, `referral_codes`; rehearse on a copy); `referrals.json` → `opensAt` =
   the wipe's moment; the stars' terms (zlatnyks if the game closes, an age limit); the Christmas event's display name, English
@@ -3852,12 +3875,12 @@ BEFORE the wipe, carrying the Christmas event's code closed by its dates):
 13 unpushed commits (`bb1d339` … `9510352`): everything picked for the deploy is fixed in the code, and the tree is green (build, 688
 tests, `validate --strict`, `simulate --strict`, the digest as Next action 00 expects). None of these blocks the deploy, and none is
 to be built before it. The detail stays in the blocks named:
-- [ ] **A double tap on «🔥 Виплавити» and «🔥 ×5» smelts twice** — `craft:<id>` and `craft:n:<id>:<preset>` carry no stamp
+- [x] **A double tap on «🔥 Виплавити» and «🔥 ×5» smelts twice** — **Done 2026-12-05** (NOT LIVE): the single craft and «×5» carry what the card counted (`CraftMath.covered`), for the furnace, the kitchen and the workshop alike; the walk is the 2026-12-05 night block. Was: `craft:<id>` and `craft:n:<id>:<preset>` carry no stamp
       (`EstateController.swift` `recipeDetailKeyboard`); «×5» repeats while 6+ can be smelted (`CraftMath.offer`); only «Усі (N)»
       is safe, its N on the button. Nothing is lost (the ore becomes iron), but it can smelt the ore a taken «Ковальська руда»
       waits for. The kitchen's single cook and «🍳 ×5» are the same two callbacks (live since 11-04). Shape: the button carries what the card
       saw, a mismatch redraws the card. The 11-16 block below.
-- [ ] **Four live paid buttons still pay twice** — the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern
+- [x] **Four live paid buttons still pay twice** — **Done 2026-12-05** (NOT LIVE): the Master's buy and the tavern's dish carry the balance, the tincture what the card counted, the roll the round count, the weapon and the bag the tier. Was: the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern
       dish (`tavern:food:buy:`), a tavern roll (`tavern:roll:`); materials only, same shape: `weapon:upgrade:confirm`,
       `bag:upgrade:confirm`. Each delivers what it charged for. Shape: a yes that carries the balance it saw. The 11-08 block
       below, auto-memory `project-double-tap-audit`.
@@ -3868,7 +3891,7 @@ to be built before it. The detail stays in the blocks named:
 - [ ] **The fortune screen still offers «🔮 Тягнути карту» after a draw** — the reveal is a new message and `handleFortuneDraw`
       redraws the tapped screen only on the cooldown, which invited the second tap of 11-22. Redraw it on a success and on «not
       enough silver» too. The 11-22 tarot block below.
-- [ ] **Three more photos lose their message when Telegram refuses the picture** — the tarot's defect: the road card
+- [x] **Three more photos lose their message when Telegram refuses the picture** — **Done 2026-12-05** (NOT LIVE): `sendCachedPhoto` sends the text alone on any failure but a 403 (`[PHOTO]` in the log), the tarot's own fallback folded into it; the 22 cards are 1280-px JPEGs. Was: the tarot's defect: the road card
       (`CapitalController.sendRoadCard`, after `TravelService.start`), the arrival's welcome (`CapitalController.sendWelcome`,
       a failure only logged) and the holiday manor's entrance (`ExplorationController+Manor`). The option: the text fallback
       inside `sendCachedPhoto` itself, leaving a 403 (a blocked player) alone. With it, the 22 tarot PNGs of 3.0–3.5 MB.
@@ -3917,12 +3940,12 @@ fills in 7 min 20 s at any rhythm of taps — it took 7½–8½ min left alone a
 **From the 2026-11-22 tarot report** (players: «карта довго дістається», no message saying which card, the effect in the
 profile). Telegram answered `400 IMAGE_PROCESS_FAILED` to the reveal's photo three times that day, after the draw was
 written. Fixed in code (`renderFortuneReveal` falls back to text; the cooldown tap redraws the fortune screen); open:
-- **The 22 card pictures are 3.0–3.5 MB PNGs (69 MiB)** — every other picture in `Assets/capital` is 150–260 KB. The file_id
+- **Done 2026-12-05 (the owner's pick, NOT LIVE):** 1280-px JPEGs at q82, 0.39–0.57 MB, 10 MB in all. **The 22 card pictures are 3.0–3.5 MB PNGs (69 MiB)** — every other picture in `Assets/capital` is 150–260 KB. The file_id
   cache is in memory, so after every restart (seven boots 11-17 → 11-22) each card's first draw uploads 3.3 MB from the
   Pi: the "slow card". Scaled to 1280 on the long side (Telegram's own largest size; most cards are 941×1672, ten a few
   pixels off, the Tower and the Star about 1040×1510) as JPEG q80 they read 0.38–0.56 MB, depending on the encoder. A swap of
-  the owner's art (and `FortuneCatalog.assetPath`'s `.png`) — not asked yet.
-- **The same defect at other photos** (the 11-22 review): a write, then a `sendCachedPhoto` as the only receipt and keyboard —
+  the owner's art (and `FortuneCatalog.assetPath`'s `.png`) — asked and done 2026-12-05.
+- **Done 2026-12-05 (NOT LIVE), inside `sendCachedPhoto`.** **The same defect at other photos** (the 11-22 review): a write, then a `sendCachedPhoto` as the only receipt and keyboard —
   the road card after `TravelService.start` (`CapitalController.sendRoadCard`), the arrival's welcome (`sendWelcome`, called
   from `TravelService`, a failure only logged), the holiday manor's entrance (`ExplorationController+Manor`); lower risk, the
   estate's and registration's photos (a tap repairs them). The fallback could live in `sendCachedPhoto` itself, which already
@@ -3937,7 +3960,7 @@ was not quizzed on these, so each is still open (`king.md` §6.10):**
 - **The arena's riposte ignores the level gap** (`CombatMath.chipDamage` has no `levelDiffMultiplier`, no crit). Measured
   11-16 in a temporary probe: the weaker side now wins 7.0% (warrior) / 15.0% (mage) three levels down, ≤ 0.1% ten down
   — the stronger still wins ≥ 85%. The real gap is older: a challenge pairs any two levels.
-- **A double tap on the single «🔥 Виплавити» and on «🔥 ×5» smelts twice** (`craft:<id>` has no stamp; «×5» repeats
+- **Done 2026-12-05 (NOT LIVE).** **A double tap on the single «🔥 Виплавити» and on «🔥 ×5» smelts twice** (`craft:<id>` has no stamp; «×5» repeats
   while 6+ can be smelted; «Усі (N)» is safe). Nothing is lost — the ore becomes iron. Fix with the other open double
   taps (`project-double-tap-audit`).
 - **Old chat buttons** after the deploy: an old ingot card's «🔨 Створити» takes 2 🪵 it never listed; an old mine build
@@ -3978,7 +4001,7 @@ The bot also crash-loops on DNS until the network is up after a boot (`ROI-error
 **From the 2026-11-08 session (the wagon):**
 - **A separate zlatnyk wagon that rides faster** (the owner, 2026-11-09: «Потім буде окремий, донатний віз, який йде швидше»): not designed, build
   nothing until asked. Under 2 minutes it needs its own rule, because `stable.wagon_faster_than_road` refuses any wagon faster than the road.
-- **Four live paid buttons can still pay twice** (the owner took the three worst first, 2026-11-09): the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern dish (`tavern:food:buy:`), a tavern roll (`tavern:roll:`). Each delivers what it charged for. The shape to use is a yes that carries the balance it saw. Materials only, same shape, not read in detail: `weapon:upgrade:confirm`, `bag:upgrade:confirm`, and the crafts — `craft:` and the batches `craft:n:` / `craft:all:`, the kitchen's and since 2026-11-12 the smelt's (the audit: a double tap on «🔥 ×5» smelts ten while the ore lasts; every iron is paid for, nothing is lost).
+- **Done 2026-12-05 (NOT LIVE), the materials-only ones too.** **Four live paid buttons can still pay twice** (the owner took the three worst first, 2026-11-09): the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern dish (`tavern:food:buy:`), a tavern roll (`tavern:roll:`). Each delivers what it charged for. The shape to use is a yes that carries the balance it saw. Materials only, same shape, not read in detail: `weapon:upgrade:confirm`, `bag:upgrade:confirm`, and the crafts — `craft:` and the batches `craft:n:` / `craft:all:`, the kitchen's and since 2026-11-12 the smelt's (the audit: a double tap on «🔥 ×5» smelts ten while the ore lasts; every iron is paid for, nothing is lost).
 - **Trips are recorded nowhere**, so what a day's or a week's hire of the Rysak saves is unmeasured (`spec-horse.md` §5).
 - **Gear on the wagon is read by no place in town** (the build's own limit, spec §3.4): the Master's repair and enchant and a trade's
   gear name the bag's rows. Offer, if a player asks, the Master reading wagon copies too.

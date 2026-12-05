@@ -33,30 +33,31 @@ which holds only at its price — a cheaper enchant or anything stronger still n
 
 | | |
 |---|---|
-| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit. Read HEAD off the machine; every hash and what it did is the **Commit index** in `.memory/sessions.md` |
+| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit; the docs trim `b1588ae`; the double-tap stamps and the photo fallback `4e700dd` with its records commit. Read HEAD off the machine; every hash and what it did is the **Commit index** in `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
-| the tree | content schema **v35** (the event, `treasury.json` → `stars`, `referrals.json`); the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included; **753 tests**, `validate --strict` clean |
+| the tree | content schema **v35** (the event, `treasury.json` → `stars`, `referrals.json`); the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included; **756 tests**, `validate --strict` clean |
 | access | **The door is OPEN** — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. Close it by removing the line and restarting; nobody already in is locked out. Snapshots: `.memory/live-ops.md` |
-| waiting for a restart | Everything on `main` past `af37fd4`. **Never `git pull` + a bare `pm2 restart ROI`**: the v35 content stops the v34 binary at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`). The next deploy is pull, a Pi build, the digest, the migrations, the restart — and carries the event (closed by its dates), the stars and the referral programme (closed until `opensAt`), `8346e28`'s quotes, and **six migrations**: `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`. **Never walked in Telegram before going live:** winter on the walk and the winter art — read the log for `error` and `[SCREEN]` after the first evening |
+| waiting for a restart | Everything on `main` past `af37fd4`. **Never `git pull` + a bare `pm2 restart ROI`**: the v35 content stops the v34 binary at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`). The next deploy is pull, a Pi build, the digest, the migrations, the restart — and carries the event (closed by its dates), the stars and the referral programme (closed until `opensAt`), `8346e28`'s quotes, the double-tap stamps and the photo fallback with the tarot's JPEGs (`4e700dd`; a button from before the restart redraws and pays nothing), and **six migrations**: `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`. **Never walked in Telegram before going live:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]` and `[PHOTO]` after the first evening |
 
 ### Where the last sessions stopped
 
-**12-05, later — the deferred list and the wipe triage (PROPOSED); the records sync.** The owner asked for everything put
-off, then for a split into what matters for the wipe and what can follow the release. **The owner's «З чого почнемо?» is
-open** — `TODO.md` → Open → "Triage for the wipe". `.memory/sessions.md` → the 12-05 later entry.
+**12-05, late night — the triage's first pick BUILT (NOT live): «Надійність» and «Гроші».** Every known paid button names
+what its question showed (a double tap pays once), `sendCachedPhoto` sends the text alone when a picture does not go, the
+tarot cards are 1280-px JPEGs. Audited and committed (`4e700dd` + records); the walk is `TODO.md` → Walk list, the 2026-12-05
+night block. `.memory/sessions.md` → the 12-05 late-night entry.
 
-**12-05 — the invite-a-friend programme BUILT and committed (`4d8dc47`, NOT live)**, `content/spec/spec-referrals.md`.
-**`referrals.json` → `opensAt` holds 18.12 12:00 as a placeholder — set it to the wipe's exact moment.** Also that day:
-ad texts for channels and chats (`content/ads.md`). `.memory/sessions.md` → the 12-05 entry.
+**12-05, later — the deferred list and the wipe triage (PROPOSED); the records sync.** The owner asked for everything put
+off, then for a split into what matters for the wipe and what can follow the release — `TODO.md` → Open → "Triage for the
+wipe". `.memory/sessions.md` → the 12-05 later entry.
 
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
 ### Next action
 
 **W — The wipe before the Christmas event** (the work in flight; each step on the owner's word):
-1. **The owner's pick from the triage** — `TODO.md` → Open → "Triage for the wipe" (PROPOSED 12-05); «З чого почнемо?» was left open.
-   Build nothing from it unasked (auto-memory `feedback-unanswered-means-nothing`).
+1. **The owner's next pick from the triage** — `TODO.md` → Open → "Triage for the wipe" (PROPOSED 12-05). «Надійність» and «Гроші» are
+   built (12-05 late night, NOT live); ask which group next. Build nothing from it unasked (auto-memory `feedback-unanswered-means-nothing`).
 2. **The stars' deploy, BEFORE the wipe** (`80b257e`, `spec-stars.md` §2.4): the test-bot walk with a 1 🟡 · 5 ⭐ pack in a working copy
    (`TODO.md` → Walk list, the 2026-12-04 block — a real payment, `/refund`, `/reconcile`); the six migrations rehearsed against a v34
    database (auto-memory `reference-deploy-rehearsal`); then the deploy ("Deploying to the Pi" below) — it carries the event closed by
@@ -134,7 +135,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 753 tests, ~9s
+swift test                                   # 756 tests, ~9s
 ```
 
 

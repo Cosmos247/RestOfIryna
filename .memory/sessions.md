@@ -11,7 +11,14 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-05)* **the fifth docs trim** — records only: `Prompt.md` re-cut to the live state and two sessions
+- *(next commit, 12-05)* **the records of the double-tap stamps** — records only (`CLAUDE.md`'s two rules, `README.md`, `TODO.md`'s
+  walk block and closed items, `Prompt.md`, `.memory/` and the live-ops rows) and the audit's account.
+- `4e700dd` (12-05) **a double tap pays once; a refused picture goes as text; the tarot as JPEG** — Swift + the 22 card
+  pictures, no content, no copy, no migration, the digest unmoved: every known paid yes names what its question showed (the
+  Master's armour and the tavern's dish the balance; a craft, a smelt and a tincture `CraftMath.covered`; the weapon and the bag
+  the tier; a tavern roll the round count, only the newest result keeping its buttons); `sendCachedPhoto` sends the text alone on
+  any failure but a 403, the tarot's fallback folded into it; `Assets/capital/fortune/*.png` → 1280-px JPEGs (69 → 10 MB). 756 tests. NOT LIVE.
+- `b1588ae` (12-05) **the fifth docs trim** — records only: `Prompt.md` re-cut to the live state and two sessions
   (54,747 → 12,587 chars), `CLAUDE.md`'s rules stripped of their stories (87,919 → 80,189 chars), `MEMORY.md`'s index lines
   of deploy state; what moved and where: the dated entry below.
 - `53add01` (12-05) **the 12-05 records sync** — records + one Swift line: the ad texts persisted as `content/ads.md`; the
@@ -1189,7 +1196,44 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-12-05, night (the fifth docs trim: `CLAUDE.md`, `Prompt.md`, `MEMORY.md`) — *(next commit)*
+## Session — 2026-12-05, late night (the triage's first pick: «Надійність» and «Гроші» — quizzed, built, audited) — `4e700dd`
+
+**Asked** (the owner): the deferred list again, then the triage, then «Почнемо з розділу Надійність та Гроші» — questions as a quiz
+and a plan. Every item was read off the code first (the 11-09 double-tap audit, the 11-22 tarot report, the 11-29 open defects).
+**The quiz, all three on the recommended option:** a tavern roll replays only from the NEWEST result (the older ones lose their
+buttons — a stamp of the balance alone misses a tie, 11% of dice and 17% of darts); the weapon's «🔨 Перекувати» and the bag's
+«🧵 Зшити» in the same pass; the tarot as 1280-px JPEG (copies shown first in the scratchpad).
+
+**Built.** The house shape, a yes that names what its question showed, on every paid button still open: `master:buyok:<item>:<silver>`
+and `tavern:food:buy:<item>:<silver>` (the services' `seenSilver`, `.stale`); `craft:<id>:<seen>` and `craft:n:<id>:5:<seen>`
+(`CraftingService.stamp` → `CraftMath.covered`: how many times the inputs in hand cover the recipe, room aside — it falls by exactly
+the batch, where `limit` could stand still; «Усі (N)» unchanged, its N already its check), so the furnace, the kitchen and the
+workshop alike; `tincture:brew:<id>:<seen>` (`TinctureService.stamp`, the purse too: `covered(inputs:silver:fee:)`);
+`weapon:upgrade:confirm:<tier>` and `bag:upgrade:confirm:<tier>` (the services' `seenTier`; the bag's handler now answers a throw);
+`tavern:roll:<kind>:<wager>:<round>` (`EphemeralChatState.tavernRound`, started at a random number each boot so a pre-restart button is
+stale — not the clock, which the Pi boots hours behind; the previous result and a text host lose their buttons,
+`stripTavernButtons`). A stale tap redraws the screen a success leaves and pays nothing; a bare pre-stamp button is stale. The
+photos: `sendCachedPhoto` sends the caption as text on any failure but a blocked player's 403, then logs `[PHOTO] <file> was not
+sent` (a first draft took only a 400; the independent review below widened it to the reveal's old catch); the tarot's own `[FORTUNE]` fallback removed. `Assets/capital/fortune/*.png` → `.jpg` (sips, q82,
+long side 1280: 0.39–0.57 MB each), `FortuneCatalog.assetPath` and three comments follow.
+
+**Verified:** build clean; 756 tests (+3 `CraftMathTests`: the stamp falls by the whole batch whichever store paid, the scarcest
+input binds, the fee binds); `validate --strict` clean; the digest unmoved (COMBINED `9fe2517eb4b9fb79`). Not walked in Telegram —
+the "Walk list" 2026-12-05 night block. `CLAUDE.md`'s two rules rewritten (the double-tap shapes; the photo fallback lives in
+`sendCachedPhoto`), auto-memory `project-double-tap-audit` and `project-tarot-reveal-fallback` closed out.
+
+**Audited** (the owner's short-form prompt; my own pass plus an independent reviewer given only the diff and the intent). No button
+can pay twice or refuse a single tap: the session is re-read inside the per-user chain after the first tap's save; every price is
+≥ 1 by the validator; `covered` falls by exactly the batch (floor((T − k·n)/n) = floor(T/n) − k); no content id holds `:`; the
+worst callback is 61 bytes; every switch exhaustive; every callback answered once. **Fixed before the commit:** the photo fallback
+had narrowed the reveal's old catch-all to a 400 only (a timeout or a 5xx after the draw would lose the receipt again) — now
+everything but a 403, logged after the text lands; the round count started at the wall clock, which the Pi boots hours behind —
+now a random start; a stale comment in `runRound`; `CLAUDE.md`'s caption sentence (an overlong caption now arrives as text); a
+stale "not asked" in `TODO.md`; README's "every" → "every known"; the live-ops tarot row (its fallback live since 11-29) and a
+new "paid twice for one tap" row. Left as is: a cached `file_id` Telegram rejects stays cached until a restart (the picture goes
+as text meanwhile — it used to throw); a background write that moves a stamp makes a single tap redraw instead of act.
+
+## Session — 2026-12-05, night (the fifth docs trim: `CLAUDE.md`, `Prompt.md`, `MEMORY.md`) — `b1588ae`
 
 **Asked** (the owner): check `CLAUDE.md`, `Prompt.md` and `MEMORY.md` for size against the readable limits, compare them
 with the memory records, propose what can move; approved «A + B + D» (not the path-scoped rules files, not the index merges).
