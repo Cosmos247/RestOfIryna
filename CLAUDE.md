@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**Rest Of Iryna (ROI)** is a massively-multiplayer medieval text RPG for Telegram, built in Swift. Players explore a wilderness plagued by rabies, build up an estate of production plots, battle beasts, band together in guilds and duel in the capital's arena. (The estate is an abstract slot-indexed plot list — the 30×30 spatial grid was removed from the roadmap on 2026-05-18 and must not be proposed again, and **territorial warfare went with it on 2026-09-15**: it stood entirely on map tiles. `GDD.md` §11 is SUPERSEDED.)
+**Rest Of Iryna (ROI)** is a massively-multiplayer medieval text RPG for Telegram, built in Swift. Players explore a wilderness plagued by rabies, build up an estate of production plots, battle beasts, band together in guilds and duel in the capital's arena. (The estate is an abstract slot-indexed plot list: **never propose the 30×30 spatial grid or territorial warfare again** — both are closed; `GDD.md` §11 is SUPERSEDED.)
 
 - **Language:** Swift 6.2 (strict concurrency, `ExistentialAny`)
 - **Platform:** developed on macOS 14+, **deployed on Linux/aarch64** (a Raspberry Pi 5 under pm2). Telegram Bot, long polling
@@ -17,7 +17,7 @@
 | `README.md` | Stack overview, architecture diagram, setup guide, dev notes |
 | `TODO.md` | Phased implementation tracker with progress markers |
 | `Prompt.md` | Compact session primer — read this at session start |
-| `content/spec/*.md` | The five approved content specifications (Phase 9) plus `king.md` (the decree chain), `spec-tinctures.md` (the fortune teller's cauldron), `spec-wagon.md` (the stable's wagon), `spec-horse.md` (the stable's Rysak), `spec-stars.md` (zlatnyks for Telegram Stars), `spec-referrals.md` (the invite-a-friend programme), `spec-winter-forest.md` (winter on the walk), `event-veles-night.md` (Велесова ніч, the first holiday) and `event-christmas-2026.md` + `-part2.md` (the 2026 Christmas event) — the rules are below, under "Content and tuning are data" |
+| `content/spec/*.md` | The signed-off content specifications, one per feature (the list, with what each holds: `.memory/INDEX.md`) — the rules are below, under "Content and tuning are data" |
 | `.memory/INDEX.md` | Project memory system index |
 | `.memory/status.md` | What's implemented vs planned |
 
@@ -29,7 +29,7 @@ TGUpdate -> TGDispatcher -> Auth check -> SessionCache -> RouterStore.process(ro
                               RegistrationController  MainController  SettingsController  ...
 ```
 
-Each user has a `routerName` field. Updates route to the controller registered under that name. Controllers transition by setting `session.routerName` and calling `saveAndCache()`.
+Each user's `routerName` names the controller that gets the update; a controller transitions by setting `session.routerName` and calling `saveAndCache()`.
 
 **The router is resolved INSIDE `RouterStore`'s per-user chain**, on the routerName as it
 stands — never earlier: the SDK runs every update in its own `Task.detached`, so two quick
@@ -116,15 +116,13 @@ constants, not balance knobs.
 
 **Every equippable item is bounded by a stat budget.** `budget(itemLevel, slot, rarity)
 = slotWeight · (6.0 + 1.5·itemLevel) · rarityBudget` in `tuning/budget.json`; an item's stats
-ARE that budget spent at fixed exchange rates, and the validator refuses an overspend. The
-combat curves were derived from the same budget, so an item that respects it cannot move any
-stat's percentage — which is what makes adding items safe. Three consequences:
+ARE that budget spent at fixed exchange rates, and the validator refuses an overspend. An item that
+respects it cannot move any stat's percentage — which is what makes adding items safe. Three consequences:
 - `itemLevel` is NOT `tier`. Tier is a ladder rung (1–9 on the weapon ladder); item level is
   the budget input (1–40).
-- **Never give anything a flat bonus — items OR techniques.** An enchant level budgets the
-  armour piece at an ITEM LEVEL (below, under Gear), set bonuses are capped against their
-  members' combined budget, and every Super stance lifts by a multiplier of the character's
-  own stat. No flat number works at both ends, and `roi-content simulate` audits every lift.
+- **Never give anything a flat bonus — items OR techniques.** An enchant budgets at an ITEM LEVEL, set
+  bonuses are capped against their members' budget, a Super stance multiplies the character's own stat:
+  no flat number works at both ends, and `roi-content simulate` audits every lift.
 - **A fixed percentage of a small thing fails the other way** — 4% of an item-level-1 piece is
   under one point of any stat. **Size a lift in item levels — the unit the rest of the game is
   measured in — never as a share of the piece alone.** Auto-memory
@@ -146,9 +144,7 @@ level's `yield`, `descriptionKey`), so the mine's ore gets them free. Auto-memor
 `project-plot-streams-and-dead-lore`.
 
 **Content is specified before it is authored.** `content/spec/*.md` holds the signed-off
-list — what creatures exist, at what level and archetype, what items fill which slot, what a
-set bonus may cost and where silver enters and leaves — and content work follows it, never
-goes around it. Every number in a spec is printed by `swift run roi-content spec
+list, and content work follows it, never goes around it. Every number in a spec is printed by `swift run roi-content spec
 <progression|gates|bestiary|items|sets|economy|opening|king|tinctures|wagon|horse|stars|referrals|winter|events|plots>`, never typed, so a specification
 cannot drift from the generator it feeds. `opening` ROLLS rather than solves, so give it
 `-c release`.
@@ -156,16 +152,14 @@ cannot drift from the generator it feeds. `opening` ROLLS rather than solves, so
 **A spec quotes generated tables inside `<!-- generated: … -->` markers, and the marker
 records the COMPLETE command including flags** — a block produced with extra flags under a
 bare marker cannot be reproduced. **After any content edit, re-run the command in the marker
-and refresh those blocks.** It protects tables, not the prose beside them: a hand-counted
-number in a sentence is exactly where the one real error of Phase 9 lived. See auto-memory
+and refresh those blocks.** It protects tables, not the prose beside them. See auto-memory
 `feedback-content-spec-before-authoring`,
 `feedback-printed-numbers-protect-tables-not-prose`.
 
 Full rules, the migration pattern and the verification discipline: `.memory/content-pipeline.md`.
 Run `swift run roi-content validate --strict` before committing content, and
 `swift run -c release roi-content simulate` after touching `tuning/combat.json`,
-`tuning/progression.json`, `tuning/budget.json` or the archetype table — those four
-decide every fight, and the report is the only thing that shows what moved; `--strict`
+`tuning/progression.json`, `tuning/budget.json` or the archetype table; `--strict`
 exits 1 on a broken band. **Every band measures the AUTHORED contract** (level invariance: a
 level-1 and a level-40 fight must play the same); the estate's strength (under Combat) is
 printed and priced into the pace, never banded.
@@ -173,22 +167,21 @@ printed and priced into the pace, never banded.
 ### Access
 
 **Access is invite-only and lives in the database.** The `allowed_users` table
-(`AllowedUser` / `AccessControl`) replaced the hardcoded `allowedUsers` array; `foundingUsers`
-in `configure.swift` is now only the migration's seed list. **To let a new tester in use
-`/link`** (developer-only), never a code edit. **To tell every registered player something, `/news`** (developer-only,
-2026-11-04: any message, copied as sent; answered in `TGDispatcher` ahead of routing — `NewsBroadcast`). The gate lives in `TGDispatcher` **ahead of
+(`AllowedUser` / `AccessControl`); `foundingUsers` in `configure.swift` is only the migration's seed list.
+**To let a new tester in use `/link`** (developer-only), never a code edit; **to tell every registered player
+something, `/news`** (developer-only, `NewsBroadcast`). The gate lives in `TGDispatcher` **ahead of
 routing**, so a refused stranger never gets a `User` row. `allowed_users` is in
 `WipeForRebalance.preserved` — a wipe resets the game, not the guest list — and
 `developerUsers` stays hardcoded and allowed before the table is read: the brake against
-locking yourself out of your own bot. **The door can be opened** (2026-10-07, the public
-test): `ROI_OPEN_ACCESS=1` in the Pi's `.env` and a restart, and the gate ADDS every unlisted
+locking yourself out of your own bot. **The door can be opened**:
+`ROI_OPEN_ACCESS=1` in the Pi's `.env` and a restart, and the gate ADDS every unlisted
 account to `allowed_users` (source `open`) instead of refusing it. Open or shut is a `.env`
 line, never a code edit, and closing it again takes nobody out — the row is what keeps a
 player in. Auto-memory `invite-only-access`.
 
 ### Quests and the daily cycle
 
-**A daily job is taken by hand** (2026-09-07). `QuestCatalog.daily` still decides WHICH job
+**A daily job is taken by hand.** `QuestCatalog.daily` decides WHICH job
 each NPC offers — a stable hash of `userId:npc:dayStamp`, rolling at 12:00 Kyiv — but the
 offer sits on the board until the player accepts it at the NPC (`QuestProgress.accepted`,
 `QuestService.accept`). `record` neither creates nor ticks an unaccepted row, so taking a job
@@ -196,24 +189,22 @@ STARTS the count and never backfills the day. Each job carries a `minLevel` and 
 filtered before the hash; the validator refuses a pool whose cheapest job starts above level
 1. Rewards are authored at level 1 and scaled at payout by `ProgressionMath.questReward`, so
 **the board must quote `Status.reward`, never `def.reward`**. **A job's XP grows as
-L^`economy.questRewards.xpExponent`** — 1.25 since 2026-11-14 (the owner found the kills' 1.55 too
-steep in the Master's numbers); the validator holds it between 0 and the kills' own exponent. **Four boards since 2026-11-14** —
-the trader, the Master, the tavern and the fortune teller (`QuestNPC.fortune`, `spec-tinctures.md`
-§7); every reader that walks `QuestNPC.allCases` takes a new NPC by itself, and the copy that names
-the boards (`tutorial.capital_hint`, `quest.rollover.notification`) names her too.
+L^`economy.questRewards.xpExponent`**, which the validator holds between 0 and the kills' own exponent. Every reader
+that walks `QuestNPC.allCases` takes a new NPC (four boards: the trader, the Master, the tavern, `QuestNPC.fortune`) by
+itself, and the copy that names the boards (`tutorial.capital_hint`, `quest.rollover.notification`) must name it too.
+Auto-memory `project-iron-quests-package`.
 
-**A taken job does not burn at noon** (2026-09-19, the owner's call). It stays open until it is
+**A taken job does not burn at noon.** It stays open until it is
 turned in, and while it is open that NPC offers nothing new: **one open job per NPC**, which
 `QuestService.accept` enforces and every other reader relies on — the board, `record`, the Turn
 in button (no day in its callback: only one job can be meant) and the trader's "wanted for a
 job" warning. Only a carried job can be dropped (`QuestService.abandon`, asked first).
 Auto-memory `project-quests-taken-by-hand`.
 
-**A job is phrased once** (2026-10-03): the NPC board and the journal both print a taken job through
+**A job is phrased once**: the NPC board and the journal both print a taken job through
 `CapitalController.questRequirementLine` — the decree's `RequirementLine`, a delivery's items or a
-counter's `quest.counter.<c>` label (validator-required). **No screen draws a progress bar** (2026-11-15,
-the owner: the board's 8-cell `▰▱` was the only one) — the line's `(have/need)` is the progress, an untaken
-offer carries no line, and a bar does not come back unasked. Досвід is 📖 on every screen,
+counter's `quest.counter.<c>` label (validator-required). **No screen draws a progress bar** (`▰▱`) —
+the line's `(have/need)` is the progress, an untaken offer carries no line, and a bar does not come back unasked. Досвід is 📖 on every screen,
 Снага 🍖, and whatever the player GETS — a job's or a decree's reward, the claim button, a tarot
 card's loot — 💰. Auto-memory `project-quest-board-scroll`.
 
@@ -221,7 +212,7 @@ card's loot — 💰. Auto-memory `project-quest-board-scroll`.
 `{recipeId, npc, minEstateTier}` rungs; finishing a job pays the lowest rung the player has
 earned and does not know, one per job, resolved by `RecipeUnlockDTO.next` — the ONLY resolver,
 asked by `QuestService.finish` at the payout and by nothing earlier. **No screen announces the
-recipe in advance** (2026-09-19): `rewardPhrase`, the board and the journal quote silver and
+recipe in advance**: `rewardPhrase`, the board and the journal quote silver and
 Vigor only. A recipe is **not** scaled — it is not a number — and the NPC's line is a message
 of its own (`recipe.<id>.taught`, then the shared `quest.recipe_learned` under it), because
 `postStatusBanner` deletes the previous banner and an NPC speaking is not a status line.
@@ -229,17 +220,16 @@ Auto-memory `project-npcs-teach-recipes`, `project-food-is-priced-not-picked`,
 `feedback-a-checker-that-cannot-fail`.
 
 **The King's decree chain is ONE linear list, and its array order is the game.**
-`content/data/king.json` holds 43 decrees from level 1 to 25 (39 until 2026-11-14, `king.md` §6);
-the player holds exactly one, and turning it in opens the next. The validator enforces six rules,
-each first broken by a draft or a live change: **no decree pays more Vigor than the pool at its level** (`100 + 5·L`;
+`content/data/king.json` holds 43 decrees from level 1 to 25;
+the player holds exactly one, and turning it in opens the next. The validator enforces: **no decree pays more Vigor than the pool at its level** (`100 + 5·L`;
 the grant clamps to it), **every decree pays something**, **food is a named item and a count**,
 never "portions", **a `player_level` decree's target must equal its own `level`**, **a Training
 Ground or technique decree may not sit below its first technique's floor**
 (`king.technique_before_its_floor`), and **a weapon decree may not sit below its rung's gate**
 (`king.weapon_tier_before_its_gate`). A decree's kind is DERIVED — it is a level decree when one
 of its conditions is `player_level` — because a second discriminator beside the conditions is a
-field that can disagree with them. Three more since 2026-11-14 hold the new kinds: a `plot_level`
-within its ladder, **a `smelt_iron` decree not below the workshop** (`EstateTierGates`, moved into
+field that can disagree with them. Also a `plot_level`
+within its ladder, **a `smelt_iron` decree not below the workshop** (`EstateTierGates`, in
 `ROIContent` so the validator reads the number the estate screen gates on) and a smelt or a brew
 some recipe actually makes. No screen shows "decree N of 43". The chain is printed by
 `roi-content spec king` and hashed by the fifth digest line, `king`. Auto-memory
@@ -247,24 +237,13 @@ some recipe actually makes. No screen shows "decree N of 43". The chain is print
 
 **A player's place in the chain is a POSITION** (`KingProgress.decreeIndex`), so reordering or
 inserting decrees moves everyone standing in or past the change. Read `king_progress` off the
-machine first, and ship a migration with the edit. Three shapes exist:
-- `RewalkReorderedDecrees` sends anyone inside a reordered window back to its start. It is safe
-  only when the window holds nothing but live state reads.
-- `ReseatDecreesById` (`KingChainReseat.position`) re-seats each row on the first decree of the new
-  order it had not passed. Use it for a REORDER that holds events — a second payout is recoverable
-  and a skipped decree is not.
-- `ShiftDecreesPastInserts` (`KingChainReseat.positionKeepingDecree`) keeps each row on the decree
-  it holds. Use it for an INSERTION: **a player past a new decree skips it** (the owner, 2026-11-14),
-  because the second shape would seat them on the new decree and walk every passed one again. It
-  moves `ready_notified_index` the same way and refuses to run against a chain that is not the old
-  one with decrees added.
-
-A decree whose ASK changes in place keeps its position but not its meaning: the counter and the ready
-marker it carries lie (`ShiftDecreesPastInserts` sets «Руки майстра» done under the old ask to the new
-target and lets «Камінь і залізо»'s marker go, 2026-11-15). Verify the TABLE afterwards.
+machine first, and ship a migration with the edit — `RewalkReorderedDecrees` (a window of state reads only),
+`ReseatDecreesById` (a REORDER that holds events) or `ShiftDecreesPastInserts` (an INSERTION: **a player past a new
+decree skips it**). A decree whose ASK changes in place keeps its position but its counter and ready marker lie. Which
+shape when, and why: auto-memory `project-king-decree-chain`. Verify the TABLE afterwards.
 
 **Twelve of the twenty-one condition kinds are live state reads; nine are events that leave
-no trace** (2026-11-14 added `plot_level`, a state, and `smelt_iron` / `brew_tincture`, events).
+no trace.**
 `KingService.record` is the one funnel for those nine, and it ticks
 `KingProgress.counter` ONLY when the open decree is the one asking — nothing accumulates
 ahead of time, so "defeat five beasts" counts from when the decree opens. Each hook sits
@@ -322,23 +301,14 @@ lookups of its own, and away from the estate the clock is CLEARED, not merely sk
 **computed lazily on interaction**, so both ends of an absence are stamped explicitly:
 `suspendResting` when an expedition or trip begins, `beginResting` when the player lands home.
 The away-from-home heal is a **cooked dish** or the fortune teller's tincture. **A paying tick moves the rest
-clock by what the paid HP cost (`HealingMath`)** — to now only when it fills the pool or passes the cap (2026-11-22):
-the reset to now threw the fraction away on every tap, so a busy player healed up to nearly twice as slowly; the
-profile's «відновиться за N хв» reads the same sum. Auto-memory `project-rest-timer`.
+clock by what the paid HP cost (`HealingMath`)** — to now only when it fills the pool or passes the cap, never on
+every tap (that threw the fraction away); the profile's «відновиться за N хв» reads the same sum. Auto-memory `project-rest-timer`.
 
 **What finishes while nobody is looking needs a watchman.** `RestNotificationService` (one
-`Task.detached` on `realTime.restSweepInterval`) answers four questions per player, and a fifth
-of the whole roster:
-- HP topped out at the estate — `HealingService.tick` notes every fill in `RestedToFull`,
-  whichever call made it, and the sweep announces it;
-- the fortune teller's next card ready (`User.fortuneAvailableAt`, below) — on the 12:00
-  rollover's minute the cards and the new day go as ONE message, cards first;
-- the 12:00 job rollover;
-- a task turned ready: the open decree complete, or a taken job ready to hand in;
-- zlatnyks credited by hand (`ZlatnykService.unannounced`) — once per change; a cut is recorded,
-  never announced.
-
-It runs the regen through `HealingService.tick` — never a second copy of the arithmetic. **A
+`Task.detached` on `realTime.restSweepInterval`) announces full HP at the estate (every fill noted in
+`RestedToFull` by `HealingService.tick`, whichever call made it), the next tarot card (`User.fortuneAvailableAt`), the
+12:00 rollover, a task turned ready and zlatnyks credited by hand (`ZlatnykService.unannounced`); what each says and
+when: auto-memory `project-rest-notification-watchman`. It runs the regen through `HealingService.tick` — never a second copy of the arithmetic. **A
 task's readiness is its board's own test** (`KingService.standing`, `QuestService.liveDone`,
 asked through `readyUnannounced`), so the notice cannot announce what the palace or the NPC
 would refuse. It fires once per task, on markers in the progress rows written by a one-column
@@ -362,7 +332,7 @@ tier and wear, the pinned notes, the row and the purchase log. The confirm scree
 `apply` on a stand-in. **Never preview by mutating the session's `User`** — the watchman may save it
 mid-preview.
 
-**Zlatnyks are sold for Telegram Stars on «⚙️ → 💛 Допомога грі»** (2026-12-04, `spec-stars.md`). `StarShopService`
+**Zlatnyks are sold for Telegram Stars on «⚙️ → 💛 Допомога грі»** (`spec-stars.md`). `StarShopService`
 is the one writer: the pre-checkout is a dispatcher handler of its own (the catch-all drops an update with no message
 and no callback, and an unanswered one fails the payment in 10 s), and `successful_payment` is taken ahead of the gate
 and of routing. **A wipe never takes real money**: `star_payments` and `zlatnyk_carryover` are keyed by Telegram
@@ -372,11 +342,11 @@ the purchase's zlatnyks are all on the balance. **The SDK confirms an update bef
 restart cut off is credited by `StarShopService.reconcile` (a minute after boot, or `/reconcile`) — never credit a missed
 payment by hand: it would stand outside the ledger. Auto-memory `project-stars-for-zlatnyks`.
 
-**The invite-a-friend programme** (2026-12-05, `spec-referrals.md`, on «💛 Допомога грі»): `ReferralService` records an
+**The invite-a-friend programme** (`spec-referrals.md`): `ReferralService` records an
 invitation only at an account's FIRST contact (the open door's `added`) and only from `referrals.json` → `opensAt`; the
 watchman detects a milestone with ONE `INSERT … ON CONFLICT DO NOTHING RETURNING` into `referral_rewards`, whose UNIQUE
 key is the marker. Both sides collect by «🎁 Забрати» — never written into a bag by itself, refused on any walk, and paid
-milestone by milestone while the bag takes the food (all-or-nothing locked a popular inviter out for good).
+milestone by milestone while the bag takes the food, never all-or-nothing.
 `referral_codes` is never wiped. **`opensAt` must be the wipe's exact moment**: an account that first writes before it
 is never counted. Auto-memory `project-referral-programme`.
 
@@ -393,24 +363,20 @@ change with `time.scale` — on a counter plus day stamp rolling at 12:00. The p
 what the day can still pay for AND the handler re-checks; the charge lands after
 `beginPassive` succeeds. Auto-memory `project-daily-and-storage-ceilings`.
 
-**A passive run walks there and back — never home by teleport** (2026-10-12). Half its strides out,
-half home, the last one the door (`PassiveRoute`; a 3-minute stride makes 30/60/90 min 5/10/15 km),
-stamped on the running report so a `/reload` reshapes only later runs. He turns early below
-`passive.retreatBelowHpPercent` of his HP, or when his Vigor only covers the road home and nothing
-is left to eat; he eats only when he must, the smallest portion first and a taken job's food last.
+**A passive run walks there and back — never home by teleport.** Half its strides out, half home (`PassiveRoute`),
+stamped on the running report so a `/reload` reshapes only later runs; when he turns early and what he eats: auto-memory
+`project-passive-expedition-rework`.
 **While he is out the bag is his**: the player looks and changes nothing. The lock sits at the
 bag's buttons (`InventoryController.passiveRun(holding:)`; a stale trail bag's `explore:eat:` too),
-never in `VigorService`, or the governor could not eat either. Content schema v23 keeps the stride off
-an older binary. Auto-memory `project-passive-expedition-rework`.
+never in `VigorService`, or the governor could not eat either.
 
 **A leaderboard is a `Leaderboard`, never a `Rating`** — `rating` already means crit / dodge /
 accuracy; the player reads «Рейтинги». The boards are ALL-TIME, the first period and not the
 only one: a seasonal board is a second READING with its own storage — **never a reset of
 `deepestKm` / `totalKmWalked`** (`ResetDeepestKm` was the one exception, because that column's
 MEANING changed). **One ladder, one implementation:** the Arena's «Найкращі бійці» renders the
-same `LeaderboardService.view(.honor,…)` as the journal's board. «🪙 Багатство» (2026-10-17) reads
-the purse as it stands, so it is a reading of now, and it shows other players' places but never their
-sums (`showsOthersValues`, the owner's pick). Auto-memory `project-leaderboards-will-go-seasonal`.
+same `LeaderboardService.view(.honor,…)` as the journal's board. «🪙 Багатство» shows other players' places, never
+their sums (`showsOthersValues`). Auto-memory `project-leaderboards-will-go-seasonal`.
 
 **A lifetime counter has exactly one writer — and WHEN it writes is half the rule.**
 `totalKmWalked` is a tally: `User.recordStep()` from `ExplorationService.rollStep` (all three
@@ -437,56 +403,51 @@ pace table cannot see any of this — it assumes on-level fights and never walks
 `content/spec/spec-bestiary.md` §10.5 describes the expedition model that can. Auto-memory
 `project-new-beasts-draft`.
 
-**Winter is a window in the data, and it moves no number but the finds'** (2026-12-01, `spec-winter-forest.md`):
-`tuning/exploration.json` → `winter` (1.12 → 1.03, Kyiv, recurring), read only through `ExplorationService.isWinter`. The trip and
-the silver find keep their numbers and change their words; the hunter's fire and the trader's sled are step events taken from the
-finds, **once a walk, the active walk only** (the 🏕 run's rows keep their finds). A meeting's button sits on its own message under
-the step, its id on the walk's row, closed by the next step; a tap carries the km and what it showed. Every line is `WinterKeys`.
+**Winter is a window in the data, and it moves no number but the finds'** (`spec-winter-forest.md`):
+`tuning/exploration.json` → `winter`, read only through `ExplorationService.isWinter`. Its meetings are step events taken from
+the finds, **once a walk, the active walk only**; a meeting's button sits on its own message, its id on the walk's row, closed by
+the next step, and a tap carries the km and what it showed. Every line is `WinterKeys`. Auto-memory `project-winter-step-events`.
 
-**The walk has no edge, so the content must not have one** (2026-10-20). Past the horizon (the deepest
+**The walk has no edge, so the content must not have one.** Past the horizon (the deepest
 spawnable band, km 49) only rows marked `beyondHorizon` answer, through `ForestHorizon.covers`; with none
 marked, 93% of steps there read «Лише тиша». `spec-bestiary.md` §12, auto-memory `project-forest-past-the-horizon`.
 
-**Every material is foraged at every km** (2026-10-23, the owner's call): `zones.json` is five 10-km bands,
+**Every material is foraged at every km**: `zones.json` is five 10-km bands,
 each holding all eight, the weights shifting with depth; clay is the rarest everywhere, half of the ore. Never
-lock a material out of a band again — `ZoneTests` pins it. **The forest yields ore, never iron** (2026-11-13):
-2–4 a find (its row's `quantity`; a row without one hands over 1–2), so before the workshop iron is only
-bought (the trader, the Базар). `spec-bestiary.md` §13, auto-memory `project-forage-without-zones`.
+lock a material out of a band again — `ZoneTests` pins it. **The forest yields ore, never iron**
+(a find's count is its row's `quantity`), so before the workshop iron is only bought. `spec-bestiary.md` §13, auto-memory `project-forage-without-zones`.
 
-**The manor door names what an active walk brought** (2026-10-23; a death under Сонна настоянка prints it too): «Принесено:» — what went into the bag less
+**The manor door names what an active walk brought** (a death under Сонна настоянка prints it too): «Принесено:» — what went into the bag less
 what was eaten of it (`ExpeditionHaul`), then 🪙 silver; what the bag refused is not listed (the passive report
 keeps its own). **A new way for a walk to fill the bag must feed `state.recordHaul`**, or the door undercounts
 it. Auto-memory `project-active-walk-brought`.
 
 ### Holidays (`events.json`)
 
-**A holiday's manor is the walk's own row** (2026-10-29, Велесова ніч, `content/spec/event-veles-night.md`):
+**A holiday's manor is the walk's own row** (`content/spec/event-veles-night.md`):
 `exploration_state.manor_event_id` marks a descent, so the walk's keyboard, bag and guards carry over. It is
 left by dying or by the close — «🔙» and a typed flee are refused, `/start` redraws it. Its creature fights as
 `event:<event>:<creature>:<level>` (`EventCreatureRef`) and is read back ONLY through
 `ExplorationState.combatEnemy(for:)`; its strength follows the PLAYER's level (`EventMath`) — the one
 exception to the estate-tier rule, on the owner's word — solved once per level at install (`GameEvent`).
-**The flask is not the bag**: blood lives in `event_blood`, which a death never touches. **It is collected in
-person** (2026-10-30, the owner): the opening only summons everyone to the palace, where the story is told and
-«🩸 Взяти флягу» makes the empty row (`CapitalController+Flask`) — the row IS the flask, and the gate refuses a walk
-without one (`ManorService.Refusal.noFlask`). The button's callback lives in `MainController`, whose default
-deletes the message. A notice goes out
+**The flask is not the bag**: blood lives in `event_blood`, which a death never touches; the row IS the flask, made
+at the palace (`CapitalController+Flask`), and the gate refuses a walk without one (`ManorService.Refusal.noFlask`) —
+auto-memory `project-veles-night-event`. A notice goes out
 once — its `event_notices` marker is written BEFORE the push. Every line a holiday prints is
 `EventKeys.required`, which the validator requires and the bot renders through; times are data
 (`/reload`), text is Lingo (restart), and the km written into the copy must move with `entranceKm`. **The capital
-wears a holiday from `artFrom`** (2026-10-31: its pictures, the palace's line, the square's welcome — a line that
-describes a picture shares its window); only the decrees go out from `preludeAt`. **Copy read across a window names
+wears a holiday from `artFrom`** (a line that describes a picture shares its window); only the decrees go out from `preludeAt`. **Copy read across a window names
 days, never «учора», and never claims a mechanic the game does not run** (the fortune teller still deals).
-**A holiday's prizes are collected in person at the palace, never credited by SQL** (2026-11-01, `events.json` → `rewards`,
+**A holiday's prizes are collected in person at the palace, never credited by SQL** (`events.json` → `rewards`,
 `EventRewardService.claim`): ONE transaction — `event_blood.rewarded_at` set only where still nil, the zlatnyks with their
 announced marker, the items into the bag after a fit check, the silver on a fresh row adopted into the session.
 
-**A holiday may have no manor** (2026-12-03, schema v35, the Christmas event): every manor reader — the entrance, the
+**A holiday may have no manor** (the Christmas event): every manor reader — the entrance, the
 flask, the 🩸 board, the capital's holiday lines — asks `EventCatalog.openManor` / `showingManor`, never "a holiday is
 open". The cub, the carols and the deer each read their own block (`EventCatalog.openCub`, `CarolService.open`,
 `ExplorationController.openDeer`). **A carol trip never writes `users.location`** (its leg rides on `travel_state`), and
 what two players change together — a plot's carol bonus, a window, the 🌟 ledger — moves by single SQL statements, never
-a save of a stale row. `event_cubs.event_id` is a live reference; the four part-2 tables are history.
+a save of a stale row. `event_cubs.event_id` is a live reference; the four part-2 tables are history. Auto-memory `project-christmas-event-2026`.
 
 ### Combat
 
@@ -534,13 +495,10 @@ Shot is a guaranteed crit AT the standard ×1.5, and `tuning.combat.effect_crit_
 refuses more. The kit is tuned to shorten an elite fight by ~20% for EVERY class; measure with
 `simulate --levels 21` and `--levels 40`, never the default sweep. Raising a stance swings
 through `strikeRound` and all three special defences deal damage back — do not add a tap that
-takes Vigor and strikes nothing. The plain Defend is the owner's numbers (2026-10-27): parry 40% + DEF
-×2, dodge ×2 + a 45% knife, barrier 30% off + a 30% spark — equal against an on-level beast, still
-below an Attack tap. A chip ignores the level gap, so a big spark behind a big block makes "barrier
+takes Vigor and strikes nothing. The plain Defend's three lines are the owner's numbers, equal against an on-level beast and still
+below an Attack tap (auto-memory `project-forest-defend`). A chip ignores the level gap, so a big spark behind a big block makes "barrier
 every round" beat attacking a stronger beast: re-measure barrier-only before raising either half.
-Shadow Veil's knife is its own number (15%, schema v28) until the techniques are reworked. The stance
-lines carry no stat breakdown, on the owner's word. Auto-memory `project-technique-rework`,
-`project-forest-defend`.
+The stance lines carry no stat breakdown, on the owner's word. Auto-memory `project-technique-rework`.
 
 **A finished forest fight writes one `fight_log` row** (win / death / flee — not training, the
 registration dog or the passive autobattle). Its numbers gather between taps in
@@ -577,8 +535,7 @@ ending goes through `ArenaController.finish`, and settlement takes the session-c
 **The duel's choices are a cycle of three, and must stay one**: Attack beats the class special
 attack, the technique breaks a Defend (it cannot miss a defender), a Defend parries an Attack.
 With two blind choices one always dominates whatever the numbers, so **never fix Defend by
-tuning a two-choice duel**. **The parry is whole** (2026-11-15, the owner: Attack was the most
-profitable choice — a 65% block let an always-Attack player win 80–89% against a random chooser):
+tuning a two-choice duel**. **The parry is whole**:
 the attack deals nothing and a chosen Defend answers a whole blow (`riposteFraction` 1.0), so the
 three edges pay alike; what grows is the technique, not the Defend. The technique is free and
 unlimited in the arena (a use limit breaks the cycle once spent); a clock-forced Defend parries and
@@ -600,14 +557,12 @@ implementation both death paths call — `ExplorationController.handleDeath` and
 survive. **Put the next wipe in that function too**: a rule each caller filters for itself is a
 rule one caller forgets. Сонна настоянка lives there too (`User.sleepWard`: the first death under it takes nothing;
 the door lets it go). Auto-memory `project-death-spares-the-class-weapon`. **The forest edge names
-what it would take** (2026-10-22): the wipe and the edge's armour block ask one rule, `DeathWipe.takes`
-(via `isTakenByDeath`), and «🛡 Одягнути» fills EMPTY slots only — a spare is listed, never swapped in
-(the owner's pick). Auto-memory `project-armour-warning-at-forest-edge`.
+what it would take**: the wipe and the edge's armour block ask one rule, `DeathWipe.takes`
+(via `isTakenByDeath`), and «🛡 Одягнути» fills EMPTY slots only — a spare is listed, never swapped in. Auto-memory `project-armour-warning-at-forest-edge`.
 
 **Every gear screen renders all six `GearStats` fields, HP included.** HP reuses
-`profile.health` rather than adding a `workshop.stats.hp`: `profile.*` and `workshop.stats.*`
-are already two families for one set of names kept in step by hand, and that duplication is
-exactly how `accuracy` shipped under two different Ukrainian words.
+`profile.health`, never a new `workshop.stats.hp` — two key families kept in step by hand is how `accuracy`
+shipped under two Ukrainian words.
 
 **A weapon is shown by its OWN icon, never a slot glyph**: the profile's «Основна рука», the
 gear sheet's main hand and the weapon decree print `items.json`'s icon — 🗡 sword, 🏹 bow, 🪄
@@ -617,19 +572,17 @@ hand; the CLASS icons are a different thing and stay ⚔️ / 🏹 / 🔮. Auto-
 
 **The warehouse cap is enforced on every path in, including
 `PlotService.harvest(to: .warehouse)` and the wagon's end-of-hire delivery.** Harvest is all-or-nothing like the bag, with the yield
-left standing on the plot: a partial haul would leave a half-emptied plot beside a full store (the
-Mine's streams have had two clocks since 2026-11-12; the rule stands). **No account is exempt** — no `isDeveloper` bypass on any of the
+left standing on the plot: a partial haul would leave a half-emptied plot beside a full store. **No account is exempt** — no `isDeveloper` bypass on any of the
 four warehouse checks (it remains on the BAG, a different ceiling). Auto-memory
 `project-daily-and-storage-ceilings`.
 
 **A fit check must be the SAME arithmetic as the writer it is predicting, in the same
 units, for EVERY store the write could land in.** `InventoryEntry.add` counts UNITS and throws
-when it will not fit, and a craft drains before it adds — so a wrong prediction ate the
-ingredients until 2026-11-04, and inside today's one transaction it throws the tap away
-instead. Copy `TradeService`: `used − outgoing + incoming ≤ cap`, in units, with the dev
+when it will not fit, and a craft drains before it adds inside one transaction, so a wrong prediction throws
+the tap away. Copy `TradeService`: `used − outgoing + incoming ≤ cap`, in units, with the dev
 bypass matching the writer's. A full bag is not a refusal to craft — the output goes to the
 warehouse and the banner names where it landed. **The kitchen cooks several at once**
-(«🍳 ×5» / «🍳 Усі (N)», the owner's pick; the workshop one at a time): `CraftMath` is the
+(the workshop one at a time): `CraftMath` is the
 one arithmetic for the card's buttons, the tap's re-check and the write, and one dish is
 N = 1 of it. Auto-memory `project-fit-check-matches-the-writer`, `project-kitchen-batch-cook`.
 
@@ -643,53 +596,47 @@ Auto-memory `project-master-draws-from-bag`.
 **The hired wagon («🫏 Віз», `stable.json`, `spec-wagon.md`) is the bag's second store in town.** Every
 capital place that takes from the bag goes through `WagonService` — `townStock`/`townTotal` to count, `take`
 and `put` (the bag first, `WagonMath`, all or nothing) to write — and only while `WagonService.inTown`; a new
-capital reader of the bag that skips it hides the cargo there. It carries anything the warehouse takes, gear
-with its own `GearState` and a copy at a time; at home it trades with the warehouse alone and no estate service
-reads it (the owner: unload first); it never enters the forest; an ended hire sends its cargo to the warehouse up
-to the cap. **A trip's crossing is stamped on its row** (`travel_state.crossing_seconds`: 3 min with the wagon, 1 min 30 s on
-the Rysak, otherwise 2) — a turn-back reads it, never the global `travelSeconds`. **The estate's door asks, while a hire runs:**
-«🐎 Верхи» leaves the wagon at home (`Wagon.leftHome`) and nothing in town or on the road reads it; the answer holds
-both ways and the capital asks nothing. `WagonMath.ridesAlong` is the one test of where it is — never read the hire
+capital reader of the bag that skips it hides the cargo there. Gear rides with its own `GearState`; at home it trades with the warehouse alone and no estate service reads it; it
+never enters the forest; an ended hire sends its cargo to the warehouse up to the cap. **A trip's crossing is stamped on
+its row** (`travel_state.crossing_seconds`) — a turn-back reads it, never the global `travelSeconds`. Left at home by
+«🐎 Верхи» (`Wagon.leftHome`), nothing in town or on the road reads it. `WagonMath.ridesAlong` is the one test of where it is — never read the hire
 alone. Auto-memory `project-wagon-rental`.
 
-**The hired Rysak («🐴 Рисак», `stable.json` → `horse`, `spec-horse.md`) only shortens the road**: 1 min 30 s on every
-trip set out while it runs. `WagonMath.crossing` is the one reading of a crossing — the wagon's pace if it rides along,
-else the Rysak's, else the road's — **and the Rysak never speeds the wagon up** (the owner: a faster wagon will be a
-separate zlatnyk one, not designed). Alone it asks nothing at the door. **A hire's yes carries what its question saw**
+**The hired Rysak («🐴 Рисак», `stable.json` → `horse`, `spec-horse.md`) only shortens the road.** `WagonMath.crossing` is the one reading of a crossing — the wagon's pace if it rides along,
+else the Rysak's, else the road's — **and the Rysak never speeds the wagon up** (a faster wagon would be a
+separate zlatnyk one). Alone it asks nothing at the door. **A hire's yes carries what its question saw**
 (`WagonMath.hireStamp`), so a double tap on «Найняти» pays once, the wagon's as well. Auto-memory `project-horse-rental`.
 
-**The fortune teller brews** (2026-11-07, `spec-tinctures.md`): «🧪 Настоянки» on her screen, five recipes of plants and a
-trophy in `recipes.json`, category `tincture`, each with a `silverFee`. **A tincture is not a craft**: `isCraftable` is false, so
+**The fortune teller brews** (`spec-tinctures.md`; `recipes.json`, category `tincture`, each with a `silverFee`). **A tincture is not a craft**: `isCraftable` is false, so
 `CraftingService.craft` refuses it and `TinctureService.brew` is its one funnel (bag alone, `CraftMath`, one transaction). A heal or
 a Vigor tincture is a SHARE of the drinker's own pool (`MealMath.share`), never a flat number, and only a `potion` may carry a
 share or a ward: the many-portion button and the 🏕 governor read a food's flat restores, and **the governor never drinks one**.
-**The list stays in buttons** — it is a caption under her photo, and her worst state is already 805 of 1,024. A tincture's icon is
-🧪 + its plant's (`TinctureTests`). Never «зілля» in copy. Auto-memory `project-tinctures-at-the-teller`.
+**The list stays in buttons** — it is a caption under her photo, already near 1,024. A tincture's icon is
+🧪 + its plant's (`TinctureTests`). Auto-memory `project-tinctures-at-the-teller`.
 
-**A plot costs materials** (2026-10-24, the owner's pick): the player's Nth plot — the plots they
+**A plot costs materials**: the player's Nth plot — the plots they
 BUILT plus one (`PlotBuildCost.nextPlotNumber`), never the slot index — pays N of its type's
 `plots.json` → `buildCost`, the first without `build.firstPlotLeavesOut` (clay, iron). `PlotBuildCost`
 is the one reading for the card, the claim, the validator and `spec gates`, and `PlotService.claim`
 pays bag-first in ONE transaction with the plot row. Plots built before stay free. Auto-memory
 `project-plot-build-cost`.
 
-**Every estate starts with the hazel** (2026-11-01, `spec-progression.md` §8): `plots.json` →
+**Every estate starts with the hazel** (`spec-progression.md` §8): `plots.json` →
 `"granted" : true`, slot index 0, planted RIPE when the estate is named (`PlotService.plantGranted`;
 `estatePlots` re-plants an empty slot 0). The picker never offers it, the claim refuses its slot and its
 type, and **nothing that counts "plots the player owns" may count it** — ask `PlotCatalog.isGranted`
 (the price's N, `claim_plot`; in the simulator `PlotTypeDTO.granted`, as `FoodBudget` does). `plotSlotsByTier` counts its slot (1…7). `PlantHazel` moved
 every built plot down a slot, so a rollback past it is unsafe. Auto-memory `project-hazel-plot`.
 
-**A plot has levels** (2026-11-11, `spec-progression.md` §9): `plots.json` → `levels` say what a FULL holds, stream by stream, and a
+**A plot has levels** (`spec-progression.md` §9): `plots.json` → `levels` say what a FULL holds, stream by stream, and a
 full takes `fillIntervals` at every level — growth is `PlotLevels.grown`, never a rate an hour; `Plot.tier` is the level. `PlotLevels`
 is the one reading for the card, the step, the validator, the simulator and `spec plots`. A step pays the type's recipe ×
 `upgrade.recipesByStep` + its silver, and its yes names the level (`estate:plot:upok:<slot>:<level>`). A stream never shrinks with a
-level; a harvest keeps every stream's part-grown unit on its OWN clock (`PlotLevels.kept`; the ore's is `plots.second_harvested_at`,
-2026-11-12) — **never put two streams on one clock**: the slower one lost its unit at every harvest, and none came at all
-when the plot was harvested every 20 minutes, so the validator refuses a third stream. The ore — the mine's and the forest's — becomes iron
-only in the workshop (the smelt, category `furnace`, on the workshop's list — no furnace screen since 2026-11-12), and the trader never
+level; a harvest keeps every stream's part-grown unit on its OWN clock (`PlotLevels.kept`; the ore's is `plots.second_harvested_at`)
+— **never put two streams on one clock** (the slower one starves), so the validator refuses a third stream. The ore — the mine's and the forest's — becomes iron
+only in the workshop (the smelt, category `furnace`, on the workshop's list), and the trader never
 deals in it (`trader.lists_furnace_only_input`: no recipe but the furnace's takes it).
-**The ingot (10 🔩 + 2 🪵) the trader only BUYS** (120 🪙, 2026-11-12): a `trader.json` row without a buy side is one he never sells,
+**The ingot the trader only BUYS**: a `trader.json` row without a buy side is one he never sells,
 and **`trader.recipe_arbitrage` refuses any price above what a recipe's parts cost bought from him** — never relax it to raise a price.
 Auto-memory `project-plot-rework`.
 
@@ -711,8 +658,8 @@ recipe × `gear.salvageFraction` × max / the item's own starting durability, fl
 back but still leaves the bag. It predicts the fit in units for both stores, like `craft`, and
 names the row it destroys. Auto-memory `project-salvage-and-gear-rows`.
 
-**Food and materials leave by «🗑 Викинути» on the item's card** (2026-11-01: both bags, ONE `BagCard`, which tells the
-walk's haul every unit it takes out) — never from the warehouse, never gear. **Every discard is asked** (2026-11-07, the players), a lone unit too:
+**Food and materials leave by «🗑 Викинути» on the item's card** (both bags, ONE `BagCard`, which tells the
+walk's haul every unit it takes out) — never from the warehouse, never gear. **Every discard is asked**, a lone unit too:
 a confirmation, not the quantity prompt the lone-unit rule removes. `drop:` is the question, and its `drop1ok:` carries what the bag held, so a second tap takes nothing. «До повної снаги (N)» / «Зʼїсти всі (N)»
 is `MealMath.bulk`, asked again on the tap; every portion goes through `VigorService.consume`. The warehouse card's
 «🛡 Одягнути» TRADES PLACES with what is worn (`WarehouseService.wear`, one transaction), and every `estate:wh:` button
@@ -735,20 +682,16 @@ number nothing reads.
   `economy.gear.maxDurabilityStart` stamped the class weapon as well.
 - **A set's durability and its price are one decision**: a repaired point costs
   price × `repairCostFraction` ÷ durability.
-- **The repair is back at `repairCostFraction` 0.5** (2026-10-24, the owner's call once a fight wore
-  half as much; halved to 0.25 on 2026-10-10). The rest of 10-10 stands on the owner's word: the max
-  shave per repair, the already-cut maxima and the Master's one-piece screens were each shown and
-  declined — do not soften the shave, restore maxima or add a «Полагодити все» without asking.
-  Auto-memory `project-repair-cost-complaint`.
+- **Do not soften the max shave per repair, restore cut maxima or add a «Полагодити все» without asking** —
+  each was shown to the owner and declined. Auto-memory `project-repair-cost-complaint`.
 - **Changing a shipped piece's durability is a migration, never a content edit alone.** Rows
   keep the maximum they were minted at, while the repair price and the salvage share read the
   item's new number. `RaiseArmorDurability` is the shape — both numbers shift by the
-  difference; its `previousStart` (30) belongs to that one change, the next writes its own.
-- **A broken piece counts for nothing, its set included** (2026-10-11): armour at 0 grants no stat
+  difference; the next change writes its own `previousStart`.
+- **A broken piece counts for nothing, its set included**: armour at 0 grants no stat
   and no set progress; a weapon at 0 is only dulled (half, rounded half up).
   `EquipmentService.isBroken` is the one test, asked by `contributedStats` and by the set pass.
-- **A fight's wear is a fraction rolled per FIGHT** (2026-10-24: win ½, flee 1, death 2, the owner's
-  pick). `WearEvent.points(fights:)` → `WearMath` is the one reading, for the forest and the passive
+- **A fight's wear is a fraction rolled per FIGHT.** `WearEvent.points(fights:)` → `WearMath` is the one reading, for the forest and the passive
   run alike — never `budget × count` rounded, which turns a lone ½ into nothing or always one. The
   gear sheet's «🔧 Як зношується» prints the same split (`WearMath.shape`); no wear number is typed into copy.
   Auto-memory `project-fight-wear-softened`.
@@ -760,8 +703,7 @@ what a worn row grants leaves the cache stale** until that player's next fight: 
 consistency point; a `/reload` is not. Auto-memory `project-durability-per-item`.
 
 **Clamp HP to `effectiveMaxHp`, never to `maxHp`.** `maxHp` is the class line alone, and the armour's
-HP sits on top of it. Until 2026-10-11 `applyLevelDerivedStats` clamped to the base, so every
-level-up took the whole gear share (209/209 at L17 came out 176/214).
+HP sits on top of it — clamped to the base, every level-up took the whole gear share.
 
 **A weapon ladder is ONE object.** The three upgradable weapons render through
 `ItemDisplay.nameKey(for:tier:)` → `item.<id>.t<tier>`, and the rungs must keep a word in
@@ -775,8 +717,7 @@ name a row**, so a service that reports rows hands back the tier with them:
 **The weapon follows the PLAYER level, and its first rung is the Master's lesson**
 (`spec-items.md` §9).
 - **The ladder.** Nine rungs, one every five levels (1 … 40). Each carries its own
-  `requiredPlayerLevel` and is budgeted at that level, at 75% of the shipped growth — the
-  bestiary model assumes `itemLevel <= level`, which an estate-opened ladder broke.
+  `requiredPlayerLevel` and is budgeted at that level (the bestiary model assumes `itemLevel <= level`).
 - **Who sells what.** Tier 1 → 2 is sold only by the Master (`WeaponUpgradeService.lesson`):
   the rung's materials from the bag plus `master.json` → `weaponLessonSilver`. The workshop
   refuses a tier-1 weapon as `.notLearned`. **"Has learned" is derived** (tier ≥ 2), so never
@@ -788,20 +729,17 @@ name a row**, so a service that reports rows hands back the tier with them:
 - Auto-memory `project-weapon-ladder-rework`.
 
 **The armour climbs by the Master's enchant, and only its PRICE gates it** (`spec-items.md` §11).
-- **The ladder.** Five levels. Level N budgets the piece at `enchantSteps[N].itemLevel` — 5 /
-  10 / 15 / 20 / 25, where the weapon's rungs t2–t6 sit — with `master.json` →
-  `enchantGrowthShare` (0.75) of the curve's growth: the weapon ladder's law.
+- **The ladder.** Level N budgets the piece at `enchantSteps[N].itemLevel` with `master.json` →
+  `enchantGrowthShare` of the curve's growth: the weapon ladder's law.
 - **One implementation.** `EnchantLadderRules.scale` is the lift, for the game, the validator
   and `spec gates`, derived from `tuning/budget.json`, never typed, and applied multiply first,
   divide last (`LadderScale`) — level 3 puts a stat exactly on a half. `EquipmentService.
   stats(ofItem:tier:enchantLevel:)` is the one reader, for the bonuses and the Master's card.
 - **No player level gates it, on the owner's word. Do not bring a level gate back**, on the
   purchase or on what a worn piece grants. An enchant never fails, and no roll is to be added.
-- **The price is a balance number, not a fee** — 50 × level² silver a piece, pinned by
-  `EnchantLadderTests`. **Re-measure before lowering it**: it is the only thing between a
+- **The price is a balance number, not a fee**, pinned by `EnchantLadderTests`. **Re-measure before lowering it**: it is the only thing between a
   low-level player and item-level-25 armour (§11.6).
-- **To the player it is «покращення», never «заточка»** — «✨ Покращити», «✨ Покращення броні»,
-  «покращено до +N», «✨ Покращення: +N»; the code says `enchant`. **A word from the chat is not
+- **To the player it is «покращення», never «заточка»**; the code says `enchant`. **A word from the chat is not
   copy** (auto-memory `feedback-chat-words-are-not-copy`).
 - **Every level changes a number on every armour piece**, or the validator refuses it
   (`master.enchant_level_changes_nothing`); it also refuses armour authored at or above a
@@ -823,15 +761,12 @@ one-shot's gift is printed from the RECEIPT (`oneShotParts`), never the card: th
 and every loss is clamped. Auto-memory `project-tarot-phrased-once`.
 
 **"What it costs / what you have" is ONE sentence, and `RequirementLine` renders it.**
-`✅ 1× 🪵 Соснова дошка  (12/1)` — marker, the count the recipe asks for, the label, then the
-fraction in brackets. A gate line carries no count, which is why the count belongs to
-`RequirementLine.item` and not to `render`. Every material list, every gate and the shortage
-modal go through it, so a screen and the modal that refuses the same tap cannot phrase one
-number two ways. **Every question that spends silver ends with `RequirementLine.silver`**
-(2026-10-11): the question replaces the caption that held the balance. **⛔ is retired.** **Current-against-maximum is a DIFFERENT sentence** —
+`✅ 1× 🪵 Соснова дошка  (12/1)` — marker, count, label, fraction (a gate line carries no count, so the count
+belongs to `RequirementLine.item`, not `render`). Every material list, every gate and the shortage modal go through it. **Every question that spends silver ends with `RequirementLine.silver`**:
+the question replaces the caption that held the balance. **⛔ is retired.** **Current-against-maximum is a DIFFERENT sentence** —
 durability `0/100`, the bag `18/25`, a plot `40/40` — and must not grow a ✅/❌: a full bag is
 not a failed requirement. A screen or refusal that quotes the bag's room left reads
-`InventoryEntry.freeSlots` («вільно N», 2026-11-04); eight older refusals and `unitsThatFit` still hand-roll it. Auto-memory `project-requirement-line-one-format`,
+`InventoryEntry.freeSlots` («вільно N»). Auto-memory `project-requirement-line-one-format`,
 `project-bag-free-room`.
 
 **And the shortage modal is CAPPED at 200 UTF-16 units, because Telegram refuses a longer
@@ -849,15 +784,15 @@ picker message in chat history lands on the safe path. This is the shape every b
 has — list → detail → act, and `ItemCard` before every purchase. Auto-memory
 `project-plot-streams-and-dead-lore`.
 
-**The game has no callback dedupe, so a yes that spends must name what its question showed** (2026-11-09, found by audit:
-two fast taps both run, the second after the first). A ladder's yes carries the level or tier (`master:enchantok:<row>:<level>`,
+**The game has no callback dedupe, so a yes that spends must name what its question showed** (two fast taps
+both run, the second after the first). A ladder's yes carries the level or tier (`master:enchantok:<row>:<level>`,
 `estate:upgrade:confirm:<tier>`, `estate:training:confirm:<level>`) and a mismatch is `.stale`: redraw, pay nothing. Never let a yes
 read "the next rung" off the current state. Still open: `project-double-tap-audit`.
 
-**«✅» after a button's name means every line on the card behind it is green** (2026-11-09, a player's idea, the owner's shape):
+**«✅» after a button's name means every line on the card behind it is green**:
 recipes, the armour's enchant, the plot picker and the single upgrades; `ReadyMark` writes it, `ReadyChecks` asks what that card prints,
 from where it counts. Nothing is shown when something is short, a full bag does not take it away, and the silver-only lists carry none.
-The tincture list leaves out the 🧪, because Telegram cuts a long label from its end. A new list of cards gets the same check.
+The tincture list leaves out the 🧪, because Telegram cuts a long label from its end. A new list of cards gets the same check (auto-memory `project-ready-check-mark`).
 
 **A dead inline button is the house symptom, and it has two causes.** A **throw** out of a
 callback handler spins it forever — nothing answers `answerCallbackQuery`. A callback **no
@@ -884,24 +819,21 @@ such a banner; the road card sends the new card first). A screen that renders in
 estate, the bag) cannot repair a keyboard by redrawing, so a word there gets `showMainMenu`'s
 «👇 Оберіть, куди далі» instead. Auto-memory `project-reply-keyboard-lives-on-its-message`.
 
-**A quantity whose only answer is 1 is not asked** (2026-10-11, the owner's variant A): when the
+**A quantity whose only answer is 1 is not asked**: when the
 side the units come from holds exactly one, the tap acts on it. The exception is a taken job that
 needs the item (`loneUnitWithoutJob`), which keeps the prompt and its ⚠️. Buying always asks. A new
 quantity prompt follows the same rule. Auto-memory `project-lone-unit-no-prompt`. The trader's sell question
-also offers «💰 Продати всі (N) · 🪙 M» (2026-11-23, a player's ask; the trader only) — N is what the sale can take
-(bag + wagon in town, the label then «(🎒 4 · 🫏 100)», the owner's pick), carried by the button, so a tap that finds
-another number sells nothing: the open question is asked again (or goes, the list redrawn, at zero), an older one goes.
-The job warning stands above it on every draw of the question. Auto-memory `project-trader-sell-all`.
+also offers «💰 Продати всі (N)», N carried by the button, so a tap that finds another number sells nothing. Auto-memory
+`project-trader-sell-all`.
 
-**A screen that can answer a question should answer it before the player gets it wrong** — the
-recipe screen once printed what a dish REQUIRES and never what the player HELD.
+**A screen that can answer a question should answer it before the player gets it wrong.**
 `CraftingService.stock(for:on:)` is now that number for both the screen and the craft itself
 (two queries, whatever is asked about), so a screen cannot quote a total the button then
 disagrees with.
 
-**A recipe note names a THING, never a row, and "done" is read, not announced** (2026-10-10).
+**A recipe note names a THING, never a row, and "done" is read, not announced.**
 `RecipeNote` stores kind · ref · target (the enchant's is the piece + the level: a warehouse trip
-re-creates the row; a plot's, 2026-11-01, the type + how many of it the estate will hold — never the
+re-creates the row; a plot's, the type + how many of it the estate will hold — never the
 slot), priced afresh on every draw. `RecipeNoteService.live` deletes every finished
 note on each read — the journal's count, its screen and the pin's cap all go through it — so no
 upgrade path remembers the journal; only a craft, an event, is cleared in the craft funnel
@@ -930,7 +862,7 @@ uses the formal plural — `ви / вас / вам / ваш`, present `-єте/-
 `-іть/-те` — NPC speech included. That settles past tense and adjectives on its own, so the
 only thing left that declines by gender is a **noun naming the player**.
 
-**One exception, and only one** (2026-09-19): the innkeeper's recipe lessons — the six
+**One exception, and only one**: the innkeeper's recipe lessons — the six
 `recipe.<id>.taught` lines — say «ти», by the owner's decision. It covers those lines and
 nothing else: the `quest.recipe_learned` line under them, his board and the rest of the tavern
 stay «ви». Under «ти» a past tense or adjective about the player declines by gender again, so
@@ -964,8 +896,8 @@ overload, or phrase around the noun.
 Ukrainian has three noun forms, so `uk.json` carries `.one`/`.few`/`.many` and English keeps
 the plain key. The rule is `UkrainianPlural.form(for:)` in `ROIContent`, and its one trap is that
 **11–14 take `many` despite ending in 1–4**: «21 срібник» but «11 срібників».
-**A unit is copy too:** «%{km} км» lives in the locale line, never as a Swift literal beside the number — the walk's
-card printed «7 km» on the Ukrainian screen until 2026-11-13 (`exploration.depth_line`).
+**A unit is copy too:** «%{km} км» lives in the locale line, never as a Swift literal beside the number
+(`exploration.depth_line`).
 
 Key lists, the three-way sweep that catches a missed mid-sentence imperative, and the full
 rationale: `.memory/localization.md`; auto-memory `feedback-formal-address-vy`,
@@ -974,14 +906,10 @@ rationale: `.memory/localization.md`; auto-memory `feedback-formal-address-vy`,
 ### Daily resets (`Swift/Helpers/GameDay.swift`)
 
 **RULE — every "once per day" system keys off `GameDay.stamp(...)`, never off a
-raw calendar date.** The in-game day rolls at **12:00 Kyiv, not midnight**, so an
-evening session plus the following morning stay inside one day instead of being
-cut in half. `stamp(date)` returns the `yyyy-MM-dd` key of the day an instant
-falls in; store that key alongside the counter and compare keys to detect a
-rollover (see `ArenaProfile.fightsSpentToday` and `QuestProgress.dayStamp`).
+raw calendar date.** The in-game day rolls at **12:00 Kyiv, not midnight**. Store the `yyyy-MM-dd` key `stamp(date)` returns beside the counter and compare
+keys to detect a rollover (`ArenaProfile.fightsSpentToday`, `QuestProgress.dayStamp`).
 `secondsUntilNextRollover(from:)` gives the countdown for screens that show
-"new jobs in Xh Ym". Keeping every daily system on this one helper is what stops
-the Arena budget and the quest of the day from drifting apart.
+"new jobs in Xh Ym".
 
 **The fortune teller is once a game day too**: the next card waits for the LATER of the drawn
 card's window — the end STAMPED on the card at the draw, so a `/reload` cannot cut a running card
@@ -989,11 +917,9 @@ short — and `GameDay.nextRollover(after:)`. `User.fortuneAvailableAt` is the o
 the fortune screen, `FortuneService.draw` and the watchman all read it. Auto-memory
 `project-fortune-once-per-game-day`.
 
-**A card can be dispelled, and only a dispelled card replaced** (2026-10-10, the owner's rules).
-«🕯 Відчарувати» ends the FREE card's running duration effect (`fortune.dispelPrice`); only then
-is ONE «🔮 Друга карта» on sale (`secondDrawPrice`), and it is final. `FortuneStage` (free →
-dispelled → second) answers both questions for the screen, its buttons and `FortuneService`. The
-dispel drops the card and KEEPS the stamped window, so the free card never comes sooner. **No
+**A card can be dispelled, and only a dispelled card replaced.** «🕯 Відчарувати» ends the FREE card's
+duration effect; only then is ONE «🔮 Друга карта» on sale, and it is final. `FortuneStage` answers both questions for the
+screen, its buttons and `FortuneService`; the dispel KEEPS the stamped window, so the free card never comes sooner. **No
 dispel of a one-shot or of the second card, no second card after a card that ran out** — do not
 add one without asking. Auto-memory `project-fortune-dispel-and-second-card`.
 
@@ -1005,17 +931,7 @@ first send and reuses it forever, so newly-added art is cached the first time it
 there is nothing extra to register. Never call `bot.sendPhoto` directly for player art, and
 note `TGBot.sendMessage(session:text:…)` has **no `photo:` parameter** on purpose. (After
 swapping an asset file on disk, restart the bot so the stale in-memory file_id is dropped. A
-NEW file needs no restart: a missing asset is never cached.)
-
-```swift
-_ = try await sendCachedPhoto(
-    assetPath: "\(projectPath)/Assets/capital/<id>.jpg",
-    caption: text,
-    replyMarkup: .inlineKeyboardMarkup(keyboard),
-    toUser: context.session,
-    bot: context.bot
-)
-```
+NEW file needs no restart: a missing asset is never cached.) The call: `.memory/controller-pattern.md`.
 
 **A screen that gains art turns every in-place redraw into a CAPTION edit, capped at 1,024
 characters against a message's 4,096** — and neither `sendCachedPhoto` nor `editScreen` trims,
@@ -1029,7 +945,7 @@ either, and which one a screen has depends on whether it was sent with artwork �
 `editMessageText` against a photo fails; `editScreen` falls back to the other field and logs the
 recovery. Never call `editMessageText` / `editMessageCaption` directly.
 
-**A room of the estate wears its own picture by a swap in place** (2026-11-10, the warehouse first):
+**A room of the estate wears its own picture by a swap in place**:
 `editScreen(_:art:…)` changes the photo of the estate's one message, and `EstateController.screenArt`
 names which screen wears what — the house and the root put the manor back. A new room's picture is a
 file in `Assets/estate/` and a line there, never a second message.
@@ -1038,13 +954,11 @@ file in `Assets/estate/` and a line there, never a second message.
 `_ = try? await bot.sendMessage(...)` throws away the only handle on it, and the buttons then
 outlive the state they act on. Store the id beside that state (`PendingChallenge.inviteMessageId`)
 and close the bubble on EVERY path that ends it, not just the happy one — `editScreen(...,
-replyMarkup: nil)` with the outcome in place of the question. `CapitalController.pushTradeInvite`
-still has the original defect. Auto-memory `project-close-the-bubble-you-opened`.
+replyMarkup: nil)` with the outcome in place of the question. Auto-memory `project-close-the-bubble-you-opened`.
 
 **A photo that is a state change's only RECEIPT falls back to text when Telegram refuses the picture**
-(2026-11-22: the tarot reveal, after `400 IMAGE_PROCESS_FAILED` left a drawn card unannounced) — the write has
-already happened, so the words must arrive without the picture. Only the reveal does so yet: the road card, the
-arrival's welcome and the manor's entrance still lose their message on a refusal (`TODO.md`). Auto-memory
+(`400 IMAGE_PROCESS_FAILED`) — the write has already happened, so the words must arrive without the picture; the
+photos that do not yet: `TODO.md`. Auto-memory
 `project-tarot-reveal-fallback`.
 
 Photos are **kept in chat history** — nothing is deleted (auto-memory
@@ -1084,7 +998,7 @@ Optional:
 ### Documentation Updates
 - Update `TODO.md` progress markers when tasks complete
 - Add new localization keys to both `en.json` and `uk.json` simultaneously
-- Write new uk player-facing copy in «ви» (see Localization above); add `.m`/`.f` + the `gender:` overload only when the string names the player with a gendered noun
+- Write new uk player-facing copy by the Localization rules above («ви»; `.m`/`.f` only for a gendered noun naming the player)
 - Keep `uk.json` free of English game-stat tokens / loot slang — use the UA glossary (`ОЗ`, `Досвід`/`досвіду`, `Снага`, `АТК`, `ЗАХ`, `здобич`, and `рівень` for the estate's, bag's and weapon's tier — **never «тир»**, auto-memory `feedback-tier-is-riven`; the bag's room is «місць» and a place for a plot «Ділянка N» — **never «слот»**, `feedback-slot-is-dilyanka`; a potion is «настоянка» — **never «зілля»**, `feedback-potion-is-nastoyanka`, while the code keeps `potion`); English tokens (HP/XP/ATK/DEF/Vigor) stay only in `en.json`, and code and docs keep saying `tier`. Full table in `.memory/localization.md`.
 - If adding new controllers/models, update the file map in README.md's Project Structure section
 
@@ -1101,10 +1015,8 @@ Optional:
 ### Running the bot — ASK FIRST
 
 - **Never start, restart or stop the bot without explicit permission.** This covers
-  `pm2 start / restart / stop / delete` on the Pi and killing a local run. The user
-  steps away while changes are being made and cannot always test straight away; a
-  restart chosen by the assistant lands unseen changes in a game other people may be
-  playing, with nobody watching.
+  `pm2 start / restart / stop / delete` on the Pi and killing a local run: a restart chosen by the
+  assistant lands unseen changes in a game other people may be playing, with nobody watching.
 - **Do the work up to the last step, then hand over the command.** Edit, build,
   `roi-content validate --strict`, `swift test`, `simulate`, the digest, copy files
   where that was asked for — then stop and say plainly that the change is **not live**
@@ -1114,27 +1026,20 @@ Optional:
     since the catalogs are computed `var`s over the snapshot.
 - **Builds are exempt** — they disturb nobody. But a build is only ever half the job,
   and saying so is part of the handover.
-- **The Mac runs only the TEST bot** (2026-10-31): `@artania_gamebot` «Артанія (тест)», its
-  own token and its own database `roi_test` on the Pi's PG15 (role `roi_test`, no rights in
-  `ArtaniaDB`); the production token lives in the Pi's `.env` alone, so a Mac run no longer
-  409s the Pi. **The test bot is under the same rule — ask before starting, restarting or
-  stopping it** (the owner's answer). Kill `debugserver` first — a crashed Xcode run sits as
-  `STAT SX` and survives `kill -9` while traced. Auto-memory `project-test-bot`.
+- **The Mac runs only the TEST bot** (`@artania_gamebot`, its own token and database `roi_test`);
+  the production token lives in the Pi's `.env` alone. **The test bot is under the same rule — ask before
+  starting, restarting or stopping it.** Auto-memory `project-test-bot`, `never-start-the-bot` (the `debugserver` trap).
 - **The bot restarts itself when its poll loop dies, and that is the one automatic
   restart.** `PollWatchdog` exits the process when no `getUpdates` has COMPLETED for 120 s,
   and pm2 starts the same build again — it deploys nothing. **It measures on `ContinuousClock`,
-  never `Date()`**: the Pi boots hours behind after a reboot and NTP's step read as a freeze
-  (three false lines, 11-17 → 11-21). **The SDK's rate limiter stays OFF**
+  never `Date()`**: the Pi boots hours behind and NTP's step read as a freeze. **The SDK's rate limiter stays OFF**
   (`apiRequestLimitLongPolling: nil` in `configure`): its `LimiterAsync` deadlocks the poll loop
   after a burst. Never turn it back on, or upgrade the SDK, without re-running the burst test.
   A `[WATCHDOG]` line in the log is a freeze that happened; read the minutes before it, don't
   just enjoy the restart. Auto-memory `project-poll-loop-freeze`, `.memory/tech-stack.md`.
 
 ### Code Conventions
-- All controllers subclass `TGControllerBase`, mark `@unchecked Sendable`
-- Handler return type: `async throws -> Bool`
-- Callback handlers: `static` methods
-- Register button text for ALL locales in `attachHandlers`
+- Handler return type: `async throws -> Bool` (the rest of a controller's shape: "How to Add a New Controller")
 - Use `context.bot.sendMessage(session:text:...)` over `context.respond()` in controllers
 - Follow existing file header format (Created by / Maintained by)
 - New models need corresponding migrations
@@ -1149,7 +1054,8 @@ Optional:
 - Hand-edit `content/data/*.json` in the house style already there (`"key" : value`, keys
   sorted, 2-space indent) — a default python re-emit reformats every line and buries the real
   change. The one proven exception: `json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False,
-  separators=(',', ' : ')) + "\n"` reproduces all 32 files byte for byte (re-checked 2026-12-05); Swift's `JSONEncoder` and
+  separators=(',', ' : ')) + "\n"` reproduces every file byte for byte; Swift's `JSONEncoder` and
   a DTO round-trip do NOT. Auto-memory `reference-house-json-style`.
 - Never interpolate an Optional directly into a player-facing string (`"\(item.icon)"` prints `Optional("🪖")`) — unwrap it (`item.icon.map { "\($0) " } ?? ""`). A clean build won't catch this; verify new strings actually render. (Same vigilance as the Lingo emoji-before-`%{}` rule in `.memory/localization.md`.)
-- Text nobody curated — a Telegram name, validator prose, anything stored as typed — goes through `TelegramHTML.escaped` before an HTML message. Telegram refuses the whole message, and the throw takes the rest of the handler with it: «<🌷RILENX🌷>» in the welcome kept a player on registration step 0 (2026-10-13).
+- Text nobody curated — a Telegram name, validator prose, anything stored as typed — goes through `TelegramHTML.escaped` before an HTML message. Telegram refuses the whole message, and the throw takes the rest of the handler with it.
+- **Dead-looking code kept on purpose — do not delete:** the passive report's unread `stepsTaken` (the Pi's binary decodes it as required, so a rollback would strand a report) and the `walkRoomDoubleSpeed` knob (deleting it moves the digest a restart is checked against).

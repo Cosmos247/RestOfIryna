@@ -11,7 +11,10 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-05)* **the 12-05 records sync** — records + one Swift line: the ad texts persisted as `content/ads.md`; the
+- *(next commit, 12-05)* **the fifth docs trim** — records only: `Prompt.md` re-cut to the live state and two sessions
+  (54,747 → 12,587 chars), `CLAUDE.md`'s rules stripped of their stories (87,919 → 80,189 chars), `MEMORY.md`'s index lines
+  of deploy state; what moved and where: the dated entry below.
+- `53add01` (12-05) **the 12-05 records sync** — records + one Swift line: the ad texts persisted as `content/ads.md`; the
   wipe triage (PROPOSED) in `TODO.md` → Open; the Stars items of 10-11 closed; README's live commit (`af37fd4`) and its «Built, NOT
   live» list (stars, referrals); `live-ops.md`'s refund / reconcile / `opensAt` procedures; the JSON re-emit re-checked on 32 files;
   `ReferralScreen`'s empty `if` branch folded (no behaviour change); `Prompt.md` re-oriented on the wipe. The digest unmoved.
@@ -1186,7 +1189,34 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-12-05, later (the deferred list; the wipe triage; the records sync) — *(next commit)*
+## Session — 2026-12-05, night (the fifth docs trim: `CLAUDE.md`, `Prompt.md`, `MEMORY.md`) — *(next commit)*
+
+**Asked** (the owner): check `CLAUDE.md`, `Prompt.md` and `MEMORY.md` for size against the readable limits, compare them
+with the memory records, propose what can move; approved «A + B + D» (not the path-scoped rules files, not the index merges).
+
+**Measured before** (tokens by this model's tokenizer, read off the Read tool's cap): `CLAUDE.md` 87,919 chars ≈ 34,000
+tokens — 2.2× Claude Code's 40,000-char warning and over the Read tool's 25,000-token cap (a plain Read truncates it);
+`Prompt.md` 54,747 chars ≈ 22,900 tokens (92% of the cap); `MEMORY.md` 159 of 200 lines, 19,318 of 25,000 UTF-16 units
+≈ 8,400 tokens; `.memory/INDEX.md` ≈ 6,200 tokens. Since the 10-09 trim `CLAUDE.md` +43%, `Prompt.md` +352% by bytes.
+
+**What moved.** `Prompt.md`: the 45-entry "Where the last sessions stopped" (30.7k chars, every entry a third copy of an
+entry here) cut to the two 12-05 sessions; the done Next actions (00 of 11-29, 0, 0b, 1) and the copies of `TODO.md` → Open
+(items 5 and 7 — item 7's "not there" was stale, all of it is in `TODO.md`) became pointers; the superseded baselines left
+(they are in the Commit index); the only copies moved first — the `allowed_users` / `fight_log` snapshots to `live-ops.md`,
+`jj`'s ceiling-less developer bag to `project-test-bot`; the "dead-looking code kept on purpose" guard to `CLAUDE.md` →
+Code Conventions. `CLAUDE.md`: 98 replacements, no rule and no "never" removed — dates, "the owner's pick", bug stories,
+measurements and feature descriptions went to the cited auto-memories (which already held them); the three decree-migration
+shapes went verbatim to `project-king-decree-chain` (its "39" corrected to 43 since 2026-11-14); the `sendCachedPhoto`
+sample to `controller-pattern.md`; the open defects that sat inside rules to `TODO.md` → Open (the hand-rolled bag room).
+`MEMORY.md`: deploy state, hashes and dates out of 26 index lines (the facts are in the files), the decree count fixed.
+
+**Verified:** every inline span, fence line, «» string, bare hash, URL, multi-digit figure and date of the two original files
+found in the new corpus (both banks + every repo `*.md`, `.memory/` named explicitly) — 36 apparent misses, all false
+positives (fence whitespace, spans paired across prose, shortened quotes that live in full in `sessions.md` / `uk.json`);
+every kebab pointer resolves to a `name:`. **After:** `CLAUDE.md` 80,189 chars (still over both limits — see
+`feedback-docs-keep-the-rule`, the fifth run), `Prompt.md` 12,587, `MEMORY.md` 18,988 UTF-16 (longest line 170).
+
+## Session — 2026-12-05, later (the deferred list; the wipe triage; the records sync) — `53add01`
 
 **The deferred list.** The owner: «Чи був якийсь список того, що я відкладав на пізніший час?» — read off `TODO.md` → "Open, decided
 but not done" (~960 lines) and `Prompt.md` → 4–7, and shown in the chat by theme: the 11-29 known defects («after the plot-levels

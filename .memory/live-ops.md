@@ -16,6 +16,9 @@ newcomer at level 6; 6 newcomers at estate T2+; 3 accounts at 0 Vigor.
   line. To close: remove the line and `pm2 restart ROI` — everyone already in keeps their
   `allowed_users` row (source `open`). `/link` works either way.
 - Count: `SELECT count(*) FROM allowed_users WHERE source = 'open'`.
+- Snapshots read off the Pi (moved from `Prompt.md` 2026-12-05): `allowed_users` at 2026-10-11 02:57 —
+  open 14 · invite 6 · seed 4 · manual 1 (one new open-door account since 10-09 01:47); `fight_log` read 2026-10-22 —
+  15,605 forest fights since the door opened, 72% of them at km 1–10.
 
 ## Crediting zlatnyks (the owner, by hand — live since the 2026-10-11 13:21 restart)
 

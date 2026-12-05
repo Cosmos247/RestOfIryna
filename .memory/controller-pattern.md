@@ -130,3 +130,18 @@ try await context.respond("text")
 // Via bot (uses session's telegramId — preferred for controller logic)
 try await context.bot.sendMessage(session: context.session, text: "text", parseMode: .html, replyMarkup: markup)
 ```
+
+## Sending player-visible art
+
+Every player-visible image goes through `sendCachedPhoto(...)` (`Swift/Helpers/PhotoCache.swift`) — the rule is in
+`CLAUDE.md` → "Player-visible photos". The call (moved from `CLAUDE.md` 2026-12-05):
+
+```swift
+_ = try await sendCachedPhoto(
+    assetPath: "\(projectPath)/Assets/capital/<id>.jpg",
+    caption: text,
+    replyMarkup: .inlineKeyboardMarkup(keyboard),
+    toUser: context.session,
+    bot: context.bot
+)
+```

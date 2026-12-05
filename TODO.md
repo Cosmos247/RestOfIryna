@@ -3770,6 +3770,11 @@ in the capital, one challenging the other.
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
 
+**Moved from `CLAUDE.md` on 2026-12-05** (open defects that sat inside the rules): eight older bag-full refusals and
+`InventoryEntry.unitsThatFit` still hand-roll the bag's room left instead of reading `InventoryEntry.freeSlots`
+(found 2026-11-04, `.memory/sessions.md` → that entry). The rest that sat there are already below: the double-tap
+buttons, `CapitalController.pushTradeInvite`'s discarded message id, the photos without a text fallback.
+
 **Triage for the wipe (2026-12-05, PROPOSED in the chat, not yet confirmed by the owner).** The owner asked for every deferred
 item, then for a split into what matters for the wipe and what can follow the release. The argument: the wipe is the cheapest
 moment for any balance or decree-order change — every player restarts at level 1 on the first decree, so nothing needs a
