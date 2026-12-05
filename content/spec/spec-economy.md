@@ -390,9 +390,9 @@ the draft band lives and where content arrives after the rebalance.
 | training ground L3 | 1304 | 800 |
 | `gear.rusty_sword` T1→T9 | 9028 | 0 |
 | `gear.simple_bow` T1→T9 | 7874 | 0 |
-| `gear.wooden_staff` T1→T9 | 7646 | 0 |
-| **every row** | **59208** | |
-| **one player** — a single weapon ladder, a full estate of plots | **35390–37710** | |
+| `gear.wooden_staff` T1→T9 | 7598 | 0 |
+| **every row** | **59160** | |
+| **one player** — a single weapon ladder, a full estate of plots | **35342–37710** | |
 
 **The sinks that are not a ladder**
 

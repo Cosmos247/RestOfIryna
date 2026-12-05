@@ -66,11 +66,14 @@ Clay-Baked Meat is the only dish that eats a second non-food material: 1× 🧱 
 | `recipe.roasted_meat`       | 1× 🥩 Raw Meat + 1× 🪵 Pine Lumber | 🍗 Roasted Meat (`food.roasted_meat`)           | +14 | — | ✅ always available |
 | `recipe.potato_pancakes`    | 1× 🥔 Potato + 1× 🥚 Egg + 1× 🪵 Lumber | 🥞 Potato Pancakes (`food.potato_pancakes`)      | +16 | +4 | innkeeper, estate T2 |
 | `recipe.foragers_omelette`  | 1× 🥚 Egg + 1× 🪵 Lumber | 🍳 Forager's Omelette (`food.foragers_omelette`) | +10 | — | ✅ always available |
-| `recipe.berry_tart`         | 3× 🫐 Berries + 2× 🌰 Nuts + 3× 🥚 Egg + 1× 🪵 Lumber | 🥧 Forest Pie (`food.berry_tart`)        | +32 | +8 | innkeeper, estate T3 |
+| `recipe.berry_tart`         | 3× 🫐 Berries + 2× 🌰 Nuts + 3× 🥚 Egg + 1× 🪵 Lumber | 🥧 Forest Pie (`food.berry_tart`)        | +32 | +10 ¹ | innkeeper, estate T3 |
 | `recipe.meat_ragout`        | 2× 🥩 Meat + 2× 🥔 Potato + 1× 🌰 Nuts + 1× 🪵 Lumber | 🥘 Pot Roast (`food.meat_ragout`)             | +38 | +10 | innkeeper, estate T4 |
 | `recipe.hunters_stew`       | 2× 🥩 Meat + 2× 🥔 Potato + 1× 🥚 Egg + 1× 🪵 Lumber | 🍲 Hunter's Stew (`food.hunters_stew`)           | +42 | +11 | innkeeper, estate T5 |
 | `recipe.clay_baked_meat`    | 2× 🥩 Meat + 1× 🥔 Potato + 1× 🧱 Clay + 1× 🪵 Lumber | 🫕 Clay-Baked Meat (`food.clay_baked_meat`) | +54 | +14 | innkeeper, estate T6 |
 | `recipe.governors_feast`    | 3× 🥩 Meat + 3× 🥔 Potato + 2× 🥚 Egg + 2× 🫐 Berries + 2× 🌰 Nuts + 1× 🪵 Lumber | 🍽 Governor's Feast (`food.governors_feast`) | +72 | +18 | innkeeper, estate T7 |
+
+¹ The one exception to the quarter (2026-12-05, the owner's pick): the Forest Pie heals 10, not its 8 — level
+with the T4 Мʼясна печеня and under the T5 stew. Its Vigor and its tavern price still follow the price.
 
 Raw ingredients, and what they are worth as found:
 - 🫐 Forest Berries — +4 Vigor (2 silver)

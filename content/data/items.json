@@ -161,7 +161,7 @@
           "kind" : "restore_vigor"
         },
         {
-          "amount" : 8,
+          "amount" : 10,
           "kind" : "restore_hp"
         }
       ],
