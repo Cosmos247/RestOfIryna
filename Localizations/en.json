@@ -988,7 +988,7 @@
   "combat.special_def.archer.activate": "You melt into the underbrush and the strike finds nothing but shadow. A knife on the way out — <b>%{enemy}</b> takes <b>%{damage} HP</b>. The veil lingers.",
   "combat.special_def.mage.activate": "A mirror ward shimmers around you and the blow rebounds — <b>%{enemy}</b> takes <b>%{damage} HP</b>.",
   "combat.effect.armor_split": "Armor split — <b>%{rounds}</b> swing(s).",
-  "combat.effect.shadow_veil": "Shadow lingers — <b>%{rounds}</b> round(s) of dodge ×%{multiplier}.",
+  "combat.effect.shadow_veil": "Shadow Veil — <b>%{rounds}</b> round(s) of dodge ×%{multiplier}.",
   "combat.tech.no_uses_left": "You've spent every charge of that technique this fight.",
   "combat.tech.locked": "You haven't learned this technique yet. Level %{rung} of the Training Ground on your estate teaches it (from player level %{level}).",
   "combat.ended": "The fight is already over. Return to the wilds when you're ready to face another beast.",

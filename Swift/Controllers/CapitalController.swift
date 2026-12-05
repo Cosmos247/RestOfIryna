@@ -4204,6 +4204,10 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         switch result {
         case .success(let card, let applied):
             try await ctrl.renderFortuneReveal(card: card, oneShot: applied, context: context)
+            // The reveal is a new message below; the screen under the tap still
+            // offered «🔮 Тягнути карту», which invited the second tap of 11-22.
+            // Redrawn, it names the card that runs and when the next comes.
+            await ctrl.editToFortune(messageId: messageId, isPhoto: isPhoto, context: context)
         case .onCooldown(let secondsLeft):
             let lingo = context.lingo
             let locale = context.session.locale
@@ -4222,6 +4226,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 "have": "\(have)", "need": "\(need)"
             ])
             await ctrl.postStatusBanner("❌ \(text)", context: context)
+            await ctrl.editToFortune(messageId: messageId, isPhoto: isPhoto, context: context)
         }
     }
 
@@ -4309,12 +4314,15 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         switch try await FortuneService.drawSecond(for: context.session, on: context.db) {
         case .success(let card, let applied):
             try await ctrl.renderFortuneReveal(card: card, oneShot: applied, context: context)
+            // As after the first card: the screen above no longer offers it.
+            await ctrl.editToFortune(messageId: messageId, isPhoto: isPhoto, context: context)
         case .notEnoughSilver(let have, let need):
             let lingo = context.lingo
             let locale = context.session.locale
             await ctrl.postStatusBanner("❌ " + lingo.localize("capital.fortune.error.silver", locale: locale, interpolations: [
                 "have": "\(have)", "need": "\(need)"
             ]), context: context)
+            await ctrl.editToFortune(messageId: messageId, isPhoto: isPhoto, context: context)
         case .notOffered:
             await ctrl.editToFortune(messageId: messageId, isPhoto: isPhoto, context: context)
         }

@@ -1498,7 +1498,8 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
             lines.append("\(label) — \(rounds)")
         }
         if let rounds = state.combatEnemyDefDebuff, rounds > 0 {
-            lines.append("🛡 " + lingo.localize("combat.effect.armor_split", locale: locale, interpolations: ["rounds": "\(rounds)"]))
+            lines.append("🛡 " + lingo.localize("combat.effect.armor_split", count: rounds, locale: locale,
+                                                interpolations: ["rounds": "\(rounds)"]))
         }
         if let rounds = state.combatPlayerDodgeBuff, rounds > 0 {
             // The multiplier is interpolated rather than written into the copy:
@@ -1507,7 +1508,9 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
             // would quietly start lying. `%g` drops the trailing zero, so ×2.0
             // reads "×2" and ×1.5 reads "×1.5".
             let veil = CombatService.SpecialDefense.shadowVeilDodgeMultiplier
-            lines.append("🌑 " + lingo.localize("combat.effect.shadow_veil", locale: locale, interpolations: [
+            // Named as the button names it, «Тінь лісу» (2026-12-05, the owner's
+            // pick: it read «Серпанок тіні» here alone).
+            lines.append("🌑 " + lingo.localize("combat.effect.shadow_veil", count: rounds, locale: locale, interpolations: [
                 "rounds": "\(rounds)",
                 "multiplier": String(format: "%g", veil)
             ]))

@@ -1143,7 +1143,8 @@ public enum PassiveExpeditionService {
             lines.append("")
             // 🥀 prepended in Swift: a leading supplementary-plane emoji breaks
             // Lingo's `%{var}` parser.
-            lines.append("🥀 " + lingo.localize("exploration.passive.report.starvation", locale: locale, interpolations: [
+            lines.append("🥀 " + lingo.localize("exploration.passive.report.starvation", count: report.starvationSteps,
+                                                locale: locale, interpolations: [
                 "steps": "\(report.starvationSteps)",
                 "hp": "❤️ −\(report.starvationHpLost)"
             ]))

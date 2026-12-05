@@ -1128,7 +1128,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             // ❤️ / 🍖 are passed as interpolation values rather than placed in
             // the template — Lingo drops `%{}` placeholders that follow a
             // multi-UTF-16 emoji in the template itself.
-            let header = "⚔️ " + lingo.localize("exploration.outcome.encounter.won", locale: locale, interpolations: [
+            let header = "⚔️ " + lingo.localize("exploration.outcome.encounter.won", count: rounds, locale: locale, interpolations: [
                 "enemy": enemyName,
                 "rounds": "\(rounds)",
                 "hp": "❤️ −\(hpLost)",
@@ -1144,7 +1144,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
 
         case .encounterLost(let enemy, let rounds, _, _):
             let enemyName = "\(enemy.icon) " + lingo.localize(enemy.nameKey, locale: locale)
-            return "💀 " + lingo.localize("exploration.outcome.encounter.lost", locale: locale, interpolations: [
+            return "💀 " + lingo.localize("exploration.outcome.encounter.lost", count: rounds, locale: locale, interpolations: [
                 "enemy": enemyName,
                 "rounds": "\(rounds)"
             ])
