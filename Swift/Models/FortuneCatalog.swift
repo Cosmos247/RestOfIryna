@@ -6,7 +6,7 @@
 //
 //  Façade over `content/data/fortune.json` (Phase 3C — was a Swift array).
 //  The 22 Major Arcana the Ворожка draws from. Each card carries:
-//    • `id` — file-system-safe key matching `Assets/capital/fortune/<id>.png`
+//    • `id` — file-system-safe key matching `Assets/capital/fortune/<id>.jpg`
 //      and the locale-key suffix (`fortune.card.<id>.name` / `.meaning`).
 //    • `nameKey` / `meaningKey` — Lingo lookups. What the card DOES has no
 //      key: `FortuneDisplay` prints it from `effect` (the hand-typed
@@ -149,8 +149,11 @@ public enum FortuneCatalog {
     }
 
     /// Asset path for a card's portrait. Caller passes the result to
-    /// `sendCachedPhoto`. Files are PNG (preserve original tarot art).
+    /// `sendCachedPhoto`. JPEG at 1280 on the long side, Telegram's own largest
+    /// size, since 2026-12-05 (the owner's pick): the 3 MB PNGs were uploaded
+    /// again on each card's first draw after every restart — the "slow card" —
+    /// and were the art Telegram refused on 11-22.
     public static func assetPath(for cardId: String) -> String {
-        return "\(projectPath)/Assets/capital/fortune/\(cardId).png"
+        return "\(projectPath)/Assets/capital/fortune/\(cardId).jpg"
     }
 }

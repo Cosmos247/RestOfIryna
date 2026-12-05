@@ -140,6 +140,43 @@ public actor EphemeralChatState {
         roadCards.removeValue(forKey: telegramId)
     }
 
+    // MARK: - The tavern's rounds (2026-12-05)
+    //
+    // A double tap on a roll played two rounds at the same stake. Every roll
+    // button now names the player's round count as it was drawn — the «Кинути»
+    // of the stake's question and the «Зіграти ще раз» of a result — and a
+    // round moves the count, so the second tap no longer matches
+    // (`CapitalController.runRound`). Counting silver would not do: a tie
+    // leaves the balance where it was.
+    //
+    // The count starts at a random number each boot, never 0 or the clock (the
+    // Pi boots hours behind and NTP steps it): a button left in chat from
+    // before a restart then matches the new count only by a one-in-a-billion
+    // chance, so it is stale and the player picks the stake again — and the
+    // worst a match could do is play one round on an explicit tap. The newest
+    // result is remembered so its
+    // buttons can be taken away when the next one is posted (the owner's pick:
+    // only the newest result replays); a restart forgets it, and then an older
+    // result loses its buttons when tapped.
+
+    private let tavernBoot = Int.random(in: 1_000_000_000 ... 1_999_999_999)
+    private var tavernRounds: [Int64: Int] = [:]
+    private var tavernResults: [Int64: Int] = [:]
+
+    public func tavernRound(telegramId: Int64) -> Int {
+        tavernRounds[telegramId] ?? tavernBoot
+    }
+
+    public func beginTavernRound(telegramId: Int64) {
+        tavernRounds[telegramId] = tavernRound(telegramId: telegramId) + 1
+    }
+
+    /// Records `messageId` as the newest result and returns the one before it.
+    public func swapTavernResult(telegramId: Int64, messageId: Int) -> Int? {
+        defer { tavernResults[telegramId] = messageId }
+        return tavernResults[telegramId]
+    }
+
     // MARK: - Trader bulk-N (Phase 6.1 polish)
     //
     // Tap of `[✏️ N]` on a trader buy/sell row opens a prompt asking for

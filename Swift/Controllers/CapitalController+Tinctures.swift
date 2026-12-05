@@ -37,10 +37,18 @@ extension CapitalController {
         let ctrl = Controllers.capitalController
         let parts = data.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
         let verb = parts.count > 1 ? parts[1] : ""
-        let recipe = parts.count == 3 ? TinctureService.find(parts[2]) : nil
+        // Only the brew carries a fourth part: what the card counted.
+        let recipe = parts.count == 3 || (verb == "brew" && parts.count == 4) ? TinctureService.find(parts[2]) : nil
         switch (verb, recipe) {
         case ("brew", let recipe?):
-            try await ctrl.handleBrew(recipe, query: query, messageId: messageId, isPhoto: isPhoto, context: context)
+            // A bare `tincture:brew:<id>` is from before 2026-12-05: it names
+            // nothing it saw, so it only redraws the card.
+            guard parts.count == 4, let seen = Int(parts[3]) else {
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+                try await ctrl.editToTinctureCard(recipe, messageId: messageId, isPhoto: isPhoto, context: context)
+                return
+            }
+            try await ctrl.handleBrew(recipe, seen: seen, query: query, messageId: messageId, isPhoto: isPhoto, context: context)
         case ("pin", let recipe?):
             if try await RecipeNoteDisplay.toggle(.tincture(recipe.id), query: query, context: context) {
                 try await ctrl.editToTinctureCard(recipe, messageId: messageId, isPhoto: isPhoto, context: context)
@@ -120,9 +128,13 @@ extension CapitalController {
         }
         lines.append(RequirementLine.silver(have: silver, need: recipe.silverFee, lingo: lingo, locale: locale, indent: ""))
         lines += warnings
+        // The brew names what the card counted (`TinctureService.stamp`,
+        // 2026-12-05): a double tap brewed twice, the second tap carrying the
+        // same button.
+        let seen = TinctureService.stamp(recipe, held: held, silver: silver)
         let rows: [[TGInlineKeyboardButton]] = [
             [TGInlineKeyboardButton(text: lingo.localize(recipe.category.actionButtonKey, locale: locale),
-                                    callbackData: "tincture:brew:\(recipe.id)")],
+                                    callbackData: "tincture:brew:\(recipe.id):\(seen)")],
             RecipeNoteDisplay.pinRow(pinned: pinned, callbackData: "tincture:pin:\(recipe.id)", lingo: lingo, locale: locale),
             [TGInlineKeyboardButton(text: lingo.localize("capital.fortune.button.back", locale: locale),
                                     callbackData: recipe.category.backCallbackData)]
@@ -135,7 +147,7 @@ extension CapitalController {
     /// A refusal is a modal, which must be the tap's only answer, so this
     /// answers late, and a throw answers on its way out rather than spinning
     /// the button.
-    private func handleBrew(_ recipe: Recipe, query: TGCallbackQuery, messageId: Int, isPhoto: Bool,
+    private func handleBrew(_ recipe: Recipe, seen: Int, query: TGCallbackQuery, messageId: Int, isPhoto: Bool,
                             context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale
         func alert(_ text: String) async {
@@ -144,12 +156,17 @@ extension CapitalController {
         }
         let result: TinctureService.BrewResult
         do {
-            result = try await TinctureService.brew(recipe, for: context.session, on: context.db)
+            result = try await TinctureService.brew(recipe, seen: seen, for: context.session, on: context.db)
         } catch {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             throw error
         }
         switch result {
+        case .stale:
+            // The first tap brewed it and its banner stands; the card shows
+            // what is left.
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            try await editToTinctureCard(recipe, messageId: messageId, isPhoto: isPhoto, context: context)
         case .brewed(let itemId, let quantity, let fee):
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             // 🧪 and 🪙 arrive inside values or after the template: Lingo drops

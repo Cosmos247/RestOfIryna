@@ -435,7 +435,7 @@ final class EstateAndNPCCatalogTests: XCTestCase {
         XCTAssertTrue(report.warnings.contains { $0.rule == "fortune.half_wheel" })
     }
 
-    /// The id becomes `Assets/capital/fortune/<id>.png`, so a separator would
+    /// The id becomes `Assets/capital/fortune/<id>.jpg`, so a separator would
     /// build a path outside the asset directory.
     func testUnsafeCardIdIsAnError() {
         let fortune = FortuneFileDTO(drawPrice: 10, dispelPrice: 30, secondDrawPrice: 20, buffDurationSeconds: 21600,

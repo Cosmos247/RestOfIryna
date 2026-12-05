@@ -1083,7 +1083,8 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             ]))
         case .noWeaponEquipped:
             await alert(lingo.localize("weapon.upgrade.no_weapon", locale: locale))
-        case .maxTierReached, .alreadyLearned, .notLearned:
+        case .maxTierReached, .alreadyLearned, .notLearned, .stale:
+            // `.stale` is the workshop's; the lesson's own guard is the tier.
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             await editToMasterMenu(messageId: messageId, isPhoto: isPhoto, context: context)
         }
@@ -1266,7 +1267,10 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let text = head + lingo.localize("capital.master.confirm.buy", locale: locale, interpolations: [
             "item": itemLabel(itemId, lingo: lingo, locale: locale), "cost": "🪙 \(price)"
         ]) + "\n\n" + RequirementLine.silver(have: context.session.silver, need: price, lingo: lingo, locale: locale)
-        let kb = masterConfirmKeyboard(yes: "master:buyok:\(itemId)", no: "master:buylist", lingo: lingo, locale: locale)
+        // The yes names the balance the question shows (2026-12-05): a double
+        // tap bought a second piece.
+        let kb = masterConfirmKeyboard(yes: "master:buyok:\(itemId):\(context.session.silver)", no: "master:buylist",
+                                       lingo: lingo, locale: locale)
         await editTraderScreen(messageId: messageId, isPhoto: isPhoto, context: context, text: text, keyboard: kb)
     }
 
@@ -1348,7 +1352,8 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             let text = lingo.localize("capital.trader.bag_full", count: free, locale: locale,
                                       interpolations: ["free": "\(free)", "need": "1"])
             await postStatusBanner("❌ \(text)", context: context)
-        case .unknownItem:
+        case .unknownItem, .stale:
+            // A stale yes: the first tap's banner already stands.
             break
         }
     }
@@ -2021,11 +2026,17 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         }
 
         // Food purchase — debit silver, deposit dish, banner + refresh.
+        // `<item>:<silver>`, the balance the card showed: a mismatch — the second
+        // of a double tap — and a bare `<item>` from before 2026-12-05 land on the
+        // menu a purchase lands on, and pay nothing.
         if data.hasPrefix("tavern:food:buy:") {
-            let itemId = String(data.dropFirst("tavern:food:buy:".count))
-            let result = try await TavernService.buyDish(itemId: itemId, for: context.session, on: context.db)
+            let parts = data.dropFirst("tavern:food:buy:".count).split(separator: ":").map(String.init)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            await ctrl.postTavernBuyBanner(result: result, itemId: itemId, context: context)
+            if parts.count == 2, let seenSilver = Int(parts[1]) {
+                let result = try await TavernService.buyDish(itemId: parts[0], seenSilver: seenSilver,
+                                                             for: context.session, on: context.db)
+                await ctrl.postTavernBuyBanner(result: result, itemId: parts[0], context: context)
+            }
             try await ctrl.editToTavernMenu(messageId: message.messageId, isPhoto: isPhoto, context: context)
             return true
         }
@@ -2048,22 +2059,19 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             return true
         }
 
-        // Phase 2 — Roll button (initial or replay). `tavern:roll:dice:N`
-        // / `tavern:roll:darts:N`. Same callback for replay from the
-        // text result message — isPhoto computed from message type
-        // selects the host-refresh branch automatically.
-        if data.hasPrefix("tavern:roll:dice:") {
+        // Phase 2 — Roll button (initial or replay). `tavern:roll:dice:N:R`
+        // / `tavern:roll:darts:N:R`, R the round count it was drawn at
+        // (2026-12-05). Same callback for replay from the text result
+        // message — isPhoto computed from message type selects the
+        // host-refresh branch automatically.
+        if data.hasPrefix("tavern:roll:dice:") || data.hasPrefix("tavern:roll:darts:") {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            let wagerStr = String(data.dropFirst("tavern:roll:dice:".count))
-            guard let wager = Int(wagerStr) else { return true }
-            try await ctrl.runRound(emoji: "🎲", wager: wager, hostMessageId: message.messageId, isPhoto: isPhoto, context: context)
-            return true
-        }
-        if data.hasPrefix("tavern:roll:darts:") {
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            let wagerStr = String(data.dropFirst("tavern:roll:darts:".count))
-            guard let wager = Int(wagerStr) else { return true }
-            try await ctrl.runRound(emoji: "🎯", wager: wager, hostMessageId: message.messageId, isPhoto: isPhoto, context: context)
+            let parts = data.split(separator: ":").map(String.init)
+            guard parts.count >= 4, let wager = Int(parts[3]) else { return true }
+            // A button from before 2026-12-05 names no round, and so is stale.
+            let seenRound = parts.count == 5 ? Int(parts[4]) : nil
+            try await ctrl.runRound(emoji: parts[2] == "dice" ? "🎲" : "🎯", wager: wager, seenRound: seenRound,
+                                    hostMessageId: message.messageId, isPhoto: isPhoto, context: context)
             return true
         }
 
@@ -2193,10 +2201,16 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             return true
         }
         if data.hasPrefix("master:buyok:") {
-            let itemId = String(data.dropFirst("master:buyok:".count))
+            // `<item>:<silver>`: the balance the question showed. A mismatch — the
+            // second of a double tap — and a bare `<item>` from before 2026-12-05
+            // both land on the list a purchase lands on, and pay nothing.
+            let parts = data.dropFirst("master:buyok:".count).split(separator: ":").map(String.init)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            let result = try await MasterService.buy(itemId: itemId, for: context.session, on: context.db)
-            await ctrl.postMasterResultBanner(forBuy: result, context: context)
+            if parts.count == 2, let seenSilver = Int(parts[1]) {
+                let result = try await MasterService.buy(itemId: parts[0], seenSilver: seenSilver,
+                                                         for: context.session, on: context.db)
+                await ctrl.postMasterResultBanner(forBuy: result, context: context)
+            }
             await ctrl.editToMasterBuy(messageId: message.messageId, isPhoto: isPhoto, context: context)
             return true
         }
@@ -4169,20 +4183,16 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         // the player's only receipt: a refused picture must not take it along.
         // On 2026-11-22 Telegram answered `400 IMAGE_PROCESS_FAILED` three times
         // (09:02, 12:15, 12:36) to the 3 MB card art; the effect stood in the
-        // profile and the player never learned the card. The text goes alone.
-        do {
-            _ = try await sendCachedPhoto(
-                assetPath: FortuneCatalog.assetPath(for: card.id),
-                caption: text,
-                replyMarkup: .inlineKeyboardMarkup(keyboard),
-                toUser: context.session,
-                bot: context.bot
-            )
-        } catch {
-            appState?.logger.warning("[FORTUNE] \(card.id)'s picture was refused: \(error) — the reveal sent as text")
-            try await context.bot.sendMessage(session: context.session, text: text, parseMode: .html,
-                                              replyMarkup: .inlineKeyboardMarkup(keyboard))
-        }
+        // profile and the player never learned the card. `sendCachedPhoto` sends
+        // the text alone then (`[PHOTO]` in the log) — this call's own fallback
+        // until 2026-12-05.
+        _ = try await sendCachedPhoto(
+            assetPath: FortuneCatalog.assetPath(for: card.id),
+            caption: text,
+            replyMarkup: .inlineKeyboardMarkup(keyboard),
+            toUser: context.session,
+            bot: context.bot
+        )
     }
 
     /// Static helper — handles the `fortune:draw` callback. Lives here
@@ -4430,8 +4440,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let text = ItemCard.body(item: item, lingo: lingo, locale: locale)
             + "\n\n\(price)\n🪙 \(silver)"
         let keyboard = TGInlineKeyboardMarkup(inlineKeyboard: [[
+            // The balance the card shows (2026-12-05): a double tap bought two.
             TGInlineKeyboardButton(text: lingo.localize("capital.trader.card.buy", locale: locale),
-                                   callbackData: "tavern:food:buy:\(itemId)"),
+                                   callbackData: "tavern:food:buy:\(itemId):\(context.session.silver)"),
             TGInlineKeyboardButton(text: lingo.localize("capital.trader.card.back", locale: locale),
                                    callbackData: "tavern:food")
         ]])
@@ -4524,10 +4535,12 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let rollKey = emoji == "🎲" ? "capital.tavern.gamble.button.roll_dice" : "capital.tavern.gamble.button.roll_dart"
         let rollLabel = lingo.localize(rollKey, locale: locale)
         let cancelLabel = lingo.localize("capital.tavern.gamble.button.cancel", locale: locale)
+        // The roll names the round count it is drawn at (`runRound`).
+        let round = await EphemeralChatState.shared.tavernRound(telegramId: context.session.telegramId)
         // Cancel goes back to the matching fresh wager view (`tavern:dice` /
         // `tavern:darts` callbacks already do that on tap).
         let keyboard = TGInlineKeyboardMarkup(inlineKeyboard: [
-            [TGInlineKeyboardButton(text: rollLabel, callbackData: "tavern:roll:\(gameKind):\(wager)")],
+            [TGInlineKeyboardButton(text: rollLabel, callbackData: "tavern:roll:\(gameKind):\(wager):\(round)")],
             [TGInlineKeyboardButton(text: cancelLabel, callbackData: "tavern:\(gameKind)")]
         ])
 
@@ -4538,10 +4551,33 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// sequence: player label + N dice → sleep → innkeeper label + N dice
     /// → sleep → result message with [🔄 Replay][🔙 Back] buttons. N is 2
     /// for dice, 1 for darts (per design).
-    func runRound(emoji: String, wager: Int, hostMessageId: Int, isPhoto: Bool, context: Context) async throws {
+    ///
+    /// `seenRound` is the round count the tapped button was drawn at
+    /// (`EphemeralChatState.tavernRound`, 2026-12-05). A round moves the count,
+    /// so the second tap of a double tap — or any older roll button — plays
+    /// nothing: a photo host goes back to the stakes, as a round leaves it, and
+    /// a text host loses its buttons. Only the newest result replays (the
+    /// owner's pick): the one before it loses its buttons when the next is
+    /// posted.
+    func runRound(emoji: String, wager: Int, seenRound: Int?, hostMessageId: Int, isPhoto: Bool,
+                  context: Context) async throws {
         let lingo = context.lingo
         let locale = context.session.locale
-        let chatId = TGChatId.chat(context.session.telegramId)
+        let telegramId = context.session.telegramId
+        let chatId = TGChatId.chat(telegramId)
+
+        guard seenRound == (await EphemeralChatState.shared.tavernRound(telegramId: telegramId)) else {
+            if isPhoto {
+                if emoji == "🎲" {
+                    try await editToTavernDice(messageId: hostMessageId, isPhoto: true, context: context)
+                } else {
+                    try await editToTavernDarts(messageId: hostMessageId, isPhoto: true, context: context)
+                }
+            } else {
+                await stripTavernButtons(messageId: hostMessageId, context: context)
+            }
+            return
+        }
 
         // Silver could have changed between wager-tap and roll-tap (other
         // expense in a parallel session, etc) — re-validate.
@@ -4555,7 +4591,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
 
         // Debit now. From this point on the round runs to completion —
         // no cancel mid-roll. Per-user dispatch serialises so the ~10 s
-        // sequence below only blocks this player.
+        // sequence below only blocks this player, and the second tap of a
+        // double tap waits behind it and finds the count moved.
+        await EphemeralChatState.shared.beginTavernRound(telegramId: telegramId)
         context.session.silver -= wager
         try await context.session.saveAndCache(in: context.db)
 
@@ -4640,12 +4678,14 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         // surrogate-pair emoji in the template.
         let resultText = "\(emoji) \(scoreLine)\n\(symbol) \(outcomeText) · 🪙 \(context.session.silver)"
 
-        // Result message carries replay + back buttons.
+        // Result message carries replay + back buttons; the replay names the
+        // round count this round left.
         let replayKind = emoji == "🎲" ? "dice" : "darts"
         let replayLabel = lingo.localize("capital.tavern.gamble.button.replay", locale: locale)
         let backLabel = lingo.localize("capital.tavern.button.back", locale: locale)
+        let round = await EphemeralChatState.shared.tavernRound(telegramId: telegramId)
         let resultKeyboard = TGInlineKeyboardMarkup(inlineKeyboard: [[
-            TGInlineKeyboardButton(text: replayLabel, callbackData: "tavern:roll:\(replayKind):\(wager)"),
+            TGInlineKeyboardButton(text: replayLabel, callbackData: "tavern:roll:\(replayKind):\(wager):\(round)"),
             TGInlineKeyboardButton(text: backLabel,   callbackData: "tavern:menu")
         ]])
         let resultMsg = try await context.bot.sendMessage(params: TGSendMessageParams(
@@ -4656,14 +4696,26 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         ))
         roundMessageIds.append(resultMsg.messageId)
 
+        // Only the newest result replays: the previous one, and a text host
+        // whose roll was just used, lose their buttons. Their words stay.
+        var spent: Set<Int> = isPhoto ? [] : [hostMessageId]
+        if let previous = await EphemeralChatState.shared.swapTavernResult(telegramId: telegramId,
+                                                                          messageId: resultMsg.messageId) {
+            spent.insert(previous)
+        }
+        for messageId in spent where messageId != resultMsg.messageId {
+            await stripTavernButtons(messageId: messageId, context: context)
+        }
+
         // Record the whole round for the 24 h cleanup sweep. Best-effort —
         // a DB hiccup just means this round lingers a little longer.
         try? await TavernCleanupService.record(messageIds: roundMessageIds, telegramId: context.session.telegramId, on: context.db)
 
         // For a photo host (initial wager screen) restore the wager view
-        // so the player can scroll up and pick a different stake. For a
-        // text host (replay flow's previous result message) leave it
-        // alone — the new result message above already owns replay/back.
+        // so the player can scroll up and pick a different stake. A text
+        // host (the previous result, or a stake's question drawn over one)
+        // has already lost its buttons above — the new result message owns
+        // replay/back.
         if isPhoto {
             if emoji == "🎲" {
                 try await editToTavernDice(messageId: hostMessageId, isPhoto: true, context: context)
@@ -4671,6 +4723,14 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 try await editToTavernDarts(messageId: hostMessageId, isPhoto: true, context: context)
             }
         }
+    }
+
+    /// Takes the buttons off a tavern message and leaves its words — a result
+    /// whose replay is spent, or a stake's question already played.
+    private func stripTavernButtons(messageId: Int, context: Context) async {
+        _ = try? await context.bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
+            chatId: .chat(context.session.telegramId), messageId: messageId,
+            replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
     }
 
     // MARK: Food-purchase result banner
@@ -4695,7 +4755,8 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 "free": "\(free)"
             ])
             await postStatusBanner("❌ \(text)", context: context)
-        case .unknownListing:
+        case .unknownListing, .stale:
+            // A stale buy: the first tap's banner already stands.
             break
         }
     }

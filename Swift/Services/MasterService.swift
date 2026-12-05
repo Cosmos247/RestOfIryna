@@ -24,6 +24,9 @@ public enum MasterService {
         case notEnoughSilver(have: Int, need: Int)
         case inventoryFull(free: Int)
         case unknownItem
+        /// The purse is not what the question showed: the second of a double
+        /// tap, or a question left in chat. Nothing is bought.
+        case stale
     }
 
     public enum RepairResult: Sendable {
@@ -73,8 +76,13 @@ public enum MasterService {
 
     // MARK: - Buy
 
-    public static func buy(itemId: String, for user: User, on db: any Database) async throws -> BuyResult {
+    ///
+    /// `seenSilver` is the balance the question showed. Without it a double tap
+    /// bought a second piece at full price (2026-11-09 audit); every purchase
+    /// moves the balance, so the second tap no longer matches.
+    public static func buy(itemId: String, seenSilver: Int, for user: User, on db: any Database) async throws -> BuyResult {
         guard let price = MasterCatalog.buyPrice(for: itemId) else { return .unknownItem }
+        guard user.silver == seenSilver else { return .stale }
         if user.silver < price { return .notEnoughSilver(have: user.silver, need: price) }
 
         let canFit = try await InventoryEntry.canAccept(itemId, quantity: 1, for: user, on: db)

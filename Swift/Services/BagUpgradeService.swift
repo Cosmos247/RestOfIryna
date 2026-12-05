@@ -30,11 +30,17 @@ public enum BagUpgradeService {
         /// Combined inventory + warehouse pool can't cover the next tier's
         /// material cost.
         case missingMaterials(shortages: [CraftingService.Shortage])
+        /// The bag is no longer at the tier the card showed: the second of a
+        /// double tap, or a card left in chat. Nothing is spent.
+        case stale
     }
 
+    /// `seenTier` is the tier the card showed (2026-12-05): a double tap could
+    /// sew two tiers where the estate and the materials covered both.
     @discardableResult
-    public static func upgrade(for user: User, on db: any Database) async throws -> UpgradeResult {
+    public static func upgrade(for user: User, seenTier: Int, on db: any Database) async throws -> UpgradeResult {
         guard let userId = user.id else { return .maxTierReached(tier: user.bagTier) }
+        guard user.bagTier == seenTier else { return .stale }
 
         // 1. Catalog lookup.
         guard let nextStep = BagCatalog.nextStep(from: user.bagTier) else {

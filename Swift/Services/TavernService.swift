@@ -25,13 +25,20 @@ public enum TavernService {
         case notEnoughSilver(have: Int, need: Int)
         case inventoryFull(free: Int, need: Int)
         case unknownListing
+        /// The purse is not what the card showed: the second of a double tap,
+        /// or a card left in chat. Nothing is bought.
+        case stale
     }
 
     /// Purchase one dish at the tavern's listed price. Mirrors the trader's
     /// buy flow — silver + slot capacity validated up front, then a single
     /// debit + add. No partial states on failure.
-    public static func buyDish(itemId: String, for user: User, on db: any Database) async throws -> BuyDishResult {
+    ///
+    /// `seenSilver` is the balance the card showed (2026-12-05): a double tap
+    /// bought two, and every purchase moves the balance.
+    public static func buyDish(itemId: String, seenSilver: Int, for user: User, on db: any Database) async throws -> BuyDishResult {
         guard let listing = TavernCatalog.listing(for: itemId) else { return .unknownListing }
+        guard user.silver == seenSilver else { return .stale }
 
         if user.silver < listing.priceSilver {
             return .notEnoughSilver(have: user.silver, need: listing.priceSilver)

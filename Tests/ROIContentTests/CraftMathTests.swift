@@ -141,4 +141,46 @@ final class CraftMathTests: XCTestCase {
         XCTAssertEqual(CraftMath.offer(inputs: inputs, outputQuantity: 1, room: over),
                        CraftMath.Offer(preset: nil, all: 7))
     }
+
+    // MARK: - The button's stamp (2026-12-05)
+
+    /// What a batch leaves behind, input by input.
+    private func after(_ plan: CraftMath.Plan, _ inputs: [CraftMath.Input]) -> [CraftMath.Input] {
+        inputs.indices.map { index in
+            CraftMath.Input(need: inputs[index].need,
+                            bag: inputs[index].bag - plan.fromBag[index],
+                            warehouse: inputs[index].warehouse - plan.fromWarehouse[index])
+        }
+    }
+
+    /// The second tap of a double tap carries what the card counted, so the
+    /// stamp must move by the whole batch, every time, whichever store paid.
+    func testTheStampFallsByTheWholeBatch() {
+        let cases: [([CraftMath.Input], Int)] = [
+            (potato((7, 0), (12, 0)), 1),
+            (potato((7, 0), (12, 0)), 5),
+            (potato((2, 9), (0, 30)), 3),
+            ([CraftMath.Input(need: 3, bag: 10, warehouse: 8), CraftMath.Input(need: 2, bag: 1, warehouse: 40)], 4),
+        ]
+        for (inputs, times) in cases {
+            guard let made = plan(times, inputs, roomy) else { return XCTFail("\(times) should fit") }
+            XCTAssertEqual(CraftMath.covered(inputs: after(made, inputs)), CraftMath.covered(inputs: inputs) - times)
+        }
+    }
+
+    /// The scarcest input is the count, as the card's lines show it.
+    func testTheStampIsTheScarcestInput() {
+        XCTAssertEqual(CraftMath.covered(inputs: potato((7, 0), (2, 1))), 3)
+        XCTAssertEqual(CraftMath.covered(inputs: [CraftMath.Input(need: 3, bag: 10, warehouse: 1)]), 3)
+        XCTAssertEqual(CraftMath.covered(inputs: potato((0, 0), (12, 0))), 0)
+    }
+
+    /// The fortune teller's fee moves the stamp too: plenty of herbs, silver
+    /// for three brews — and two once one is paid.
+    func testTheFeeBindsTheStamp() {
+        let herbs = [CraftMath.Input(need: 1, bag: 10, warehouse: 0)]
+        XCTAssertEqual(CraftMath.covered(inputs: herbs, silver: 35, fee: 10), 3)
+        XCTAssertEqual(CraftMath.covered(inputs: herbs, silver: 25, fee: 10), 2)
+        XCTAssertEqual(CraftMath.covered(inputs: herbs, silver: 35, fee: 0), 10)
+    }
 }

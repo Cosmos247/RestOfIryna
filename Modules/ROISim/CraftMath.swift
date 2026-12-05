@@ -132,6 +132,26 @@ public enum CraftMath {
         return 0
     }
 
+    /// How many times the inputs in hand cover the recipe, room aside — the
+    /// number a craft's button carries (2026-12-05). The game has no callback
+    /// dedupe, so a double tap runs twice; the second tap still carries what
+    /// the card counted, and every craft takes `need` of every input, so this
+    /// falls by exactly the batch and the second tap no longer matches. Room is
+    /// left out on purpose: crafting frees room, so `limit` can stand still
+    /// where this cannot.
+    public static func covered(inputs: [Input]) -> Int {
+        inputs.filter { $0.need > 0 }
+            .map { Swift.max(0, $0.bag + $0.warehouse) / $0.need }
+            .min() ?? 0
+    }
+
+    /// `covered` for a recipe that also takes a fee (the fortune teller's): the
+    /// fee falls by one brew's worth too, so the lower of the two still moves.
+    public static func covered(inputs: [Input], silver: Int, fee: Int) -> Int {
+        let bySilver = fee > 0 ? Swift.max(0, silver) / fee : Int.max
+        return Swift.min(covered(inputs: inputs), bySilver)
+    }
+
     /// The buttons a card offers beside the single «🍳 Готувати».
     public struct Offer: Sendable, Equatable {
         /// «🍳 ×5» — when five fit and more than five do, so it never does what

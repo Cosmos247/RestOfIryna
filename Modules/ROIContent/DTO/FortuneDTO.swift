@@ -22,7 +22,7 @@
 //  so the array's order decides which card a given roll returns.
 //
 //  Locale keys (`fortune.card.<id>.name` / `.meaning`) and the
-//  asset path (`Assets/capital/fortune/<id>.png`) both derive from `id`, so
+//  asset path (`Assets/capital/fortune/<id>.jpg`) both derive from `id`, so
 //  neither is written into the file. The validator derives and checks the keys.
 //
 

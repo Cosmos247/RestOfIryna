@@ -79,6 +79,18 @@ public actor PhotoCache {
 /// Caption + parseMode + replyMarkup mirror `TGSendPhotoParams`. If the
 /// asset is missing on disk and there's no cached id, falls back to a plain
 /// `sendMessage` with the caption as text. Returns the sent message id.
+///
+/// The same text goes out alone when the picture does not (2026-12-05), because
+/// the message is often a state change's only receipt: on 2026-11-22 a refused
+/// tarot card (`400 IMAGE_PROCESS_FAILED`) left a player with a card drawn and
+/// paid for and nothing saying which. The tarot carried its own fallback until
+/// then, on ANY error, and so does this — the road card, the arrival, the
+/// holiday manor's entrance and every other picture: a refusal, a caption over
+/// 1,024, a 5xx, a timeout. A timeout may have delivered the picture after all,
+/// and then the text arrives twice; a lost receipt is the worse of the two.
+/// Only a blocked player's 403 is thrown at once — the text would be refused
+/// the same way. A failure the text shares (bad HTML, a chat that is gone) is
+/// thrown by the text's own send.
 @discardableResult
 public func sendCachedPhoto(
     assetPath: String,
@@ -90,18 +102,21 @@ public func sendCachedPhoto(
 ) async throws -> Int {
     let chatId = TGChatId.chat(user.telegramId)
 
+    func sendAsText() async throws -> Int {
+        try await bot.sendMessage(params: TGSendMessageParams(
+            chatId: chatId,
+            text: caption,
+            parseMode: parseMode,
+            replyMarkup: replyMarkup
+        )).messageId
+    }
+
     let cachedId = await PhotoCache.shared.fileId(for: assetPath)
     let inputData: Data? = cachedId == nil ? (try? Data(contentsOf: URL(fileURLWithPath: assetPath))) : nil
 
     // Asset missing AND not cached → text-only fallback.
     if cachedId == nil && inputData == nil {
-        let sent = try await bot.sendMessage(params: TGSendMessageParams(
-            chatId: chatId,
-            text: caption,
-            parseMode: parseMode,
-            replyMarkup: replyMarkup
-        ))
-        return sent.messageId
+        return try await sendAsText()
     }
 
     let photoSource: TGFileInfo
@@ -109,21 +124,31 @@ public func sendCachedPhoto(
         photoSource = .fileId(cachedId)
     } else {
         let filename = (assetPath as NSString).lastPathComponent
-        // Auto-detect MIME from extension — tarot art ships as PNG, scenery
-        // backdrops as JPG. Telegram is OK with either; passing the right
-        // MIME lets the client pick a faster decode path.
+        // Auto-detect MIME from extension — every picture ships as JPG since
+        // the tarot's PNGs went on 2026-12-05, but a PNG dropped into a slot
+        // still goes out right. Passing the right MIME lets the client pick a
+        // faster decode path.
         let ext = (filename as NSString).pathExtension.lowercased()
         let mime: String = (ext == "png") ? "image/png" : "image/jpeg"
         photoSource = .file(TGInputFile(filename: filename, data: inputData!, mimeType: mime))
     }
 
-    let sent = try await bot.sendPhoto(params: TGSendPhotoParams(
-        chatId: chatId,
-        photo: photoSource,
-        caption: caption,
-        parseMode: parseMode,
-        replyMarkup: replyMarkup
-    ))
+    let sent: TGMessage
+    do {
+        sent = try await bot.sendPhoto(params: TGSendPhotoParams(
+            chatId: chatId,
+            photo: photoSource,
+            caption: caption,
+            parseMode: parseMode,
+            replyMarkup: replyMarkup
+        ))
+    } catch let error as TelegramAPIError where error.code == 403 {
+        throw error
+    } catch {
+        let messageId = try await sendAsText()
+        appState?.logger.warning("[PHOTO] \((assetPath as NSString).lastPathComponent) was not sent: \(error) — sent as text")
+        return messageId
+    }
 
     // Capture fileId only on first successful upload (when we sent .file).
     // Telegram returns multiple `TGPhotoSize` entries (different

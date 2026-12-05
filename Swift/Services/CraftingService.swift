@@ -62,6 +62,10 @@ public enum CraftingService {
         case noRoom
         case unknownRecipe
         case unknownItem(String)
+        /// The inputs no longer stand where the card counted them
+        /// (`CraftMath.covered`): the second of a double tap, or a button left in
+        /// chat. Nothing is made.
+        case stale
     }
 
     /// One missing-input record surfaced to the UI when the player taps Craft
@@ -142,6 +146,13 @@ public enum CraftingService {
                        warehouseCap: WarehouseService.capForLevel(user.estateLevel))
     }
 
+    /// The number the card's craft buttons carry: how many times the inputs in
+    /// hand cover the recipe (`CraftMath.covered`), read off the same `stock`
+    /// the card's lines quote, so the tap can tell the card it came from.
+    public static func stamp(_ recipe: Recipe, stock: [String: StockLine]) -> Int {
+        CraftMath.covered(inputs: mathInputs(recipe, stock: stock))
+    }
+
     /// The batches one tap can make of `recipe` right now — the card's «🍳 ×5»
     /// and «🍳 Усі (N)», and the tap's re-check (2026-11-04). `stock` is the
     /// reading the card already holds, so the buttons and the ingredient lines
@@ -164,8 +175,12 @@ public enum CraftingService {
     ///   4. In ONE transaction: drain the inputs (inventory first, warehouse for
     ///      the rest) and put the output where the plan says — the bag while it
     ///      fits, the warehouse for what is left.
+    ///
+    /// `seen` is the card's `stamp` as its button carried it; a stock that no
+    /// longer matches is `.stale` (2026-12-05: a double tap made two). Nil only
+    /// for «Усі (N)», whose count is its own check.
     @discardableResult
-    public static func craft(_ recipe: Recipe, times: Int = 1, for user: User,
+    public static func craft(_ recipe: Recipe, times: Int = 1, seen: Int?, for user: User,
                              on db: any Database) async throws -> CraftResult {
         guard user.id != nil, times >= 1 else { return .unknownRecipe }
         // An armour pattern is kept for salvage, never made (2026-09-28).
@@ -179,6 +194,7 @@ public enum CraftingService {
         // The same reading the recipe screen quotes.
         let snapshot = try await stock(for: user, on: db)
         let inputs = mathInputs(recipe, stock: snapshot)
+        if let seen, CraftMath.covered(inputs: inputs) != seen { return .stale }
 
         // Both stores count UNITS, and both are asked about the state AFTER the
         // drain, because the drain frees space in whichever store it takes from.

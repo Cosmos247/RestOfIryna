@@ -53,19 +53,25 @@ public enum WeaponUpgradeService {
         case missingMaterials(shortages: [CraftingService.Shortage])
         /// The lesson's fee is more than the player carries.
         case notEnoughSilver(have: Int, need: Int)
+        /// The weapon is no longer at the tier the workshop's card showed: the
+        /// second of a double tap, or a card left in chat. Nothing is spent.
+        case stale
     }
 
     /// One reforge in the estate's workshop, for tier 2 → 3 and up.
     @discardableResult
-    public static func upgrade(for user: User, on db: any Database) async throws -> UpgradeResult {
-        try await reforge(for: user, atMaster: false, on: db)
+    ///
+    /// `seenTier` is the tier the card showed (2026-12-05): a double tap could
+    /// climb two rungs where the level and the materials covered both.
+    public static func upgrade(for user: User, seenTier: Int, on db: any Database) async throws -> UpgradeResult {
+        try await reforge(for: user, atMaster: false, seenTier: seenTier, on: db)
     }
 
     /// The Master's lesson: the first reforge, tier 1 → 2, paid with that
     /// rung's materials from the bag plus the lesson's fee.
     @discardableResult
     public static func lesson(for user: User, on db: any Database) async throws -> UpgradeResult {
-        try await reforge(for: user, atMaster: true, on: db)
+        try await reforge(for: user, atMaster: true, seenTier: nil, on: db)
     }
 
     /// The player's equipped main-hand row — the only weapon either door works
@@ -103,11 +109,13 @@ public enum WeaponUpgradeService {
     ///      workshop, the same policy as CraftingService — and the fee.
     ///   7. Increment the weapon row's `tier`, renew its durability, save it.
     ///   8. EquipmentService.recomputeBonuses + saveAndCache the user.
-    private static func reforge(for user: User, atMaster: Bool, on db: any Database) async throws -> UpgradeResult {
+    private static func reforge(for user: User, atMaster: Bool, seenTier: Int?,
+                                on db: any Database) async throws -> UpgradeResult {
         guard let userId = user.id else { return .noWeaponEquipped }
 
         // 1. Equipped weapon = main-hand row.
         guard let weapon = try await equippedWeapon(for: user, on: db) else { return .noWeaponEquipped }
+        if let seenTier, weapon.tier != seenTier { return .stale }
 
         // 2. Catalog lookup.
         guard let maxTier = WeaponUpgradeCatalog.maxTier(for: weapon.itemId) else {

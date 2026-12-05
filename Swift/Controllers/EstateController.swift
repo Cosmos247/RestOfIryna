@@ -312,6 +312,10 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
 
     /// `<prefix><tier>`: the tier the screen showed, so a second tap pays nothing.
     fileprivate static let estateUpgradeConfirmPrefix = "estate:upgrade:confirm:"
+    /// The workshop's reforge and the bag's sewing name the tier their card
+    /// showed (2026-12-05), as the estate's does.
+    fileprivate static let weaponUpgradeConfirmPrefix = "weapon:upgrade:confirm:"
+    fileprivate static let bagUpgradeConfirmPrefix = "bag:upgrade:confirm:"
 
     /// Detail-screen keyboard. At max tier, only Back. Otherwise [🏠 Upgrade],
     /// the journal's «📌» and Back. Upgrade button is always shown — the handler
@@ -1098,11 +1102,15 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
     /// batches beside it, the journal's «📌», Back-to-room. Action verb and back
     /// target both come from `recipe.category` so the same keyboard works for
     /// Workshop and Kitchen; `offer` is `.none` for the workshop.
-    fileprivate func recipeDetailKeyboard(recipe: Recipe, pinned: Bool, offer: CraftMath.Offer,
+    ///
+    /// The single craft and «×5» carry `seen`, what the card counted
+    /// (`CraftingService.stamp`, 2026-12-05): a double tap made two, the second
+    /// tap carrying the same button. «Усі (N)» needs none — its N is its check.
+    fileprivate func recipeDetailKeyboard(recipe: Recipe, pinned: Bool, offer: CraftMath.Offer, seen: Int,
                                           lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
         let action = lingo.localize(recipe.category.actionButtonKey, locale: locale)
         let back = lingo.localize("workshop.detail.button.back", locale: locale)
-        var rows = [[TGInlineKeyboardButton(text: action, callbackData: "craft:\(recipe.id)")]]
+        var rows = [[TGInlineKeyboardButton(text: action, callbackData: "craft:\(recipe.id):\(seen)")]]
         // «🍳 ×5» and «🍳 Усі (N)» (2026-11-04, the owner's pick), each on a row
         // of its own under the plain button — a column, on the owner's word
         // («Постав кнопки в стовпчик»), not the bag's one row. The 🍳 is
@@ -1112,7 +1120,7 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
         if let preset = offer.preset {
             let label = lingo.localize("kitchen.detail.button.cook_n", locale: locale,
                                        interpolations: ["count": "\(preset)"])
-            rows.append([TGInlineKeyboardButton(text: "\(batchIcon) \(label)", callbackData: "craft:n:\(recipe.id):\(preset)")])
+            rows.append([TGInlineKeyboardButton(text: "\(batchIcon) \(label)", callbackData: "craft:n:\(recipe.id):\(preset):\(seen)")])
         }
         if let all = offer.all {
             let label = lingo.localize("kitchen.detail.button.cook_all", locale: locale,
@@ -1185,10 +1193,11 @@ extension EstateController {
         // Phase 5.2 Workshop crafting. These callbacks live outside the `estate:`
         // namespace so they must be matched BEFORE the prefix guard below:
         //   craft:detail:<recipe.id>        — opens the recipe's detail screen
-        //   craft:n:<recipe.id>:<count>     — the kitchen's «🍳 ×5» (2026-11-04)
+        //   craft:n:<recipe.id>:<count>:<seen> — the kitchen's «🍳 ×5» (2026-11-04)
         //   craft:all:<recipe.id>:<count>   — the kitchen's «🍳 Усі (N)»
-        //   craft:<recipe.id>               — performs one craft (issued from the
+        //   craft:<recipe.id>:<seen>        — performs one craft (issued from the
         //                                     detail screen's [🔨 Craft] button)
+        // `<seen>` is what the card counted (`CraftingService.stamp`, 2026-12-05).
         // The journal's «📌» on the estate's price cards (2026-10-10) — each in
         // its card's namespace, so `craft:pin:` goes ahead of the bare `craft:`,
         // and so do the two batches.
@@ -1210,13 +1219,14 @@ extension EstateController {
         // Phase 5.2.2 weapon upgrade — also lives outside the `estate:` namespace.
         //   weapon:upgrade:detail   — open the upgrade detail screen for the
         //                             player's current weapon
-        //   weapon:upgrade:confirm  — perform one upgrade step (issued by the
-        //                             [🔨 Upgrade] button on the detail screen)
+        //   weapon:upgrade:confirm:<tier> — perform one upgrade step (issued by the
+        //                             [🔨 Upgrade] button on the detail screen;
+        //                             `<tier>` is the one it showed, 2026-12-05)
         if data == "weapon:upgrade:detail" {
             return try await handleWeaponUpgradeDetail(query: query, message: message, context: context)
         }
-        if data == "weapon:upgrade:confirm" {
-            return try await handleWeaponUpgradeConfirm(query: query, message: message, context: context)
+        if data == "weapon:upgrade:confirm" || data.hasPrefix(weaponUpgradeConfirmPrefix) {
+            return try await handleWeaponUpgradeConfirm(data: data, query: query, message: message, context: context)
         }
         // Phase 5.3c estate upgrade — own detail / confirm screens.
         if data == "estate:upgrade:detail" {
@@ -1229,8 +1239,8 @@ extension EstateController {
         if data == "bag:upgrade:detail" {
             return try await handleBagUpgradeDetail(query: query, message: message, context: context)
         }
-        if data == "bag:upgrade:confirm" {
-            return try await handleBagUpgradeConfirm(query: query, message: message, context: context)
+        if data == "bag:upgrade:confirm" || data.hasPrefix(bagUpgradeConfirmPrefix) {
+            return try await handleBagUpgradeConfirm(data: data, query: query, message: message, context: context)
         }
         // Anything that doesn't belong to the estate's own callback namespace
         // (e.g. `journal:` from the profile, stale `explore:*` from a passive
@@ -3231,6 +3241,7 @@ extension EstateController {
         let body = ctrl.renderRecipeDetail(recipe: recipe, stock: stock, warnings: warnings,
                                            lingo: context.lingo, locale: locale)
         let inline = ctrl.recipeDetailKeyboard(recipe: recipe, pinned: pinned, offer: offer,
+                                               seen: CraftingService.stamp(recipe, stock: stock),
                                                lingo: context.lingo, locale: locale)
         try await editEstateMessage(message: message, text: body, inline: inline, context: context)
     }
@@ -3279,8 +3290,14 @@ extension EstateController {
     /// Failures (missing materials / nowhere to put the output) raise a modal
     /// alert and leave the screen unchanged. A full BAG is not a failure — the
     /// craft goes to the warehouse and the banner says so.
+    ///
+    /// `craft:<recipe.id>:<seen>`: a stock that moved since the card was drawn
+    /// — the second of a double tap — redraws the card and makes nothing, and so
+    /// does a bare `craft:<recipe.id>` from before 2026-12-05.
     static func handleCraft(data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
-        let recipeId = String(data.dropFirst("craft:".count))
+        let parts = data.dropFirst("craft:".count).split(separator: ":", omittingEmptySubsequences: false).map(String.init)
+        let recipeId = parts[0]
+        let seen = parts.count == 2 ? Int(parts[1]) : nil
         let locale = context.session.locale
 
         guard let recipe = RecipeCatalog.find(recipeId) else {
@@ -3300,7 +3317,12 @@ extension EstateController {
                 _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
                 return true
             }
-            let result = try await CraftingService.craft(recipe, for: context.session, on: context.db)
+            guard let seen else {
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+                try await showRecipeDetail(recipe, message: message, context: context)
+                return true
+            }
+            let result = try await CraftingService.craft(recipe, seen: seen, for: context.session, on: context.db)
             try await finishCraft(result, recipe: recipe, query: query, message: message, context: context)
         } catch {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
@@ -3309,19 +3331,21 @@ extension EstateController {
         return true
     }
 
-    /// `craft:n:<recipe.id>:<count>` («🍳 ×5») and `craft:all:<recipe.id>:<count>`
+    /// `craft:n:<recipe.id>:<count>:<seen>` («🍳 ×5») and `craft:all:<recipe.id>:<count>`
     /// («🍳 Усі (N)») — the kitchen's batches (2026-11-04, the owner's pick; the
     /// workshop makes one at a time). The tap asks the card's own question again
     /// (`CraftingService.batchOffer`), as the bag's «Зʼїсти всі (N)» does: the
     /// button cooks only while the card drawn now would carry it with the same
     /// count. Anything else — the pantry changed since the card was drawn —
-    /// redraws the card and cooks nothing.
+    /// redraws the card and cooks nothing. «×5» also carries what the card
+    /// counted (2026-12-05): while more than five remain its offer stays five,
+    /// so the count alone let a double tap cook ten.
     static func handleCraftBatch(data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
         let all = data.hasPrefix("craft:all:")
         let parts = data.dropFirst(all ? "craft:all:".count : "craft:n:".count).split(separator: ":")
         let locale = context.session.locale
 
-        guard parts.count == 2, let expected = Int(parts[1]),
+        guard parts.count >= 2, let expected = Int(parts[1]),
               let recipe = RecipeCatalog.find(String(parts[0])), recipe.category.batches else {
             let toast = context.lingo.localize("workshop.alert.unknown_recipe", locale: locale)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
@@ -3336,12 +3360,16 @@ extension EstateController {
             }
             let stock = try await CraftingService.stock(for: context.session, on: context.db)
             let offer = try await CraftingService.batchOffer(recipe, stock: stock, for: context.session, on: context.db)
-            guard (all ? offer.all : offer.preset) == expected else {
+            // «×5» names what the card counted; one from before 2026-12-05 names
+            // nothing and only redraws.
+            let seen: Int? = parts.count == 3 ? Int(parts[2]) : nil
+            guard (all ? offer.all : offer.preset) == expected, all || seen != nil else {
                 _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
                 try await showRecipeDetail(recipe, message: message, context: context)
                 return true
             }
-            let result = try await CraftingService.craft(recipe, times: expected, for: context.session, on: context.db)
+            let result = try await CraftingService.craft(recipe, times: expected, seen: all ? nil : seen,
+                                                         for: context.session, on: context.db)
             try await finishCraft(result, recipe: recipe, query: query, message: message, context: context)
         } catch {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
@@ -3357,6 +3385,12 @@ extension EstateController {
                                     message: TGMaybeInaccessibleMessage, context: Context) async throws {
         let locale = context.session.locale
         switch result {
+        case .stale:
+            // The second of a double tap: the first already made it, and its
+            // banner stands. The card shows the pantry as it is now.
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            try await showRecipeDetail(recipe, message: message, context: context)
+
         case .unknownRecipe, .unknownItem:
             let toast = context.lingo.localize("workshop.alert.unknown_recipe", locale: locale)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
@@ -3620,7 +3654,8 @@ extension EstateController {
             lingo: context.lingo, locale: locale
         )
         let pinned = try await notePinned(weaponNoteKey(snapshot), context: context)
-        let inline = ctrl.weaponUpgradeKeyboard(canUpgrade: snapshot.canUpgrade, pinned: pinned, lingo: context.lingo, locale: locale)
+        let inline = ctrl.weaponUpgradeKeyboard(canUpgrade: snapshot.canUpgrade, tier: snapshot.weaponEntry?.tier ?? 0,
+                                                pinned: pinned, lingo: context.lingo, locale: locale)
         try await editEstateMessage(message: message, text: body, inline: inline, context: context)
     }
 
@@ -3673,12 +3708,15 @@ extension EstateController {
         return true
     }
 
-    /// `weapon:upgrade:confirm` — perform one upgrade step. Failure modes
+    /// `weapon:upgrade:confirm:<tier>` — perform one upgrade step. Failure modes
     /// (missing materials / level too low / not learned / max tier / no weapon)
     /// surface as modal alerts and leave the screen unchanged. On success
     /// the screen refreshes with a `✅ Upgraded ...` banner appended below
-    /// the body, mirroring the `craft:` handler's banner placement.
+    /// the body, mirroring the `craft:` handler's banner placement. A weapon
+    /// no longer at `<tier>` — the second of a double tap — and a bare button
+    /// from before 2026-12-05 only redraw the card.
     static func handleWeaponUpgradeConfirm(
+        data: String,
         query: TGCallbackQuery,
         message: TGMaybeInaccessibleMessage,
         context: Context
@@ -3686,18 +3724,30 @@ extension EstateController {
         let locale = context.session.locale
         let ctrl = Controllers.estateController
 
+        guard data.hasPrefix(weaponUpgradeConfirmPrefix),
+              let seenTier = Int(data.dropFirst(weaponUpgradeConfirmPrefix.count)) else {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            try await showWeaponUpgrade(message: message, context: context)
+            return true
+        }
+
         // Every outcome below answers the tap itself (a refusal is an alert),
         // so a throw before them would leave it spinning — answered on the
         // way out, as the Master's lesson does since `fd6e6e1`.
         let result: WeaponUpgradeService.UpgradeResult
         do {
-            result = try await WeaponUpgradeService.upgrade(for: context.session, on: context.db)
+            result = try await WeaponUpgradeService.upgrade(for: context.session, seenTier: seenTier, on: context.db)
         } catch {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             throw error
         }
 
         switch result {
+        case .stale:
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            try await showWeaponUpgrade(message: message, context: context)
+            return true
+
         case .noWeaponEquipped:
             let toast = context.lingo.localize("weapon.upgrade.no_weapon", locale: locale)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
@@ -3912,14 +3962,18 @@ extension EstateController {
         let canUpgrade = BagCatalog.canUpgrade(from: context.session.bagTier)
         let key = BagCatalog.nextStep(from: context.session.bagTier).map { RecipeNote.Key.bag(toTier: $0.toTier) }
         let pinned = try await notePinned(key, context: context)
-        let inline = ctrl.bagUpgradeKeyboard(canUpgrade: canUpgrade, pinned: pinned, lingo: context.lingo, locale: locale)
+        let inline = ctrl.bagUpgradeKeyboard(canUpgrade: canUpgrade, tier: context.session.bagTier, pinned: pinned,
+                                             lingo: context.lingo, locale: locale)
         try await editEstateMessage(message: message, text: body, inline: inline, context: context)
     }
 
-    /// `bag:upgrade:confirm` — perform one tier upgrade. Failure modes
+    /// `bag:upgrade:confirm:<tier>` — perform one tier upgrade. Failure modes
     /// (maxTier / estateLevelTooLow / missingMaterials) surface as modal
-    /// alerts; success refreshes the screen + appends a `✅` banner.
+    /// alerts; success refreshes the screen + appends a `✅` banner. A bag no
+    /// longer at `<tier>` — the second of a double tap — and a bare button from
+    /// before 2026-12-05 only redraw the card.
     static func handleBagUpgradeConfirm(
+        data: String,
         query: TGCallbackQuery,
         message: TGMaybeInaccessibleMessage,
         context: Context
@@ -3927,9 +3981,28 @@ extension EstateController {
         let locale = context.session.locale
         let ctrl = Controllers.estateController
 
-        let result = try await BagUpgradeService.upgrade(for: context.session, on: context.db)
+        guard data.hasPrefix(bagUpgradeConfirmPrefix),
+              let seenTier = Int(data.dropFirst(bagUpgradeConfirmPrefix.count)) else {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            try await showBagUpgrade(message: message, context: context)
+            return true
+        }
+        // Every outcome answers the tap itself (a refusal is a modal), so a
+        // throw ahead of them would spin the button: answered on the way out.
+        let result: BagUpgradeService.UpgradeResult
+        do {
+            result = try await BagUpgradeService.upgrade(for: context.session, seenTier: seenTier, on: context.db)
+        } catch {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            throw error
+        }
 
         switch result {
+        case .stale:
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            try await showBagUpgrade(message: message, context: context)
+            return true
+
         case .maxTierReached:
             let toast = context.lingo.localize("bag.upgrade.max_tier", locale: locale)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
@@ -4131,11 +4204,11 @@ extension EstateController {
     /// alert on failure (so the player can read exactly what's missing instead
     /// of guessing why the button is greyed out). `pinned` is nil when the card
     /// prices no rung.
-    fileprivate func weaponUpgradeKeyboard(canUpgrade: Bool, pinned: Bool?, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
+    fileprivate func weaponUpgradeKeyboard(canUpgrade: Bool, tier: Int, pinned: Bool?, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
         var rows: [[TGInlineKeyboardButton]] = []
         if canUpgrade {
             let upgrade = lingo.localize("weapon.upgrade.button.confirm", locale: locale)
-            rows.append([TGInlineKeyboardButton(text: upgrade, callbackData: "weapon:upgrade:confirm")])
+            rows.append([TGInlineKeyboardButton(text: upgrade, callbackData: EstateController.weaponUpgradeConfirmPrefix + "\(tier)")])
         }
         if let pinned {
             rows.append(RecipeNoteDisplay.pinRow(pinned: pinned, callbackData: "weapon:upgrade:pin", lingo: lingo, locale: locale))
@@ -4208,11 +4281,11 @@ extension EstateController {
 
     /// Detail-screen keyboard. At max tier, only Back. Otherwise [🧵 Sew], the
     /// journal's «📌» and Back. Same pattern as the weapon/estate upgrade screens.
-    fileprivate func bagUpgradeKeyboard(canUpgrade: Bool, pinned: Bool?, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
+    fileprivate func bagUpgradeKeyboard(canUpgrade: Bool, tier: Int, pinned: Bool?, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
         var rows: [[TGInlineKeyboardButton]] = []
         if canUpgrade {
             let upgrade = lingo.localize("bag.upgrade.button.confirm", locale: locale)
-            rows.append([TGInlineKeyboardButton(text: upgrade, callbackData: "bag:upgrade:confirm")])
+            rows.append([TGInlineKeyboardButton(text: upgrade, callbackData: EstateController.bagUpgradeConfirmPrefix + "\(tier)")])
         }
         if let pinned {
             rows.append(RecipeNoteDisplay.pinRow(pinned: pinned, callbackData: "bag:upgrade:pin", lingo: lingo, locale: locale))

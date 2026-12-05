@@ -35,6 +35,10 @@ enum TinctureService {
         case missingMaterials(shortages: [CraftingService.Shortage])
         case notEnoughSilver(have: Int, need: Int)
         case noRoom
+        /// The bag or the purse no longer stands where the card counted it
+        /// (`stamp`): the second of a double tap, or a card left in chat.
+        /// Nothing moves.
+        case stale
     }
 
     /// Thrown inside the transaction, which rolls it back: an input the plan
@@ -83,11 +87,22 @@ enum TinctureService {
         return held
     }
 
-    /// One tincture. Nothing moves on a refusal: materials are asked first, then
-    /// the silver, then the room, all before the transaction.
-    static func brew(_ recipe: Recipe, for user: User, on db: any Database) async throws -> BrewResult {
+    /// The number the card's «🧪 Зварити» carries (2026-12-05): how many brews
+    /// the ingredients in hand and the purse cover (`CraftMath.covered`). Every
+    /// brew takes a whole recipe and a whole fee, so it falls by one each time
+    /// and the second tap of a double tap no longer matches.
+    static func stamp(_ recipe: Recipe, held: [String: Int], silver: Int) -> Int {
+        CraftMath.covered(inputs: recipe.inputs.map { CraftMath.Input(need: $0.quantity, bag: held[$0.itemId] ?? 0, warehouse: 0) },
+                          silver: silver, fee: recipe.silverFee)
+    }
+
+    /// One tincture. Nothing moves on a refusal: what the card counted is asked
+    /// first (`seen`), then the materials, then the silver, then the room, all
+    /// before the transaction.
+    static func brew(_ recipe: Recipe, seen: Int, for user: User, on db: any Database) async throws -> BrewResult {
         let userId = try user.requireID()
         let stock = try await stock(recipe, for: user, on: db)
+        guard stamp(recipe, held: stock.mapValues { $0.bag + $0.wagon }, silver: user.silver) == seen else { return .stale }
         // The wagon stands in the warehouse's input column; its output side has
         // a ceiling of 0, so "the rest goes there" stays a refusal — the brew
         // lands in the bag or nowhere. Units, like the writer, with its developer
