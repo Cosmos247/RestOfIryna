@@ -376,6 +376,10 @@ public func configure(logger: Logger) async throws {
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.
     migrations.add(WipeForRebalance())
+    // The wipe on the move to `@artania_gamebot` (14.12 at 20:00): LAST, after
+    // every create and after Phase 11's wipe. Lives on this branch alone and is
+    // deployed only for that restart (the owner, 2026-12-06).
+    migrations.add(WipeForTheMove())
 
     let migrator = Migrator(databases: databases, migrations: migrations, logger: logger, on: MultiThreadedEventLoopGroup.singleton.any())
     try await migrator.setupIfNeeded().get()
