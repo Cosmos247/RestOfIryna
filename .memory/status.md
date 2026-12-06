@@ -21,7 +21,13 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
-**2026-12-06, afternoon — unique nicknames held by the database** (Swift + `AddNicknameKey`; `38fdea0`, NOT deployed, not rehearsed):
+**2026-12-06, evening — the move to `@artania_gamebot` with the wipe, Mon 14.12 at 20:00** (NOT deployed; the owner deploys on
+the day): the stars' terms v2 (30 days' notice and no refund if the game closes, point 3 naming that exception, 18+ only),
+`opensAt` = 14.12 20:00, `ROI_MOVED_TO` for the old bot (`4485a5a`, `4e5312e`); `WipeForTheMove` on the branch `wipe-2026-12-14`
+(`b709cd6`), rehearsed with the deploy's eight migrations; the event named «Зимові знамення». «Новачки» left as they are (the
+90-minute 🏕 run, the Vigor prices, decree #15). 763 tests.
+
+**2026-12-06, afternoon — unique nicknames held by the database** (Swift + `AddNicknameKey`; `38fdea0`, NOT deployed, rehearsed later that day):
 `users.nickname_key` under a UNIQUE index, filled oldest first; a same-instant second registration of a name is refused as taken.
 763 tests.
 

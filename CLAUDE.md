@@ -343,8 +343,10 @@ mid-preview.
 is the one writer: the pre-checkout is a dispatcher handler of its own (the catch-all drops an update with no message
 and no callback, and an unanswered one fails the payment in 10 s), and `successful_payment` is taken ahead of the gate
 and of routing. **A wipe never takes real money**: `star_payments` and `zlatnyk_carryover` are keyed by Telegram
-account and in `WipeForRebalance.preserved`; the next wipe must copy the unspent balance into the carry-over before its
-truncate — so a wipe is that MIGRATION, never a truncate by hand in DBeaver. A credit moves `zlatnyks_announced` with the balance (the receipt is the announcement); `/refund` only while
+account and in `WipeForRebalance.preserved`; a wipe copies the unspent balance into the carry-over before its truncate, in
+the same transaction — so a wipe is that MIGRATION (`WipeForTheMove`, on the branch `wipe-2026-12-14` until the 14.12 deploy),
+never a truncate by hand in DBeaver. **The stars' history belongs to the BOT, not the database**: before a token moves to
+another database, refund every test payment, or that boot's reconcile credits them there. A credit moves `zlatnyks_announced` with the balance (the receipt is the announcement); `/refund` only while
 the purchase's zlatnyks are all on the balance. **The SDK confirms an update before its handler runs**, so a payment a
 restart cut off is credited by `StarShopService.reconcile` (a minute after boot, or `/reconcile`) — never credit a missed
 payment by hand: it would stand outside the ledger. Auto-memory `project-stars-for-zlatnyks`.
@@ -354,8 +356,8 @@ invitation only at an account's FIRST contact (the open door's `added`) and only
 watchman detects a milestone with ONE `INSERT … ON CONFLICT DO NOTHING RETURNING` into `referral_rewards`, whose UNIQUE
 key is the marker. Both sides collect by «🎁 Забрати» — never written into a bag by itself, refused on any walk, and paid
 milestone by milestone while the bag takes the food, never all-or-nothing.
-`referral_codes` is never wiped. **`opensAt` must be the wipe's exact moment**: an account that first writes before it
-is never counted. Auto-memory `project-referral-programme`.
+`referral_codes` is never wiped. **`opensAt` must be the wipe's exact moment** (14.12 20:00 for the move): an account that
+first writes before it is never counted. Auto-memory `project-referral-programme`.
 
 Full reasoning: `.memory/game-core.md` §Rest and the road, `.memory/session-auth.md`;
 auto-memory `project-rest-notification-watchman`, `project-full-hp-notice-gap`,
@@ -1050,7 +1052,9 @@ Optional:
 - **Builds are exempt** — they disturb nobody. But a build is only ever half the job,
   and saying so is part of the handover.
 - **The Mac runs only the TEST bot** (`@artania_gamebot`, its own token and database `roi_test`);
-  the production token lives in the Pi's `.env` alone. **The test bot is under the same rule — ask before
+  the production token lives in the Pi's `.env` alone. **On 14.12 the tokens swap** (the owner's move): `@artania_gamebot`
+  becomes production on the Pi and the old bot's token becomes the Mac's test bot, with `ROI_MOVED_TO` in its `.env` —
+  wipe `roi_test` before the old token first boots on it (the other bot's message ids). **The test bot is under the same rule — ask before
   starting, restarting or stopping it.** Auto-memory `project-test-bot`, `never-start-the-bot` (the `debugserver` trap).
 - **The bot restarts itself when its poll loop dies, and that is the one automatic
   restart.** `PollWatchdog` exits the process when no `getUpdates` has COMPLETED for 120 s,

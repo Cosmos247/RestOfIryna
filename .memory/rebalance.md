@@ -1111,6 +1111,14 @@ eating, the losses on a death).
 in the economy moved: the walk and event weights are untouched, and `tuning` is the only digest half
 that changed (`53e33d38021f0bf4`).
 
+**Revisited before the wipe (2026-12-06, the «Новачки» quiz):** the 90-minute run for L1–5 was shown again with the table
+above (L3 archer 60%, L5 archer 50%, L5 warrior 26%; +1.5–4.8 points after the 10-30 stronger beasts) — no real numbers exist,
+since a delivered report is deleted and the autobattle logs no death. **The owner: leave it as it is.** In the same quiz the
+Vigor prices (step 2 · attack 2 · defend 1 · flee 3 · autobattle round 2; the opening at −286 on km 1, −87 on km 5, +100 on
+km 6 with the kitchen, `spec opening -c release`) were left as they are too — the 11-03 cheaper variants and why they were put
+off are in auto-memory `project-vigor-cost-variants`. Decree #15 «Камінь і залізо» was read off the Pi (nobody on it, its ore ask
+live only since 11-29) and left, to be read again a week after the 14.12 wipe.
+
 ### The forest's Defend, measured; the mage's barrier strikes back (2026-10-13)
 
 The owner asked how the three classes' Defend buttons work and how to improve them. Rolled on

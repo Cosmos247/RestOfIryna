@@ -83,7 +83,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 762 tests (2026-12-06); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 763 tests (2026-12-06); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -230,6 +230,8 @@ RestOfIryna/
 │   │   ├── ReseatDecreesById.swift  # 2026-10-04 — data: `king_progress` positions re-seated BY DECREE after the four weapon decrees moved to L5/10/15/20 — nobody skips a decree
 │   │   ├── AddFightLogEstateLevel.swift # 2026-10-03 — nullable `estate_level` on `fight_log`: the estate tier a fight was rolled at, the input of the creature's strength
 │   │   ├── CreateKingProgress.swift  # 2026-09-21 — `king_progress`, unique on `user_id`: "one open decree" as a database guarantee, the way `quest_progress` guarantees one job per NPC per day. No backfill on purpose
+│   │   ├── AddNicknameKey.swift # 2026-12-06 — `users.nickname_key` under a UNIQUE index, filled oldest first (a younger namesake from before the rule gets none): the database keeps two registrations in the same instant from taking one name
+│   │   ├── (WipeForTheMove.swift) # 2026-12-06 — on the branch `wipe-2026-12-14` ONLY, deployed with the move to `@artania_gamebot` on 14.12: the zlatnyks into the carry-over, the truncate, every other table required empty — one transaction
 │   │   ├── AddWalkCounters.swift     # 2026-09-12 — `deepest_km` + `total_km_walked`, the first cumulative counters the game stores, plus four leaderboard indexes via raw SQL. Nothing to backfill: a depth record only ever lived in `exploration_state`, which is deleted when the expedition ends
 │   │   ├── AddCombatFleeFails.swift # 2026-09-15 — `combat_flee_fails` on `exploration_state`: failed escape attempts of the CURRENT fight, so the attempt after `flee.maxFailures` is granted without a roll
 │   │   ├── AddWarehouseGearState.swift # 2026-09-15 — `tier` / `durability` / `max_durability` / `enchant_level` on `warehouse`, the four columns `inventory` has carried since Phase 6.5. Without them a deposit→withdraw round-trip handed back a factory-fresh piece: a free repair that also undid the max shave, and a silently burned enchant
@@ -305,6 +307,7 @@ RestOfIryna/
 │   │   ├── PlotProductionService.swift # Phase 5.1 — single Task.detached ticker; pushes "ready to harvest" notifications when plot caps are reached
 │   │   ├── CraftingService.swift # Phase 5.2 — craft(_:times:for:on:) drains inputs from combined inventory+warehouse pool (inventory first) and puts the output in the bag, the warehouse once the bag is full — one transaction, the arithmetic `CraftMath` (2026-11-04: the kitchen's batches, `batchOffer`); CraftResult enum + Shortage struct for the modal alert
 │   │   ├── RecipeNoteService.swift # 2026-10-10 — the journal's recipe notes: `toggle` (pin / unpin, 3 at most → `.full`), `remove` (the «❌»), `isPinned` (a card's button), and `live` — every reader's door, which asks the player's rows and DELETES what is finished (a reached tier/level, an enchanted or gone piece, content a reload removed). The one event, a craft, is cleared by `recipeMade` from `CraftingService.craft`
+│   │   ├── NameService.swift # 2026-12-06 — unique nicknames by `PlayerNameRules.uniqueKey`: `holders` / `isTaken` / `player(named:)` read the stored key (`users.nickname_key`) plus the keyless rows; `isTakenByIndex` reads the index's refusal as a taken name
 │   │   ├── ZlatnykService.swift # 2026-10-11 — the zlatnyk balance, read from the database on every screen and deliberately NOT a field of `User`: the owner credits it by hand in DBeaver, and the session cache would show a stale number. `balance(of:on:)` (the profile), `unannounced(on:)` + `markAnnounced(_:on:)` (the watchman: the marker moves BY the difference read). `spend` is ONE statement taking from both columns, run inside the purchase's transaction
 │   │   ├── StarShopService.swift # 2026-12-04 — every write to money bought for stars: the pre-checkout answer, the credit (ledger + balance in one transaction, a duplicate delivery credits nothing), the `/refund`, the reconciliation with Telegram's star transactions (after boot, `/reconcile`), the wipe's carry-over claimed at registration or by the watchman (`spec-stars.md`)
 │   │   ├── ReferralService.swift # 2026-12-05 — the invite-a-friend programme: codes kept by every wipe, the invitation at first contact, milestones by the watchman, the claim (`spec-referrals.md`)
@@ -340,11 +343,11 @@ RestOfIryna/
 │   │   │   ├── Arguments.swift
 │   │   │   └── Router+Helpers.swift
 │   │   └── TGBot/
-│   │       ├── TGDispatcher.swift        # the access gate ahead of routing: an invite redeemed, or since 2026-10-07 the open door (`admitThroughOpenDoor`)
+│   │       ├── TGDispatcher.swift        # the access gate ahead of routing: an invite redeemed, or since 2026-10-07 the open door (`admitThroughOpenDoor`); since 2026-12-06 `ROI_MOVED_TO` points a refused account to the new bot (`pointToNewBot`)
 │   │       └── HummingbirdTGClient.swift # AsyncHTTPClient-backed TG client; stamps every completed `getUpdates` for `PollWatchdog` (2026-10-08)
 │   │
 │   ├── Helpers/
-│   │   ├── TGBot+Extensions.swift
+│   │   ├── TGBot+Extensions.swift  # `TGControllerBase`: the reply keyboard of the current router, the status banner, the stray-number hint, and (2026-12-06) `removeStaleButtons` — delete an old inline message, else strip its buttons
 │   │   ├── SessionCache.swift
 │   │   ├── VigorRewardNotice.swift   # 2026-10-04 — a Vigor reward that will not fit: a warning on the card, a question on the turn-in tap, and a banner line naming the loss — one phrasing for decrees and NPC jobs
 │   │   ├── KingCard.swift            # 2026-09-21 — ONE renderer for the open decree's block (name, description, conditions through `RequirementLine`, reward). Three screens show the same decree — the palace card, the journal and the charter after registration — so they get one implementation rather than three that drift Since 2026-10-04 it takes the user and warns, once the decree is done, when its Vigor would not fit (`VigorRewardNotice`); the reward line leads with 💰.
@@ -632,6 +635,7 @@ let text = lingo.localize("exploration.death", gender: user.gender, locale: user
 | `DB_NAME` | PostgreSQL database name | Yes |
 | `PG_CONN_STR` | Full connection URL (alternative) | No |
 | `ROI_OPEN_ACCESS` | `1`/`true`/`yes`/`on` opens the door: every account that writes is added to `allowed_users` (source `open`). Unset = invite-only via `/link`. Read at boot — a restart applies a change; the public test runs with it on since 2026-10-07 | No |
+| `ROI_MOVED_TO` | The new bot's username (an `@` allowed): the closed door answers «🚚 Гра переїхала: @…» instead of refusing, and the door stays shut even with `ROI_OPEN_ACCESS` set. For the old bot after the 14.12 move, run as the owner's test bot. Read at boot | No |
 
 Bot-level settings in `configure.swift`:
 - `foundingUsers` — the ids the `allowed_users` table is SEEDED with; access itself lives in that table (`/link` to add someone, or `ROI_OPEN_ACCESS` to admit everyone)
@@ -914,16 +918,18 @@ must ship before Fri 18.12 12:00, part 2 before Thu 24.12 17:00):
   - **the farewell** (6.01 12:00): the wolf leaves with the deer, the care turns into 🌟, and each player reads the holiday's total —
     the thresholds and prizes are still to come.
 
-**Built, NOT live — for the wipe before the Christmas event:**
+**Built, NOT live — for the wipe and the move to `@artania_gamebot` on Mon 14.12 at 20:00 Kyiv** (one deploy, done by the owner;
+the old bot then becomes his test bot):
 - **zlatnyks for Telegram Stars** (`80b257e`, 2026-12-04, `content/spec/spec-stars.md`; two migrations, content schema v35):
   «⚙️ → 💛 Допомога грі» sells 20 / 50 / 100 / 200 🟡 at 5 ⭐ each, the terms accepted once before the first purchase, `/terms` and
   `/paysupport` for players, `/refund` and `/reconcile` for the developer; a payment confirmed but never credited (a restart in
-  between) is credited by the reconciliation a minute after each boot; the ledger and the carry-over survive a wipe. It ships in a
-  deploy of its own BEFORE the wipe, carrying the event's code closed by its dates.
+  between) is credited by the reconciliation a minute after each boot; the ledger and the carry-over survive a wipe. It ships
+  with the move, on the new bot; the terms (version 2, 2026-12-06) add 30 days' notice if the game closes with no refund of
+  unspent zlatnyks (point 3 names that exception) and «only from 18».
 - **the invite-a-friend programme** (`4d8dc47`, 2026-12-05, `content/spec/spec-referrals.md`; one migration): a link per account on
   the same screen; when a brand-new account invited by it reaches level 5, 10 and 20, both sides are owed 200 / 500 / 1,000 🪙 and
   food, collected by «🎁 Забрати» milestone by milestone as the bag takes it; opens at `referrals.json` → `opensAt` — the wipe's
-  moment, still a placeholder.
+  moment, 14.12 at 20:00.
 - **a double tap pays once; a refused picture goes as text** (`4e700dd`, 2026-12-05; Swift only and the tarot's pictures, no migration):
   every known paid button names what its question showed — the Master's armour and the tavern's dish the balance, a craft, a smelt and
   a tincture what the card counted, the weapon and the bag the tier, a tavern roll the round count (only the newest result
@@ -938,7 +944,15 @@ must ship before Fri 18.12 12:00, part 2 before Thu 24.12 17:00):
   Налаштування» on the capital's square; no place buttons on the road.
 - **the name rules** (`714cb02`, 2026-12-06, `content/spec/spec-names.md`; Swift + uk/en): ' - _ . between letters, Latin letters with
   diacritics, one emoji at each end of a name; nicknames unique; guild names under the same rule; `/rename` for a developer. No
-  word filter, on the owner's word.
+  word filter, on the owner's word. **Unique nicknames held by the database** (`38fdea0`, 2026-12-06, `AddNicknameKey`): a stored key
+  under a UNIQUE index, so two registrations in the same instant cannot take one name.
+- **old chat buttons** (`a0dc205`, 2026-12-06; Swift only): registration's buttons act only at their own step; a button nothing claims
+  loses its buttons instead of spinning (a message over 48 h cannot be deleted); the workshop's and kitchen's cards ask their room's
+  estate tier; the plot build and step, the class change, a job's drop and the decree's «report anyway» name what their question
+  showed — the buttons a wipe leaves in every chat act on the new character only as a fresh screen would.
+- **the move's parts** (`4485a5a`, `4e5312e`, 2026-12-06): the terms above, `opensAt`, and `ROI_MOVED_TO` for the old bot.
+- **the wipe itself** (`WipeForTheMove`, `b709cd6`, on the branch `wipe-2026-12-14`, never on `main` before the deploy): every
+  player's unspent zlatnyks into the carry-over, then every player table emptied, one transaction; rehearsed on a scratch Postgres.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

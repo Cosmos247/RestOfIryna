@@ -11,7 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-06)* **the records of «Новачки»** — records only (the three left as is, the Pi's chain read); fill in `c3b0899`.
+- *(next commit, 12-06)* **the evening's docs sync** — records only: the triage's required tier split into "what is LEFT" and
+  "done", the closed boxes ticked, `Prompt.md` reoriented to the 14.12 move, README (the not-live list, `NameService`,
+  `AddNicknameKey`, `ROI_MOVED_TO`, 763 tests), `CLAUDE.md` (the wipe migration, the stars' history and the token swap),
+  `.memory` (the INDEX's `spec-names.md`, live-ops' move section, rebalance's 12-06 note, status, the file map); fill in `d9e0867`.
+- `d9e0867` (12-06) **the records of «Новачки»** — records only (the three left as is, the Pi's chain read); fill in `c3b0899`.
 - `c3b0899` (12-06) **the records of the terms' point 3 and the Pi's table check** — records only; fill in `a296f21`.
 - `4e5312e` (12-06) **the stars' terms: point 3 names point 5's exception** — uk/en only (the owner's quiz pick).
 - `b709cd6` (12-06, branch `wipe-2026-12-14`, NOT on `main`) **`WipeForTheMove`** — cut from `a296f21`; bring it up to `main` before
@@ -1246,6 +1250,19 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-06, evening («Новачки», the «на потім» list, the docs sync) — *(next commit)*
+
+**«Новачки»** — reported with numbers (the 90-minute run's model table; the Vigor prices and `spec opening -c release`; decree #15's
+ask and the ore supply), quizzed: the run and the prices LEFT AS IS; #15 — the Pi's chain read on the owner's OK (19 positions;
+nobody on #15; 16 idle at #1, 7 at #2; the active players past it or at #3/#5/#8), then left, to be read a week after the wipe.
+Recorded `d9e0867`. **The list** — the triage's required tier rewritten as "what is LEFT" (the big walk, the English copy, the
+branch up to `main`, the day) and "done"; the after-the-release tier gained the #15 read. **The docs sync** (the owner's prompt):
+every file checked against the day — `Prompt.md` reoriented (the move on 14.12, the branch, the test bot stopped, 763 tests, the
+00 block cut to what is left), README's not-live list and structure, `CLAUDE.md`'s stars / referrals / test-bot rules, the INDEX
+(`spec-names.md` was missing), `live-ops.md` gained "The move to `@artania_gamebot`" (what each skipped step breaks), `rebalance.md`
+the 12-06 decisions, the file map every file touched today, `status.md`, the boxes the day closed in `TODO.md`; auto-memory's
+index lines and the test bot's, the stars', the referral programme's, the passive run's and the decree chain's notes.
 
 ## Session — 2026-12-06, afternoon, later (the "required" block: report, three quiz rounds, the rehearsals, the wipe) — `4485a5a`
 

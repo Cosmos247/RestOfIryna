@@ -3,8 +3,8 @@
 **Status: DECIDED by quiz 2026-12-04, signed off by the owner («Так на специфікацію») and BUILT the same night
 (audited and committed 2026-12-04 as `80b257e`; §6 holds what the build decided).** The code says `stars`; the player reads
 «💛 Допомога грі» and ⭐. It joins content schema v35 under the same number (no binary reading v35 is deployed yet),
-on top of the Christmas event (`28603e4`), in a deploy of its own BEFORE the wipe; the wipe comes with the event's
-opening (§2.4). Two migrations (`CreateStarPayments`, `AddStarsTermsVersion`). Rehearsed on a scratch Postgres 15 with a
+on top of the Christmas event (`28603e4`); **since 2026-12-06 it ships WITH the wipe and the move to `@artania_gamebot` on
+14.12 at 20:00**, not in a deploy of its own before it (§2.4, superseded); terms version 2 the same day (§5.2). Two migrations (`CreateStarPayments`, `AddStarsTermsVersion`). Rehearsed on a scratch Postgres 15 with a
 fake Telegram: 53 of 53 scenarios after the audit's fixes (`.memory/sessions.md`, the 12-04 later entry). Not live until the Pi is rebuilt and
 restarted, and never yet paid for on Telegram.
 

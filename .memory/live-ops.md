@@ -139,11 +139,27 @@ From a developer account, no restart (`content/spec/spec-stars.md`):
 
 - It opens at `content/data/referrals.json` → `opensAt` (ISO 8601 with its offset). **Set it to the wipe's exact moment** and
   `/reload`: an account that first writes to the bot before `opensAt` is never counted, and one invited before the wipe would lose
-  its invitation with the wiped game. It holds 18.12 12:00 as a placeholder.
+  its invitation with the wiped game. **Set 2026-12-06 to 14.12 20:00** (the move; `4485a5a`) — no `/reload` needed, it ships with the deploy.
 - The link shows only while invitations can count — `opensAt` passed AND `ROI_OPEN_ACCESS` on; with the door shut a friend's link is
   refused at the gate like any stranger.
 - The log prefix is `[REFERRAL]`; the tables are `referral_codes` (never wiped), `referrals`, `referral_rewards` (one row per side
   per milestone; `claimed_at` set by «🎁 Забрати»).
+
+## The move to `@artania_gamebot` and the wipe — Mon 14.12 at 20:00 Kyiv (decided 2026-12-06, the owner does it)
+
+One deploy carries everything past `af37fd4` plus the wipe; the steps and their reasons are `TODO.md` → Open → the triage's
+"Before and on 14.12" block, and `Prompt.md` → Next action W. What goes wrong if a step is skipped:
+- **A test payment not refunded** before the swap is CREDITED to production: the bot's star history goes with its token, and
+  the Pi's reconcile (a minute after boot) credits every unrefunded payment missing from `star_payments`.
+- **The wipe branch not brought up to `main`** ships a build without the latest commits (`wipe-2026-12-14` is cut from
+  `a296f21`).
+- **`roi_test` not wiped before the OLD token first boots on the Mac**: its `tavern_game_messages` and road-card ids are the
+  other bot's, and the sweeper deletes same-numbered messages in the old chats. Then `ROI_MOVED_TO=artania_gamebot` in the
+  Mac's `.env` (it keeps the door shut even with `ROI_OPEN_ACCESS`).
+- **`opensAt`** is 14.12 20:00 — the restart at that moment or later; an account that writes earlier is never counted.
+- The Pi's tables were read 12-06: none outside the wipe's two lists, so the wipe will not refuse on a stray table (read again
+  only if a table is added by hand). After the boot: the log's `WipeForTheMove: removed …; carried N zlatnyk(s) of M player(s)`,
+  then the TABLES — `users` empty, `zlatnyk_carryover` holding those sums, `users_nickname_key_unique` present.
 
 ## Is the bot alive?
 

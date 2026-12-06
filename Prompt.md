@@ -15,13 +15,13 @@ questions into the session. Answer from the code and data with a ready Ukrainian
 snapshots, reading traps and a verified FAQ: `.memory/live-ops.md`. The pre-release rebalance is
 done and deployed (Phases 3–11); every defect so far came from someone PLAYING, none from a test.
 
-**In flight now: the WIPE before the Christmas event**, and what ships around it — the Christmas
-event «Зимові знамення» (the name picked 12-06; `28603e4`, never run, schema v35; must be live before Fri
-18.12 12:00), **zlatnyks for Telegram Stars** (`80b257e` — a deploy of its own BEFORE the wipe) and
-**the invite-a-friend programme** (`4d8dc47` — opens at the wipe's moment). The wipe's own migration
-is not written yet, and the owner has a proposed triage of every deferred item to pick from (Next
-action W). The newest LIVE work is winter on the walk and the winter art (the 2026-12-02 00:26
-restart); what each restart carried is its `## Deploy —` entry in `.memory/sessions.md`.
+**In flight now: the WIPE and the MOVE to `@artania_gamebot` on Mon 14.12 at 20:00 Kyiv** — one deploy, done by the owner
+himself on the day; the old bot then becomes his test bot (`ROI_MOVED_TO` points its old players on). It carries the Christmas
+event «Зимові знамення» (`28603e4`; part 1 opens Fri 18.12 12:00), **zlatnyks for Telegram Stars** (`80b257e`; they ship WITH the
+move, on the new bot; terms v2) and **the invite-a-friend programme** (`4d8dc47`; `opensAt` = 14.12 20:00). **Everything for it
+is built and committed** — `WipeForTheMove` on the branch `wipe-2026-12-14`, the rest on `main`. **Left: the ONE big test-bot walk,
+the branch brought up to `main`, and the day itself** (Next action W). The newest LIVE work is still winter on the walk and the
+winter art (the 2026-12-02 00:26 restart); what each restart carried is its `## Deploy —` entry in `.memory/sessions.md`.
 
 Standing context: the zlatnyk («златник» 🟡) is credited by hand in DBeaver and spent in the
 palace's Chancellery («🟡 Канцелярія», code `treasury`); class sets are parked
@@ -29,62 +29,59 @@ palace's Chancellery («🟡 Канцелярія», code `treasury`); class set
 which holds only at its price — a cheaper enchant or anything stronger still needs the re-solve
 (auto-memory `project-post-rebalance-package`).
 
-### Where things stand right now (git as read 2026-12-05; the Pi as last read 2026-12-02 00:26)
+### Where things stand right now (git as read 2026-12-06, evening; the Pi as last read 2026-12-06 — tables only)
 
 | | |
 |---|---|
-| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit; the docs trim `b1588ae`; the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, the move's decided parts `4485a5a`, each
-with its records commit. Read HEAD off the machine; every hash and what it did is the **Commit index** in `.memory/sessions.md` |
+| HEAD | `main`, committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, the docs trim `b1588ae`, the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, the move's parts `4485a5a` and `4e5312e`, each with its records commit. **Branch `wipe-2026-12-14`**: `b709cd6` (`WipeForTheMove`) on top of `a296f21` — behind `main`, NEVER merged before the deploy. Read HEAD off the machine; every hash is the **Commit index** in `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02). Push is the owner's |
-| running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
-| the tree | content schema **v35** (the event, `treasury.json` → `stars`, `referrals.json`); the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included; **762 tests**, `validate --strict` clean |
-| access | **The door is OPEN** — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. Close it by removing the line and restarting; nobody already in is locked out. Snapshots: `.memory/live-ops.md` |
-| waiting for a restart | Everything on `main` past `af37fd4`. **Never `git pull` + a bare `pm2 restart ROI`**: the v35 content stops the v34 binary at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`). The next deploy is pull, a Pi build, the digest, the migrations, the restart — and carries the event (closed by its dates), the stars and the referral programme (closed until `opensAt`), `8346e28`'s quotes, the double-tap stamps and the photo fallback with the tarot's JPEGs (`4e700dd`; a button from before the restart redraws and pays nothing), and **eight migrations**: `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`, `AddDeerFirstWalk`, `AddNicknameKey` (the UNIQUE nickname key, filled oldest first). All eight rehearsed 12-06 on a scratch Postgres (`TODO.md`). **Never walked in Telegram before going live:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]` and `[PHOTO]` after the first evening |
+| running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Its 26 tables read 12-06: none outside the wipe's two lists. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
+| the tree | content schema **v35**; **763 tests**, `validate --strict` clean; the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included |
+| access | **The door is OPEN** on the Pi — `ROI_OPEN_ACCESS=1` in its `.env`. On the Mac it is shut (no such line) |
+| the test bot | `@artania_gamebot` on the Mac with `roi_test`, **STOPPED** (the owner, 12-06); `AddDeerFirstWalk` and `AddNicknameKey` already ran on `roi_test`. After 14.12 the tokens swap (`CLAUDE.md` → Running the bot) |
+| waiting for the 14.12 deploy | Everything on `main` past `af37fd4` plus the wipe branch. **Never `git pull` + a bare `pm2 restart ROI`**: v35 content stops the v34 binary at boot. The deploy is the branch brought up to `main`, a Pi build, the digest, the NEW token in the Pi's `.env`, the restart — **eight migrations** (`CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`, `AddDeerFirstWalk`, `AddNicknameKey`) **and the wipe**, all rehearsed 12-06 on a scratch Postgres. **Never walked in Telegram:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]`, `[PHOTO]` after the first evening |
 
 ### Where the last sessions stopped
 
-**12-06, afternoon, later — the "required" block** (three quiz rounds): the game MOVES to `@artania_gamebot` with the wipe on
-**Mon 14.12 20:00**; built — the stars' terms v2, `opensAt`, `ROI_MOVED_TO`, the event named «Зимові знамення»; the eight migrations
-rehearsed; `WipeForTheMove` written and rehearsed (it caught `sum()`'s NUMERIC) for a commit of its own; the walks as one big pass at
-the end; the test bot stopped. Committed `4485a5a`, `4e5312e` + records on `main`; the wipe on the branch `wipe-2026-12-14` (`b709cd6`, cut from `a296f21` — bring it
-up to `main` before the 14.12 deploy). The Pi's tables checked: no stray one. `.memory/sessions.md` → the 12-06 afternoon-later entry.
+**12-06, evening — «Новачки», the «на потім» list, the docs sync**: the 90-minute 🏕 run for L1–5, the Vigor prices and decree #15
+«Камінь і залізо» all LEFT AS IS (the owner, after the numbers; #15 read off the Pi — nobody on it — to be read again a week after
+14.12); terms point 3 names point 5's exception; the Pi's tables checked; the list brought up to date; every doc and memory synced
+(`.memory/sessions.md` → the 12-06 evening entry).
 
-**12-06, afternoon — unique nicknames held by the database BUILT (NOT live, `38fdea0` + records; NOT rehearsed)**: `users.nickname_key`
-under a UNIQUE index (`AddNicknameKey`, filled oldest first), so two registrations in the same instant cannot take one name; the
-owner's answers on the list: the deletion tool not needed for now (dropped), a step-2 nickname stays taken (left as is). Running
-the downloaded Postgres binaries for the rehearsal was refused by the session's safety check — the rehearsal is the owner's to
-allow, with the deploy's other migrations. `.memory/sessions.md` → the 12-06 afternoon entry.
+**12-06, afternoon, later — the "required" block** (three quiz rounds): the move to `@artania_gamebot` with the wipe on **Mon 14.12
+20:00**; built — the stars' terms v2, `opensAt`, `ROI_MOVED_TO`, the event named «Зимові знамення», its changed uk copy kept;
+the eight migrations rehearsed; `WipeForTheMove` written and rehearsed (it caught `sum()`'s NUMERIC); the walks as ONE big pass;
+the test bot stopped. `.memory/sessions.md` → the 12-06 afternoon-later entry.
 
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
 ### Next action
 
 **W — The wipe and the MOVE to `@artania_gamebot`, Mon 14.12 at 20:00 Kyiv** (decided 12-06; each step on the owner's word):
-1. **Built and rehearsed 12-06 (NOT live):** the stars' terms v2, `opensAt` = 14.12 20:00, `ROI_MOVED_TO`, the nickname index, the
-   eight migrations rehearsed, **`WipeForTheMove`** written and rehearsed — on a commit of its own (branch `wipe-2026-12-14`), never
-   on `main` before the deploy (the owner's guard). «Новачки» answered 12-06: all three LEFT AS IS (the 90-minute 🏕 run, the Vigor prices, decree #15 — read who stands
-   on #15 a week after 14.12). Left: the event's English copy (the uk lines he looked at were kept); `/help` and the name prompts' warning line are his, later.
-2. **The ONE big test-bot walk once everything is built** (the owner's word, 12-06): every unticked block of `TODO.md` → Walk list —
-   the stars with a 1 🟡 · 5 ⭐ pack in a working copy (a real payment, `/refund`, `/reconcile`), the event with its times moved to
-   "now" in a working copy, the referrals with two accounts, the old buttons, the names. ASK before starting the bot.
-3. **14.12, 20:00 — the deploy, done BY THE OWNER himself on the day** (his word, 12-06; "Deploying to the Pi" below): `main` + the wipe branch, a Pi build, the digest, and in the Pi's
-   `.env` the NEW token (`@artania_gamebot`); the migrations (eight + the wipe) run at that boot. Before it: `/news` on the old bot
-   with the link. After it: the old bot's token goes to the Mac as the owner's test bot, with `ROI_MOVED_TO=artania_gamebot` in its
-   `.env`. **Never a hand truncate in DBeaver** (auto-memory `project-wipe-before-christmas`).
-4. After the deploy: verify the tables (`users_nickname_key_unique`, the carry-over sums the log named, `CreateReferrals`).
-5. **The Christmas event** — 00 below; part 1 opens 18.12 12:00; the finale's thresholds before 6.01.
+1. **Built, rehearsed, committed (NOT live):** everything — the triage's required tier is `TODO.md` → Open → "Triage for the wipe"
+   (its "what is LEFT" list). «Новачки» answered (all left as is); `/help` and the name prompts' warning line are the owner's, later;
+   the event's English copy (136 lines) is optional, the owner's.
+2. **The ONE big test-bot walk once the owner says so** (his word, 12-06): every unticked block of `TODO.md` → Walk list — the stars
+   with a 1 🟡 · 5 ⭐ pack in a working copy (a real payment, `/refund`, `/reconcile`), the event with its times moved to "now" in a
+   working copy, the referrals with two accounts, the old buttons, the names and the nickname index; **every walk payment refunded
+   before the swap**. ASK before starting the bot; rebuild first (it ran an older build).
+3. **Before 14.12: bring `wipe-2026-12-14` up to `main`** (rebase or merge; re-run build and tests on it).
+4. **14.12, 20:00 — the deploy, done BY THE OWNER himself** ("Deploying to the Pi" below; the traps: `.memory/live-ops.md` → "The move
+   to `@artania_gamebot`"): `/news` on the old bot first; the branch, a Pi build, the digest, the NEW token in the Pi's `.env`, the
+   restart (eight migrations + the wipe). Then on the Mac: wipe `roi_test`, the old token, `ROI_MOVED_TO=artania_gamebot`. **Never a
+   hand truncate in DBeaver.**
+5. **After the deploy:** verify the TABLES (`users` empty, the carry-over sums the log named, `users_nickname_key_unique`,
+   `CreateReferrals`); a week later, read who stands on decree #15.
+6. **The Christmas event** — 00 below; part 1 opens 18.12 12:00; the finale's thresholds before 6.01.
 
-**00 — The Christmas event: walk, rehearse, deploy before Fri 18.12 12:00** (`28603e4`, NOT pushed). In order, each on the owner's word:
-1. **The test-bot walk** — ASK before starting `@artania_gamebot`; the event's times moved to "now" in a working copy of `events.json`
-   only, never committed; two accounts for the carols. `TODO.md` → Walk list, the 2026-12-03 block.
-2. **Rehearse the migrations** — the event's three with the stars' two and the referral programme's one (W2), on a scratch Postgres
-   seeded as v34.
-3. **The owner's four cub pictures** (`Assets/events/christmas_2026/cub_blind|cub_pup|cub_teen|cub_wolf.jpg`); the card keeps the house's
-   picture without them; measure its caption once they are in.
-4. **The deploy** — the stars' deploy (W2) carries the event too. Part 1 live before 18.12 12:00, part 2 before 24.12 17:00 — one
-   deploy before 18.12 covers both.
-5. Before 6.01: the finale's thresholds and a prize mechanism (the owner's numbers — never propose them), the display name, the English
-   copy, the owner's look at the copy the build changed (`TODO.md` → Open, the 12-03 block).
+**00 — The Christmas event** (`28603e4`, NOT pushed; ships with the 14.12 deploy, which covers part 1 (18.12 12:00) and part 2
+(24.12 17:00)):
+1. **Walked as part of the ONE big walk** — the event's times moved to "now" in a working copy of `events.json` only, never
+   committed; two accounts for the carols. `TODO.md` → Walk list, the 2026-12-03 and 12-06 blocks.
+2. **The owner's four cub pictures** (`Assets/events/christmas_2026/cub_blind|cub_pup|cub_teen|cub_wolf.jpg`); the card keeps the
+   house's picture without them; measure its caption once they are in.
+3. **Before 6.01:** the finale's 🌟 thresholds and a prize mechanism (the owner's numbers — never propose them); the English copy if
+   he wants it reviewed. Done 12-06: the name «Зимові знамення», his look at the changed uk copy (kept), the migrations' rehearsal.
 
 **1 — Walk what is live and was never walked** — `TODO.md` → "Walk list", every unticked block. No human has seen the whole King's
 chain, and `/reload` has never run against a real database. The testers' page still needs updating and dating (`TODO.md`, the
@@ -140,7 +137,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 762 tests, ~9s
+swift test                                   # 763 tests, ~9s
 ```
 
 
@@ -148,6 +145,6 @@ swift test                                   # 762 tests, ~9s
 
 `CLAUDE.md` is the full set and is loaded every session. The three that cost the most when
 forgotten: **never push** (user-side only), **never start / restart / stop the bot without
-asking** (the Mac's test bot `@artania_gamebot` included — its own token and `roi_test`), and **ask before
-committing**. Content edits must pass `roi-content validate --strict`; balance-table edits
+asking** (the Mac's test bot included — `@artania_gamebot` with `roi_test` until 14.12, the old bot's token after the swap), and
+**ask before committing**. Content edits must pass `roi-content validate --strict`; balance-table edits
 must also re-run `roi-content simulate --strict`.
