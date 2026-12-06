@@ -70,10 +70,21 @@ extension Guild {
     }
 
     /// Case-insensitive name lookup — used to reject duplicate names on found.
+    /// The guild of exactly this name, case aside. The pattern is escaped
+    /// (the review of 2026-12-06): a guild name may hold `_` now, and an
+    /// unescaped one is ILIKE's any-one-character, so «A_b» found «Axb».
     public static func named(_ name: String, on db: any Database) async throws -> Guild? {
         try await Guild.query(on: db)
-            .filter(\.$name, .custom("ILIKE"), name)
+            .filter(\.$name, .custom("ILIKE"), likeEscaped(name))
             .first()
+    }
+
+    /// `text` as a literal ILIKE pattern: `\`, `%` and `_` escaped with the
+    /// default escape character.
+    static func likeEscaped(_ text: String) -> String {
+        text.replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "%", with: "\\%")
+            .replacingOccurrences(of: "_", with: "\\_")
     }
 
     /// Every guild, newest first — powers the browse/join list.

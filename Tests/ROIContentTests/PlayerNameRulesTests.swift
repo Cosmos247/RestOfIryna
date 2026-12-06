@@ -56,10 +56,90 @@ final class PlayerNameRulesTests: XCTestCase {
         XCTAssertEqual(check("Я"), .tooShort)
         XCTAssertEqual(check(String(repeating: "я", count: 31)), .tooLong)
         XCTAssertEqual(check(String(repeating: "я", count: 21), PlayerNameRules.nicknameLength), .tooLong)
-        for text in ["Дар'я!", "Dark-Wood", "Сад🌳", "Сад.", "Сад_1", "Ыгрок", "<b>Сад</b>", "Сад&Co"] {
+        for text in ["Дар'я!", "Сад.", "Ыгрок", "<b>Сад</b>", "Сад&Co"] {
             XCTAssertEqual(check(text), .invalidCharacters, text)
         }
         XCTAssertNil(check("Вишневий сад 2"))
+    }
+
+    // MARK: - 2026-12-06 (`spec-names.md`)
+
+    /// The joiners: a hyphen between letters, an underscore between letters or
+    /// digits, a dot after a letter before a letter or a space.
+    func testTheJoinersStandBetween() {
+        for text in ["Анна-Марія", "Сірий-Вовк", "Dark-Wood", "Dark_Knight", "Wolf_88", "Сад_1", "St. George", "O.Henry"] {
+            XCTAssertNil(check(text), text)
+        }
+        for text in ["-Вовк", "Вовк-", "Во--вк", "Во- вк", "5-5", "_Вовк", "Вовк_", "Во__вк", ".Вовк", "Вовк.", "5.5", "Во.-вк"] {
+            XCTAssertEqual(check(text), .invalidCharacters, text)
+        }
+    }
+
+    /// Latin letters with diacritics, however the accent was typed; × and ÷ and
+    /// every other script stay out.
+    func testLatinWithDiacritics() {
+        for text in ["Zoë", "José", "Łukasz", "Søren", "Čapek", "Ñandú"] {
+            XCTAssertNil(check(PlayerNameRules.normalized(text)), text)
+        }
+        XCTAssertNil(check(PlayerNameRules.normalized("Jose\u{0301}")), "a decomposed é composes")
+        for text in ["A×B", "Ωmega", "Ыгрок", "Ёлка"] {
+            XCTAssertEqual(check(text), .invalidCharacters, text)
+        }
+    }
+
+    /// One emoji at the start and one at the end, each with or without one
+    /// space; none inside, never two at an end, never a letter dressed as one.
+    func testAnEmojiAtEachEnd() {
+        for text in ["🐺 Вовк", "🐺Вовк", "Вовк 🔥", "🐺 Вовк 🔥", "❤️ Дар'я", "Вовк 👍🏽", "🇺🇦 Козак", "Сад🌳"] {
+            XCTAssertNil(check(text), text)
+        }
+        for text in ["Во🐺вк", "🐺🐺 Вовк", "Вовк 🔥🔥", "🅰 Вовк", "Ⓐ Вовк", "1️⃣ Вовк", "🇦 Вовк", "© Вовк"] {
+            XCTAssertEqual(check(text), .invalidCharacters, text)
+        }
+        XCTAssertEqual(check("🐺"), .tooShort, "an emoji alone has no core")
+        XCTAssertEqual(check("🐺 Я 🔥"), .tooShort, "the emoji are outside the length")
+        let twenty = "🐺 " + String(repeating: "я", count: 20) + " 🔥"
+        XCTAssertNil(check(twenty, PlayerNameRules.nicknameLength))
+    }
+
+    /// Two nicknames are one when they read the same: case, emoji, accents,
+    /// spaces, joiners and Latin look-alikes make no new name.
+    func testTheUniqueKey() {
+        let key = PlayerNameRules.uniqueKey("Вовк")
+        for same in ["вовк", "ВОВК", "🐺 Вовк", "Вовк 🔥", "Во-вк", "Во_вк", "Bовк", "Boвк"] {
+            XCTAssertEqual(PlayerNameRules.uniqueKey(same), key, same)
+        }
+        for other in ["Вовкк", "Вовка", "Wolf"] {
+            XCTAssertNotEqual(PlayerNameRules.uniqueKey(other), key, other)
+        }
+        XCTAssertEqual(PlayerNameRules.uniqueKey("Анна Марія"), PlayerNameRules.uniqueKey("Анна-Марія"))
+        XCTAssertEqual(PlayerNameRules.uniqueKey("José"), PlayerNameRules.uniqueKey("Jose"))
+        // The review of 2026-12-06: the look-alikes the accent fold cannot reach,
+        // and what the fold does to й and ї, pinned.
+        XCTAssertEqual(PlayerNameRules.uniqueKey("Вовĸ"), key)
+        XCTAssertEqual(PlayerNameRules.uniqueKey("В0вк"), key)
+        XCTAssertEqual(PlayerNameRules.uniqueKey("Łukasz"), PlayerNameRules.uniqueKey("Lukasz"))
+        XCTAssertEqual(PlayerNameRules.uniqueKey("Søren"), PlayerNameRules.uniqueKey("Soren"))
+        XCTAssertEqual(PlayerNameRules.uniqueKey("Йосип"), PlayerNameRules.uniqueKey("Иосип"))
+        XCTAssertNotEqual(PlayerNameRules.uniqueKey("Lia"), PlayerNameRules.uniqueKey("Ila"), "l is not read as і")
+    }
+
+    /// The review of 2026-12-06: an end emoji is one well-formed picture — an
+    /// ASCII character with the selector, a squared letter, ℹ or ™ is not one,
+    /// and no joined or mark-stacked grapheme carries a name past its length.
+    func testAnEmojiIsBoundedAndWellFormed() {
+        for text in ["8\u{FE0F} Вовк", "Вовк 8\u{FE0F}", "#\u{FE0F} Вовк", "*\u{FE0F} Вовк", "1🏽 Вовк",
+                     "🆎 Вовк", "🆗 Вовк", "🈁 Вовк", "ℹ\u{FE0F} Вовк", "™\u{FE0F} Вовк",
+                     "🐺" + String(repeating: "\u{200D}🐺", count: 10) + " Вовк",
+                     "🐺" + String(repeating: "\u{0301}", count: 50) + " Вовк",
+                     "🐺\u{E0041}\u{E0042} Вовк"] {
+            XCTAssertNotNil(check(text), text.unicodeScalars.map { String($0.value, radix: 16) }.joined(separator: " "))
+        }
+        for text in ["👨\u{200D}👩\u{200D}👧\u{200D}👦 Родина", "👍🏿 Вовк", "©\u{FE0F} Вовк",
+                     "🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F} Вовк"] {
+            XCTAssertNil(check(text), text)
+        }
+        XCTAssertEqual(check("🐺🔥🐻"), .invalidCharacters, "an emoji inside is a character, not a length")
     }
 
     /// An apostrophe is one character of the length, whichever form was typed.

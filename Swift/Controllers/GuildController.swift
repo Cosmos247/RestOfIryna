@@ -209,13 +209,26 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
     private func handleFoundNameInput(text: String, pending: EphemeralChatState.PendingGuildInput, context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale
         let telegramId = context.session.telegramId
-        let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = PlayerNameRules.normalized(text.trimmingCharacters(in: .whitespacesAndNewlines))
 
-        guard name.count >= GuildCatalog.nameMinLength, name.count <= GuildCatalog.nameMaxLength else {
+        // The player's name rule, at the guild's own length (2026-12-06, the
+        // owner, `spec-names.md`): it was the length alone, so «<» or «&» in a
+        // name broke every HTML message that printed it.
+        let violation = PlayerNameRules.violation(of: name,
+                                                  length: GuildCatalog.nameMinLength...GuildCatalog.nameMaxLength)
+        if let violation {
             // Re-show the prompt in place with an error; keep pending for retry.
-            let err = lingo.localize("guild.found.invalid", locale: locale, interpolations: [
-                "min": "\(GuildCatalog.nameMinLength)", "max": "\(GuildCatalog.nameMaxLength)"
-            ])
+            let err: String
+            switch violation {
+            case .tooShort, .tooLong:
+                err = lingo.localize("guild.found.invalid", locale: locale, interpolations: [
+                    "min": "\(GuildCatalog.nameMinLength)", "max": "\(GuildCatalog.nameMaxLength)"
+                ])
+            case .consecutiveSpaces:
+                err = lingo.localize("guild.found.consecutive_spaces", locale: locale)
+            case .edgeSpace, .invalidCharacters:
+                err = lingo.localize("guild.found.invalid_chars", locale: locale)
+            }
             let base = lingo.localize("guild.found.name_prompt", locale: locale, interpolations: [
                 "min": "\(GuildCatalog.nameMinLength)", "max": "\(GuildCatalog.nameMaxLength)", "cost": "🪙 \(GuildCatalog.foundCost)"
             ])

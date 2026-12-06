@@ -73,6 +73,12 @@ final class GlobalCommandsController: @unchecked Sendable {
             try await self?.handleLink(update: update)
         })
 
+        // `/rename` (2026-12-06, `spec-names.md` §5): a nickname, an estate's or a
+        // guild's name, by a developer.
+        await dispatcher.add(TGCommandHandler(commands: ["/rename"]) { [weak self] update in
+            try await self?.handleRename(update: update)
+        })
+
         // Zlatnyks for Telegram Stars (2026-12-04, `spec-stars.md`): Telegram
         // requires a bot that sells to answer `/terms` and `/paysupport`;
         // `/refund` is the developer's, the only way to return stars.
@@ -417,6 +423,103 @@ final class GlobalCommandsController: @unchecked Sendable {
     }
 
     // MARK: - Stars (2026-12-04, `spec-stars.md`)
+
+    // MARK: - /rename (2026-12-06, `spec-names.md` §5)
+
+    /// Dev-only: `/rename <nick> | <new nick>`, `/rename estate <nick> | <new
+    /// name>`, `/rename guild <guild> | <new name>`. The new name meets the
+    /// character rule and, for a nickname, is not another player's; the
+    /// player — every member, for a guild — is told by the King's Chancellery.
+    /// A cached session is renamed in place (a background writer takes the
+    /// session's `User`), so the player's next tap cannot write the old name back.
+    private func handleRename(update: TGUpdate) async throws {
+        guard let fromId = update.message?.from ?? update.editedMessage?.from else { return }
+        guard developerUsers.contains(fromId.id) else { return }
+        let session = try await User.cachedSession(for: fromId, db: db)
+        let locale = session.locale
+        func reply(_ key: String, _ values: [String: String] = [:]) async throws {
+            try await bot.sendMessage(session: session, text: lingo.localize(key, locale: locale, interpolations: values),
+                                      parseMode: .html)
+        }
+
+        var rest = ((update.message?.text ?? "").split(separator: " ", maxSplits: 1).dropFirst().first.map(String.init) ?? "")
+            .trimmingCharacters(in: .whitespaces)
+        enum Kind { case nick, estate, guild }
+        var kind = Kind.nick
+        let lowered = rest.lowercased()
+        if lowered.hasPrefix("estate ") {
+            kind = .estate; rest = String(rest.dropFirst("estate ".count)).trimmingCharacters(in: .whitespaces)
+        } else if lowered.hasPrefix("guild ") {
+            kind = .guild; rest = String(rest.dropFirst("guild ".count)).trimmingCharacters(in: .whitespaces)
+        }
+        let halves = rest.split(separator: "|", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+        guard halves.count == 2, !halves[0].isEmpty, !halves[1].isEmpty else { try await reply("rename.usage"); return }
+        let target = halves[0]
+        let newName = PlayerNameRules.normalized(halves[1])
+
+        let length: ClosedRange<Int>
+        switch kind {
+        case .nick:   length = PlayerNameRules.nicknameLength
+        case .estate: length = PlayerNameRules.estateNameLength
+        case .guild:  length = GuildCatalog.nameMinLength...GuildCatalog.nameMaxLength
+        }
+        if PlayerNameRules.violation(of: newName, length: length) != nil {
+            try await reply("rename.invalid", ["name": TelegramHTML.escaped(newName)])
+            return
+        }
+
+        if kind == .guild {
+            guard let guild = try await Guild.named(target, on: db) else {
+                try await reply("rename.not_found", ["name": TelegramHTML.escaped(target)]); return
+            }
+            if let other = try await Guild.named(newName, on: db), other.id != guild.id {
+                try await reply("rename.taken", ["name": TelegramHTML.escaped(newName)]); return
+            }
+            let old = guild.name
+            guard old != newName else { try await reply("rename.unchanged"); return }
+            guild.name = newName
+            try await guild.save(on: db)
+            appState?.logger.info("[RENAME] guild «\(old)» → «\(newName)» by \(fromId.id)")
+            for member in try await guild.members(on: db) {
+                let text = "✏️ " + lingo.localize("rename.notice.guild", locale: member.locale,
+                                                  interpolations: ["name": TelegramHTML.escaped(newName)])
+                _ = try? await bot.sendMessage(params: TGSendMessageParams(chatId: .chat(member.telegramId), text: text,
+                                                                           parseMode: .html))
+            }
+            try await reply("rename.done", ["old": TelegramHTML.escaped(old), "new": TelegramHTML.escaped(newName)])
+            return
+        }
+
+        let ids = try await NameService.holders(of: target, on: db)
+        guard let id = ids.first, let row = try await User.find(id, on: db) else {
+            try await reply("rename.not_found", ["name": TelegramHTML.escaped(target)]); return
+        }
+        if ids.count > 1 {
+            try await reply("rename.ambiguous", ["name": TelegramHTML.escaped(target), "n": "\(ids.count)"]); return
+        }
+        let player = await sessionCache.peek(telegramId: row.telegramId) ?? row
+        let old: String
+        switch kind {
+        case .nick:
+            if try await NameService.isTaken(newName, except: player.id, on: db) {
+                try await reply("rename.taken", ["name": TelegramHTML.escaped(newName)]); return
+            }
+            old = player.nickname ?? ""
+            player.nickname = newName
+        case .estate:
+            old = player.estateName ?? ""
+            player.estateName = newName
+        case .guild:
+            return
+        }
+        guard old != newName else { try await reply("rename.unchanged"); return }
+        try await player.saveAndCache(in: db)
+        appState?.logger.info("[RENAME] \(kind == .nick ? "nick" : "estate") «\(old)» → «\(newName)» by \(fromId.id)")
+        let key = kind == .nick ? "rename.notice.nick" : "rename.notice.estate"
+        let notice = "✏️ " + lingo.localize(key, locale: player.locale, interpolations: ["name": TelegramHTML.escaped(newName)])
+        _ = try? await bot.sendMessage(params: TGSendMessageParams(chatId: .chat(player.telegramId), text: notice, parseMode: .html))
+        try await reply("rename.done", ["old": TelegramHTML.escaped(old), "new": TelegramHTML.escaped(newName)])
+    }
 
     /// `/terms` — the purchase terms, from any screen, accepted or not.
     private func handleTerms(update: TGUpdate) async throws {

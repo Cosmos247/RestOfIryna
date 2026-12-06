@@ -205,7 +205,9 @@ extension CapitalController {
         let locale = context.session.locale
         let wanted = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let rows = try await CarolService.litWindows(for: context.session, on: context.db)
-        let match = rows.first { ($0.host.nickname ?? "").lowercased() == wanted.lowercased() }
+        // By the key that makes nicknames unique (2026-12-06, `NameService`).
+        let wantedKey = PlayerNameRules.uniqueKey(wanted)
+        let match = rows.first { !wantedKey.isEmpty && PlayerNameRules.uniqueKey($0.host.nickname ?? "") == wantedKey }
             ?? rows.first { ($0.host.userName ?? "").lowercased() == wanted.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "@")) }
         guard let match, let hostId = match.host.id else {
             try await context.bot.sendMessage(session: context.session,

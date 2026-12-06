@@ -154,6 +154,13 @@ final class Registration: TGControllerBase, @unchecked Sendable {
             try await context.bot.sendMessage(session: context.session, text: message)
             return true
         }
+        // Nicknames are unique (2026-12-06, `spec-names.md` §4): one that reads
+        // as another player's is refused.
+        if try await NameService.isTaken(name, except: context.session.id, on: context.db) {
+            let message = context.lingo.localize("registration.nickname.taken", locale: context.session.locale)
+            try await context.bot.sendMessage(session: context.session, text: message)
+            return true
+        }
 
         context.session.nickname = name
         context.session.registrationStep = 3

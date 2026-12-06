@@ -1,0 +1,145 @@
+# Names — what a player, an estate and a guild may be called, and the filter (2026-12-06)
+
+**Status: BUILT 2026-12-06 (NOT live, uncommitted until the owner says) from the quiz answers of §1; the filter (§3) DECLINED
+the same day; the rule's warning line and the deletion tool are the owner's, later (§1.7–8).** Asked by the owner on 2026-12-06 («що можна додати в імʼя, але не
+можна у нас в грі, і чи захищена гра від мату та нецензурних слів у імені?»); §1 holds the answers to that day's quiz. The
+lists in §3 are a first draft for the owner to cut and extend; §8 holds what is still open. Ships before the wipe: everyone
+registers again after it, so every new name meets these rules.
+
+## 1. Decided (the owner, 2026-12-06)
+
+1. **New characters**: a hyphen, an underscore and a dot, and Latin letters with diacritics (é, ü, ñ, ł, ś, č …).
+2. **Emoji**: one at the start and one at the end of a name, each optional («🐺 Вовк», «Вовк 🔥», «🐺 Вовк 🔥»). Shown and not
+   taken: none; one at the end only; two anywhere.
+3. **No filter of obscene words.** First picked as "a filter + `/rename`"; then, shown the draft list (§3), the owner: «Список не
+   потрібен, в правилах буде вказано видалення акаунту/гільдії у разі використання нецензурних слів». The deterrent is the rule
+   and its enforcement by hand; §3 is kept below only as the record of what was drafted and declined.
+4. **Nicknames are unique.**
+5. **Guild names follow the same rules** (their own length, 3–24).
+6. **`/rename` stays** without the filter — to correct a poor (not obscene) name instead of deleting the account.
+7. **The rule is written under the name prompts** — registration's nickname and estate steps and the guild's founding — **and
+   in `/help`** when it is reworked: an obscene name is a reason to delete the account or the guild. **The owner writes that
+   line himself, later** («його додам пізніше») — nothing built for it.
+8. **The tool for that deletion is for later** (the owner: «Це потім»): until then by hand in DBeaver. Shown: a developer
+   command with a ban (the door is open, so a deleted account can register again), the command without one.
+
+## 2. The rules
+
+Today (`PlayerNameRules`, since 2026-10-11): Latin A–Z, the Ukrainian alphabet (ґ є і ї й ь included), digits, single
+spaces not at the edges, an apostrophe between two letters (three keyboard forms, stored as `'`). Nickname 2–20, estate 2–30.
+
+After this spec:
+
+- **Letters**: Latin A–Z, the Ukrainian alphabet, and Latin letters with diacritics (the Latin-1 Supplement and Latin
+  Extended-A letters: à–ÿ, ā–ž, ł, ő, ű …). Russian ы э ъ ё stay out, and so does every other script.
+- **Digits** 0–9.
+- **Joiners**, each only BETWEEN two letters or digits, never at an edge, never two in a row, never beside a space:
+  - the apostrophe (between two letters, as today) — «Дар'я»;
+  - the hyphen `-` (between two letters) — «Анна-Марія», «Сірий-Вовк»;
+  - the underscore `_` (between letters or digits) — «Dark_Knight», «Wolf_88»;
+  - the dot `.` (after a letter, before a letter or a space) — «St. George», «O.Henry».
+- **Spaces**: single, not at the edges (as today).
+- **Emoji**: at most one before the name and one after it, each separated from the name by one space or by nothing
+  («🐺Вовк» and «🐺 Вовк» both pass). One emoji = one grapheme (a skin tone or a ZWJ family is one; a flag — a pair of regional
+  indicators, 🇺🇦 — is one). Refused: the letters and digits dressed as emoji — 🅰–🆉, 🆎–🆚, 🈁…, Ⓐ–ⓩ, ℹ, ™, a lone 🇦, the keycaps
+  0️⃣–9️⃣, an ASCII character with the emoji selector (8️, #️) — and a symbol drawn as text by default (©) unless it carries the
+  selector (❤️). An emoji is bounded (the review, 2026-12-06): a picture followed only by the selector, a skin tone, a joiner and the
+  next picture, or tag characters after 🏴, at most ten scalars — no mark-stacked or endlessly joined grapheme passes.
+- **The core** — the name without its emoji — keeps today's lengths: nickname 2–20, estate 2–30, guild 3–24. An emoji does not
+  count towards them. (The draft's "at least two letters" was not asked and is not built: «12» stays a valid nickname, as today.)
+
+## 3. The filter — DECLINED 2026-12-06 (kept as the record; do not build it unasked)
+
+**Where it lives**: `content/data/names.json`, data like every list (`/reload`, no restart; Lingo untouched). Three lists:
+
+- `roots` — refused anywhere inside a name;
+- `words` — refused only as a whole word of the name (a word is what spaces, hyphens, underscores and dots separate):
+  for what is also a common part of other words («dick» in «Dickens», «ass» in «Cassandra»);
+- `exceptions` — ordinary words that contain a root and must pass («сукня», «мандарин», «Москаленко»).
+
+**How a name is read** (one function, `NameFilter`, in `ROIContent`, asked by registration, the estate's name, the guild's
+founding and `/rename`). The name is folded three ways and every list entry the same way, then compared:
+
+1. lowercase; diacritics stripped (é → e); emoji, joiners, spaces and apostrophes removed; a letter repeated three or more
+   times squeezed to one («хууууй» → «хуй»); Ukrainian і ї й → и, є → е, ґ → г;
+2. **the Cyrillic reading by shape**: a Latin letter that looks Cyrillic becomes it (a→а, c→с, e→е, o→о, p→р, x→х, y→у, k→к,
+   m→м, t→т, h→н, b→в, i→и); digits by shape (0→о, 3→з, 4→ч, 6→б, 1→и);
+3. **the Cyrillic reading by sound**: Latin transliterated (p→п, s→с, z→з, d→д, u→у, l→л, g→г, n→н, f→ф, v→в, j→и, w→в, q→к,
+   r→р, ya→я, yu→ю, ch→ч, sh→ш, zh→ж, kh→х);
+4. **the Latin reading by shape**: the reverse of 2, for the English lists.
+
+A root found in any reading — unless the place it was found is inside an exception — refuses the name. The raw digits are
+checked too («1488»).
+
+### 3.1 The draft lists (cut and add — §8)
+
+Written folded (і → и, й → и, є → е). **Obscene, Ukrainian and Russian** (`roots`): хуи, хуя, хуе, хую · пизд, пезд · ебан, ебат,
+ебал, ебуч, ебло, еблан, ебун, заеб, уеб, иобан, иоба, иобн · бляд, блят · сука, суки, сучк, сучар · мудак, мудил, мудоз ·
+залуп · гандон, гондон · шлюх, шльондр, шалав · курв · дроч · пидор, пидар, педик, педераст · мраз.
+
+**English** (`roots`): fuck, fuk, shit, cunt, bitch, pussy, whore, slut, nigg, fagg, porn. (`words`): dick, cock, ass, rape, fag,
+sex, nazi.
+
+**Transliterated Russian/Ukrainian** — caught by the reading by sound (3): suka, blyat, pizda, hui, huy, xuy, ebat, pidor,
+mudak, zalupa, gandon need no entries of their own.
+
+**Optional groups — the owner's choice (§8):**
+- *mild*: жоп, срак, сран, лаино (лайно), говн, дуп;
+- *about people*: жид, хохол, хохл, кацап, москал, чурк, черномаз, нигер, негр;
+- *hate and the war*: гитлер, hitler, 1488, путин, putin, рашист;
+- *service* (`words`): админ, администратор, admin, administrator, модератор, moderator, support, саппорт, пидтримка
+  (підтримка), telegram, бот, bot, король (the King), king.
+
+**Exceptions**: сукня, сукн, сукач · мудр (мудрий) · педикюр · мандарин · команд · дупл (дупло, дуплет) · москаленко ·
+жидк · scunthorpe, dickens, dickson, hancock, cockburn, peacock, grape, drape, sussex, essex, cassandra, assassin, bass,
+class, glass, mass, pass, grass.
+
+The lists are proved two ways before they ship (§5): every root must refuse a name made of it, and a corpus of ordinary
+names and words must pass. Players' current nicks and estate names on the Pi can be run through it as a third check — a
+read of the production database, asked first.
+
+## 4. Uniqueness
+
+A nickname is taken when another player's nickname reads the same (`PlayerNameRules.uniqueKey`): the core, case and accents
+folded (which also reads й as и and ї as і), spaces and joiners dropped, Latin letters and the digits 0 and 3 shaped like Cyrillic
+letters read as them, ł ø đ ı ĸ as l o d i к — «Вовк», «вовк», «🐺 Вовк», «Во-вк», «Boвк» with a Latin B, «В0вк» are one. A Latin l
+is NOT read as і («Lia» and «Ila» stay two). Asked at
+registration's step 2 and by `/rename`; refused with its own line (§6). Estates and guilds: estate names may repeat; a guild
+name is already one per name. Enforced in code (the registration step asks before it saves); no database index until after the
+wipe — today's table may hold duplicates.
+
+The guild invite («by nickname») and the carol search then find exactly one player; they compare the same reading.
+
+## 5. `/rename` (developer-only)
+
+- `/rename <nick> | <new nick>` — the player's nickname;
+- `/rename estate <nick> | <new estate name>`;
+- `/rename guild <guild name> | <new guild name>`.
+
+The new name meets §2 and, for a nickname, §4; a nickname two players hold today (before the wipe) is refused as ambiguous.
+The player — every member, for a guild — is told «✏️ Канцелярія Короля переписала ваше ім'я: тепер ви — «…».» (the estate's and
+the guild's in kind; the owner's pick, "in the spirit of the game"). A cached session is renamed in place. Logged as `[RENAME]`.
+
+## 6. The copy (the owner's picks, 2026-12-06)
+
+- the character refusal, one text for the nickname, the estate and the guild: «❌ Можна: латинські й українські літери, цифри,
+  одиничні пробіли, а між літерами — апостроф, дефіс, крапку чи підкреслення. Емодзі — один на початку і один у кінці.»;
+- the nickname taken: «❌ Це ім'я вже зайняте. Оберіть інше.»;
+- the renamed player: «✏️ Канцелярія Короля переписала ваше ім'я: тепер ви — «…».» (the estate's, the guild's in kind);
+- the guild's double space: «Не більше одного пробілу поспіль.» (the registration's line);
+- the rule's warning under the prompts — the owner's, later.
+
+## 7. As built
+
+`PlayerNameRules` (in `ROIContent`): the joiners, the Latin letters with diacritics (composed by `normalized`), `core(of:)`
+and `isEmoji` for the ends, `uniqueKey` (§4); the characters are checked before the lengths, so «🐺🔥🐻» is refused for what it
+holds; `PlayerNameRulesTests` +5. `Guild.named` and the invite's `@username` lookup escape `\ % _` (an underscore was ILIKE's
+wildcard). `NameService` (`holders(of:)`, `isTaken`,
+`player(named:)`) reads every nickname's key — registration's step 2 refuses a taken one, the guild invite's nickname lookup
+and the carols' search use it (the invite's `@username` lookup is unchanged). The guild's founding runs the same rule at 3–24.
+`/rename` in `GlobalCommandsController`. No migration, no content, the digest unmoved.
+
+## 8. Open — the owner's
+
+1. The rule's warning line under the three prompts (§1.7) — the owner writes it.
+2. The deletion tool (§1.8) — later.
