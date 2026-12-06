@@ -11,7 +11,15 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-05)* **the records of «Перше враження» and «Баланс»** — records only (`TODO.md`'s triage, closed items and walk
+- *(next commit, 12-06)* **the records of the test-walk changes** (folded 12-06 with the review's two answers; was `936b35d`, then `edc079d`) — records only (`CLAUDE.md`'s carol legs and deer, `TODO.md`'s walk
+  block, amended Christmas lines and the 12-06 open block, `Prompt.md` with the baseline and seven migrations, README, status, the file
+  map) and the audit.
+- `a8ac404` (12-06; was `c0a8b51` — the review's two answers folded in on the owner's word: a waiting caroler's own line, the deer's first walk counted by its start) **the owner's changes from the first test-bot walk** — Swift + uk/en + `events.json` (`carols.roadSeconds`
+  30, `deer.walkChance` 0.1) + `tuning/exploration.json` (winter weights 1) + `AddDeerFirstWalk`: the carol at the host's window
+  (`window` leg, `crs:` «🎶 Заколядувати», `CarolService.reachWindow` / `sing` / `sendWindowCard`), the deer as `.deerMet` with
+  no fight and `DeerMath.isOut`, its two lines softened, Settings on the square and back to it, Settings' catch-all to Main, no
+  place buttons on the road; 757 tests; the digest moved `records` and `tuning`. NOT LIVE.
+- `9374e81` (12-05) **the records of «Перше враження» and «Баланс»** — records only (`TODO.md`'s triage, closed items and walk
   blocks, `Prompt.md` and its baseline, README, `status.md`, `rebalance.md`'s riposte measurement, the file map) and the audit.
 - `49cb899` (12-05) **«Баланс», the triage's third pick** — content only (`weapon_upgrades.json`, `items.json`): the staff's
   t3 asks 1 🧱 (54 🪙, was 102); the forest pie heals 10, not 8 — the one exception to the quarter rule; the arena riposte left as
@@ -1205,6 +1213,44 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-06, after midnight, later (the review's two questions) — folded into `a8ac404`
+
+The owner: «Зроби питання на потім» — the two raised by the review, quizzed: a line of its own for a caroler whose window went out
+while he stood at it (not taken: one line for both; a place reserved at the window), and the deer's first walk counted by its START
+(not taken: leave it). Built: `CarolService.sing` picks `carol.window_gone_waiting` on the `window` leg; `deerOnWalk` marks and
+counts as first only a walk whose `createdAt` falls in the row's game day. 757 tests, `validate --strict` clean, the digest unmoved.
+Then the owner: «Додай зміни в існуючі коміти, тестового бота зупини» — the test bot stopped (SIGTERM; its log held only the two
+expected `chat not found`), `events.json`'s working copy restored, and the two answers folded by `amend!` + autosquash: `c0a8b51` →
+`a8ac404` (the code), the records commit `936b35d` → `edc079d` → refolded with these lines; the trees checked identical, the old
+heads in the reflog.
+
+## Session — 2026-12-06, after midnight (the first test-bot walk: the owner's changes, built and audited) — `a8ac404`
+
+**The test bot** was started on the owner's ask («А чи можеш зараз запустити тестового бота? в тому числі потестувати івент»): the
+tunnel opened, `caffeinate -i`, `events.json` moved to "now" in a WORKING COPY only (part 1 from 12-05 12:00, carols and the deer
+from 21:00, the finale kept at 6.01; later `walkChance` 1 so the deer can be met), never committed — the commits take the real
+dates through the index. `roi_test` ran every pending migration cleanly at boot (the event's three, the stars' two, the referral
+one, and older ones it lacked). The bot was left running with the build from before these changes.
+
+**The owner's changes while it ran** (chat and quizzes): the caroler's line without the plot; a carol's road 30 s each way on any
+mount, «З колядкою час летить — і дорога минає, мов одна мить»; at the end of the road the host's manor (its level's picture) with
+«🎶 Заколядувати», the caroler standing there until the tap — «↩️» drops the carol uncharged, 12:00 drops it and lands him in town;
+«⚙️ Налаштування» on the capital's square beside «🏡 До маєтку», Settings' back to the square; the place buttons removed from the
+road keyboard (reversing 10-22); winter's fire and sled at 1 of 100; the deer never on the day's first walk, then 1 in 10, and met
+without a fight (scene 1 of three); its daily line and the woodcutter's hint promising less (a side review's note, the owner's
+pick 1). Found on the way: Settings deleted every inline message it did not know — a host's «🙏 Подякувати» included; it now forwards
+everything but `set_lang:` to Main.
+
+**Audited** (my pass and an independent review given the diff and the intent). Fixed before the commit: a second «↩️» on a carol's
+road back went down the generic branch into a 30-second road to the ESTATE (the turned-back row is now `carolLeg = back`); a turn-back
+racing the arrival at the window could park the caroler at a dropped carol (`reachWindow` checks for the turn-back's row and re-reads
+the carol after `begin`; the 12:00 arrival lands a stale window row anyway); a guard of the road at the window re-sends the manor's
+card with its button; an old card's tap no longer forgets the current card's id; three stale comments. Raised and not asked (`TODO.md`
+→ Open, the 12-06 block): the «Поки ви йшли…» line for a caroler who waited; a walk across 12:00 counting as the day's first.
+**Verified** on the committable content: touched Swift recompiled with no warning; 757 tests (the deer's walk rule over 20,000 ids, the
+two new validator rules failing on their cases, the shipped numbers pinned); `validate --strict` clean; `simulate --strict` 0 broken bands,
+15 warnings; the `spec winter` and `spec events` blocks regenerated; the digest moved `records` and `tuning` (`Prompt.md`).
 
 ## Session — 2026-12-05, late night, later still (the triage's third pick: «Баланс») — `49cb899`
 

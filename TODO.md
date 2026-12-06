@@ -2257,6 +2257,22 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-06 — the owner's changes from the first test-bot walk (NOT LIVE, committed as `a8ac404`; Swift + uk/en + `events.json`
+(`carols.roadSeconds`, `deer.walkChance`) + `tuning/exploration.json` (winter weights) + `AddDeerFirstWalk`):**
+- [ ] A carol: the road card reads «… Ще 30сек. З колядкою час летить — і дорога минає, мов одна мить.» (30 s on the Rysak and
+      with the wagon too); after it the host's manor picture with «🎶 Ви стоїте під засвіченим вікном маєтку «…».» and «🎶
+      Заколядувати»; the tap: «🎶 Ви заколядували під вікном маєтку «…».» (no plot), the day's carols left, 30 s back; the host
+      still reads what grew. While waiting: «↩️ Розвернутись» goes back without the carol (the palace list then shows the window and
+      the day's count unchanged); a second tap on the card does nothing; at 12:00 the carol is dropped and the caroler is in the
+      capital. A window gone dark on the way: the old «Поки ви йшли…» line and no picture.
+- [ ] The capital's square: [🏡 До маєтку][⚙️ Налаштування]; Settings' «Назад» lands on the square (in town) and on the main menu
+      (at home, on the road). A carol host's «🙏 Подякувати» tapped while in Settings works (it used to be deleted).
+- [ ] On the road between the capital and the estate: [↩️ Розвернутись][🎒 Сумка] / [👤 Профіль][⚙️ Налаштування], no place
+      buttons; an old keyboard's 🏛 / 🏰 still answers with the countdown.
+- [ ] The deer: never on the first active walk after 12:00 (no tracks either); then (the test copy sets `walkChance` 1) its km
+      reads «🦌 На галявині, по коліна в снігу, стоїть олень…» and the choice at once — no fight; tracks only on its walks.
+- [ ] Winter's fire and sled noticeably rarer (1 of 100 each).
+
 **Added 2026-12-05, night, later — «Баланс» (NOT LIVE, committed as `49cb899`; content only — `items.json`, `weapon_upgrades.json`; the
 digest moves `records` alone; a `/reload` on a binary that already has the schema):**
 - [ ] A mage's workshop card for the staff's t3: «1× 🧱 Дика глина» among the materials (was 3).
@@ -2347,8 +2363,9 @@ the test bot (ask before starting it) with the event's times moved to "now" in a
 - [ ] At the manor «🕯 Засвітити вікно» asks with 3× 🌰 + 3× 🫐 as `RequirementLine`s (bag + warehouse); «Засвітити»: «Вікно засвічене.
       У мисці …»; the manor's screen shows «Вікно світить · у мисці … · сьогодні колядували: N з 3».
 - [ ] Two accounts. The caroler at the palace: «🌟 Колядувати» → the lit windows (those nobody caroled today first), «За ніком»; a window
-      → its manor and plots («Що звеличати колядкою?…») → a plot sets out on the road (2 min, 1:30 on the Rysak, 3 with the wagon), with
-      `users.location` still `capital`. On arrival «Ви заколядували під вікном маєтку «…» — 🪚 Лісопилка підросла на +N 🪵.», then
+      → its manor and plots («Що звеличати колядкою?…») → a plot sets out on the road (AMENDED 12-06: 30 s on any mount, then the
+      manor's card and «🎶 Заколядувати» — the 12-06 block), with `users.location` still `capital`. On the tap «Ви заколядували під вікном
+      маєтку «…».» (AMENDED 12-06: no plot named), then
       «Сьогодні можна ще N колядки.» / «На сьогодні це була остання колядка.» and the road back. A turn-back on the way there drops the
       carol (nothing counted); the road back does not turn.
 - [ ] The host: «<nick> колядує під вашим вікном і звеличує 🪚 Лісопилку: +N 🪵 понад повну.», the bowl's line, «🎁 Обдарувати» /
@@ -2358,10 +2375,10 @@ the test bot (ask before starting it) with the event's times moved to "now" in a
       caroler's warehouse («На склад: …»), a full one refuses «Склад гостя повний…» and thanking still works. A double tap gives once.
 - [ ] 12:00: an unanswered carol pays the caroler («Світло з маєтку «…» дійшло…») and the host's buttons go («Настав новий день — …»).
 - [ ] The caps: 3 carols a day a caroler, 3 a day under one window, one carol a house a day; an empty bowl puts the window out.
-- [ ] The deer: the day's first carol names its km; tracks under about one step in four — far / near / close; on its km the step is a
-      fight with that km's ordinary beast after «На галявині… стоїть олень…». After a win (or the cub's chase) a message «Олень не тікає…»
-      with «🙇 Вклонитися» (5 🌟), «🏹 Стріляти» (asked first) and «🚶 Піти». A loss or a flee: the deer gone until 12:00; walking past
-      the choice ends its day too.
+- [ ] The deer (AMENDED 2026-12-06: no fight, never on the day's first walk, then 1 walk in 10 — the 12-06 block above): the day's
+      first carol names its km; tracks under about one step in four — far / near / close — on the walks it is out on; on its km the
+      step is «На галявині… стоїть олень…» and at once «Олень не тікає…» with «🙇 Вклонитися» (5 🌟), «🏹 Стріляти» (asked first) and
+      «🚶 Піти». Walking past the choice ends its day.
 - [ ] The shot: «🦌 Золотий ріг» to the bag, else the warehouse; with no room in either, «Сумка повна» and no antler lost; the deer never
       comes again this holiday. The trader does not buy it; the winter sled offers «Продати» beside «💪 Підсобити» — 100 🪙 from the bag,
       or from the warehouse («…сам заїду по нього до вашого маєтку») with the manor's note once; the button stays after a help and
@@ -3806,6 +3823,15 @@ unrelated commit on purpose.
 `InventoryEntry.unitsThatFit` still hand-roll the bag's room left instead of reading `InventoryEntry.freeSlots`
 (found 2026-11-04, `.memory/sessions.md` → that entry). The rest that sat there are already below: the double-tap
 buttons, `CapitalController.pushTradeInvite`'s discarded message id, the photos without a text fallback.
+
+**Raised 2026-12-06 by the review of the test-walk changes — both ASKED and BUILT the same night (NOT live; part2 §5.7–8):
+a line of its own for the waiting caroler; the first walk STARTED after 12:00 is the day's first.** As raised:
+- A caroler who waited at the window while its bowl ran out (or its 3 carols filled) reads «Поки ви йшли, вікно … згасло» on the
+  tap, though he was standing, not walking — a line of its own would be new copy. Standing at a window reserves nothing, so several
+  carolers can wait at one.
+- A walk that runs across 12:00 becomes the new game day's first walk for the deer (the first walk to consult it after the redraw),
+  so the walk actually started that day gets the 1-in-10 chance. Consistent with "the day's first walk to look"; may not be what
+  the owner pictures.
 
 **Triage for the wipe (2026-12-05, PROPOSED in the chat, not yet confirmed by the owner).** The owner asked for every deferred
 item, then for a split into what matters for the wipe and what can follow the release. The argument: the wipe is the cheapest

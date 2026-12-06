@@ -21,6 +21,11 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-06 — the owner's changes from the first test-bot walk** (Swift + uk/en + `events.json` + `tuning/exploration.json` +
+`AddDeerFirstWalk`; `a8ac404`, NOT deployed): the carol at the host's window (30 s each way, the manor's card, «🎶 Заколядувати»), the deer
+without a fight and never on the day's first walk (then 1 in 10), winter's meetings at 1 of 100, Settings on the capital's square
+and back to it, no place buttons on the road; Settings forwards every unknown tap to Main. 757 tests.
+
 **2026-12-05, late night, later still — «Баланс»** (content only; `49cb899`, NOT deployed; the digest's
 `records` moved): the staff's t3 asks 1 🧱; the forest pie heals 10 (the one exception to "HP = a quarter of the price"); the arena
 riposte's level gap left as is (measured, `.memory/rebalance.md`).

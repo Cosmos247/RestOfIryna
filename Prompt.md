@@ -39,19 +39,22 @@ with its records commit. Read HEAD off the machine; every hash and what it did i
 | running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | the tree | content schema **v35** (the event, `treasury.json` → `stars`, `referrals.json`); the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included; **756 tests**, `validate --strict` clean |
 | access | **The door is OPEN** — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. Close it by removing the line and restarting; nobody already in is locked out. Snapshots: `.memory/live-ops.md` |
-| waiting for a restart | Everything on `main` past `af37fd4`. **Never `git pull` + a bare `pm2 restart ROI`**: the v35 content stops the v34 binary at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`). The next deploy is pull, a Pi build, the digest, the migrations, the restart — and carries the event (closed by its dates), the stars and the referral programme (closed until `opensAt`), `8346e28`'s quotes, the double-tap stamps and the photo fallback with the tarot's JPEGs (`4e700dd`; a button from before the restart redraws and pays nothing), and **six migrations**: `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`. **Never walked in Telegram before going live:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]` and `[PHOTO]` after the first evening |
+| waiting for a restart | Everything on `main` past `af37fd4`. **Never `git pull` + a bare `pm2 restart ROI`**: the v35 content stops the v34 binary at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`). The next deploy is pull, a Pi build, the digest, the migrations, the restart — and carries the event (closed by its dates), the stars and the referral programme (closed until `opensAt`), `8346e28`'s quotes, the double-tap stamps and the photo fallback with the tarot's JPEGs (`4e700dd`; a button from before the restart redraws and pays nothing), and **seven migrations**: `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`, `AddDeerFirstWalk`. **Never walked in Telegram before going live:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]` and `[PHOTO]` after the first evening |
 
 ### Where the last sessions stopped
+
+**12-06 — the first test-bot walk (the bot started with the owner's yes; `events.json` moved to "now" in a WORKING COPY only).**
+The owner's changes, built and committed as `a8ac404` + records (NOT live): a carol is a 30-second road, the host's manor card with «🎶 Заколядувати»,
+and the road back; the deer without a fight, never on the day's first walk, then 1 walk in 10, its lines promising less; winter's
+fire and sled at 1 of 100; Settings on the capital's square; no place buttons on the road; then the review's two answers folded
+in (a waiting caroler's own line; the deer's first walk counted by its start). **The test bot is STOPPED** (on the owner's word,
+12-06) and `events.json`'s test copy restored — the 12-06 changes were never run in Telegram; the walk is `TODO.md` → Walk list,
+the 2026-12-06 block. `.memory/sessions.md` → the 12-06 entries.
 
 **12-05, late night, later — the second and third picks BUILT and committed (NOT live): `5d2fae3` and `49cb899` + records.** «Перше враження»:
 the fortune screen after a draw, «Тінь лісу» as the archer's one name, five declined plurals. «Баланс» (content only, the digest's
 `records` moved — the baseline below): the staff's t3 at 1 🧱, the forest pie at 10 HP alone, the arena riposte left as is. **Waiting on the owner:** the name refusal (the
 name rules may change first) and `/help` (reworked separately). `.memory/sessions.md` → the 12-05 late-night, later entry.
-
-**12-05, late night — the triage's first pick BUILT (NOT live): «Надійність» and «Гроші».** Every known paid button names
-what its question showed (a double tap pays once), `sendCachedPhoto` sends the text alone when a picture does not go, the
-tarot cards are 1280-px JPEGs. Audited and committed (`4e700dd` + `7f3732a`); the walk is `TODO.md` → Walk list, the 2026-12-05
-night block. `.memory/sessions.md` → the 12-05 late-night entry. The triage itself: `TODO.md` → Open → "Triage for the wipe".
 
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
@@ -62,7 +65,7 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
    built (`4e700dd`), «Перше враження» (`5d2fae3`) and «Баланс» (`49cb899`) too but the name refusal and `/help` (both the owner's, later); left: «Новачки» and the
    required items; ask which next. Build nothing from it unasked (auto-memory `feedback-unanswered-means-nothing`).
 2. **The stars' deploy, BEFORE the wipe** (`80b257e`, `spec-stars.md` §2.4): the test-bot walk with a 1 🟡 · 5 ⭐ pack in a working copy
-   (`TODO.md` → Walk list, the 2026-12-04 block — a real payment, `/refund`, `/reconcile`); the six migrations rehearsed against a v34
+   (`TODO.md` → Walk list, the 2026-12-04 block — a real payment, `/refund`, `/reconcile`); the seven migrations rehearsed against a v34
    database (auto-memory `reference-deploy-rehearsal`); then the deploy ("Deploying to the Pi" below) — it carries the event closed by
    its dates and the referral programme closed until `opensAt`. The stars' terms (closure, age) are the owner's before it.
 3. **The wipe's migration** — not written; designed with the owner (what resets: `WipeForRebalance.playerTables`; what stays:
@@ -119,9 +122,10 @@ no Swift needs no build there. Restart with plain `pm2 restart ROI` (no `--updat
 
 **On the Pi since 2026-12-02 00:26:05 (`af37fd4`, schema v34):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` ·
 `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED
-`f4fc76d631332848`). **The tree's since 2026-12-05, late night (`49cb899`, the «Баланс» content edit; schema v35):** `records 17f00c936b6588ef`, the other four as on the Pi, content hash `0eca8656`, COMBINED `38d47024eee3daac` — the
-event, the stars, the referral programme and the staff's t3 / the pie each moved `records` alone (the tree at `4d8dc47`…`7f3732a`:
-`records c4133f984fe153fa`, COMBINED `9fe2517eb4b9fb79`); the Pi's pre-flight must read these before the next restart. **This is the one place the current baseline is kept**; the superseded ones are in
+`f4fc76d631332848`). **The tree's since 2026-12-06 (`a8ac404`, the owner's test-walk changes, schema v35):** `records 18dfbbc7278f28de`, `tuning
+d236733cefee79e3`, the other three as on the Pi, content hash `bb556f68`, COMBINED `624da75873e4949e` — `records` moved for the
+carol's road and the deer's walk chance, `tuning` for winter's weights (the tree at `49cb899`: `records 17f00c936b6588ef`, COMBINED
+`38d47024eee3daac`); the Pi's pre-flight must read these before the next restart. **This is the one place the current baseline is kept**; the superseded ones are in
 `.memory/sessions.md` → "Digest baselines — superseded", and the tree's steps in the Commit index.
 A knob is invisible to the digest until it is hashed (auto-memory `feedback-digest-names-constants`).
 
