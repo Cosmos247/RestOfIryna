@@ -2257,6 +2257,20 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-06 — the name rules (NOT LIVE, committed as `714cb02`; Swift + uk/en, no migration, the digest unmoved;
+`content/spec/spec-names.md`):**
+- [ ] Registration: «Анна-Марія», «Dark_Knight», «St. George», «José», «🐺 Вовк 🔥», «🇺🇦 Козак» pass; «Во🐺вк», «🐺🐺 Вовк», «🅰 Вовк»,
+      «Вовк.», «Ыгрок» get «❌ Можна: латинські й українські літери, цифри…». A nickname another player holds — «вовк», «Вовк 🐺»,
+      «Bовк» with a Latin B against «Вовк» — gets «❌ Це ім'я вже зайняте. Оберіть інше.». The estate's name: the same characters, no
+      uniqueness.
+- [ ] A guild: «<Хрест>» or «Орден&Co» refused with the same list; a double space «Не більше одного пробілу поспіль.»; the invite by
+      «вовк 🐺» finds «Вовк»; the carols' «За ніком» likewise.
+- [ ] **On the Pi before the restart: `swift test --filter PlayerNameRulesTests`** — the key's accent fold and the composition run
+      through Foundation on Linux, and the tests have only run on the Mac (the review of 2026-12-06).
+- [ ] `/rename Вовк | Сірий Вовк` (a developer): «✅ «Вовк» → «Сірий Вовк».», the player reads «✏️ Канцелярія Короля переписала ваше
+      ім'я: тепер ви — «Сірий Вовк».»; `/rename estate …`, `/rename guild …` (every member told); a taken or bad name refused;
+      `/rename` alone prints the usage.
+
 **Added 2026-12-06 — the owner's changes from the first test-bot walk (NOT LIVE, committed as `a8ac404`; Swift + uk/en + `events.json`
 (`carols.roadSeconds`, `deer.walkChance`) + `tuning/exploration.json` (winter weights) + `AddDeerFirstWalk`):**
 - [ ] A carol: the road card reads «… Ще 30сек. З колядкою час летить — і дорога минає, мов одна мить.» (30 s on the Rysak and
@@ -3850,8 +3864,11 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   trader's and the free ones are still to read); the test-bot walks.
 - **Before the wipe — strongly advised:** the 90-minute 🏕 run for L1–5 (a model says 40–60% deaths; read real reports first);
   cheaper Vigor (PUT OFF 11-04 — the opening is Vigor-bankrupt and after the wipe everyone walks it); «Камінь і залізо» before
-  «Добра земля» (free to reorder with no progress standing); the apostrophe in the name refusal (WAITS: the owner may change
-  the name rules first, 12-05); `/help`'s template (the owner: reworked separately, later).
+  «Добра земля» (free to reorder with no progress standing); `/help`'s template (the owner: reworked
+  separately, later). The name refusal: DONE with the name rules (12-06, `spec-names.md`; the rule's warning line under the
+  prompts is the owner's, later; a deletion tool for obscene names, later). Raised by the review, NOT asked: a nickname saved at
+  registration's step 2 by someone who never finishes stays taken; uniqueness lives in code, so two registrations in the same
+  instant can both pass (an index after the wipe would close it); an invalid flag pair (🇫🇺) reads as letters on some clients.
   Done — the first pick «Надійність» + «Гроші» (`4e700dd`): the paid buttons that paid twice and the smelt's double tap; the
   tarot as JPEG; the text fallback for every picture. The second, «Перше враження» (`5d2fae3`, NOT LIVE): the fortune screen after
   a draw, the archer's one name «Тінь лісу» (the owner's pick), the five declined plurals; «Скільки Лісові горіхи продати?» had

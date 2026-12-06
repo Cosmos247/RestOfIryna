@@ -83,7 +83,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 756 tests (2026-12-05); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 762 tests (2026-12-06); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -936,6 +936,9 @@ must ship before Fri 18.12 12:00, part 2 before Thu 24.12 17:00):
   30-second road, the host's manor picture with «🎶 Заколядувати» and the road back (the caroler's line names no plot); the deer is
   met without a fight, never on the day's first walk, then on one walk in ten; winter's fire and sled at 1 of 100 each; «⚙️
   Налаштування» on the capital's square; no place buttons on the road.
+- **the name rules** (`714cb02`, 2026-12-06, `content/spec/spec-names.md`; Swift + uk/en): ' - _ . between letters, Latin letters with
+  diacritics, one emoji at each end of a name; nicknames unique; guild names under the same rule; `/rename` for a developer. No
+  word filter, on the owner's word.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

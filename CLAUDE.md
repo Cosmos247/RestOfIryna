@@ -179,6 +179,11 @@ account to `allowed_users` (source `open`) instead of refusing it. Open or shut 
 line, never a code edit, and closing it again takes nobody out — the row is what keeps a
 player in. Auto-memory `invite-only-access`.
 
+**A name — a nickname, an estate's, a guild's — passes `PlayerNameRules`**, and **a nickname is unique by `uniqueKey`**
+(`NameService`: case, end emoji, accents, joiners and Latin look-alikes make no new name); every lookup by nickname compares
+that key. **There is no word filter, on the owner's word** (`spec-names.md` §3, declined): an obscene name is deleted by hand;
+**to correct a name, `/rename`** (developer-only), never a DBeaver edit of a cached session. Auto-memory `project-name-apostrophe`.
+
 ### Quests and the daily cycle
 
 **A daily job is taken by hand.** `QuestCatalog.daily` decides WHICH job

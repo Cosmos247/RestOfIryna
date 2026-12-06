@@ -21,6 +21,10 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-06, morning — the name rules** (`spec-names.md`; Swift + uk/en; `714cb02`, NOT deployed):
+joiners and diacritics, an emoji at each end, unique nicknames (`NameService`), guild names under the same rule, `/rename`; the
+word filter declined. 762 tests.
+
 **2026-12-06 — the owner's changes from the first test-bot walk** (Swift + uk/en + `events.json` + `tuning/exploration.json` +
 `AddDeerFirstWalk`; `a8ac404`, NOT deployed): the carol at the host's window (30 s each way, the manor's card, «🎶 Заколядувати»), the deer
 without a fight and never on the day's first walk (then 1 in 10), winter's meetings at 1 of 100, Settings on the capital's square

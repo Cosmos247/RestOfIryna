@@ -11,7 +11,14 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-06)* **the records of the test-walk changes** (folded 12-06 with the review's two answers; was `936b35d`, then `edc079d`) — records only (`CLAUDE.md`'s carol legs and deer, `TODO.md`'s walk
+- *(next commit, 12-06)* **the records of the name rules** — records only (`CLAUDE.md`'s name rule, `TODO.md`'s walk block and the
+  review's left items, `Prompt.md`, README, status, the file map, the test counts); fill in `6e60c30`.
+- `714cb02` (12-06) **the name rules** (`content/spec/spec-names.md`) — Swift + uk/en: `PlayerNameRules` widened (' - _ .
+  between letters, Latin diacritics, one emoji at each end, `uniqueKey`), `NameService` (unique nicknames; the guild invite and
+  the carols' search by the key), the guild's founding under the same rule, `/rename`; the word filter drafted and declined;
+  the review's fixes (a bounded end emoji, ASCII + selector refused, escaped ILIKE lookups, the key's look-alikes). 762 tests,
+  the digest unmoved. NOT LIVE.
+- `6e60c30` (12-06) **the records of the test-walk changes** (folded 12-06 with the review's two answers; was `936b35d`, then `edc079d`) — records only (`CLAUDE.md`'s carol legs and deer, `TODO.md`'s walk
   block, amended Christmas lines and the 12-06 open block, `Prompt.md` with the baseline and seven migrations, README, status, the file
   map) and the audit.
 - `a8ac404` (12-06; was `c0a8b51` — the review's two answers folded in on the owner's word: a waiting caroler's own line, the deer's first walk counted by its start) **the owner's changes from the first test-bot walk** — Swift + uk/en + `events.json` (`carols.roadSeconds`
@@ -1213,6 +1220,33 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-06, morning (the name rules) — `714cb02`
+
+**Asked** (the owner, from the triage's «Перше враження»): the name refusal after deciding the name rules — what a name may not
+hold here that other games allow, and whether the game is protected from obscene names. Read off the code: letters (Latin,
+Ukrainian), digits, single spaces, an apostrophe between letters; no filter of any kind, no rename tool, nicknames not unique,
+guild names checked for length alone, «Король» or «Admin» allowed. **Quizzes:** a hyphen, an underscore, a dot, Latin diacritics;
+emoji — asked about by the owner, explained (search, uniqueness, the filter's look-alikes), then «1 на початку і 1 в кінці»; a
+filter + `/rename`; unique nicknames; the same rule for guilds. The owner asked how the list would be made; the draft (three
+readings of a name, roots / whole words / exceptions, a corpus test) was shown — and declined: «Список не потрібен, в правилах буде
+вказано видалення акаунту/гільдії у разі використання нецензурних слів». Then: the deletion tool later; `/rename` kept; the rule's
+line under the prompts + `/help` — and its copy the owner writes himself; the copy picked (the list of what is allowed, «Це ім'я вже
+зайняте», the Chancellery's rename notice).
+
+**Built** as `spec-names.md` §7 says. Not built, by choice: "at least two letters" (in my draft, never asked); the word filter.
+Flags (🇺🇦) are one emoji; a lone regional indicator, 🅰, Ⓐ and keycaps are refused. **Verified:** 761 tests (`PlayerNameRulesTests`
++4: the joiners, the diacritics, an emoji at each end, the key), `validate --strict` clean, the digest unmoved.
+
+**Audited** (the owner's short-form prompt; my pass and an independent review that compiled the rule and fed it ~60 names). Fixed
+before the commit: an end "emoji" could be any length (a joined chain, 50 stacked accents, tag characters) — a name could push every
+list that prints names past Telegram's limit; now a bounded, well-formed picture of at most ten scalars; an ASCII digit, `#` or `*`
+with the emoji selector counted as an emoji (and dropped out of the key — «Вовк 8» + 8️ showed as «Вовк 88» with the key «вовк8»); a
+guild name's `_` was an ILIKE wildcard in `Guild.named` and the invite's `@username` lookup (escaped now); the key's missing
+look-alikes (ĸ, 0, 3, ł ø đ ı), and й/ї's fold pinned; squared letters 🆎–🆚, 🈁…, ℹ, ™ refused; characters before lengths; a doc
+comment misplaced; `/rename`'s prefix read case-insensitively. Mutation-tested: the emoji bound's guard removed, one test fails.
+Left (`TODO.md`): a step-2 nickname of an unfinished registration stays taken; a same-instant double registration; an invalid flag
+pair; the name tests to be run on the Pi (Linux Foundation). 762 tests, `validate --strict` clean, the digest unmoved.
 
 ## Session — 2026-12-06, after midnight, later (the review's two questions) — folded into `a8ac404`
 

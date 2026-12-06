@@ -1,6 +1,6 @@
 # Names — what a player, an estate and a guild may be called, and the filter (2026-12-06)
 
-**Status: BUILT 2026-12-06 (NOT live, uncommitted until the owner says) from the quiz answers of §1; the filter (§3) DECLINED
+**Status: BUILT 2026-12-06 and committed as `714cb02` (NOT live) from the quiz answers of §1; the filter (§3) DECLINED
 the same day; the rule's warning line and the deletion tool are the owner's, later (§1.7–8).** Asked by the owner on 2026-12-06 («що можна додати в імʼя, але не
 можна у нас в грі, і чи захищена гра від мату та нецензурних слів у імені?»); §1 holds the answers to that day's quiz. The
 lists in §3 are a first draft for the owner to cut and extend; §8 holds what is still open. Ships before the wipe: everyone
