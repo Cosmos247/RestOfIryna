@@ -149,6 +149,11 @@ From a developer account, no restart (`content/spec/spec-stars.md`):
 
 One deploy carries everything past `af37fd4` plus the wipe; the steps and their reasons are `TODO.md` → Open → the triage's
 "Before and on 14.12" block, and `Prompt.md` → Next action W. What goes wrong if a step is skipped:
+- **No backup before the restart** loses the old game for good: `WipeForTheMove.revert` is a no-op. With the bot stopped
+  (`pm2 stop ROI`): `mkdir -p ~/RestOfIryna-backups && sudo -u postgres pg_dump -p 5433 -Fc ArtaniaDB >
+  ~/RestOfIryna-backups/ArtaniaDB-2026-12-14-pre-wipe.dump`, then `pg_restore -l` on it (it must list `users`, `inventory`,
+  `fight_log`), then `scp` it to the Mac's `~/RestOfIryna-backups/`. The owner's step — Claude's `pg_dump` of the Pi was refused
+  as a production read.
 - **A test payment not refunded** before the swap is CREDITED to production: the bot's star history goes with its token, and
   the Pi's reconcile (a minute after boot) credits every unrefunded payment missing from `star_payments`.
 - **The wipe branch not brought up to `main`** ships a build without the latest commits (`wipe-2026-12-14` is cut from

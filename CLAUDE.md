@@ -345,7 +345,8 @@ and no callback, and an unanswered one fails the payment in 10 s), and `successf
 and of routing. **A wipe never takes real money**: `star_payments` and `zlatnyk_carryover` are keyed by Telegram
 account and in `WipeForRebalance.preserved`; a wipe copies the unspent balance into the carry-over before its truncate, in
 the same transaction — so a wipe is that MIGRATION (`WipeForTheMove`, on the branch `wipe-2026-12-14` until the 14.12 deploy),
-never a truncate by hand in DBeaver. **The stars' history belongs to the BOT, not the database**: before a token moves to
+never a truncate by hand in DBeaver, **and preceded by a full `pg_dump` of the database** with the bot stopped, kept on the Pi
+and copied off it (the wipe has no undo; `.memory/live-ops.md` → "The move"). **The stars' history belongs to the BOT, not the database**: before a token moves to
 another database, refund every test payment, or that boot's reconcile credits them there. A credit moves `zlatnyks_announced` with the balance (the receipt is the announcement); `/refund` only while
 the purchase's zlatnyks are all on the balance. **The SDK confirms an update before its handler runs**, so a payment a
 restart cut off is credited by `StarShopService.reconcile` (a minute after boot, or `/reconcile`) — never credit a missed
@@ -445,7 +446,9 @@ auto-memory `project-veles-night-event`. A notice goes out
 once — its `event_notices` marker is written BEFORE the push. Every line a holiday prints is
 `EventKeys.required`, which the validator requires and the bot renders through; times are data
 (`/reload`), text is Lingo (restart), and the km written into the copy must move with `entranceKm`. **The capital
-wears a holiday from `artFrom`** (a line that describes a picture shares its window); only the decrees go out from `preludeAt`. **Copy read across a window names
+wears a holiday from `artFrom`** (a line that describes a picture shares its window); only the decrees go out from `preludeAt`.
+**A scene with no usual art wears a holiday's picture only when its file exists** (`event.artPath(slot)` — `cub_find`, `deer`,
+`deer_bow`, `farewell_deer`): no file, the text as before; a file, the same text as its caption, every later edit through `editScreen`. **Copy read across a window names
 days, never «учора», and never claims a mechanic the game does not run** (the fortune teller still deals).
 **A holiday's prizes are collected in person at the palace, never credited by SQL** (`events.json` → `rewards`,
 `EventRewardService.claim`): ONE transaction — `event_blood.rewarded_at` set only where still nil, the zlatnyks with their

@@ -2,7 +2,7 @@
 
 **Status: SIGNED OFF («Так на специфікацію», 2026-12-03), §7's own decisions and the young wolf's new lines (В15–В17)
 included. BUILT the same day with part 2, audited and committed 2026-12-04 (the fixes: part 2 §4.11–16): schema v35, 729 tests, `validate --strict` clean, the
-digest's `records` moved alone. The stage pictures are not in yet; nothing is deployed.** Every rule below was decided by
+digest's `records` moved alone. The pictures are all in since 2026-12-06 (§10); nothing is deployed.** Every rule below was decided by
 the owner in quizzes on 2026-11-29 → 12-03; the record of each round is the auto-memory
 `project-christmas-event-2026`, and the session transcript `36eaa169-5317-4684-ae7f-73315a44f0a6` holds the
 played samples. §2 lists the decisions, §4 is how it plays, §6 the agreed Ukrainian copy (the English is a
@@ -41,6 +41,9 @@ the lore's «patients past saving» stands.
    young-wolf stage. Shown and not taken: a typed name, a name from a list. (The sex choice was dropped on 12-03.)
 4. **It lives at the manor**, a button in «🏠 Дім» opening its own card with a picture per stage.
 5. **Four stages: blind → puppy → teen → young wolf. Growth is NOT tied to care** («вовченя виросте все одно»).
+   **2026-12-06, the owner: the first stage is NOT blind — just little** («На першій стадії вовченя не повинно бути сліпим, просто
+   маленьким»): В3, В4, В10 and В12's first line re-worded by quiz (marked *(12-06)* in §6); В10's teen and wolf lines followed the same night, to fit the owner's pictures (both playing); the code keeps the key `blind` (and the
+   file `cub_blind.jpg`), which no player reads.
 6. **Each cub keeps its own schedule (12-03), the same rule for everyone:** the days from its find to the finale are
    split **proportionally** to the full holiday. A cub found on 18.12 is a puppy on 20.12, a teen on 27.12 and a young
    wolf on 4.01. Shown and not taken: equal quarters; the shortened schedule for newly registered players only; the
@@ -215,20 +218,20 @@ stage the noun is «Вовк» and a past tense is masculine; those lines are li
 | В1 | 18.12 12:00, a notice | ❄️ Уночі впав перший великий сніг — такого Артанія не бачила багато зим.<br>Ворожка з Подолу шепче: «Шукайте в лісі знак — здорову кров у снігу». | ❄️ The first heavy snow fell overnight — Artania has not seen the like in many winters.<br>The fortune teller of Podil whispers: "Look in the forest for a sign — healthy blood in the snow." |
 | В2a | 12:00 line, with a cub | 🐺 Вовченя чекає вас біля печі. · *young wolf:* 🐺 Вовк чекає вас біля печі. | 🐺 The wolf cub is waiting for you by the stove. · 🐺 The wolf is waiting for you by the stove. |
 | В2b | 12:00 line, no cub yet | 🐾 Знак у снігу досі чекає вас у лісі — десь неподалік від маєтку. | 🐾 The sign in the snow is still waiting for you in the forest — somewhere not far from the manor. |
-| В3 | 12:00, puppy day | 🐺 Вовченя розплющило очі — сірі, як зимове небо. Тепер воно ходитиме з вами до лісу. | 🐺 The cub has opened its eyes — grey as the winter sky. From now on it will come to the forest with you. |
+| В3 | 12:00, puppy day | 🐺 Вовченя підросло й упевнено стоїть на лапах. Тепер воно ходитиме з вами до лісу. *(12-06)* | 🐺 The cub has grown and stands firmly on its paws. From now on it will come to the forest with you. |
 | В3 | 12:00, teen day | 🐺 Вовченя витяглося: довгі лапи, перший хриплий гавкіт. Тепер воно може прогнати звіра — раз за прогулянку. | 🐺 The cub has shot up: long legs, a first hoarse bark. Now it can chase a beast away — once a walk. |
 | В3 | 12:00, young-wolf day | 🐺 Біля печі тепер лежить не вовченя — молодий вовк. Дедалі частіше дивиться в бік Пущі. | 🐺 It is no cub lying by the stove now — it is a young wolf. More and more often he looks towards the Pushcha. |
-| В4 | the find, found blind | 🐾 Під ялиною в заметі лежить скажена вовчиця — давно замерзла. А під її боком щось ворушиться: живе вовченя, сліпе й тепле, без жодної піни на писку. | 🐾 Under a fir in a snowdrift lies a rabid she-wolf, long frozen. And something stirs against her side: a living cub, blind and warm, without a fleck of foam on its muzzle. |
+| В4 | the find, found blind | 🐾 Під ялиною в заметі лежить скажена вовчиця — давно замерзла. А під її боком щось ворушиться: живе вовченя, маленьке й тепле *(12-06)*, без жодної піни на писку. | 🐾 Under a fir in a snowdrift lies a rabid she-wolf, long frozen. And something stirs against her side: a living cub, small and warm, without a fleck of foam on its muzzle. |
 | В5 | the find, found grown (R < 4) | 🐾 Під ялиною в заметі лежить скажена вовчиця — давно замерзла. Поруч сидить вовченя: худе, змерзле, але здорове. Воно не тікає — дивиться на вас і чекає. | 🐾 Under a fir in a snowdrift lies a rabid she-wolf, long frozen. Beside her sits a cub: thin, frozen, but healthy. It does not run — it looks at you and waits. |
 | В6 | the button; passed by | [🐾 Забрати додому] · 🐾 Вовченя лишилося в заметі. Ви ще натрапите на нього — цього походу чи наступного. | [🐾 Take it home] · 🐾 The cub stayed in the snowdrift. You will come across it again — on this walk or the next. |
 | В8 | taken | 🐾 Вовченя гріється у вас за пазухою й тихо сопе. Удома для нього знайдеться місце біля печі. | 🐾 The cub warms itself inside your coat and snuffles softly. There will be a place for it by the stove at home. |
 | В9 | «🏠 Дім» button | 🐺 Вовченя · *young wolf:* 🐺 Вовк | 🐺 Wolf cub · 🐺 Wolf |
-| В10 | the card, blind | <b>🐺 Вовченя — сліпе</b><br>Спить біля печі, згорнувшись клубком, і уві сні смокче власну лапу. | <b>🐺 Wolf cub — blind</b><br>Sleeps by the stove, curled into a ball, sucking its own paw in its sleep. |
+| В10 | the card, blind | <b>🐺 Вовченя — маленьке</b> *(12-06)*<br>Спить біля печі, згорнувшись клубком, і уві сні смокче власну лапу. | <b>🐺 Wolf cub — little</b><br>Sleeps by the stove, curled into a ball, sucking its own paw in its sleep. |
 | В10 | the card, puppy | <b>🐺 Вовченя — цуценя</b><br>Гасає по світлиці й ловить власний хвіст. | <b>🐺 Wolf cub — a pup</b><br>Tears round the room chasing its own tail. |
-| В10 | the card, teen | <b>🐺 Вовченя — підліток</b><br>Довгі лапи, хриплий гавкіт. Годинами сидить під дверима й нюхає, чим пахне ліс. | <b>🐺 Wolf cub — half-grown</b><br>Long legs, a hoarse bark. Sits by the door for hours, sniffing at the smell of the forest. |
-| В10 | the card, young wolf | <b>🐺 Молодий вовк</b><br>Лежить біля порога, поклавши голову на лапи, і дивиться в бік Пущі. | <b>🐺 Young wolf</b><br>Lies by the threshold, head on his paws, looking towards the Pushcha. |
+| В10 | the card, teen | <b>🐺 Вовченя — підліток</b><br>Довгі лапи, хриплий гавкіт. Припадає до підлоги й кличе вас гратися. *(12-06)* | <b>🐺 Wolf cub — half-grown</b><br>Long legs, a hoarse bark. Drops to the floor and calls you to play. |
+| В10 | the card, young wolf | <b>🐺 Молодий вовк</b><br>Досі грається, як цуценя. Та надвечір кидає м'яча й довго дивиться в бік Пущі. *(12-06)* | <b>🐺 Young wolf</b><br>Still plays like a puppy. But towards evening he leaves the ball and gazes long towards the Pushcha. |
 | В11 | the card's lower part | 🤍 Турбота: %{n}<br>Сьогодні:<br>✅ 2× 🥩 Сире м'ясо (5/2) *(RequirementLine)* · fed: 🥩 М'ясо з'їдене · both done: На сьогодні все. Завтра з 12:00 — знову.<br>[🥩 Нагодувати] [🤍 Погладити] [🔙 Назад] | 🤍 Care: %{n}<br>Today:<br>✅ 2× 🥩 Raw meat (5/2) · 🥩 Meat eaten · That's all for today. Again from 12:00 tomorrow.<br>[🥩 Feed] [🤍 Stroke] [🔙 Back] |
-| В12 | fed: blind · puppy · teen · wolf (+ «🤍 Турбота: N») | 🥩 Вовченя наосліп знайшло м'ясо й чавкає так, що чути в сінях. · 🥩 Вовченя проковтнуло м'ясо, не жуючи, і дивиться, чи нема ще. · 🥩 Вовченя хапає м'ясо на льоту й несе під лаву — ділитися тут не заведено. · 🥩 Вовк їсть повільно, раз у раз підводячи голову до вікна. | 🥩 Blind, the cub finds the meat and chomps loud enough to hear in the hall. · 🥩 The cub swallows the meat without chewing and looks to see if there's more. · 🥩 The cub snatches the meat mid-air and carries it under the bench — sharing is not done here. · 🥩 The wolf eats slowly, lifting his head to the window now and then. |
+| В12 | fed: blind · puppy · teen · wolf (+ «🤍 Турбота: N») | 🥩 Вовченя ледве дотягнулося до м'яса й чавкає так, що чути в сінях. *(12-06)* · 🥩 Вовченя проковтнуло м'ясо, не жуючи, і дивиться, чи нема ще. · 🥩 Вовченя хапає м'ясо на льоту й несе під лаву — ділитися тут не заведено. · 🥩 Вовк їсть повільно, раз у раз підводячи голову до вікна. | 🥩 The cub barely reaches the meat and chomps loud enough to hear in the hall. · 🥩 The cub swallows the meat without chewing and looks to see if there's more. · 🥩 The cub snatches the meat mid-air and carries it under the bench — sharing is not done here. · 🥩 The wolf eats slowly, lifting his head to the window now and then. |
 | В13 | stroked: blind · puppy · teen · wolf | 🤍 Вовченя вчепилося беззубим писком у ваш рукав і не відпускає. · 🤍 Вовченя перекидається на спину й підставляє пузо. · 🤍 Вовченя вдає, що йому байдуже, але хвіст його видає. · 🤍 Вовк кладе важку голову вам на коліна й заплющує очі. | 🤍 The cub clamps its toothless muzzle on your sleeve and won't let go. · 🤍 The cub rolls on its back and offers its belly. · 🤍 The cub pretends not to care, but its tail gives it away. · 🤍 The wolf lays his heavy head on your knees and closes his eyes. |
 | В14 | the forest edge: puppy · teen · wolf | 🐺 Вовченя біжить поруч, провалюючись у сніг по вуха. · 🐺 Вовченя біжить попереду й раз у раз озирається, чи ви не відстали. · 🐺 Вовк іде поруч — тихо, як тінь. | 🐺 The cub runs beside you, sinking to its ears in the snow. · 🐺 The cub runs ahead, looking back now and then to see you haven't fallen behind. · 🐺 The wolf walks beside you — silent as a shadow. |
 | В15 | under a step, ~1 in 5 (puppy, teen) | 🐺 Вовченя чхнуло в сніг і обтрусилося. · 🐺 Вовченя завмерло, нашорошивши вуха, — і знову побігло. · 🐺 Вовченя принесло вам палицю й чекає. · 🐺 Вовченя нюхає чийсь слід і тихо гарчить. | 🐺 The cub sneezes into the snow and shakes itself. · 🐺 The cub freezes, ears pricked — then runs on. · 🐺 The cub brings you a stick and waits. · 🐺 The cub sniffs at some track and growls quietly. |
@@ -313,4 +316,29 @@ stage the noun is «Вовк» and a past tense is masculine; those lines are li
     player registered on 18.12 sees В2b from 19.12.
 11. **The pictures** are `Assets/events/christmas_2026/cub_blind|cub_pup|cub_teen|cub_wolf.jpg`; until a file is there,
     the card keeps the house's picture.
+
+## 10. The pictures (2026-12-06, the owner: «додати трохи картинок до івенту»)
+
+The owner picked the cub's four stages and three scenes (the deer's bow joined them the same evening); **all eight are in since 12-06**, the owner's own. Every one is optional:
+with no file the screen is what it is today. A file dropped into `Assets/events/christmas_2026/` shows at the next send with no
+restart (a new path is never cached, `PhotoCache`); a file REPLACED under the same name needs a restart. They ship in the repo
+(`Assets/` is tracked), so they go with a deploy or are copied to the Pi under the same names.
+
+| file | where it shows | what it shows | code |
+|---|---|---|---|
+| `cub_blind.jpg` | «🏠 Дім» → the cub's card, stage 1 | a LITTLE cub curled up in a basket by the fire, eyes open — not blind (the owner, 12-06) | slot since 12-03; **the owner's, IN since 12-06** (1280 × 720) |
+| `cub_pup.jpg` | the same card, stage 2 | the puppy sitting among its toys | slot since 12-03; **the owner's, IN since 12-06** (1280 × 720) |
+| `cub_teen.jpg` | stage 3 | the teen, playing | slot since 12-03; **the owner's, IN since 12-06** (1280 × 720) |
+| `cub_wolf.jpg` | stage 4 | the young wolf, playing | slot since 12-03; **the owner's, IN since 12-06** (1280 × 720) |
+| `cub_find.jpg` | the forest, km 1–5: the find with «🐾 Забрати додому» | the frozen she-wolf under a fir and the live cub beside her | **slot built 12-06; the owner's picture IN since 12-06** (1280 × 853, 234 KB) |
+| `deer.jpg` | a walk's step: the deer's choice (bow / shoot / leave) | the golden-antlered deer in a snowy clearing | **slot built 12-06; the owner's picture IN since 12-06** (1280 × 720, 284 KB) |
+| `deer_bow.jpg` | the same message after «🙇 Вклонитися»: the photo swaps in place (`editScreen(_:art:…)`) with the bow's text and its 🌟 | the deer bending its head to an outstretched hand, the snow glowing | **slot built 12-06; the owner's picture IN since 12-06** (1280 × 720, 297 KB). Needs `deer.jpg`: a choice sent as text cannot take a photo |
+| `farewell_deer.jpg` | 6.01 12:00, the farewell of a player whose wolf the deer takes (warm or cold) — NOT one who shot the deer, nor one with no cub: theirs stays text | the golden deer leading the young wolf into the Пуща | **slot built 12-06**; **the owner's, IN since 12-06** (1280 × 720) |
+
+**The format** — the game's own art: a landscape JPEG 1280 px wide, 200–400 KB (the house's picture the cub's four replace is 1280 × 853; the owner's
+are 1280 × 720 and 1280 × 853). **The captions are measured** (uk, UTF-16): the longest text these pictures carry is the farewell's
+~220 units with its two 🌟 lines, every later edit of the find and the deer's choice under 400, the cub's card with every line at once ~270 — far below Telegram's 1,024.
+**How the three scenes behave with a picture:** the same text rides as the caption, the buttons stay under it, and every later edit
+(the walk moving on, a tap's answer) is a caption edit through `editScreen`; a picture Telegram refuses falls back to the text
+inside `sendCachedPhoto`.
 

@@ -11,7 +11,13 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-06)* **the evening's docs sync** — records only: the triage's required tier split into "what is LEFT" and
+- *(next commit, 12-06)* **the records of the event's pictures and the pre-wipe backup step** — records only; fill in `263e7a4`.
+- `e25e785` (12-06) **the event's eight pictures** (the records named below went in the commit after it) — Swift: `EventArtSlot` `cubFind` / `deer` /
+  `deerBow` / `farewellDeer`, the find, the deer's choice and the farewell sent as a picture with their text as the caption when the file exists,
+  text otherwise; records: `event-christmas-2026.md` §10 (eight files, the format, the measured captions), the 14.12 backup step
+  (`pg_dump -Fc` with the bot stopped), `CLAUDE.md`'s two lines; the owner's eight pictures; the first stage «маленьке», not blind
+  (four lines), and the teen's and the wolf's card lines (uk/en); fill in `263e7a4`.
+- `263e7a4` (12-06) **the evening's docs sync** — records only: the triage's required tier split into "what is LEFT" and
   "done", the closed boxes ticked, `Prompt.md` reoriented to the 14.12 move, README (the not-live list, `NameService`,
   `AddNicknameKey`, `ROI_MOVED_TO`, 763 tests), `CLAUDE.md` (the wipe migration, the stars' history and the token swap),
   `.memory` (the INDEX's `spec-names.md`, live-ops' move section, rebalance's 12-06 note, status, the file map); fill in `d9e0867`.
@@ -1263,6 +1269,32 @@ every file checked against the day — `Prompt.md` reoriented (the move on 14.12
 (`spec-names.md` was missing), `live-ops.md` gained "The move to `@artania_gamebot`" (what each skipped step breaks), `rebalance.md`
 the 12-06 decisions, the file map every file touched today, `status.md`, the boxes the day closed in `TODO.md`; auto-memory's
 index lines and the test bot's, the stars', the referral programme's, the passive run's and the decree chain's notes.
+Committed `263e7a4`.
+
+**Then:** a side note relayed by the owner — the 14.12 steps had no backup: added as the first step after the stop (`pm2 stop ROI`,
+a full `pg_dump -Fc` of `ArtaniaDB` into `~/RestOfIryna-backups/`, `pg_restore -l`, a copy to the Mac — the owner's, since Claude's
+`pg_dump` of the Pi was refused), the day's order fixed so the Pi build runs while the old bot still serves. **Pictures for the
+event** (the owner, before closing the session): asked which places and whether files exist — the cub's four stages (slots since
+12-03) and three scenes, none drawn yet. Built the three scenes' slots (`cub_find`, `deer`, `farewell` — optional files, the text
+as before without them, the caption edited through `editScreen`); captions measured (the longest ~220 UTF-16 units); §10 lists
+the seven files and the format (~1280 × 850 JPEG, as the game's other art). Build clean, 763 tests.
+
+**Then the owner sent the find's picture** (from Telegram's temp folder — the name has a narrow no-break space before «PM», so a
+plain path missed it): 1280 × 853 JPEG, 234 KB, read before use — the cub with open eyes beside the frozen she-wolf, blood on the
+snow; copied as `Assets/events/christmas_2026/cub_find.jpg`. **And: the first stage is not blind, just little** — four lines
+re-worded by quiz with previews (В4 «маленьке й тепле», В10 «Вовченя — маленьке», В12 «ледве дотягнулося до м'яса», В3 «підросло й
+упевнено стоїть на лапах»), uk and en, the spec's §6 marked *(12-06)*; the code keeps the key `blind`.
+
+**Then two more pictures:** the deer's meeting (`deer.jpg`, 1280 × 720, 284 KB) and the deer answering «🙇 Вклонитися» — a new slot
+`deer_bow` (`deer_bow.jpg`, 297 KB): the bow's tap swaps the message's photo in place through `editScreen(_:art:…)`, which falls
+back to the caption alone when Telegram refuses; it needs the choice to have gone as a picture. The deer's lines fit both. 763 tests.
+
+**Then the last five, in order** (the two sent first as «2 та 3 стадія» did not fit the cards' lines — asked, and the owner re-sent the
+whole row): `cub_blind` · `cub_pup` · `cub_teen` · `cub_wolf` and the farewell «коли олень забирає вовченя». That picture is true of one
+variant only, so the slot became `farewell_deer`, shown to a player whose wolf the deer takes; one who shot the deer or had no cub keeps
+the text. Every file viewed before use; the cub's card measured with every line at once (~270 UTF-16 units). 763 tests. **The teen's and
+the wolf's card lines re-worded by quiz** to fit the playing pictures («Припадає до підлоги й кличе вас гратися.»; «Досі грається, як
+цуценя. Та надвечір кидає м'яча й довго дивиться в бік Пущі.» — the look towards the Пуща kept for the farewell), uk and en.
 
 ## Session — 2026-12-06, afternoon, later (the "required" block: report, three quiz rounds, the rehearsals, the wipe) — `4485a5a`
 

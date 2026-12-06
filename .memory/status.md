@@ -21,6 +21,11 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-06, night — the event's eight pictures** (Swift + uk/en + `Assets/events/christmas_2026/`; `e25e785`,
+NOT deployed): the cub's four stages on its card, the find, the deer, the deer's bow (the photo swaps in place), the farewell
+in which the deer takes the wolf (`EventArtSlot`; with no file a scene is text). The cub's first stage is little, not blind; six cub
+lines re-worded. The 14.12 steps gained a full `pg_dump` with the bot stopped. 763 tests.
+
 **2026-12-06, evening — the move to `@artania_gamebot` with the wipe, Mon 14.12 at 20:00** (NOT deployed; the owner deploys on
 the day): the stars' terms v2 (30 days' notice and no refund if the game closes, point 3 naming that exception, 18+ only),
 `opensAt` = 14.12 20:00, `ROI_MOVED_TO` for the old bot (`4485a5a`, `4e5312e`); `WipeForTheMove` on the branch `wipe-2026-12-14`
@@ -88,7 +93,7 @@ to the caroler on the host's thanks or gift (×1 · ×5 · Усі (N), to the ca
 beast guarding it; after a win «🙇 Вклонитися» 5 🌟 or «🏹 Стріляти» → 🦌 Золотий ріг, which the winter sled's stranger buys for
 100 🪙. **The farewell** (6.01 12:00): the wolf leaves, 🤍 → 🌟 one for one, the holiday's 🌟 total shown (thresholds and prizes still
 the owner's). 729 tests, `validate --strict` clean, the digest moved `records` alone. Not done: a test-bot walk, a
-scratch-Postgres rehearsal of the migrations, the owner's four cub pictures, the finale's prizes.
+scratch-Postgres rehearsal of the migrations (done 12-06), the pictures (all in 12-06), the finale's prizes.
 
 **2026-12-01 — winter on the walk** (Swift + `tuning/exploration.json` → `winter` + uk/en + `AddWinterMeetingsToExplorationState`,
 COMMITTED `af37fd4`, LIVE since 2026-12-02 00:26; schema stays v34; `content/spec/spec-winter-forest.md`, signed off). From 1.12 to 1.03 (Kyiv, every year)

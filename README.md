@@ -383,6 +383,7 @@ RestOfIryna/
 │   │   ├── kings_charter.jpg        # Shown in the King's Oath step (all classes); redrawn 2026-10-06 — the King seated, holding out the scroll
 │   │   └── <class>_estate_<m|f>.jpg # Rabid-dog encounter (player's first look at the estate). 6 files: warrior/archer/mage × m/f. Path from CharacterClass.journeyImageName(gender:); replaced 2026-10-06 (1280×699 JPG)
 │   ├── events/veles_night_2026/     # 2026-10-30 — Велесова ніч's own art, from its `artFrom` (Saturday 12:00) to the close (`EventArt`): capital.jpg (the map — square and both streets), palace.jpg (the empty throne), manor.jpg (the manor's first screen)
+│   ├── events/christmas_2026/       # 2026-12-06 — «Зимові знамення»'s eight pictures, the owner's (`event-christmas-2026.md` §10): cub_blind / cub_pup / cub_teen / cub_wolf (the cub's card by stage), cub_find, deer, deer_bow, farewell_deer (only when the deer takes the wolf)
 │   ├── events/christmas_2026/       # 2026-12-03 — AWAITED, the owner's: cub_blind.jpg · cub_pup.jpg · cub_teen.jpg · cub_wolf.jpg, the cub's card by stage (the house's picture until a file is there)
 │   ├── travel/
 │   │   └── road.jpg                 # 2026-10-08 — the road card (first-person from the saddle; the winter forest since 2026-12-02, the autumn one 10-31 → 12-01): setting out, turning back and the countdown are this picture with a new caption, ONE card per trip (`CapitalController.sendRoadCard` replaces the last)
@@ -916,7 +917,9 @@ must ship before Fri 18.12 12:00, part 2 before Thu 24.12 17:00):
   - **the wondrous deer** (from 24.12 17:00): a km a day per player, tracks on the way, the km's own beast guarding it; a bow pays 🌟,
     a shot gives a golden antler the winter sled's stranger buys for 100 silver;
   - **the farewell** (6.01 12:00): the wolf leaves with the deer, the care turns into 🌟, and each player reads the holiday's total —
-    the thresholds and prizes are still to come.
+    the thresholds and prizes are still to come;
+  - **pictures** (§10, all eight the owner's, 2026-12-06): the cub's four stages, the find, the deer, its bow, and the farewell in which
+    the deer takes the wolf — each with its text as the caption; optional files in `Assets/events/christmas_2026/`.
 
 **Built, NOT live — for the wipe and the move to `@artania_gamebot` on Mon 14.12 at 20:00 Kyiv** (one deploy, done by the owner;
 the old bot then becomes his test bot):

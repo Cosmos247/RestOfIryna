@@ -2257,6 +2257,17 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-06, evening — the event's scene pictures (NOT LIVE; Swift only, no copy, no migration; `event-christmas-2026.md` §10):**
+- [ ] With NO file in `Assets/events/christmas_2026/`: the cub's find, the deer's choice and the farewell arrive as text, exactly as
+      before (walk the find's «🐾 Забрати додому» and the walk moving past it; the deer's bow / shoot / leave and walking past it).
+- [ ] With the files (all in since 12-06; after «🙇 Вклонитися» the photo itself changes to the bow): the scene arrives as a picture with the same text under
+      it and its buttons; taking the cub, the walk moving on, a bow, a shot and walking past all edit the caption (no `[SCREEN]`
+      recovery line in the log); a file dropped while the bot runs shows at the next send with no restart.
+- [ ] `farewell_deer.jpg`: at the farewell's notice (the event's dates moved in a working copy) a player whose wolf the deer takes gets
+      the picture with the farewell's lines under it; one who shot the deer, and one with no cub, get the text alone; a player who
+      blocked the bot is skipped as before.
+- [ ] The cub's card wears its stage's picture (`cub_blind|pup|teen|wolf.jpg`, all in since 12-06); «🔙» to the house puts the manor back.
+
 **Added 2026-12-06 — old chat buttons before the wipe (NOT LIVE, committed as `a0dc205`; Swift only, no copy, no migration, the digest unmoved; nothing
 of it reaches `swift test` — Fluent and the controllers are not in the test target, so this block is the proof):**
 - [ ] Registration: start a fresh account (or `/start` mid-way), type a word at the class step so the class prompt comes twice,
@@ -2394,7 +2405,7 @@ the test bot (ask before starting it) with the event's times moved to "now" in a
       always brings it (a flee onto km 1 too). The next step closes an untapped offer with «Вовченя лишилося в заметі…»; an old button
       answers that as an alert and loses its button. The tap: «Вовченя гріється у вас за пазухою…». Never in the 🏕 run, never a second cub.
 - [ ] Found with under four days left (move the times): «Поруч сидить вовченя: худе, змерзле…», the card at the stage of the spec's §5 table.
-- [ ] «🏠 Дім» carries «🐺 Вовченя» («🐺 Вовк» from the young wolf). The card: the house's picture until the cub pictures come, the stage's
+- [ ] «🏠 Дім» carries «🐺 Вовченя» («🐺 Вовк» from the young wolf). The card: the stage's own picture (in since 12-06), the stage's
       title and line, «🤍 Турбота: N», «Сьогодні:» and «✅ 1× 🥩 Сире м'ясо (5/1)». «🥩 Нагодувати» takes the portion from the bag, then the
       warehouse, answers В12 + «🤍 Турбота: N» in a message of its own and redraws the card without the button; «🤍 Погладити» likewise
       with В13; both done: «На сьогодні все. Завтра з 12:00 — знову.» Short of meat: the shortage modal, nothing taken. A double tap or
@@ -3977,6 +3988,13 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   verifier mutation-tested (DO NOTHING on conflict → 2 FAILs). **The rehearsal caught a real defect**: `sum()` of a bigint is
   NUMERIC in Postgres and the decode failed — the 14.12 boot would have stopped; cast to bigint.
 - **Before and on 14.12 — the owner's steps, raised by the 12-06 review (he does the day's steps himself):**
+  - **FIRST, a full backup of `ArtaniaDB`** (raised 12-06 by a side note): the wipe cannot be undone — `WipeForTheMove.revert`
+    is a no-op — and without a copy no player's «в мене було…» can be checked and the unread `fight_log` is gone. `pm2 stop ROI`, then on the Pi `mkdir -p ~/RestOfIryna-backups && sudo -u postgres pg_dump -p 5433 -Fc ArtaniaDB >
+     ~/RestOfIryna-backups/ArtaniaDB-2026-12-14-pre-wipe.dump` (the redirect is the rpi5 shell's, so the postgres user needs no
+     access to the home), checked with `pg_restore -l` on that file (it lists `users`, `inventory`, `fight_log`…), and copied off the
+     Pi: `scp rpi5@192.168.0.203:~/RestOfIryna-backups/ArtaniaDB-2026-12-14-pre-wipe.dump ~/RestOfIryna-backups/` on the Mac.
+    The dump is the owner's: a `pg_dump` of the Pi by Claude was refused as a production read. Taken with the bot stopped, so
+    nothing is written between the copy and the wipe; the 09-02 wipe's copy is in the same folder;
   - **refund every star payment the walks make on the test bot** before the swap — `@artania_gamebot`'s transaction history goes
     with its token, and the Pi's reconcile (a minute after boot) credits every unrefunded payment missing from production's
     `star_payments` (into a player or the carry-over); a check: `SELECT charge_id FROM star_payments WHERE refunded_at IS NULL` on
@@ -4030,7 +4048,7 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   (`AddNicknameKey`, `38fdea0`; rehearsed 12-06). The seventh, the move's decided parts (`4485a5a`, `4e5312e`) and the wipe on its
   branch (`b709cd6`). «Новачки» answered: all three left as is.
 - **After the release:** the zlatnyk wagon, class sets, the inviters' leaderboard, Telegram's affiliate programme, the event
-  drops, repair for hides, the Master's «Відновити»; the event's finale thresholds and prizes (before 6.01) and the cub pictures;
+  drops, repair for hides, the Master's «Відновити»; the event's finale thresholds and prizes (before 6.01);
   «Принесено» undercount, the trader's «❌ Скасувати», two questions open in town, the stale fortune button; an invalid flag pair
   (🇫🇺) in a name reads as letters on some clients; the bag's upgrade card opens behind no room gate (nothing is spent: its own
   steps start at T3);
@@ -4069,8 +4087,11 @@ BEFORE the wipe, carrying the Christmas event's code closed by its dates):
 - [ ] **The test-bot walk** ("Walk list", the 2026-12-03 block; ask before starting the bot), the times moved to "now" in a working copy only.
 - [x] **Done 12-06 with the deploy's eight migrations. A scratch-Postgres rehearsal** of `CreateEventCubs`, `AddCubToExplorationState` and `CreateEventHolidayTables` (auto-memory
       `reference-deploy-rehearsal`).
-- [ ] **The owner's four cub pictures** — `Assets/events/christmas_2026/cub_blind|cub_pup|cub_teen|cub_wolf.jpg`; the card keeps the
-      house's picture until then. Measure the card's caption (under 1,024 UTF-16 units, in Ukrainian) once they are in.
+- [x] **The owner's EIGHT pictures — ALL IN 12-06** (NOT live; 12-06: the cub's four and four scenes — `event-christmas-2026.md` §10 lists each file, what it
+      shows and the format, ~1280 × 850 JPEG): `cub_blind|cub_pup|cub_teen|cub_wolf.jpg` (the card keeps the house's picture until
+      then), and `cub_find.jpg`, `deer.jpg`, `deer_bow.jpg`, `farewell_deer.jpg` — **their slots built 12-06** (NOT live; with no file the scene is text, as
+      before). The farewell's shows only when the deer takes the wolf. The captions are measured (the longest
+      ~220 UTF-16 units). The first stage is LITTLE, not blind (the owner, 12-06): В3, В4, В10, В12 re-worded by quiz; the teen's and the wolf's card lines too, to fit their pictures.
 - [ ] **The finale's 🌟 thresholds and prizes** — the owner's numbers (never propose them); a prize mechanism is still to build before 6.01
       (the farewell shows the total only).
 - [x] **The event's display name** — **«Зимові знамення»**, the owner's pick of five (2026-12-06); «Три знаки зими» was the working

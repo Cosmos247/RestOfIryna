@@ -16,11 +16,10 @@ snapshots, reading traps and a verified FAQ: `.memory/live-ops.md`. The pre-rele
 done and deployed (Phases 3–11); every defect so far came from someone PLAYING, none from a test.
 
 **In flight now: the WIPE and the MOVE to `@artania_gamebot` on Mon 14.12 at 20:00 Kyiv** — one deploy, done by the owner
-himself on the day; the old bot then becomes his test bot (`ROI_MOVED_TO` points its old players on). It carries the Christmas
+on the day; the old bot then becomes the owner's test bot (`ROI_MOVED_TO` points its old players on). It carries the Christmas
 event «Зимові знамення» (`28603e4`; part 1 opens Fri 18.12 12:00), **zlatnyks for Telegram Stars** (`80b257e`; they ship WITH the
 move, on the new bot; terms v2) and **the invite-a-friend programme** (`4d8dc47`; `opensAt` = 14.12 20:00). **Everything for it
-is built and committed** — `WipeForTheMove` on the branch `wipe-2026-12-14`, the rest on `main`. **Left: the ONE big test-bot walk,
-the branch brought up to `main`, and the day itself** (Next action W). The newest LIVE work is still winter on the walk and the
+is built** — `WipeForTheMove` on the branch `wipe-2026-12-14`, the rest on `main` and committed. **Left: the ONE big test-bot walk, the branch brought up to `main`, and the day itself** (W). The newest LIVE work is still winter on the walk and the
 winter art (the 2026-12-02 00:26 restart); what each restart carried is its `## Deploy —` entry in `.memory/sessions.md`.
 
 Standing context: the zlatnyk («златник» 🟡) is credited by hand in DBeaver and spent in the
@@ -29,11 +28,11 @@ palace's Chancellery («🟡 Канцелярія», code `treasury`); class set
 which holds only at its price — a cheaper enchant or anything stronger still needs the re-solve
 (auto-memory `project-post-rebalance-package`).
 
-### Where things stand right now (git as read 2026-12-06, evening; the Pi as last read 2026-12-06 — tables only)
+### Where things stand right now (git as read 2026-12-06, night; the Pi as last read 2026-12-06 — tables only)
 
 | | |
 |---|---|
-| HEAD | `main`, committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, the docs trim `b1588ae`, the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, the move's parts `4485a5a` and `4e5312e`, each with its records commit. **Branch `wipe-2026-12-14`**: `b709cd6` (`WipeForTheMove`) on top of `a296f21` — behind `main`, NEVER merged before the deploy. Read HEAD off the machine; every hash is the **Commit index** in `.memory/sessions.md` |
+| HEAD | `main`, committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, the docs trim `b1588ae`, the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, the move's parts `4485a5a` and `4e5312e`, each with its records commit; the docs sync `263e7a4`; the event's pictures `e25e785` with its records commit, the last. **Branch `wipe-2026-12-14`**: `b709cd6` (`WipeForTheMove`) on top of `a296f21` — behind `main`, NEVER merged before the deploy. Read HEAD off the machine; every hash is the **Commit index** in `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Its 26 tables read 12-06: none outside the wipe's two lists. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | the tree | content schema **v35**; **763 tests**, `validate --strict` clean; the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included |
@@ -43,32 +42,32 @@ which holds only at its price — a cheaper enchant or anything stronger still n
 
 ### Where the last sessions stopped
 
-**12-06, evening — «Новачки», the «на потім» list, the docs sync**: the 90-minute 🏕 run for L1–5, the Vigor prices and decree #15
-«Камінь і залізо» all LEFT AS IS (the owner, after the numbers; #15 read off the Pi — nobody on it — to be read again a week after
-14.12); terms point 3 names point 5's exception; the Pi's tables checked; the list brought up to date; every doc and memory synced
-(`.memory/sessions.md` → the 12-06 evening entry).
+**12-06, night — the event's pictures and the backup step** (`e25e785` + records): the owner sent eight pictures — the cub's
+four stages, the find, the deer, the deer's bow, the farewell; four new `EventArtSlot`s, the bow swaps the photo in place, the
+farewell's shows only when the deer takes the wolf; the first stage is little, not blind, and six cub lines were re-worded by quiz
+(uk/en). A relayed note added the full `pg_dump` to the 14.12 steps. `.memory/sessions.md` → the 12-06 evening entry, its end.
 
-**12-06, afternoon, later — the "required" block** (three quiz rounds): the move to `@artania_gamebot` with the wipe on **Mon 14.12
-20:00**; built — the stars' terms v2, `opensAt`, `ROI_MOVED_TO`, the event named «Зимові знамення», its changed uk copy kept;
-the eight migrations rehearsed; `WipeForTheMove` written and rehearsed (it caught `sum()`'s NUMERIC); the walks as ONE big pass;
-the test bot stopped. `.memory/sessions.md` → the 12-06 afternoon-later entry.
+**12-06, evening — «Новачки», the «на потім» list, the docs sync** (`263e7a4`): the 90-minute 🏕 run for L1–5, the Vigor prices and
+decree #15 LEFT AS IS (#15 is read again a week after 14.12); terms point 3 names point 5's exception; the Pi's tables checked.
 
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
 ### Next action
 
 **W — The wipe and the MOVE to `@artania_gamebot`, Mon 14.12 at 20:00 Kyiv** (decided 12-06; each step on the owner's word):
-1. **Built, rehearsed, committed (NOT live):** everything — the triage's required tier is `TODO.md` → Open → "Triage for the wipe"
+1. **Built and rehearsed (NOT live):** everything — the triage's required tier is `TODO.md` → Open → "Triage for the wipe"
    (its "what is LEFT" list). «Новачки» answered (all left as is); `/help` and the name prompts' warning line are the owner's, later;
    the event's English copy (136 lines) is optional, the owner's.
-2. **The ONE big test-bot walk once the owner says so** (his word, 12-06): every unticked block of `TODO.md` → Walk list — the stars
+2. **The ONE big test-bot walk once the owner says so** (12-06): every unticked block of `TODO.md` → Walk list — the stars
    with a 1 🟡 · 5 ⭐ pack in a working copy (a real payment, `/refund`, `/reconcile`), the event with its times moved to "now" in a
    working copy, the referrals with two accounts, the old buttons, the names and the nickname index; **every walk payment refunded
    before the swap**. ASK before starting the bot; rebuild first (it ran an older build).
 3. **Before 14.12: bring `wipe-2026-12-14` up to `main`** (rebase or merge; re-run build and tests on it).
-4. **14.12, 20:00 — the deploy, done BY THE OWNER himself** ("Deploying to the Pi" below; the traps: `.memory/live-ops.md` → "The move
-   to `@artania_gamebot`"): `/news` on the old bot first; the branch, a Pi build, the digest, the NEW token in the Pi's `.env`, the
-   restart (eight migrations + the wipe). Then on the Mac: wipe `roi_test`, the old token, `ROI_MOVED_TO=artania_gamebot`. **Never a
+4. **14.12, 20:00 — the deploy, done BY THE OWNER** ("Deploying to the Pi" below; the traps: `.memory/live-ops.md` → "The move
+   to `@artania_gamebot`"), in this order: `/news` on the old bot; on the Pi the branch pulled, a detached build and the digest
+   while the old bot still runs; at 20:00 `pm2 stop ROI`; **a FULL `pg_dump -Fc` of `ArtaniaDB`**, checked with `pg_restore -l` and
+   copied to the Mac's `~/RestOfIryna-backups/` (the wipe has no undo); the NEW token in the Pi's `.env`; `pm2 start ROI` (eight
+   migrations + the wipe). Then on the Mac: wipe `roi_test`, the old token, `ROI_MOVED_TO=artania_gamebot`. **Never a
    hand truncate in DBeaver.**
 5. **After the deploy:** verify the TABLES (`users` empty, the carry-over sums the log named, `users_nickname_key_unique`,
    `CreateReferrals`); a week later, read who stands on decree #15.
@@ -78,10 +77,10 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 (24.12 17:00)):
 1. **Walked as part of the ONE big walk** — the event's times moved to "now" in a working copy of `events.json` only, never
    committed; two accounts for the carols. `TODO.md` → Walk list, the 2026-12-03 and 12-06 blocks.
-2. **The owner's four cub pictures** (`Assets/events/christmas_2026/cub_blind|cub_pup|cub_teen|cub_wolf.jpg`); the card keeps the
-   house's picture without them; measure its caption once they are in.
+2. **The owner's eight pictures are ALL IN (12-06)** — the cub's four stages and four scenes (`cub_find`, `deer`, `deer_bow`,
+   `farewell_deer`, the last only when the deer takes the wolf): `content/spec/event-christmas-2026.md` §10; never walked in Telegram. The cub's first stage is LITTLE, not blind (the owner, 12-06 — six cub lines re-worded).
 3. **Before 6.01:** the finale's 🌟 thresholds and a prize mechanism (the owner's numbers — never propose them); the English copy if
-   he wants it reviewed. Done 12-06: the name «Зимові знамення», his look at the changed uk copy (kept), the migrations' rehearsal.
+   the owner wants it reviewed. Done 12-06: the name «Зимові знамення», the owner's look at the changed uk copy (kept), the migrations' rehearsal.
 
 **1 — Walk what is live and was never walked** — `TODO.md` → "Walk list", every unticked block. No human has seen the whole King's
 chain, and `/reload` has never run against a real database. The testers' page still needs updating and dating (`TODO.md`, the
