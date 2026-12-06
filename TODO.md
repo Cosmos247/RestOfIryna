@@ -3980,11 +3980,12 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   - **before the OLD token first boots on the Mac (`roi_test`)**: wipe `roi_test` (boot the wipe branch there once) or at least
     empty `tavern_game_messages` — those message ids are the other bot's, and the dice sweeper would delete same-numbered
     messages in the old bot's chats; then `ROI_MOVED_TO=artania_gamebot` in the Mac's `.env` (it now beats `ROI_OPEN_ACCESS`);
-  - a stray table on production outside both wipe lists would stop the 14.12 boot (safely — the wipe refuses): **a read-only
-    look at the Pi's table list before the day** is offered, on the owner's OK.
-- **Copy question, raised by the review, NOT changed:** terms point 3 («повернення можливе, поки златники не витрачені») and point
-  5 («невитрачені златники не повертаються» if the game closes) pull against each other; «окрім випадку з п. 5» in point 3 was
-  suggested — the owner's. The test bot stopped (the owner, 12-06): the walks are ONE big pass once everything is built.
+  - a stray table on production outside both wipe lists would stop the 14.12 boot (safely — the wipe refuses): **READ off the Pi
+    2026-12-06 on the owner's OK** (table names and approximate counts only): 26 tables, 24 in `playerTables`, 2 preserved, **no
+    stray one**; the seven not there yet are created by the deploy's own migrations and are listed. Read again only if a table
+    is added by hand before the day.
+- **Terms points 3 and 5 reconciled (the owner's quiz pick, 12-06):** point 3 now reads «…поки златники цієї покупки не витрачені,
+  окрім випадку з п. 5.» (en: «…except in the case of point 5.»); `termsVersion` stays 2 — no build with version 2 has run. The test bot stopped (the owner, 12-06): the walks are ONE big pass once everything is built.
   Links need no edit: `/link`'s and the referral links are built from `getMe`, the ads carry `@…` placeholders.
 - **The move to the test bot — what it touches** (raised 12-06 with the plan): the stars are bound to the bot that took them (payments and `/refund`), so ship them on the new bot and
   not before the move; the new bot cannot write to anyone who has not pressed Start in it, so the move is announced by `/news` on

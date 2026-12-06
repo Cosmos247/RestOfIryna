@@ -11,9 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(branch `wipe-2026-12-14`, 12-06)* **`WipeForTheMove`** — the wipe on the move, on a commit of its own OFF `main`, deployed only on
-  14.12 20:00: the zlatnyks into the carry-over, the truncate, the schema asked, one transaction; rehearsed (see the session).
-- *(next commit, 12-06)* **the records of the "required" block** — records only (the decisions, both rehearsals, the copy review, the
+- *(next commit, 12-06)* **the records of the terms' point 3 and the Pi's table check** — records only; fill in `a296f21`.
+- `4e5312e` (12-06) **the stars' terms: point 3 names point 5's exception** — uk/en only (the owner's quiz pick).
+- `b709cd6` (12-06, branch `wipe-2026-12-14`, NOT on `main`) **`WipeForTheMove`** — cut from `a296f21`; bring it up to `main` before
+  the 14.12 deploy.
+- `a296f21` (12-06) **the records of the "required" block** — records only (the decisions, both rehearsals, the copy review, the
   owner's 14.12 steps, the event's name); fill in `77cac83`.
 - `4485a5a` (12-06) **the "required" block's decided items** — Swift + uk/en + content: the stars' terms points 5 and 6
   (`termsVersion` 2), `opensAt` 14.12 20:00, `ROI_MOVED_TO` (the closed door names the new bot); the event named «Зимові
@@ -1278,6 +1280,10 @@ list offered. Raised, not changed: terms points 3 and 5 pull against each other.
 callback, Lingo, `termsVersion`'s readers, `opensAt` (no path records or pays wrongly around the restart), the wipe's SQL and
 transaction, every created table in one of the two lists, no foreign key from a preserved table, `main` booting a database the
 branch wiped.
+
+**Then** (quizzes): terms point 3 gained «окрім випадку з п. 5» (uk/en, `termsVersion` stays 2); the Pi's table list read on the
+owner's OK (names and approximate counts only) — 26 tables, 24 player tables, 2 preserved, no stray one, the seven new ones
+created by the deploy itself. The wipe branch (`b709cd6`, from `a296f21`) is now behind `main` and must be brought up before 14.12.
 
 ## Session — 2026-12-06, afternoon (the triage updated; the nickname index) — `38fdea0`
 

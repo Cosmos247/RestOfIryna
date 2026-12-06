@@ -46,7 +46,8 @@ with its records commit. Read HEAD off the machine; every hash and what it did i
 **12-06, afternoon, later — the "required" block** (three quiz rounds): the game MOVES to `@artania_gamebot` with the wipe on
 **Mon 14.12 20:00**; built — the stars' terms v2, `opensAt`, `ROI_MOVED_TO`, the event named «Зимові знамення»; the eight migrations
 rehearsed; `WipeForTheMove` written and rehearsed (it caught `sum()`'s NUMERIC) for a commit of its own; the walks as one big pass at
-the end; the test bot stopped. Committed `4485a5a` + records on `main`; the wipe on the branch `wipe-2026-12-14`. `.memory/sessions.md` → the 12-06 afternoon-later entry.
+the end; the test bot stopped. Committed `4485a5a`, `4e5312e` + records on `main`; the wipe on the branch `wipe-2026-12-14` (`b709cd6`, cut from `a296f21` — bring it
+up to `main` before the 14.12 deploy). The Pi's tables checked: no stray one. `.memory/sessions.md` → the 12-06 afternoon-later entry.
 
 **12-06, afternoon — unique nicknames held by the database BUILT (NOT live, `38fdea0` + records; NOT rehearsed)**: `users.nickname_key`
 under a UNIQUE index (`AddNicknameKey`, filled oldest first), so two registrations in the same instant cannot take one name; the
