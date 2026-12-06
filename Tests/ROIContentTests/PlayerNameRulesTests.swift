@@ -151,6 +151,26 @@ final class PlayerNameRulesTests: XCTestCase {
         XCTAssertNil(check("Б'я", PlayerNameRules.nicknameLength))
     }
 
+    /// The column's first fill (`AddNicknameKey`): the oldest holder of a key
+    /// keeps it, a younger one reading the same gets none, every other name its
+    /// own key — so the UNIQUE index can be built over any table.
+    func testKeyHoldersKeepTheOldest() {
+        let rows: [(id: Int, nickname: String)] = [
+            (1, "Вовк"), (2, "Лис"), (3, "вовк 🐺"), (4, "Bовк"), (5, "Ведмідь"), (6, "лис")
+        ]
+        let held = PlayerNameRules.keyHolders(rows)
+        XCTAssertEqual(held[1], PlayerNameRules.uniqueKey("Вовк"))
+        XCTAssertEqual(held[2], PlayerNameRules.uniqueKey("Лис"))
+        XCTAssertEqual(held[5], PlayerNameRules.uniqueKey("Ведмідь"))
+        XCTAssertNil(held[3], "a younger «вовк 🐺» reads as the oldest «Вовк»")
+        XCTAssertNil(held[4], "a Latin B reads as В")
+        XCTAssertNil(held[6])
+        XCTAssertEqual(held.count, 3)
+        XCTAssertEqual(Set(held.values).count, held.count, "no key twice — the index must stand")
+        XCTAssertNil(PlayerNameRules.storedKey(nil))
+        XCTAssertNil(PlayerNameRules.storedKey("🐺"), "an empty key is stored as none")
+    }
+
     /// The registration's lengths, as the refusal copy quotes them («мінімум 2
     /// символи», «максимум 20 / 30 символів»).
     func testTheRegistrationLengths() {

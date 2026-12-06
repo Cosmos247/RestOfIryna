@@ -263,6 +263,23 @@ final public class User: Model, @unchecked Sendable {
     @OptionalField(key: "stars_terms_version")
     var starsTermsVersion: Int?
 
+    /// `PlayerNameRules.storedKey(nickname)` under a UNIQUE index (2026-12-06,
+    /// `AddNicknameKey`): the database, not the check in code, is what keeps two
+    /// registrations in the same instant from taking one name. Written by
+    /// `setNickname`, never on its own; a save the index refused puts both back
+    /// exactly as they were (registration's step 2) — never recomputed, or a
+    /// keyless younger namesake would take an older player's key.
+    @OptionalField(key: "nickname_key")
+    var nicknameKey: String?
+
+    /// The nickname and its key, together — the one writer of both. A save that
+    /// meets the index throws a constraint failure, which the caller answers as
+    /// a taken name.
+    func setNickname(_ name: String?) {
+        nickname = name
+        nicknameKey = PlayerNameRules.storedKey(name)
+    }
+
     /// Guards for `RestNotificationService`. The draw cooldown, once elapsed,
     /// stays elapsed — so "the cards are ready" needs a flag or it would be
     /// said every minute; `questRolloverStamp` holds the `GameDay` key of the
@@ -343,6 +360,12 @@ final public class User: Model, @unchecked Sendable {
         self.lastName = lastName
         self.locale = locale
         self.registrationStep = 0
+        // Set, not left out (2026-12-06, the review of the nickname key): a
+        // `@Field` never assigned has no value after `create`, and READING it
+        // stops the process — registration's step 2 reads the nickname of the
+        // very object this init made, which the session cache keeps.
+        self.nickname = nil
+        self.nicknameKey = nil
         self.level = 1
         self.xp = 0
         self.hp = 100

@@ -505,15 +505,31 @@ final class GlobalCommandsController: @unchecked Sendable {
                 try await reply("rename.taken", ["name": TelegramHTML.escaped(newName)]); return
             }
             old = player.nickname ?? ""
-            player.nickname = newName
         case .estate:
             old = player.estateName ?? ""
-            player.estateName = newName
         case .guild:
             return
         }
         guard old != newName else { try await reply("rename.unchanged"); return }
-        try await player.saveAndCache(in: db)
+        if kind == .nick {
+            // The index is the judge (`AddNicknameKey`): a registration that took
+            // the name a moment ago refuses this save. On any failed save the
+            // player — the cached session itself — is put back exactly as it was,
+            // or their next tap's save would rename them silently.
+            let before = (nickname: player.nickname, key: player.nicknameKey)
+            player.setNickname(newName)
+            do {
+                try await player.saveAndCache(in: db)
+            } catch {
+                player.nickname = before.nickname
+                player.nicknameKey = before.key
+                guard NameService.isTakenByIndex(error) else { throw error }
+                try await reply("rename.taken", ["name": TelegramHTML.escaped(newName)]); return
+            }
+        } else {
+            player.estateName = newName
+            try await player.saveAndCache(in: db)
+        }
         appState?.logger.info("[RENAME] \(kind == .nick ? "nick" : "estate") «\(old)» → «\(newName)» by \(fromId.id)")
         let key = kind == .nick ? "rename.notice.nick" : "rename.notice.estate"
         let notice = "✏️ " + lingo.localize(key, locale: player.locale, interpolations: ["name": TelegramHTML.escaped(newName)])

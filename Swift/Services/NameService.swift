@@ -11,10 +11,12 @@
 //  nickname, `/rename` before it writes one, and the two lookups by nickname —
 //  the guild's invite and the carols' search — find the player by the same key.
 //
-//  The key is computed in Swift, so a question reads every nickname: two
-//  columns, a few thousand rows, asked at registration and by a typed lookup,
-//  never on a tap's hot path. Today's table may hold two players under one key
-//  (nothing enforced it before); the first found answers, and the wipe ends it.
+//  The key is stored (`users.nickname_key`, `AddNicknameKey`, later the same
+//  day) under a UNIQUE index, so the database refuses the second of two
+//  registrations that both read "free" — the check here is the polite answer,
+//  the index the guarantee. A lookup reads the rows holding the key, plus the
+//  few nicknames left WITHOUT one: a younger player who shared a key with an
+//  older one before nicknames were unique (the wipe ends them).
 //
 
 import Fluent
@@ -24,15 +26,19 @@ enum NameService {
 
     /// The ids of every player whose nickname reads as `name`, oldest first.
     static func holders(of name: String, on db: any Database) async throws -> [UUID] {
-        let key = PlayerNameRules.uniqueKey(name)
-        guard !key.isEmpty else { return [] }
+        guard let key = PlayerNameRules.storedKey(name) else { return [] }
         let rows = try await User.query(on: db)
             .filter(\.$nickname != nil)
-            .field(\.$id).field(\.$nickname)
-            .sort(\.$createdAt)
+            .group(.or) { group in
+                group.filter(\.$nicknameKey == key).filter(\.$nicknameKey == nil)
+            }
+            .field(\.$id).field(\.$nickname).field(\.$nicknameKey)
+            .sort(\.$createdAt).sort(\.$id)   // the migration's order, ties included
             .all()
         return rows.compactMap { row in
-            PlayerNameRules.uniqueKey(row.nickname ?? "") == key ? row.id : nil
+            // A keyless row is read the way the key would have been.
+            let rowKey = row.nicknameKey ?? PlayerNameRules.storedKey(row.nickname)
+            return rowKey == key ? row.id : nil
         }
     }
 
@@ -45,5 +51,15 @@ enum NameService {
     static func player(named name: String, on db: any Database) async throws -> User? {
         guard let id = try await holders(of: name, on: db).first else { return nil }
         return try await User.find(id, on: db)
+    }
+
+    /// Whether `error` is the database refusing a nickname key another player
+    /// holds — the index's answer to a race the check above lost. Broad on
+    /// purpose: the Postgres driver reports every SQLSTATE 23xxx as a constraint
+    /// failure, and the one a nickname save can meet is this index (its callers
+    /// change nothing else). Not narrowed to the index's name until a live
+    /// database has shown which error type carries it.
+    static func isTakenByIndex(_ error: any Error) -> Bool {
+        (error as? any DatabaseError)?.isConstraintFailure ?? false
     }
 }

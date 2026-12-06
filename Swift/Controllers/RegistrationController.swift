@@ -163,9 +163,26 @@ final class Registration: TGControllerBase, @unchecked Sendable {
             return true
         }
 
-        context.session.nickname = name
+        // The index is the judge (2026-12-06, `AddNicknameKey`): two registrations
+        // in the same instant both pass the check above, and the second save is
+        // refused. It is answered as the check would have. On ANY failed save the
+        // session is put back as it was — it is the cached object itself, and the
+        // next tap's save would otherwise write the refused name again.
+        let before = (nickname: context.session.nickname, key: context.session.nicknameKey,
+                      step: context.session.registrationStep)
+        context.session.setNickname(name)
         context.session.registrationStep = 3
-        try await context.session.saveAndCache(in: context.db)
+        do {
+            try await context.session.saveAndCache(in: context.db)
+        } catch {
+            context.session.nickname = before.nickname
+            context.session.nicknameKey = before.key
+            context.session.registrationStep = before.step
+            guard NameService.isTakenByIndex(error) else { throw error }
+            let message = context.lingo.localize("registration.nickname.taken", locale: context.session.locale)
+            try await context.bot.sendMessage(session: context.session, text: message)
+            return true
+        }
         try await promptClassSelection(context: context)
         return true
     }

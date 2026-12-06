@@ -161,6 +161,30 @@ public enum PlayerNameRules {
             || v == 0x2139 || v == 0x2122 || v == 0x20E3
     }
 
+    /// The key stored beside a nickname (`users.nickname_key`, 2026-12-06), or
+    /// nil for no nickname and for one whose key is empty — so the UNIQUE index
+    /// never meets two empty keys.
+    public static func storedKey(_ nickname: String?) -> String? {
+        guard let nickname else { return nil }
+        let key = uniqueKey(nickname)
+        return key.isEmpty ? nil : key
+    }
+
+    /// The keys a table of nicknames gets when the column is first filled
+    /// (`AddNicknameKey`, 2026-12-06): each row its `storedKey`, held by the
+    /// FIRST row that reads as it — `rows` come oldest first. Two players who
+    /// share a key from before nicknames were unique leave the younger without
+    /// one, so the UNIQUE index can stand; the younger's name is untouched.
+    public static func keyHolders<ID: Hashable>(_ rows: [(id: ID, nickname: String)]) -> [ID: String] {
+        var taken = Set<String>()
+        var out: [ID: String] = [:]
+        for row in rows {
+            guard let key = storedKey(row.nickname), taken.insert(key).inserted else { continue }
+            out[row.id] = key
+        }
+        return out
+    }
+
     /// What makes two nicknames one (2026-12-06, the owner: nicknames are
     /// unique): the core without case, accents, spaces or joiners, and a Latin
     /// letter or a digit shaped like a Cyrillic letter read as it — so «Вовк»,
