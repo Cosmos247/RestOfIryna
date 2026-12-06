@@ -87,7 +87,10 @@ final class TGDispatcher: TGDefaultDispatcher, @unchecked Sendable {
             // Unless the door is open (`ROI_OPEN_ACCESS`): then any message
             // puts them on the list and walks them on into registration.
             if !(await accessControl.isAllowed(entity.id, on: self.db)) {
-                if appState.openAccess {
+                // A moved game keeps its door shut (`ROI_MOVED_TO`, the review of
+                // 2026-12-06): an open door left in the old bot's `.env` would walk
+                // every old player into the test game instead of pointing them on.
+                if appState.openAccess && appState.movedTo == nil {
                     await self.admitThroughOpenDoor(entity, update: update)
                 } else {
                     guard await self.redeemInvite(update: update, entity: entity) else { return }
@@ -162,6 +165,7 @@ final class TGDispatcher: TGDefaultDispatcher, @unchecked Sendable {
         let locale = Self.locale(for: entity)
 
         guard let payload = Self.invitePayload(in: update) else {
+            if await pointToNewBot(entity, locale: locale, update: update) { return false }
             await refuse(entity, locale: locale, key: "access.invite.required",
                          icon: "\u{26D4}", reason: "no start payload")
             return false
@@ -194,15 +198,33 @@ final class TGDispatcher: TGDefaultDispatcher, @unchecked Sendable {
             }
 
         case .expired(let age):
+            if await pointToNewBot(entity, locale: locale, update: update) { return false }
             await refuse(entity, locale: locale, key: "access.invite.expired",
                          icon: "\u{23F3}", reason: "invite \(Int(age.rounded()))s old")
             return false
 
         case .invalid:
+            if await pointToNewBot(entity, locale: locale, update: update) { return false }
             await refuse(entity, locale: locale, key: "access.invite.required",
                          icon: "\u{26D4}", reason: "invite did not verify")
             return false
         }
+    }
+
+    /// The game has moved (`ROI_MOVED_TO`, 2026-12-06): an account the door
+    /// would refuse — no invite, or an old one that no longer verifies — is
+    /// shown the way to the new bot instead. Logged, not sent to the owner:
+    /// after a move it is every old player's tap. An old button's tap is
+    /// answered too, or it spins. `false` when the game has not moved.
+    private func pointToNewBot(_ entity: TGUser, locale: String, update: TGUpdate) async -> Bool {
+        guard let moved = appState.movedTo else { return false }
+        log.info("[ACCESS] \(entity.id) pointed to @\(moved) (the game moved)")
+        let body = lingo.localize("access.moved", locale: locale, interpolations: ["bot": moved])
+        await send("🚚 " + body, to: entity.id)
+        if let query = update.callbackQuery {
+            _ = try? await bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+        }
+        return true
     }
 
     /// Turn someone away: tell them, log it, and tell the owner.

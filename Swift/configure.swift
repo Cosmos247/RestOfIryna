@@ -149,6 +149,12 @@ public final class AppState: Sendable {
     /// or closing it is a `.env` edit and a restart. Closing it never takes
     /// anyone back out: everyone who walked in has an `allowed_users` row.
     public nonisolated(unsafe) var openAccess: Bool = false
+    /// The game has moved to another bot (2026-12-06, the owner: the old bot
+    /// becomes his test bot after the 14.12 move): when set, an account the
+    /// closed door refuses — no invite in the message — is told where the game
+    /// is now instead of «invite only». The new bot's username, from
+    /// `ROI_MOVED_TO`; nil keeps the invite refusal.
+    public nonisolated(unsafe) var movedTo: String?
 
     public init(db: any Database, lingo: Lingo, logger: Logger, httpClient: HTTPClient) {
         self.db = db
@@ -448,6 +454,18 @@ public func configure(logger: Logger) async throws {
         logger.warning("[ACCESS] ROI_OPEN_ACCESS=\(openAccessRaw) not understood (1/true/yes/on) — invite-only")
     } else {
         logger.info("[ACCESS] invite-only — /link mints the way in")
+    }
+    // Where the game moved (`ROI_MOVED_TO`, the new bot's username, an `@`
+    // allowed): the closed door names it instead of asking for an invite.
+    let movedRaw = ((try? Env.get("ROI_MOVED_TO", default: "")) ?? "")
+        .trimmingCharacters(in: .whitespaces)
+    let moved = movedRaw.hasPrefix("@") ? String(movedRaw.dropFirst()) : movedRaw
+    appState.movedTo = moved.isEmpty ? nil : moved
+    if let moved = appState.movedTo {
+        logger.info("[ACCESS] MOVED — the closed door points every refused account to @\(moved)")
+        if appState.openAccess {
+            logger.warning("[ACCESS] ROI_OPEN_ACCESS is set but ignored: the game moved (ROI_MOVED_TO), so the door stays shut")
+        }
     }
 
     // Warm the allow list. `isAllowed` would load it lazily on the first

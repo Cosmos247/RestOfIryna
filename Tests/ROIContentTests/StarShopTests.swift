@@ -51,7 +51,9 @@ final class StarShopTests: XCTestCase {
         let stars = try XCTUnwrap(try shipped().treasury?.stars)
         XCTAssertEqual(stars.packs, [20, 50, 100, 200])
         XCTAssertEqual(stars.packs.map(stars.stars(for:)), [100, 250, 500, 1000])
-        XCTAssertEqual(stars.termsVersion, 1)
+        // 2 since 2026-12-06: the closure and the age points joined the text
+        // (`spec-stars.md` §5.2), so whoever accepted version 1 is asked again.
+        XCTAssertEqual(stars.termsVersion, 2)
         XCTAssertEqual(try rules(stars), [])
     }
 
