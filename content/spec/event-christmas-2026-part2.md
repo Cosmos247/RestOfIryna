@@ -1,4 +1,4 @@
-# Content spec — «Три знаки зими» (the 2026 Christmas event), part 2: the carolers, the wondrous deer, the finale
+# Content spec — «Зимові знамення» (the 2026 Christmas event; «Три знаки зими» until 2026-12-06), part 2: the carolers, the wondrous deer, the finale
 
 **Status: BUILT 2026-12-03 with part 1, audited and committed 2026-12-04 (§4.11–16: what the audit fixed), not walked, not
 deployed — 729 tests, `validate --strict` clean, the digest's `records` moved alone. Written 2026-12-03 from the owner's quiz
@@ -89,6 +89,9 @@ owner's eye:** the finale's total — «🌟 За свята ви зібрали
    the text — written in the same step as its marker, so a repeat pays nothing.
 
 ## 4. What the build decided on its own (2026-12-03) — for the owner's eye
+
+**Seen by the owner 2026-12-06 and KEPT as built** (items 1–3 and the gift's buttons; for the three new lines alternatives were
+offered and the built ones kept).
 
 1. **An estate's name cannot be declined** — the player types it — so the copy names it after «маєтку»: «до маєтку
    «Вербівка»», «під вікном маєтку «Вербівка»», «вікно маєтку «Вербівка» згасло», «Світло з маєтку «Вербівка» дійшло»

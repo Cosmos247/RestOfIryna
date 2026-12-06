@@ -24,7 +24,11 @@ it (`project-premium-currency-zlatnyk`). They buy one thing, the class change in
    pack, packs with a discount, any amount typed; and the pack sets 50–500 and 100–1,000.
 3. **The packs live on «⚙️ Налаштування → 💛 Допомога грі»**, not in the Chancellery. The Chancellery's line «Як
    отримати златники — ⚙️ Налаштування → 💛 Допомога грі» already points there and stays.
-4. **Stars ship before the wipe; the wipe comes with the event.** Stars are built on `main` above the Christmas event,
+4. **SUPERSEDED 2026-12-06: the stars ship WITH the wipe, on the new bot** (`@artania_gamebot`, the move on 14.12 at 20:00 — one
+   deploy for everything; the old bot never sells). **Every star payment made on the test bot during the walks must be
+   refunded before the move**: the same bot's history reaches production after the token swap, and `StarShopService.reconcile`
+   credits every unrefunded payment it does not find in `star_payments` (the review of 2026-12-06). As first decided:
+   **Stars ship before the wipe; the wipe comes with the event.** Stars are built on `main` above the Christmas event,
    so their deploy carries the event's code, closed by its dates until 18.12 12:00. Before that deploy: the event's
    three migrations rehearsed and normal play walked on the test bot. Not taken: a branch from `af37fd4` with stars
    alone; one deploy for everything.
@@ -91,7 +95,7 @@ it (`project-premium-currency-zlatnyk`). They buy one thing, the class change in
 | 3 | 100 | 500 |
 | 4 | 200 | 1000 |
 
-One zlatnyk: **5 ⭐**, in every pack. Terms version 1.
+One zlatnyk: **5 ⭐**, in every pack. Terms version 2.
 
 `class_change` (100 🟡) costs **500 ⭐**.
 <!-- /generated -->
@@ -147,6 +151,10 @@ payload's; a `total_amount` that disagrees with it is logged loudly.
 `created_at`, `refunded_at`. It is never wiped: it goes into the next wipe's `preserved` list beside `allowed_users`. `/paysupport` and `/refund` read it.
 
 ### 4.8 The wipe carries the balance (§2.5)
+
+**Built 2026-12-06 as `WipeForTheMove`** (one transaction: the carry-over ADDED to a row already there, the truncate, the
+schema asked; rehearsed on a scratch Postgres, a refused wipe rolls the carry-over back), on a commit of its own deployed only on
+14.12 at 20:00 with the move to `@artania_gamebot`.
 
 - `zlatnyk_carryover` (`telegram_id` PRIMARY KEY, zlatnyks), never wiped.
 - The wipe migration (designed separately, with the event) copies `telegram_id, zlatnyks` of every row above 0 into it
@@ -215,7 +223,9 @@ scratch Postgres (`reference-deploy-rehearsal`) together with the event's three.
 3. Повернення можливе, поки златники цієї покупки не витрачені. Звертайтеся через /paysupport.
 4. Гра розвивається: ціни, товари й правила можуть змінюватися. Якщо прогрес гри буде скинуто, невитрачені
    златники повернуться вам після нової реєстрації; придбане за них — ні.
-5. Підтримка Telegram не розглядає питання щодо покупок у цьому боті. З питань оплати — /paysupport.
+5. Якщо гру буде закрито, ми попередимо щонайменше за 30 днів. Невитрачені златники не повертаються і не компенсуються.
+6. Купувати златники можна лише з 18 років.
+7. Підтримка Telegram не розглядає питання щодо покупок у цьому боті. З питань оплати — /paysupport.
 
 Натискаючи «✅ Погоджуюсь», ви підтверджуєте, що прочитали й приймаєте ці умови.
 
@@ -224,7 +234,9 @@ scratch Postgres (`reference-deploy-rehearsal`) together with the event's three.
 ```
 
 Not discussed and left out on purpose: what happens to zlatnyks if the game closes, and an age clause — the owner's
-to add.
+to add. **Decided 2026-12-06 (the owner's quiz) and built the same day as points 5 and 6 above, `termsVersion` 1 → 2:** a closure point — «Якщо гру буде закрито, ми попередимо
+щонайменше за 30 днів. Невитрачені златники не повертаються і не компенсуються.» — and an age point — «Купувати златники можна
+лише з 18 років.» The stars ship on the new bot (`@artania_gamebot`) with the wipe, not in a deploy of their own before it.
 
 ### 5.3 The invoice
 

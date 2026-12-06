@@ -1000,6 +1000,9 @@ Required in `.env` (see `.env.example`):
 
 Optional:
 - `ROI_OPEN_ACCESS` — `1`/`true`/`yes`/`on` opens the door (see Access above); read at boot.
+- `ROI_MOVED_TO` — the new bot's username: the closed door answers «Гра переїхала: @…» instead of asking for an invite or
+  refusing an old one (the old bot after the 14.12 move, run as the owner's test bot), and it keeps the door SHUT even with
+  `ROI_OPEN_ACCESS` set; read at boot.
 - `ROI_PROJECT_PATH` — a real environment variable, not `.env` (the `.env` is found through it).
 
 ## Instructions for AI Assistant

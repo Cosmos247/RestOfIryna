@@ -1,4 +1,4 @@
-# Content spec — «Три знаки зими» (the 2026 Christmas event), part 1: the wolf cub and the holiday's frame
+# Content spec — «Зимові знамення» (the 2026 Christmas event; «Три знаки зими» until 2026-12-06), part 1: the wolf cub and the holiday's frame
 
 **Status: SIGNED OFF («Так на специфікацію», 2026-12-03), §7's own decisions and the young wolf's new lines (В15–В17)
 included. BUILT the same day with part 2, audited and committed 2026-12-04 (the fixes: part 2 §4.11–16): schema v35, 729 tests, `validate --strict` clean, the
@@ -278,7 +278,8 @@ stage the noun is «Вовк» and a past tense is masculine; those lines are li
 ## 8. Open
 
 - **The four stage pictures** — the owner's; the card needs them before the 18.12 deploy.
-- **The holiday's name** — «Три знаки зими» is a working name. The event's id (`christmas_2026`, in every locale key) is
+- **The holiday's name** — **«Зимові знамення»** (the owner's pick of five, 2026-12-06; «Три знаки зими» was the working name). It
+  appears in no game string: it is the announcements' and the ads' name. The event's id (`christmas_2026`, in every locale key) is
   fixed at the build, the name shown is not.
 - **The finale's thresholds and prizes** — the owner's, with part 2.
 - **The English copy** — a working translation, not approved.

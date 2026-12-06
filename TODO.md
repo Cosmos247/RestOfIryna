@@ -2292,9 +2292,10 @@ of it reaches `swift test` — Fluent and the controllers are not in the test ta
       «вовк 🐺» finds «Вовк»; the carols' «За ніком» likewise.
 - [ ] **On the Pi before the restart: `swift test --filter PlayerNameRulesTests`** — the key's accent fold and the composition run
       through Foundation on Linux, and the tests have only run on the Mac (the review of 2026-12-06).
-- [ ] **`AddNicknameKey` (later on 12-06, not rehearsed):** on a scratch Postgres seeded with two players sharing a key, the older
-      gets it, the younger none, and the log names the one keyless; a second `UPDATE` to a held key is refused
-      (`NameService.isTakenByIndex` true); a fresh database boots it in the same batch. After the deploy: `\d users` shows
+- [x] **`AddNicknameKey` rehearsed 12-06** on a scratch Postgres (the required tier's rehearsal line): the older gets the key, the
+      younger none and the log names them; a held key refused as `PSQLError`, read as taken; a fresh database boots it in the
+      same batch. It also ran on `roi_test` at the test bot's 12-06 15:37 boot («2 key(s) written»).
+- [ ] After the deploy: `\d users` shows
       `users_nickname_key_unique`, and `SELECT count(*) FROM users WHERE nickname IS NOT NULL AND nickname_key IS NULL` is the
       number the log named (0 after the wipe). On the test bot: a taken nickname is still refused at registration and by
       `/rename`; a fresh registration and a rename to a free name save.
@@ -2382,7 +2383,7 @@ Telegram. On the test bot (ask before starting it), with a working copy of `trea
 - [ ] `/reconcile` after the payments: «Зараховано пропущених оплат: 0»; the log a minute after boot reads `[STARS] boot reconciliation`.
 - [ ] After the deploy: `star_payments`, `zlatnyk_carryover` and `users.stars_terms_version` on the Pi's tables.
 
-**Added 2026-12-03 — the Christmas event «Три знаки зими» (working name), both parts (NOT LIVE; audited and committed 2026-12-04 as `28603e4`; Swift + `events.json` →
+**Added 2026-12-03 — the Christmas event «Зимові знамення» (named 12-06), both parts (NOT LIVE; audited and committed 2026-12-04 as `28603e4`; Swift + `events.json` →
 `christmas_2026` + `food.kutia` / `mat.golden_antler` + uk/en + `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`,
 content schema v35; `content/spec/event-christmas-2026.md` + `-part2.md`). `swift test` reaches the cub's schedule, the find's roll, the
 blocks and every validator rule — none of the screens, the taps, the 12:00 sweep or the migrations, so this block is the proof. Walk it on
@@ -3886,14 +3887,23 @@ migration and nobody's rules change mid-game. The owner's next answer was «З �
 weapon's and the bag's confirms in the same pass; the tarot as 1280-px JPEG). Every known paid button now names what its question
 showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 22 cards went from 69 MB to 10 MB. The walk is the
 2026-12-05 night block of the "Walk list". Committed as `4e700dd`. The tiers below stay PROPOSED, the done items taken out
-(last brought up to date 2026-12-06, after the old chat buttons, `a0dc205`).
+(last brought up to date 2026-12-06, after the nickname index, `38fdea0`).
 - **Before the wipe — required:** the wipe's own migration (copy the unspent zlatnyks into `zlatnyk_carryover`, keep
   `allowed_users`, `star_payments`, `zlatnyk_carryover`, `referral_codes`; rehearse on a copy); `referrals.json` → `opensAt` =
-  the wipe's moment; the stars' terms (zlatnyks if the game closes, an age limit); the Christmas event's display name, English
-  copy (the 12-06 lines written by Claude, unread) and the owner's look at the changed copy; the test-bot walks — none of the
+  the wipe's moment; the stars' terms — BUILT 12-06 (points 5 and 6, `termsVersion` 2); the Christmas event's English copy (the 12-06 lines written
+  by Claude shown to the owner 12-06, no remark; the rest of the 136-line working translation not reviewed); the owner's look at
+  the changed uk copy DONE 12-06, all kept; its name «Зимові знамення», picked 12-06; the test-bot walks — none of the
   stars, the referral programme,
-  the double taps, «Перше враження», «Баланс», the 12-06 event changes, the name rules or the old-buttons fixes has run in Telegram,
-  and the name tests must run on the Pi itself (Linux's Foundation; the 2026-12-06 name-rules block of the Walk list).
+  the double taps, «Перше враження», «Баланс», the 12-06 event changes, the name rules, the old-buttons fixes or the nickname
+  index has run in Telegram, and the name tests must run on the Pi itself (Linux's Foundation; the 2026-12-06 name-rules block of
+  the Walk list); **the deploy's eight migrations REHEARSED 12-06** (the owner's permission): a scratch Postgres 15.8 on the
+  Mac, a harness copy of the tree (`ROI_DRYRUN`, exits after the migrator) — a fresh batch (all eight + `WipeForRebalance`), then
+  seven players seeded with two shared keys, the eight rolled back to the v34 schema and applied again: 39 checks pass (the
+  oldest keeps the key, three younger keyless and logged, the index UNIQUE, every table and column back, every `User` decodes,
+  a fresh `User` reads its nickname, a second registration of a held key refused as `PSQLError` and read as taken, the restore
+  leaves no key pending, lookups, a raw duplicate refused); the verifier mutation-tested (keys handed newest first → 4 FAILs).
+  Not covered: seeded walks or event rows (the new tables and columns were met empty). The scratch database and binaries
+  deleted; the harness source stays in the session scratchpad. **The wipe's own migration still needs its rehearsal.**
 - **Old chat buttons — READ and BUILT 2026-12-06, NOT LIVE** (the owner's pick; a read of every callback against a fresh
   post-wipe character, Claude + two read-only agents, each finding re-checked in the code; all eight fixed the same day on the
   owner's pick as `a0dc205` — Swift only, no copy, no migration, the digest unmoved; the walk is the 2026-12-06 old-buttons block of the Walk
@@ -3943,8 +3953,40 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   `estate:plot:upok:<slot>:<type>:<level>`, `treasury:class_ok:<item>:<from>:<to>:<price>`,
   `quest:abandon_ok:<npc>:<row>`, `king:report_ok:<decree>:<lost>` — each mismatch, and each bare older form, redraws its
   question; `event:reward:` asks `owed` first and only strips the button when nothing is owed.
-- **The owner's plan, NOT decided (12-06): move every player to the test bot** (`@artania_gamebot`, the better name). Raised with
-  it, nothing decided: the stars are bound to the bot that took them (payments and `/refund`), so ship them on the new bot and
+- **DECIDED 12-06 (quiz, the "required" block):** **the move happens WITH the wipe** — the new game starts on `@artania_gamebot`, the
+  stars ship there (no separate stars deploy on the old bot), the old bot announces the move by `/news`; **the wipe and the move
+  on Mon 14.12 at 20:00 Kyiv** (= `referrals.json` → `opensAt`, `2026-12-14T20:00:00+02:00`; the restart at that moment or later);
+  **the old bot becomes the owner's TEST bot** after the move (his words: «Я зупиню його для гравців, а собі залишу як тестовий»)
+  — the tokens swap, the Mac runs the old token on `roi_test`, and a player writing to it meets the closed door; the event's name:
+  «Зимові знамення» (the owner's pick of five, 12-06); the owner allowed starting the test bot for the walks and a scratch Postgres on
+  the Mac for the rehearsal (12-06); the stars' terms gain
+  **«Якщо гру буде закрито, ми попередимо щонайменше за 30 днів. Невитрачені златники не повертаються і не компенсуються.»** and
+  **«Купувати златники можна лише з 18 років.»** (BUILT 12-06 as points 5 and 6, `termsVersion` 1 → 2). **Built the same day:**
+  `opensAt` = 14.12 20:00; `ROI_MOVED_TO` — the closed door says «🚚 Гра переїхала: @…» (the old bot's `.env` on the Mac, after
+  the move; logged, not sent to the owner); **the wipe's migration `WipeForTheMove`, BUILT and REHEARSED 12-06** on its OWN commit,
+  deployed only on 14.12 (the owner's pick over a `.env` switch): one transaction — every positive balance ADDED into
+  `zlatnyk_carryover`, the truncate of `WipeForRebalance.playerTables`, the schema asked; registered LAST. Rehearsed on a scratch
+  Postgres: a no-op on a fresh batch; five players (0/30/120/0/7 🟡) with bags, a carry-over already there (50 for one of them, 40
+  for a stranger), an unlisted table with a row → the boot stops naming it and NOTHING moved (players, bags and carry-over as
+  before); the table dropped → 13 checks pass (players and bags gone; `allowed_users`, `star_payments`, `referral_codes` kept;
+  30 / 50+120 / 7 carried, none for a zero, the stranger's untouched; a new registration claims 170 and spends the row); the
+  verifier mutation-tested (DO NOTHING on conflict → 2 FAILs). **The rehearsal caught a real defect**: `sum()` of a bigint is
+  NUMERIC in Postgres and the decode failed — the 14.12 boot would have stopped; cast to bigint.
+- **Before and on 14.12 — the owner's steps, raised by the 12-06 review (he does the day's steps himself):**
+  - **refund every star payment the walks make on the test bot** before the swap — `@artania_gamebot`'s transaction history goes
+    with its token, and the Pi's reconcile (a minute after boot) credits every unrefunded payment missing from production's
+    `star_payments` (into a player or the carry-over); a check: `SELECT charge_id FROM star_payments WHERE refunded_at IS NULL` on
+    `roi_test` returns nothing;
+  - **before the OLD token first boots on the Mac (`roi_test`)**: wipe `roi_test` (boot the wipe branch there once) or at least
+    empty `tavern_game_messages` — those message ids are the other bot's, and the dice sweeper would delete same-numbered
+    messages in the old bot's chats; then `ROI_MOVED_TO=artania_gamebot` in the Mac's `.env` (it now beats `ROI_OPEN_ACCESS`);
+  - a stray table on production outside both wipe lists would stop the 14.12 boot (safely — the wipe refuses): **a read-only
+    look at the Pi's table list before the day** is offered, on the owner's OK.
+- **Copy question, raised by the review, NOT changed:** terms point 3 («повернення можливе, поки златники не витрачені») and point
+  5 («невитрачені златники не повертаються» if the game closes) pull against each other; «окрім випадку з п. 5» in point 3 was
+  suggested — the owner's. The test bot stopped (the owner, 12-06): the walks are ONE big pass once everything is built.
+  Links need no edit: `/link`'s and the referral links are built from `getMe`, the ads carry `@…` placeholders.
+- **The move to the test bot — what it touches** (raised 12-06 with the plan): the stars are bound to the bot that took them (payments and `/refund`), so ship them on the new bot and
   not before the move; the new bot cannot write to anyone who has not pressed Start in it, so the move is announced by `/news` on
   the old one; the Mac's test bot needs a token of its own (one bot per token); what the old bot does after (stopped, its old
   buttons answer nothing). Not touched: player ids, `allowed_users`, the referral links (`getMe`), the photo cache (in memory).
@@ -4005,7 +4047,7 @@ BEFORE the wipe, carrying the Christmas event's code closed by its dates):
       database before the deploy.
 - [ ] **Asked of nobody yet:** the terms say nothing of what happens to zlatnyks if the game closes, or of an age limit (§5.2) — the owner's.
 
-**The Christmas event «Три знаки зими» (2026-12-03, built; audited and committed 2026-12-04 as `28603e4`) — what is owed before it ships** (part 1 before Fri 18.12
+**The Christmas event «Зимові знамення» (2026-12-03, built; audited and committed 2026-12-04 as `28603e4`) — what is owed before it ships** (part 1 before Fri 18.12
 12:00, part 2 before Thu 24.12 17:00; one deploy of both before 18.12 also works):
 - [x] **The commit** — 2026-12-04: `28603e4` (the event, with the audit's seven fixes, part 2 §4.11–16), the records after it.
 - [ ] **Before the test-bot walk: `deer_day`** — the audit added `exploration_state.deer_day` to `CreateEventHolidayTables` itself, which is
@@ -4018,9 +4060,11 @@ BEFORE the wipe, carrying the Christmas event's code closed by its dates):
       house's picture until then. Measure the card's caption (under 1,024 UTF-16 units, in Ukrainian) once they are in.
 - [ ] **The finale's 🌟 thresholds and prizes** — the owner's numbers (never propose them); a prize mechanism is still to build before 6.01
       (the farewell shows the total only).
-- [ ] **The event's display name** — «Три знаки зими» is a working name; the id `christmas_2026` stays.
+- [x] **The event's display name** — **«Зимові знамення»**, the owner's pick of five (2026-12-06); «Три знаки зими» was the working
+      name. No game string carries it (the announcements and the ads do); the id `christmas_2026` stays.
 - [ ] **The English copy** — a working translation, not approved.
-- [ ] **The owner's look at the copy the build changed** (`event-christmas-2026-part2.md` §4, `event-christmas-2026.md` §9): the estate's
+- [x] **The owner's look at the copy the build changed — DONE 12-06, everything KEPT as built** (quizzed with previews; for the three
+      new lines alternatives were offered and he kept the built ones) (`event-christmas-2026-part2.md` §4, `event-christmas-2026.md` §9): the estate's
       name after «маєтку» (a typed name cannot be declined); К12's accusative «звеличує 🪚 Лісопилку»; the new lines «На сьогодні це була
       остання колядка.», «🌟 Світло: +N», «🌟 За свята ви зібрали світла: N.»; the gift's «×1» «×5» «Усі (N)».
 - [ ] **Small things the 12-04 audit left for the owner** (none blocks the deploy; ask before building any):

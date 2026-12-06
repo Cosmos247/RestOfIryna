@@ -79,7 +79,7 @@ deployed yet; the stars did the same):
 | level 10 | 🪙 500 + 2× `food.hunters_stew` | 84 🍖 — 56% of the L10 pool (150) | 210 🪙 |
 | level 20 | 🪙 1000 + 2× `food.clay_baked_meat` | 108 🍖 — 54% of the L20 pool (200) | 270 🪙 |
 
-Per friend who reaches the last milestone: **1700 🪙** for each side. Invitations count from 2026-12-18T12:00:00+02:00.
+Per friend who reaches the last milestone: **1700 🪙** for each side. Invitations count from 2026-12-14T20:00:00+02:00.
 <!-- /generated -->
 
 Validator: levels strictly ascending, above 1 and within the level cap; silver ≥ 0 and something paid at every milestone;

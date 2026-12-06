@@ -16,7 +16,7 @@ snapshots, reading traps and a verified FAQ: `.memory/live-ops.md`. The pre-rele
 done and deployed (Phases 3–11); every defect so far came from someone PLAYING, none from a test.
 
 **In flight now: the WIPE before the Christmas event**, and what ships around it — the Christmas
-event «Три знаки зими» (a working name; `28603e4`, never run, schema v35; must be live before Fri
+event «Зимові знамення» (the name picked 12-06; `28603e4`, never run, schema v35; must be live before Fri
 18.12 12:00), **zlatnyks for Telegram Stars** (`80b257e` — a deploy of its own BEFORE the wipe) and
 **the invite-a-friend programme** (`4d8dc47` — opens at the wipe's moment). The wipe's own migration
 is not written yet, and the owner has a proposed triage of every deferred item to pick from (Next
@@ -33,15 +33,20 @@ which holds only at its price — a cheaper enchant or anything stronger still n
 
 | | |
 |---|---|
-| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit; the docs trim `b1588ae`; the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, each
+| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit; the docs trim `b1588ae`; the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, the move's decided parts `4485a5a`, each
 with its records commit. Read HEAD off the machine; every hash and what it did is the **Commit index** in `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | the tree | content schema **v35** (the event, `treasury.json` → `stars`, `referrals.json`); the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included; **762 tests**, `validate --strict` clean |
 | access | **The door is OPEN** — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. Close it by removing the line and restarting; nobody already in is locked out. Snapshots: `.memory/live-ops.md` |
-| waiting for a restart | Everything on `main` past `af37fd4`. **Never `git pull` + a bare `pm2 restart ROI`**: the v35 content stops the v34 binary at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`). The next deploy is pull, a Pi build, the digest, the migrations, the restart — and carries the event (closed by its dates), the stars and the referral programme (closed until `opensAt`), `8346e28`'s quotes, the double-tap stamps and the photo fallback with the tarot's JPEGs (`4e700dd`; a button from before the restart redraws and pays nothing), and **eight migrations**: `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`, `AddDeerFirstWalk`, `AddNicknameKey` (the UNIQUE nickname key, filled oldest first; never rehearsed yet). **Never walked in Telegram before going live:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]` and `[PHOTO]` after the first evening |
+| waiting for a restart | Everything on `main` past `af37fd4`. **Never `git pull` + a bare `pm2 restart ROI`**: the v35 content stops the v34 binary at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`). The next deploy is pull, a Pi build, the digest, the migrations, the restart — and carries the event (closed by its dates), the stars and the referral programme (closed until `opensAt`), `8346e28`'s quotes, the double-tap stamps and the photo fallback with the tarot's JPEGs (`4e700dd`; a button from before the restart redraws and pays nothing), and **eight migrations**: `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`, `AddDeerFirstWalk`, `AddNicknameKey` (the UNIQUE nickname key, filled oldest first). All eight rehearsed 12-06 on a scratch Postgres (`TODO.md`). **Never walked in Telegram before going live:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]` and `[PHOTO]` after the first evening |
 
 ### Where the last sessions stopped
+
+**12-06, afternoon, later — the "required" block** (three quiz rounds): the game MOVES to `@artania_gamebot` with the wipe on
+**Mon 14.12 20:00**; built — the stars' terms v2, `opensAt`, `ROI_MOVED_TO`, the event named «Зимові знамення»; the eight migrations
+rehearsed; `WipeForTheMove` written and rehearsed (it caught `sum()`'s NUMERIC) for a commit of its own; the walks as one big pass at
+the end; the test bot stopped. Committed `4485a5a` + records on `main`; the wipe on the branch `wipe-2026-12-14`. `.memory/sessions.md` → the 12-06 afternoon-later entry.
 
 **12-06, afternoon — unique nicknames held by the database BUILT (NOT live, `38fdea0` + records; NOT rehearsed)**: `users.nickname_key`
 under a UNIQUE index (`AddNicknameKey`, filled oldest first), so two registrations in the same instant cannot take one name; the
@@ -49,32 +54,24 @@ owner's answers on the list: the deletion tool not needed for now (dropped), a s
 the downloaded Postgres binaries for the rehearsal was refused by the session's safety check — the rehearsal is the owner's to
 allow, with the deploy's other migrations. `.memory/sessions.md` → the 12-06 afternoon entry.
 
-**12-06, late morning — the «на потім» list (the wipe triage) brought up to date, then OLD CHAT BUTTONS read and fixed (NOT live,
-`a0dc205` + records)**: every callback read against a fresh post-wipe character; eight findings, all four groups built on the owner's
-pick — registration's buttons only at their own step, no spinning old buttons (`removeStaleButtons`), the workshop and kitchen cards
-behind their doors' tiers, stamps on the plot build / step, the class change, a job's drop and the decree's «report anyway». A Pi read
-(the owner's OK): all 15 Велесова ніч prizes collected. Never run in Telegram: `TODO.md` → Walk list, the old-buttons block.
-`.memory/sessions.md` → the 12-06 late-morning entry. (The first test-bot walk of 12-06, `a8ac404`: the test bot is STOPPED.)
-
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
 ### Next action
 
-**W — The wipe before the Christmas event** (the work in flight; each step on the owner's word):
-1. **The owner's next pick from the triage** — `TODO.md` → Open → "Triage for the wipe" (PROPOSED 12-05). «Надійність» and «Гроші» are
-   built (`4e700dd`), «Перше враження» (`5d2fae3`), «Баланс» (`49cb899`), the name rules (`714cb02`) and the old chat buttons (`a0dc205`) too; `/help` and the name prompts' warning line are the owner's, later; left: «Новачки», the
-   unique-nickname index at the wipe and the required items; ask which next. Build nothing from it unasked (auto-memory `feedback-unanswered-means-nothing`).
-2. **The stars' deploy, BEFORE the wipe** (`80b257e`, `spec-stars.md` §2.4): the test-bot walk with a 1 🟡 · 5 ⭐ pack in a working copy
-   (`TODO.md` → Walk list, the 2026-12-04 block — a real payment, `/refund`, `/reconcile`); the eight migrations rehearsed against a v34
-   database (auto-memory `reference-deploy-rehearsal`); then the deploy ("Deploying to the Pi" below) — it carries the event closed by
-   its dates and the referral programme closed until `opensAt`. The stars' terms (closure, age) are the owner's before it.
-3. **The wipe's migration** — not written; designed with the owner (what resets: `WipeForRebalance.playerTables`; what stays:
-   `allowed_users`, `star_payments`, `zlatnyk_carryover`, `referral_codes`), copying `telegram_id, zlatnyks` above 0 into
-   `zlatnyk_carryover` in the same transaction BEFORE the truncate (`spec-stars.md` §4.8); rehearsed on a copy; **only a migration, never a
-   hand truncate in DBeaver** (auto-memory `project-wipe-before-christmas`).
-4. **`referrals.json` → `opensAt` = the wipe's exact moment** (a `/reload`), and the referral walk with two accounts (`TODO.md` → Walk list,
-   the 2026-12-05 block); verify `CreateReferrals` on the Pi's tables after the deploy.
-5. **The Christmas event** — 00 below; live before 18.12 12:00; the finale's thresholds before 6.01.
+**W — The wipe and the MOVE to `@artania_gamebot`, Mon 14.12 at 20:00 Kyiv** (decided 12-06; each step on the owner's word):
+1. **Built and rehearsed 12-06 (NOT live):** the stars' terms v2, `opensAt` = 14.12 20:00, `ROI_MOVED_TO`, the nickname index, the
+   eight migrations rehearsed, **`WipeForTheMove`** written and rehearsed — on a commit of its own (branch `wipe-2026-12-14`), never
+   on `main` before the deploy (the owner's guard). Left in the triage: «Новачки» (the owner's pick when), the event's English copy
+   and the six changed lines for the owner's look; `/help` and the name prompts' warning line are his, later.
+2. **The ONE big test-bot walk once everything is built** (the owner's word, 12-06): every unticked block of `TODO.md` → Walk list —
+   the stars with a 1 🟡 · 5 ⭐ pack in a working copy (a real payment, `/refund`, `/reconcile`), the event with its times moved to
+   "now" in a working copy, the referrals with two accounts, the old buttons, the names. ASK before starting the bot.
+3. **14.12, 20:00 — the deploy, done BY THE OWNER himself on the day** (his word, 12-06; "Deploying to the Pi" below): `main` + the wipe branch, a Pi build, the digest, and in the Pi's
+   `.env` the NEW token (`@artania_gamebot`); the migrations (eight + the wipe) run at that boot. Before it: `/news` on the old bot
+   with the link. After it: the old bot's token goes to the Mac as the owner's test bot, with `ROI_MOVED_TO=artania_gamebot` in its
+   `.env`. **Never a hand truncate in DBeaver** (auto-memory `project-wipe-before-christmas`).
+4. After the deploy: verify the tables (`users_nickname_key_unique`, the carry-over sums the log named, `CreateReferrals`).
+5. **The Christmas event** — 00 below; part 1 opens 18.12 12:00; the finale's thresholds before 6.01.
 
 **00 — The Christmas event: walk, rehearse, deploy before Fri 18.12 12:00** (`28603e4`, NOT pushed). In order, each on the owner's word:
 1. **The test-bot walk** — ASK before starting `@artania_gamebot`; the event's times moved to "now" in a working copy of `events.json`
@@ -122,10 +119,10 @@ no Swift needs no build there. Restart with plain `pm2 restart ROI` (no `--updat
 
 **On the Pi since 2026-12-02 00:26:05 (`af37fd4`, schema v34):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` ·
 `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED
-`f4fc76d631332848`). **The tree's since 2026-12-06 (`a8ac404`, the owner's test-walk changes, schema v35):** `records 18dfbbc7278f28de`, `tuning
-d236733cefee79e3`, the other three as on the Pi, content hash `bb556f68`, COMBINED `624da75873e4949e` — `records` moved for the
-carol's road and the deer's walk chance, `tuning` for winter's weights (the tree at `49cb899`: `records 17f00c936b6588ef`, COMBINED
-`38d47024eee3daac`); the Pi's pre-flight must read these before the next restart. **This is the one place the current baseline is kept**; the superseded ones are in
+`f4fc76d631332848`). **The tree's since 2026-12-06, afternoon (the stars' terms v2 and `opensAt` 14.12 20:00, schema v35):** `records 39872e59b4341056`,
+`tuning d236733cefee79e3`, the other three as on the Pi, content hash `29e2ca2e`, COMBINED `23c71ede789707c6` — `records` moved for
+`termsVersion` and `opensAt` (before them, at `a8ac404`: `records 18dfbbc7278f28de`, content `bb556f68`, COMBINED `624da75873e4949e`);
+the Pi's pre-flight must read these before the next restart. **This is the one place the current baseline is kept**; the superseded ones are in
 `.memory/sessions.md` → "Digest baselines — superseded", and the tree's steps in the Commit index.
 A knob is invisible to the digest until it is hashed (auto-memory `feedback-digest-names-constants`).
 

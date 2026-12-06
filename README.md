@@ -901,7 +901,7 @@ longer a restart on its own, since `28603e4` on top brings content schema v35, w
 
 **Built, NOT live** (`28603e4`, 2026-12-03, audited and committed 2026-12-04; content schema v35 with the binary and three migrations — a Pi build and a restart; part 1
 must ship before Fri 18.12 12:00, part 2 before Thu 24.12 17:00):
-- **the Christmas event «Три знаки зими»** (a working name; `content/spec/event-christmas-2026.md` + `-part2.md`), 18.12 12:00 → 6.01
+- **the Christmas event «Зимові знамення»** (named 2026-12-06; `content/spec/event-christmas-2026.md` + `-part2.md`), 18.12 12:00 → 6.01
   12:00 — a holiday without a manor:
   - **the wolf cub**: found on km 1–5 of an active walk and taken home; it grows through four stages on its own schedule, waits in
     «🏠 Дім» to be fed raw meat and stroked once a day for «🤍 Турбота», walks along from the puppy stage and, from the teen, chases a beast

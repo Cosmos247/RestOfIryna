@@ -11,7 +11,15 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-06)* **the records of the nickname index and the triage update** — records only (`CLAUDE.md`'s name rule and
+- *(branch `wipe-2026-12-14`, 12-06)* **`WipeForTheMove`** — the wipe on the move, on a commit of its own OFF `main`, deployed only on
+  14.12 20:00: the zlatnyks into the carry-over, the truncate, the schema asked, one transaction; rehearsed (see the session).
+- *(next commit, 12-06)* **the records of the "required" block** — records only (the decisions, both rehearsals, the copy review, the
+  owner's 14.12 steps, the event's name); fill in `77cac83`.
+- `4485a5a` (12-06) **the "required" block's decided items** — Swift + uk/en + content: the stars' terms points 5 and 6
+  (`termsVersion` 2), `opensAt` 14.12 20:00, `ROI_MOVED_TO` (the closed door names the new bot); the event named «Зимові
+  знамення» (docs only — no string carries it); after the review `ROI_MOVED_TO` also beats an open door and an old invite. 763
+  tests, the digest's `records` moved (`39872e59b4341056`). NOT LIVE.
+- `77cac83` (12-06) **the records of the nickname index and the triage update** — records only (`CLAUDE.md`'s name rule and
   the field-read rule, `spec-names.md` §1.8/§4/§8, `TODO.md`'s triage and walk, `Prompt.md`, status, the file map); fill in `d7a3963`.
 - `38fdea0` (12-06) **unique nicknames held by the database** — Swift + a migration, no copy, the digest unmoved:
   `users.nickname_key` under a UNIQUE index (`AddNicknameKey`, filled oldest first by `PlayerNameRules.keyHolders`),
@@ -1235,6 +1243,41 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-06, afternoon, later (the "required" block: report, three quiz rounds, the rehearsals, the wipe) — `4485a5a`
+
+**Asked:** «Давай перейдемо до блоку "обовʼязково". Надай репорт та постав питання у форматі квізу.» **The owner's picks:** the
+game MOVES to `@artania_gamebot` with the wipe (the stars ship there, the old bot announces by `/news`); the wipe and the move on
+**Mon 14.12 20:00 Kyiv** (= `opensAt`); the terms: «попередимо за 30 днів, без повернення» and «лише з 18 років»; the old bot
+becomes his test bot (he stops it for players) and, after a side note relayed mid-turn, **only the text on it** points old
+players to the new bot; the walks as **one big pass once everything is built** (the test bot, started on his OK at 15:37 —
+`AddDeerFirstWalk` and `AddNicknameKey` ran on `roi_test` — stopped on his word); the wipe's guard: **a separate commit, deployed only
+on 14.12** (over a `.env` switch); the event's name **«Зимові знамення»** of five offered. The Mac's door checked closed (no
+`ROI_OPEN_ACCESS`).
+
+**The deploy's eight migrations rehearsed** (the owner's OK for a scratch Postgres; the embedded 15.8 binaries from Maven
+Central, a harness copy with an `ROI_DRYRUN` hook): a fresh batch; seven players with shared keys rolled back to v34 and the eight
+applied again — 39 checks, mutation-tested. **Built:** the terms' points 5 and 6 (`termsVersion` 2, `StarShopTests` re-pinned),
+`opensAt`, `ROI_MOVED_TO` («🚚 Гра переїхала: @…», logged not sent, an old button answered), the event name in the docs (no game
+string carries it). **`WipeForTheMove` written and rehearsed** (the TODO's decided block holds the run): a refused wipe moved
+nothing, the real one passed 13 checks, the verifier mutation-tested; the rehearsal caught `sum()`'s NUMERIC, which would have
+stopped the 14.12 boot. The scratch database and binaries deleted after each run. 763 tests, `validate --strict`, the digest's
+`records` moved.
+
+**The owner's look at the event copy** (quizzes with previews): the estate after «маєтку», the plot's accusative, the gift's buttons
+kept; for «Змінити» on the three new lines, alternatives were offered and he kept the built ones. The 12-06 English lines shown, no
+remark; the other 136-line translation not reviewed. The 14.12 steps are his, on the day.
+
+**Audited** (the owner's short-form prompt; an independent review of the diff and the wipe): no defect in the code. Fixed from it:
+`ROI_MOVED_TO` now keeps the door shut even with `ROI_OPEN_ACCESS` set (an open door left for the referral walk would have walked
+every old player into the test game) and answers an expired or invalid old invite too (`pointToNewBot`); `spec-stars.md` §2.4's
+stale "stars before the wipe". Recorded as the owner's steps (`TODO.md`): refund every walk payment before the swap (the Pi's
+reconcile would credit the test bot's unrefunded payments into production — the history goes with the token); wipe `roi_test` or
+empty `tavern_game_messages` before the old token boots on it (the other bot's message ids); a read-only look at the Pi's table
+list offered. Raised, not changed: terms points 3 and 5 pull against each other. Checked clean: the gate's order, one answer per
+callback, Lingo, `termsVersion`'s readers, `opensAt` (no path records or pays wrongly around the restart), the wipe's SQL and
+transaction, every created table in one of the two lists, no foreign key from a preserved table, `main` booting a database the
+branch wiped.
 
 ## Session — 2026-12-06, afternoon (the triage updated; the nickname index) — `38fdea0`
 

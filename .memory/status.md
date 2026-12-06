@@ -67,7 +67,7 @@ answers the pre-checkout (a dispatcher handler of its own), credits a `successfu
 `/paysupport`. A wipe keeps the ledger and the carry-over (`WipeForRebalance.preserved`); registration claims the carry-over. 741 tests,
 `validate --strict` clean, the digest moved `records` alone; 53 scenarios against a scratch Postgres 15 with a fake Telegram, all pass. `StarShopService.reconcile` (after boot, `/reconcile`) credits a payment a restart cut off (the audit).
 
-**2026-12-03 — the Christmas event «Три знаки зими» (working name), both parts** (Swift + `events.json` → `christmas_2026` + two
+**2026-12-03 — the Christmas event «Зимові знамення» (named 12-06), both parts** (Swift + `events.json` → `christmas_2026` + two
 items + uk/en + three migrations — `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables` — content schema **v35**;
 BUILT, audited and committed 2026-12-04 as `28603e4` (seven defects fixed by an independent review, part 2 §4.11–16), never run in Telegram or against a database; `content/spec/event-christmas-2026.md` (signed off) and
 `event-christmas-2026-part2.md`). Open 18.12 12:00 → 6.01 12:00. A holiday may have no manor now (its manor fields optional,
