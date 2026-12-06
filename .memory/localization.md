@@ -163,6 +163,12 @@ for path in ['Localizations/en.json','Localizations/uk.json']:
 
 Run from the repo root. Zero output = clean.
 
+### The guide's own placeholders — `{name}` and `{=key}` (2026-12-06)
+
+The `help.*` texts never go through Lingo's interpolation: `HelpBook` fills `{name}` from the live content and `{=key}` with another
+key's text, so an emoji may stand anywhere before them. Only `help.*` is filled this way — a `{name}` in any other key is printed raw.
+A number in a `help.*` text is a placeholder, a button's name is `{=its key}`.
+
 ### Legacy fix options (when you can't touch Swift)
 
 If you must keep the emoji in the template for some reason:
@@ -345,8 +351,9 @@ other locale it short-circuits to the plain `some.key`. So **only `uk.json` gets
   key; the 2026-09-22 "three missing innkeeper lines" was the first miss misread
   (auto-memory `feedback-rendered-keys-need-requirekey`).
 
-### Gendered keys today (have `.m`/`.f` in uk.json) — 16
-All of them name the player or the governor: `registration.welcome`,
+### Gendered keys today (have `.m`/`.f` in uk.json) — 17
+All of them name the player or the governor: `help.forest.expedition.body` (2026-12-06, the guide; read through
+`HelpPages.genderedKeys`), `registration.welcome`,
 `registration.name_accepted`, `registration.king_oath`, `registration.gender`,
 `estate.blocked_by_expedition`, `capital.blocked_by_expedition`,
 `capital.location.tavern.body`, `capital.fortune.intro`,

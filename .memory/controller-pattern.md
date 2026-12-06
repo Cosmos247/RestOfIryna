@@ -97,7 +97,7 @@ fight, so the mis-tap is also the tap that repairs the screen.
   a check only one of two paths performs is the one that gets forgotten.
 
 ### Unmatched Handler
-Override `unmatched(context:)`. Call `super.unmatched(context:)` first — it returns `false` for global commands (/help, /settings, /buttons) so they get handled by GlobalCommandsController instead. `/menu` is NOT in that list, so the screen handles it too (raised 2026-10-21, `TODO.md` → "Open").
+Override `unmatched(context:)`. Call `super.unmatched(context:)` first — it returns `false` for global commands (/help, /buttons, /terms, /paysupport) so they get handled by GlobalCommandsController instead. It also answers `/settings` itself (`openSettings`, 2026-12-06: the menu and the router together, inside the per-user chain); a screen that must not be left by a command overrides it — the fight, a live duel, the registration. `/menu` is NOT in that list, so the screen handles it too (raised 2026-10-21, `TODO.md` → "Open").
 
 The order inside it is fixed (2026-09-27): **open prompts first** (each `peekPending…` in
 `EphemeralChatState` owns the next text), **then `answerStrayNumber(context:)`**, **then the

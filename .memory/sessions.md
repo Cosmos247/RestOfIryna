@@ -11,7 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-06)* **the records of the event's pictures and the pre-wipe backup step** — records only; fill in `263e7a4`.
+- *(next commit, 12-06)* **the records of the guide** — records only; the hash filled in.
+- `79fe411` (12-06) **the player's guide, «📖 Довідник»** — `/help` and a button in Settings: `HelpPages` (ROIContent), `HelpBook` (ROISim),
+  `HelpScreen`, 127 keys in uk/en, the template's eight keys deleted; `spec-help.md`; `/settings` answered by the screen it is typed on;
+  three lines on «ти» said «ви»; 777 tests; the digest unmoved.
+- `0108656` (12-06) **the records of the event's pictures and the pre-wipe backup step** — records only; fill in `263e7a4`.
 - `e25e785` (12-06) **the event's eight pictures** (the records named below went in the commit after it) — Swift: `EventArtSlot` `cubFind` / `deer` /
   `deerBow` / `farewellDeer`, the find, the deer's choice and the farewell sent as a picture with their text as the caption when the file exists,
   text otherwise; records: `event-christmas-2026.md` §10 (eight files, the format, the measured captions), the 14.12 backup step
@@ -1256,6 +1260,22 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-06, night (the player's guide; `/settings`) — `79fe411`
+
+**The ask:** a help for the players on the model of another game's `HelpController.swift`. The text was drafted for telegra.ph and shown
+whole in the chat (every fact read off the code and the data, every button name checked against `uk.json`); then the owner moved it into
+the bot, because a page there is hard to keep editable and its numbers go stale. **Quiz picks:** section → topic; `/help` + «📖 Довідник»
+in Settings; bugs and ideas to the game's chat, the link later. **Built:** `spec-help.md` §3. Every number comes from the live content, and
+`HelpTests` pins the claims made in words. A fight and the registration keep every tap for themselves, so both forward `help:` by hand;
+`/help` typed at a name step is no longer also refused as a name. The first full test run failed on a fixture without tuning: the
+validator asks for the guide's keys only beside the tuning now. **Not done:** a walk in Telegram.
+**Then, on the owner's word («Виправ те що знайшов дорогою»):** `/settings` was a global handler beside the per-user chain — it sent the
+keyboard and never moved `routerName`, so Settings' buttons were dead everywhere but the menu and the walk, where the menu came twice. It
+is `TGControllerBase.openSettings` now; the fight, a live duel and the registration override it. And three lines on «ти» — two in the
+tavern, and the guild's, found by the sweep. **Audited before the commit:** two pages corrected — armour is not «only» the Master's (players
+trade it), and the stable's page now says that the Rysak does not speed the wagon up and that the door asks which to take; the player FAQ,
+README's not-live list, the file map and the gendered-keys list had missed the change.
 
 ## Session — 2026-12-06, evening («Новачки», the «на потім» list, the docs sync) — *(next commit)*
 

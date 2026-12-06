@@ -186,6 +186,11 @@ is the judge, a refused save is a taken name) — **change what the key reads an
 **There is no word filter, on the owner's word** (`spec-names.md` §3, declined): an obscene name is deleted by hand;
 **to correct a name, `/rename`** (developer-only), never a DBeaver edit of a cached session. Auto-memory `project-name-apostrophe`.
 
+**The player's guide says no number of its own** (`spec-help.md`: `/help`, «⚙️ → 📖 Довідник»): `HelpBook` fills `{name}` from the live
+content and `{=key}` with a button's own label. **A change to a mechanic changes its page in the same commit**; `HelpTests` pins the claims
+made in words («вдвічі дорожче») and fails when the tuning breaks one. Never put into it what the owner keeps off the screens (the estate's
+scaling, the count of decrees, which recipe comes when).
+
 ### Quests and the daily cycle
 
 **A daily job is taken by hand.** `QuestCatalog.daily` decides WHICH job
@@ -872,7 +877,7 @@ content no longer backs is dropped the same way. Auto-memory `project-recipe-not
    and override `attachHandlers(to:lingo:)` (create the Router, register paths — button text for
    ALL locales via `buttonsForAllLocales`), `generateControllerKB(session:lingo:)` (the persistent
    keyboard) and `unmatched(context:)` (call `super.unmatched()` first — it skips the global
-   commands). Callback handlers must be `static`.
+   commands and answers `/settings`; a screen no command may leave overrides `openSettings`). Callback handlers must be `static`.
 2. Register it in `AllControllers.swift` — a `static let` built with its `routerName`, added to `all`.
 3. Transition from another controller by setting `context.session.routerName` and calling
    `saveAndCache(in: context.db)`.

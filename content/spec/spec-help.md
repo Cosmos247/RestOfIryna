@@ -1,6 +1,6 @@
 # The player's guide — `/help` (2026-12-06)
 
-**Status: BUILT 2026-12-06, NOT live, never walked in Telegram** — it ships with the 14.12 deploy (Swift + uk/en; no content, no
+**Status: BUILT 2026-12-06 (`79fe411`), NOT live, never walked in Telegram** — it ships with the 14.12 deploy (Swift + uk/en; no content, no
 migration, the digest unmoved). The code says `help`; the player reads «📖 Довідник».
 
 ## 1. What was asked

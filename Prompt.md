@@ -32,23 +32,23 @@ which holds only at its price — a cheaper enchant or anything stronger still n
 
 | | |
 |---|---|
-| HEAD | `main`, committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, the docs trim `b1588ae`, the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, the move's parts `4485a5a` and `4e5312e`, each with its records commit; the docs sync `263e7a4`; the event's pictures `e25e785` with its records commit, the last. **Branch `wipe-2026-12-14`**: `b709cd6` (`WipeForTheMove`) on top of `a296f21` — behind `main`, NEVER merged before the deploy. Read HEAD off the machine; every hash is the **Commit index** in `.memory/sessions.md` |
+| HEAD | `main`, committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, the docs trim `b1588ae`, the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, the move's parts `4485a5a` and `4e5312e`, each with its records commit; the docs sync `263e7a4`; the event's pictures `e25e785` and the player's guide `79fe411`, each with its records commit, the last. **Branch `wipe-2026-12-14`**: `b709cd6` (`WipeForTheMove`) on top of `a296f21` — behind `main`, NEVER merged before the deploy. Read HEAD off the machine; every hash is the **Commit index** in `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Its 26 tables read 12-06: none outside the wipe's two lists. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
-| the tree | content schema **v35**; **763 tests**, `validate --strict` clean; the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included |
+| the tree | content schema **v35**; **777 tests**, `validate --strict` clean; the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included |
 | access | **The door is OPEN** on the Pi — `ROI_OPEN_ACCESS=1` in its `.env`. On the Mac it is shut (no such line) |
 | the test bot | `@artania_gamebot` on the Mac with `roi_test`, **STOPPED** (the owner, 12-06); `AddDeerFirstWalk` and `AddNicknameKey` already ran on `roi_test`. After 14.12 the tokens swap (`CLAUDE.md` → Running the bot) |
 | waiting for the 14.12 deploy | Everything on `main` past `af37fd4` plus the wipe branch. **Never `git pull` + a bare `pm2 restart ROI`**: v35 content stops the v34 binary at boot. The deploy is the branch brought up to `main`, a Pi build, the digest, the NEW token in the Pi's `.env`, the restart — **eight migrations** (`CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`, `AddDeerFirstWalk`, `AddNicknameKey`) **and the wipe**, all rehearsed 12-06 on a scratch Postgres. **Never walked in Telegram:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]`, `[PHOTO]` after the first evening |
 
 ### Where the last sessions stopped
 
-**12-06, night — the event's pictures and the backup step** (`e25e785` + records): the owner sent eight pictures — the cub's
-four stages, the find, the deer, the deer's bow, the farewell; four new `EventArtSlot`s, the bow swaps the photo in place, the
-farewell's shows only when the deer takes the wolf; the first stage is little, not blind, and six cub lines were re-worded by quiz
-(uk/en). A relayed note added the full `pg_dump` to the 14.12 steps. `.memory/sessions.md` → the 12-06 evening entry, its end.
+**12-06, night, later — the player's guide and `/settings`** (`79fe411` + records; `content/spec/spec-help.md`): `/help` and «📖 Довідник» in
+Settings, twelve sections and 42 topics in one message, every number from the live content; telegra.ph dropped by the owner. `/settings`
+works on every screen; three lines on «ти» fixed. Waiting on the owner: the chat's link, the line on obscene names, a look at the
+copy. Never walked in Telegram (its block is on top of `TODO.md` → Walk list).
 
-**12-06, evening — «Новачки», the «на потім» list, the docs sync** (`263e7a4`): the 90-minute 🏕 run for L1–5, the Vigor prices and
-decree #15 LEFT AS IS (#15 is read again a week after 14.12); terms point 3 names point 5's exception; the Pi's tables checked.
+**12-06, night — the event's pictures and the backup step** (`e25e785` + records): the owner's eight pictures, four new `EventArtSlot`s, the
+cub's first stage little, not blind; a full `pg_dump` added to the 14.12 steps. `.memory/sessions.md` → the 12-06 evening entry, its end.
 
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
@@ -56,7 +56,7 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 
 **W — The wipe and the MOVE to `@artania_gamebot`, Mon 14.12 at 20:00 Kyiv** (decided 12-06; each step on the owner's word):
 1. **Built and rehearsed (NOT live):** everything — the triage's required tier is `TODO.md` → Open → "Triage for the wipe"
-   (its "what is LEFT" list). «Новачки» answered (all left as is); `/help` and the name prompts' warning line are the owner's, later;
+   (its "what is LEFT" list). «Новачки» answered (all left as is); the guide (`/help`) is built, its chat link and the name prompts' warning line are the owner's, later;
    the event's English copy (136 lines) is optional, the owner's.
 2. **The ONE big test-bot walk once the owner says so** (12-06): every unticked block of `TODO.md` → Walk list — the stars
    with a 1 🟡 · 5 ⭐ pack in a working copy (a real payment, `/refund`, `/reconcile`), the event with its times moved to "now" in a
@@ -136,7 +136,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 763 tests, ~9s
+swift test                                   # 777 tests, ~11s
 ```
 
 

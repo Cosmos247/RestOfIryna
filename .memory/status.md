@@ -21,6 +21,10 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-06, night — the player's guide** (Swift + uk/en; `79fe411`, NOT deployed, the digest unmoved): `/help` and «⚙️ → 📖 Довідник» open twelve
+sections and 42 topics in one message, every number from the live content (`content/spec/spec-help.md`). `/settings` typed on any screen opens a working Settings (a fight, a live duel and the registration
+keep the player). 777 tests.
+
 **2026-12-06, night — the event's eight pictures** (Swift + uk/en + `Assets/events/christmas_2026/`; `e25e785`,
 NOT deployed): the cub's four stages on its card, the find, the deer, the deer's bow (the photo swaps in place), the farewell
 in which the deer takes the wolf (`EventArtSlot`; with no file a scene is text). The cub's first stage is little, not blind; six cub

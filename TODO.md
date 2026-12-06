@@ -2257,6 +2257,17 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-06, night — the player's guide (NOT LIVE; Swift + uk/en, no content, no migration; `spec-help.md`):**
+- [ ] `/help` from the main menu: the menu of twelve buttons; every section, every topic, «🔙 Назад» from each — one message all along.
+- [ ] «📖 Довідник» in ⚙️ Налаштування opens the same; the buttons under the input field stay Settings' own.
+- [ ] `/help` on the walk, in a fight, on the road, in the capital: the pages open, and the fight goes on from its own buttons.
+- [ ] `/help` at registration's name step: the guide, and no «❌ Можна: …» under it; its buttons work, then a name is taken as usual.
+- [ ] `/settings` typed at the estate, in the bag, on both capital streets, in the guild and in the Arena's lobby: ONE Settings menu, and «🌐 Мова»,
+      «💛 Допомога грі», «📖 Довідник» and «🔙 Назад» work under it. In a fight and in a live duel: the fight stays, with its own buttons, and
+      the duel is not surrendered. At registration: the step shows again.
+- [ ] The tavern's 🎲 and 🎯: «Поставте ставку».
+- [ ] 🏕 Експедиція as a man and as a woman; 🐾 Звірі and 🪄 Прийоми on a phone (the two longest); the language switched to English.
+
 **Added 2026-12-06, evening — the event's scene pictures (NOT LIVE; Swift only, no copy, no migration; `event-christmas-2026.md` §10):**
 - [ ] With NO file in `Assets/events/christmas_2026/`: the cub's find, the deer's choice and the farewell arrive as text, exactly as
       before (walk the find's «🐾 Забрати додому» and the walk moving past it; the deer's bow / shoot / leave and walking past it).
@@ -4030,8 +4041,8 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   Postgres binaries on the Mac was refused by the session's safety check — it goes with the deploy's rehearsal of the other
   migrations, on the owner's word. A nickname saved at registration's step 2 by someone who never finishes stays taken — **LEFT AS
   IS, the owner's word** («Це не страшно, нехай так і залишається»).
-- **The owner's, later (nothing to build until then):** `/help`'s template (reworked separately); the name rule's warning line
-  under the name prompts. (A deletion tool for obscene names is NOT needed for now, the owner 12-06 — dropped; the word filter
+- **The owner's, later (nothing to build until then):** the guide's chat link and its line on obscene names (`/help` itself is BUILT
+  12-06, `spec-help.md` §6); the same warning line under the name prompts. (A deletion tool for obscene names is NOT needed for now, the owner 12-06 — dropped; the word filter
   DECLINED 12-06; an obscene name goes by `/rename` or by hand.)
 - **Done, NOT LIVE:** the first pick «Надійність» + «Гроші» (`4e700dd`): the paid buttons that paid twice and the smelt's double
   tap; the tarot as JPEG; the text fallback for every picture. The second, «Перше враження» (`5d2fae3`): the fortune screen after
@@ -4423,11 +4434,11 @@ and not changed:
   серце королівства…» again. It is the square's own screen, as a street's is, so it may be by design;
   ask before touching it. The code calls it `welcome` (`capital.welcome`, `sendWelcome`), which is
   what made it look like a greeting.
-- **`/help` is still the template's.** `GlobalCommandsController.generateHelpText` (~line 367) prints
-  «Ласкаво просимо до <b>RestOfIryna</b> – вашого помічника в Telegram» (the `welcome` key) under a
-  hard-coded English «<b>RestOfIryna Help</b>» heading, in both locales, and offers `/buttons` and
-  `/settings` with their descriptions swapped (`/buttons` reads `settings.title`, `/settings` reads
-  `help.show.buttons`). Needs new copy from the owner.
+- **`/help` was the template's — DONE 2026-12-06 (`79fe411`, NOT LIVE): the player's guide**, `content/spec/spec-help.md`.
+
+**Found while building the guide (2026-12-06) — both FIXED the same night on the owner's word (`79fe411`, NOT LIVE):** `/settings` typed away from the
+main menu showed Settings' keyboard and moved nobody, so its buttons did nothing (`TGControllerBase.openSettings` now); the tavern's
+«Постав ставку» ×2 and the guild's «розпусти гільдію» say «ви».
 
 **From the 2026-10-20 session** — the forest past km 49 built; found in the log on the way:
 - **FIXED 2026-10-21 (the owner's A; live since 2026-10-23 22:46): the info button carries the row's id,
