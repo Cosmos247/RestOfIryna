@@ -107,6 +107,15 @@ extension CapitalController {
             return
         }
         do {
+            // Nothing owed — the prize taken, or a notice left in chat by the
+            // game before a wipe — and the button only goes, wherever the player
+            // stands (2026-12-06): asked first, or a new character away from the
+            // palace was sent there for a prize it never won.
+            guard try await EventRewardService.owed(context.session, event: event, on: context.db) != nil else {
+                await answer()
+                await stripButton()
+                return
+            }
             // The bag is the governor's while he is out (`InventoryController`).
             if let run = try await InventoryController.passiveRun(holding: context.session, on: context.db) {
                 await answer(InventoryController.passiveLockAlert(run, context: context))

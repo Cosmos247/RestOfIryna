@@ -954,10 +954,13 @@ extension MainController {
             return true
         }
 
-        // Default: delete inline message
-        let chatId = TGChatId.chat(message.chat.id)
-        let deleteParams = TGDeleteMessageParams(chatId: chatId, messageId: message.messageId)
-        try await context.bot.deleteMessage(params: deleteParams)
+        // Default: a button nothing claims — answered, and its message deleted,
+        // or only its buttons taken away when the message is too old to delete
+        // (2026-12-06: the bare `try await deleteMessage` threw on every message
+        // over 48 h old and left the button spinning — after a wipe, the whole
+        // old game in every chat).
+        _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+        await TGControllerBase.removeStaleButtons(message: message, chatId: .chat(message.chat.id), bot: context.bot)
         return true
     }
 }

@@ -96,7 +96,8 @@ public enum QuestService {
     public enum AbandonResult: Sendable {
         case abandoned(def: QuestDef)
         /// Nothing carried at this NPC — already turned in, already dropped, or
-        /// a job taken today, which cannot be dropped.
+        /// a job taken today, which cannot be dropped — or not the job the
+        /// question named.
         case nothingToAbandon
     }
 
@@ -500,13 +501,18 @@ public enum QuestService {
     /// goes back to being an offer nobody took, the state the old noon rule
     /// left every unfinished job in; `accept` only ever acts on today's row,
     /// so nothing can take it again.
+    /// `rowId` is the job the question named (2026-12-06): another job carried
+    /// at the NPC now — a question left in chat by the game before a wipe, or
+    /// one asked before a turn-in and a new job — drops nothing.
     public static func abandon(
         npc: QuestNPC,
+        rowId: UUID,
         for user: User,
         on db: any Database,
         now: Date = Date()
     ) async throws -> AbandonResult {
         guard let row = try await carriedRow(for: user, npc: npc, on: db, now: now),
+              row.id == rowId,
               let def = QuestCatalog.find(row.questId) else {
             return .nothingToAbandon
         }

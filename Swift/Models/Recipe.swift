@@ -60,6 +60,20 @@ public enum RecipeCategory: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// The estate level the room that makes this opens at (`EstateTierGates`):
+    /// the kitchen at T2, the workshop — the ingot and the furnace's smelt — at
+    /// T3; nil for what no room of the estate makes. Every card and tap behind
+    /// the room's door asks it (2026-12-06): the door was gated and the cards
+    /// behind it were not, so an old card left in chat by the game before a
+    /// wipe smelted ore at T1.
+    public var roomTier: Int? {
+        switch self {
+        case .forge, .tannery, .furnace: return EstateTierGates.workshop
+        case .kitchen:                   return EstateTierGates.kitchen
+        case .tincture:                  return nil
+        }
+    }
+
     /// Recipes in this category require the player to learn them first — from
     /// the starter set or from an NPC — before they show up in the cooking UI.
     public var requiresLearning: Bool {

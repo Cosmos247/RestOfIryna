@@ -1630,16 +1630,26 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 "quest": lingo.localize(status.def.titleKey, locale: locale)
             ])
         let keyboard = TGInlineKeyboardMarkup(inlineKeyboard: [
+            // The yes names the job's row (2026-12-06), as `quest:do_ok:` does —
+            // ≤ 61 bytes with the longest NPC.
             [TGInlineKeyboardButton(text: lingo.localize("quest.button.abandon_confirm", locale: locale),
-                                    callbackData: "quest:abandon_ok:\(npc.rawValue)")],
+                                    callbackData: "quest:abandon_ok:\(npc.rawValue):\(status.rowId?.uuidString ?? "")")],
             [TGInlineKeyboardButton(text: lingo.localize("quest.button.back", locale: locale),
                                     callbackData: "quest:board:\(npc.rawValue)")]
         ])
         await editTraderScreen(messageId: messageId, isPhoto: isPhoto, context: context, text: text, keyboard: keyboard)
     }
 
-    private func handleQuestAbandon(npc: QuestNPC, messageId: Int, isPhoto: Bool, context: Context) async throws {
-        let result = try await QuestService.abandon(npc: npc, for: context.session, on: context.db)
+    /// `quest:abandon_ok:<npc>:<job row>`: drops that job only. The bare
+    /// `<npc>` of questions before 2026-12-06 names no job and drops nothing.
+    private func handleQuestAbandon(npc: QuestNPC, jobId: UUID?, messageId: Int, isPhoto: Bool,
+                                    context: Context) async throws {
+        let result: QuestService.AbandonResult
+        if let jobId {
+            result = try await QuestService.abandon(npc: npc, rowId: jobId, for: context.session, on: context.db)
+        } else {
+            result = .nothingToAbandon
+        }
         if case .abandoned(let def) = result {
             let lingo = context.lingo, locale = context.session.locale
             await postStatusBanner("📜 " + lingo.localize("quest.banner.abandoned", locale: locale, interpolations: [
@@ -1920,10 +1930,12 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             return true
         }
         if data.hasPrefix("quest:abandon_ok:") {
-            let token = String(data.dropFirst("quest:abandon_ok:".count))
+            let parts = data.dropFirst("quest:abandon_ok:".count).split(separator: ":", maxSplits: 1).map(String.init)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            guard let npc = QuestNPC(rawValue: token) else { return true }
-            try await ctrl.handleQuestAbandon(npc: npc, messageId: message.messageId, isPhoto: isPhoto, context: context)
+            guard let npc = parts.first.flatMap(QuestNPC.init(rawValue:)) else { return true }
+            let jobId = parts.count > 1 ? UUID(uuidString: parts[1]) : nil
+            try await ctrl.handleQuestAbandon(npc: npc, jobId: jobId, messageId: message.messageId, isPhoto: isPhoto,
+                                              context: context)
             return true
         }
 
@@ -2909,11 +2921,13 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let text = "<b>\(lingo.localize(Location.palace.titleKey, locale: locale))</b>\n\n"
             + "<b>\(lingo.localize(KingCatalog.nameKey(standing.decree), locale: locale))</b>\n"
             + question
-        // The answer names the decree it was asked about — see
-        // `handleKingReportAnyway`. The longest id leaves the data at 43 bytes.
+        // The answer names the decree it was asked about and the Vigor the
+        // question said would be lost — see `handleKingReportAnyway`. The
+        // longest id leaves the data at 43 bytes, 47 with the loss.
+        let lost = VigorService.overflow(of: standing.decree.reward.vigor, for: context.session)
         let keyboard = TGInlineKeyboardMarkup(inlineKeyboard: [
             [TGInlineKeyboardButton(text: lingo.localize("king.button.report_anyway", locale: locale),
-                                    callbackData: "king:report_ok:\(standing.decree.id)")],
+                                    callbackData: "king:report_ok:\(standing.decree.id):\(lost)")],
             [TGInlineKeyboardButton(text: lingo.localize("reward.button.later", locale: locale),
                                     callbackData: "king:palace")]
         ])
@@ -2929,10 +2943,19 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// what the question exists to protect. Any mismatch redraws the palace,
     /// where the open decree asks its own question; so does the bare
     /// `king:report_ok` the questions before 2026-10-06 carried.
-    func handleKingReportAnyway(decreeId: String?, messageId: Int, isPhoto: Bool, context: Context) async throws {
-        guard let decreeId,
+    ///
+    /// `king:report_ok:<decree>:<lost>` since 2026-12-06 — the Vigor the question
+    /// said would be lost. Decree ids repeat after a wipe, so a question left in
+    /// chat by the old game named the new character's decree too, and answered
+    /// a loss it never showed. Another loss now — and the `<decree>` alone of
+    /// older questions — redraws the palace, which asks again.
+    func handleKingReportAnyway(decreeId asked: String?, messageId: Int, isPhoto: Bool, context: Context) async throws {
+        let parts = asked?.split(separator: ":", maxSplits: 1).map(String.init) ?? []
+        let seenLost = parts.count == 2 ? Int(parts[1]) : nil
+        guard let decreeId = parts.first, let seenLost,
               let standing = try await KingService.standing(for: context.session, on: context.db),
-              standing.decree.id == decreeId else {
+              standing.decree.id == decreeId,
+              VigorService.overflow(of: standing.decree.reward.vigor, for: context.session) == seenLost else {
             try await editToPalace(messageId: messageId, isPhoto: isPhoto, context: context)
             return
         }

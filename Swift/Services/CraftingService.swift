@@ -66,6 +66,9 @@ public enum CraftingService {
         /// (`CraftMath.covered`): the second of a double tap, or a button left in
         /// chat. Nothing is made.
         case stale
+        /// The room that makes it is not open at this estate level
+        /// (`RecipeCategory.roomTier`) — an old card from before a wipe.
+        case roomLocked(tier: Int)
     }
 
     /// One missing-input record surfaced to the UI when the player taps Craft
@@ -185,6 +188,9 @@ public enum CraftingService {
         guard user.id != nil, times >= 1 else { return .unknownRecipe }
         // An armour pattern is kept for salvage, never made (2026-09-28).
         guard recipe.category.isCraftable else { return .unknownRecipe }
+        // The room's own gate (2026-12-06): the door asks it, and so must the
+        // funnel, or a card left in chat makes what the room would not.
+        if let tier = recipe.category.roomTier, user.estateLevel < tier { return .roomLocked(tier: tier) }
         // Existence check only — the fit no longer depends on the item's shape,
         // so there is nothing to bind.
         guard ItemCatalog.find(recipe.output.itemId) != nil else {

@@ -61,8 +61,9 @@ final class Registration: TGControllerBase, @unchecked Sendable {
         }
     }
 
-    /// Re-show the current registration step prompt
-    private func showCurrentStep(context: Context) async throws -> Bool {
+    /// Re-show the current registration step prompt — for stray text, and for a
+    /// button of another step or of the old game (`onCallbackQuery`).
+    fileprivate func showCurrentStep(context: Context) async throws -> Bool {
         switch context.session.registrationStep {
         case 1:
             try await promptGenderSelection(context: context)
@@ -387,6 +388,29 @@ extension Registration {
             replyMarkup: emptyMarkup
         )
         _ = try? await context.bot.editMessageReplyMarkup(params: editParams)
+        _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+
+        // Each button acts only at its own step (2026-12-06, the old-buttons
+        // read). A prompt sent again — any text typed on a button step re-sends
+        // it — leaves the earlier one's buttons live, and so does every chat
+        // after a wipe: an old «бій із собакою» at step 0 used to register a
+        // character with no name, class or weapon, an old class button past
+        // step 3 granted a second class weapon, and the language picker of
+        // ⚙️ Налаштування (`set_lang:` too) sent any step back to 1. A button
+        // of another step, and any button of the old game, shows the step the
+        // player is on instead — the first tap after a wipe is often one.
+        let ownStep: Int?
+        switch true {
+        case data.starts(with: "set_lang:"):   ownStep = 0
+        case data.starts(with: "set_gender:"): ownStep = 1
+        case data.starts(with: "set_class:"):  ownStep = 3
+        case data == "reg:to_estate":          ownStep = 4
+        case data == "reg:fight_dog":          ownStep = 5
+        default:                               ownStep = nil
+        }
+        guard let ownStep, ownStep == context.session.registrationStep else {
+            return try await Controllers.registration.showCurrentStep(context: context)
+        }
 
         // Language selection (step 0 → 1: gender)
         if data.starts(with: "set_lang:") {

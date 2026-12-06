@@ -44,6 +44,22 @@ public class TGControllerBase: @unchecked Sendable {
         }
     }
     
+    /// An inline message whose button nothing acts on any more — the old
+    /// game's, left in chat: delete it, and when Telegram refuses (a bot cannot
+    /// delete a message over 48 h old) take its buttons away instead, which has
+    /// no age limit, so it cannot be tapped again. Never throws: a throw out of
+    /// a callback handler leaves the button spinning, which is what the plain
+    /// `try await deleteMessage` did to every weeks-old button no router claims
+    /// (the old-buttons read, 2026-12-06). The caller answers the tap.
+    static func removeStaleButtons(message: TGMaybeInaccessibleMessage, chatId: TGChatId,
+                                   bot: SwiftTelegramBot.TGBot) async {
+        let deleted = (try? await bot.deleteMessage(params: TGDeleteMessageParams(
+            chatId: chatId, messageId: message.messageId))) ?? false
+        guard !deleted else { return }
+        _ = try? await bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
+            chatId: chatId, messageId: message.messageId, replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
+    }
+
     internal func processRouterForEachName(_ router: Router) async {
         // for routerName in routerNames {
         await store.set(router, forKey: routerName)

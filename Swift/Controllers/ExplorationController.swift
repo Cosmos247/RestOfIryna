@@ -1256,24 +1256,15 @@ extension ExplorationController {
             return true
         }
 
-        // Close-report button on the delivered passive expedition message.
-        // Removes the inline report, drops any lingering state row (the
-        // scheduler push leaves the row in place so we can re-deliver on
-        // failure), and sends a "back at the estate" main menu so the
-        // player knows the expedition cycle is closed.
+        // The close button of the passive reports before `ab374c6` (April): no
+        // report has carried it since — a delivered report ends its own row.
+        // It used to end WHATEVER row stood, so an old report in chat walked a
+        // player out of an active walk, a running 🏕 run or a holiday manor for
+        // free (the old-buttons read, 2026-12-06). Now it only takes its own
+        // buttons away.
         if data == "explore:passive:close" {
-            let deleteParams = TGDeleteMessageParams(chatId: chatId, messageId: message.messageId)
-            _ = try? await context.bot.deleteMessage(params: deleteParams)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-
-            // Unconditional wipe — `.end` is a no-op if there's no row.
-            try await ExplorationState.end(for: context.session, on: context.db)
-
-            context.session.routerName = Controllers.mainController.routerName
-            try await context.session.saveAndCache(in: context.db)
-
-            let homeText = context.lingo.localize("exploration.passive.closed_home", locale: locale)
-            try await Controllers.mainController.showMainMenu(context: context, text: homeText)
+            await TGControllerBase.removeStaleButtons(message: message, chatId: chatId, bot: context.bot)
             return true
         }
 

@@ -45,9 +45,19 @@ extension CapitalController {
         let ctrl = Controllers.capitalController
         let parts = data.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
         let verb = parts.count > 1 ? parts[1] : ""
-        if verb == "class_ok", parts.count == 4 {
-            try await ctrl.handleClassChange(itemId: parts[2], to: parts[3], query: query,
+        // `treasury:class_ok:<item>:<from>:<to>:<price>` since 2026-12-06 — the
+        // class the preview started from and the price it quoted, so a preview
+        // left in chat by the game before a wipe cannot spend the carried-over
+        // zlatnyks on another character. The bare `<item>:<to>` of older
+        // previews, and any mismatch, opens the class choice again.
+        if verb == "class_ok", parts.count == 6, let price = Int(parts[5]) {
+            try await ctrl.handleClassChange(itemId: parts[2], from: parts[3], to: parts[4], price: price, query: query,
                                              messageId: messageId, isPhoto: isPhoto, context: context)
+            return
+        }
+        if verb == "class_ok", parts.count >= 3 {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            try await ctrl.editToTreasuryItem(itemId: parts[2], messageId: messageId, isPhoto: isPhoto, context: context)
             return
         }
         _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
@@ -189,18 +199,20 @@ extension CapitalController {
                      + " " + lingo.localize("treasury.class.undo.\(preview.from.rawValue)", locale: locale))
         let rows = [
             [TGInlineKeyboardButton(text: lingo.localize("treasury.button.change_class", locale: locale),
-                                    callbackData: "treasury:class_ok:\(item.id):\(preview.to.rawValue)")],
+                                    callbackData: "treasury:class_ok:\(item.id):\(preview.from.rawValue):\(preview.to.rawValue):\(item.price)")],
             [TGInlineKeyboardButton(text: lingo.localize("treasury.button.pick_other", locale: locale),
                                     callbackData: "treasury:item:\(item.id)")]
         ]
         return (lines.joined(separator: "\n"), rows)
     }
 
-    /// The «✅ Скріпити печаткою» tap. It names the entry and the class it was shown,
-    /// so a stale confirm cannot buy something else. A refusal is the tap's
-    /// only answer, as a modal; an unexpected throw is answered before it is
-    /// rethrown, so the button never spins.
-    private func handleClassChange(itemId: String, to raw: String, query: TGCallbackQuery, messageId: Int,
+    /// The «✅ Скріпити печаткою» tap. It names the entry, the class it was shown,
+    /// the class the preview started from and the price it quoted, so a stale
+    /// confirm cannot buy something else. A refusal is the tap's only answer, as
+    /// a modal; an unexpected throw is answered before it is rethrown, so the
+    /// button never spins.
+    private func handleClassChange(itemId: String, from seenFrom: String, to raw: String, price: Int,
+                                   query: TGCallbackQuery, messageId: Int,
                                    isPhoto: Bool, context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale
         func ack() async {
@@ -214,6 +226,17 @@ extension CapitalController {
               let target = CharacterClass(rawValue: raw) else {
             await ack()
             try await editToTreasury(messageId: messageId, isPhoto: isPhoto, context: context)
+            return
+        }
+        // Not the preview this character saw: another class to start from, or
+        // another price. The same reading `perform` makes of the class.
+        let current = CharacterClass(rawValue: context.session.characterClass ?? "") ?? .warrior
+        guard seenFrom == current.rawValue, price == item.price else {
+            await ack()
+            // The second of a double tap finds the class already changed: the
+            // first one's banner and screen stand, as `.sameClass` left them.
+            guard current != target else { return }
+            try await editToTreasuryItem(itemId: item.id, messageId: messageId, isPhoto: isPhoto, context: context)
             return
         }
         do {

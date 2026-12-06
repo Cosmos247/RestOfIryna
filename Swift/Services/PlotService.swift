@@ -238,7 +238,7 @@ public enum PlotService {
     }
 
     /// Raise `plot` one level. `seenLevel` is the level its card showed: the yes
-    /// names it (`estate:plot:upok:<slot>:<level>`), so a second tap of the same
+    /// names it (`estate:plot:upok:<slot>:<type>:<level>`), so a second tap of the same
     /// button finds the plot one level higher and pays nothing — the 11-09 rule
     /// for every ladder. The price is `PlotCatalog.stepCost`; no player level or
     /// estate tier is asked, the price is the gate (the owner's rule).

@@ -140,9 +140,10 @@ extension SettingsController {
         guard data.starts(with: "set_lang:") else {
             return try await MainController.onCallbackQuery(context: context)
         }
-        let chatId = TGChatId.chat(message.chat.id)
-        let deleteParams = TGDeleteMessageParams(chatId: chatId, messageId: message.messageId)
-        try await context.bot.deleteMessage(params: deleteParams)
+        // Never thrown out of (2026-12-06): a picker over 48 h old cannot be
+        // deleted, and the throw used to spin it with the language unchanged.
+        _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+        await TGControllerBase.removeStaleButtons(message: message, chatId: .chat(message.chat.id), bot: context.bot)
         let locale = data.replacingOccurrences(of: "set_lang:", with: "")
         context.session.locale = locale
         try await context.session.saveAndCache(in: context.db)

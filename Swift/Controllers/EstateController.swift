@@ -885,12 +885,14 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
     /// row of its own (the owner's layout, 2026-11-01; Build and Back shared a
     /// row before the pin came). Back goes to the PICKER, not the plot list: the
     /// player who lands here by mistake wants a different type, not a different
-    /// screen.
-    fileprivate func plotBuildConfirmKeyboard(slot: Int, type: PlotType, pinned: Bool,
+    /// screen. The yes carries `number`, the plot number the card was priced at
+    /// (`PlotBuildCost`, 2026-12-06): a card left in chat by the game before a
+    /// wipe would otherwise build at whatever the next plot costs now, unseen.
+    fileprivate func plotBuildConfirmKeyboard(slot: Int, type: PlotType, number: Int, pinned: Bool,
                                               lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
         TGInlineKeyboardMarkup(inlineKeyboard: [
             [TGInlineKeyboardButton(text: lingo.localize("estate.plot.build.button.confirm", locale: locale),
-                                    callbackData: "estate:plot:build:\(slot):\(type.rawValue)")],
+                                    callbackData: "estate:plot:build:\(slot):\(type.rawValue):\(number)")],
             RecipeNoteDisplay.pinRow(pinned: pinned, callbackData: "estate:plot:pin:\(slot):\(type.rawValue)",
                                      lingo: lingo, locale: locale),
             [TGInlineKeyboardButton(text: lingo.localize("estate.plot.build.button.back", locale: locale),
@@ -2480,13 +2482,15 @@ extension EstateController {
                                              context: Context) async throws {
         let ctrl = Controllers.estateController
         let locale = context.session.locale
-        let inputs = try await PlotService.buildCost(of: type, for: context.session, on: context.db)
+        // The price and the yes's stamp from one reading of N.
+        let number = try await PlotService.nextPlotNumber(for: context.session, on: context.db)
+        let inputs = PlotCatalog.buildCost(for: type, plotNumber: number)
         let stock = try await CraftingService.stock(for: context.session, on: context.db)
         let body = ctrl.renderPlotBuildConfirm(slot: slot, type: type, inputs: inputs, stock: stock,
                                                lingo: context.lingo, locale: locale)
         let key = try await PlotService.noteKey(for: type, user: context.session, on: context.db)
         let pinned = try await RecipeNoteService.isPinned(key, for: context.session, on: context.db)
-        let inline = ctrl.plotBuildConfirmKeyboard(slot: slot, type: type, pinned: pinned,
+        let inline = ctrl.plotBuildConfirmKeyboard(slot: slot, type: type, number: number, pinned: pinned,
                                                    lingo: context.lingo, locale: locale)
         try await editEstateMessage(message: message, text: body, inline: inline, context: context)
     }
@@ -2520,8 +2524,16 @@ extension EstateController {
     /// short, over a redrawn card), then refreshes the plot list with
     /// an inline `✅` status line. Every guard runs again here: the two taps can
     /// be minutes apart, and `claim` cannot be undone.
+    ///
+    /// `estate:plot:build:<slot>:<typeRaw>:<n>` since 2026-12-06: `<n>` is the
+    /// plot number the card priced. Another N now — a card from the game before
+    /// a wipe, or one drawn before another plot was built — and the bare form
+    /// older cards carry only redraw the card, which asks at today's price.
     static func handlePlotBuildConfirmed(data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
-        guard let (slot, type) = try await plotChoice(prefix: "estate:plot:build:", data: data, query: query, context: context) else {
+        let tail = data.dropFirst("estate:plot:build:".count).split(separator: ":")
+        let seenNumber = tail.count == 3 ? Int(tail[2]) : nil
+        let choice = "estate:plot:build:" + tail.prefix(2).joined(separator: ":")
+        guard let (slot, type) = try await plotChoice(prefix: "estate:plot:build:", data: choice, query: query, context: context) else {
             return true
         }
         let locale = context.session.locale
@@ -2530,6 +2542,12 @@ extension EstateController {
         // ahead of it is answered here before it goes on, or the button spins.
         let result: PlotService.ClaimResult
         do {
+            let number = try await PlotService.nextPlotNumber(for: context.session, on: context.db)
+            guard seenNumber == number else {
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+                try await showPlotBuildConfirm(slot: slot, type: type, message: message, context: context)
+                return true
+            }
             result = try await PlotService.claim(slot: slot, type: type, for: context.session, on: context.db)
         } catch {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
@@ -2705,7 +2723,7 @@ extension EstateController {
     // MARK: - A plot's step up (2026-11-11, `spec-progression.md` §9.5)
     //
     //   estate:plot:up:<slot>               — the step's card: what the next level yields, what it costs
-    //   estate:plot:upok:<slot>:<level>     — the yes; <level> is the level the card SHOWED the plot at
+    //   estate:plot:upok:<slot>:<type>:<level> — the yes; <type> and <level> are what the card SHOWED (the type since 2026-12-06)
     //   estate:plot:uppin:<slot>:<level>    — the card's «📌»; <level> is the level the step reaches
     //
     // list → detail → act, the shape every buildable thing has. The yes names the
@@ -2753,11 +2771,13 @@ extension EstateController {
 
     /// «✅ Покращити», the journal's «📌», «🔙 Назад» — each on a row of its own,
     /// the build card's layout. Back goes to the plot's own card.
-    fileprivate func plotUpgradeKeyboard(slot: Int, level: Int, pinned: Bool,
+    /// The yes names the TYPE as well as the level (2026-12-06): a slot is a
+    /// place, and after a wipe another type can stand on it.
+    fileprivate func plotUpgradeKeyboard(slot: Int, type: PlotType, level: Int, pinned: Bool,
                                          lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
         TGInlineKeyboardMarkup(inlineKeyboard: [
             [TGInlineKeyboardButton(text: lingo.localize("estate.plot.upgrade.confirm", locale: locale),
-                                    callbackData: "estate:plot:upok:\(slot):\(level)")],
+                                    callbackData: "estate:plot:upok:\(slot):\(type.rawValue):\(level)")],
             RecipeNoteDisplay.pinRow(pinned: pinned, callbackData: "estate:plot:uppin:\(slot):\(level + 1)",
                                      lingo: lingo, locale: locale),
             [TGInlineKeyboardButton(text: lingo.localize("estate.plot.build.button.back", locale: locale),
@@ -2781,7 +2801,7 @@ extension EstateController {
         let pinned = try await RecipeNoteService.isPinned(key, for: context.session, on: context.db)
         let body = ctrl.renderPlotUpgrade(plot: plot, type: type, step: step, stock: stock,
                                           silver: context.session.silver, lingo: context.lingo, locale: locale)
-        let inline = ctrl.plotUpgradeKeyboard(slot: plot.slotIndex, level: plot.tier, pinned: pinned,
+        let inline = ctrl.plotUpgradeKeyboard(slot: plot.slotIndex, type: type, level: plot.tier, pinned: pinned,
                                               lingo: context.lingo, locale: locale)
         try await editEstateMessage(message: message, text: body, inline: inline, art: "plot:\(type.rawValue)", context: context)
     }
@@ -2806,19 +2826,31 @@ extension EstateController {
         return true
     }
 
-    /// `estate:plot:upok:<slot>:<level>` — the yes. A refusal is a modal, so the
-    /// tap is answered late — and in the `catch` too, or a throw ahead of the
-    /// answer spins the button.
+    /// `estate:plot:upok:<slot>:<typeRaw>:<level>` — the yes. A refusal is a
+    /// modal, so the tap is answered late — and in the `catch` too, or a throw
+    /// ahead of the answer spins the button.
+    ///
+    /// The type rides along since 2026-12-06: a card from the game before a wipe
+    /// named a slot another type may stand on now. Another type there, and the
+    /// bare `<slot>:<level>` older cards carry, redraw the step's card of the
+    /// plot that stands there — the question at its own price.
     static func handlePlotUpgradeConfirm(data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
         let parts = data.dropFirst("estate:plot:upok:".count).split(separator: ":")
         let locale = context.session.locale
         let lingo = context.lingo
-        guard parts.count == 2, let slot = Int(parts[0]), let seen = Int(parts[1]) else {
+        guard parts.count == 2 || parts.count == 3, let slot = Int(parts[0]),
+              let seen = Int(parts[parts.count - 1]) else {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             return true
         }
+        let seenType = parts.count == 3 ? String(parts[1]) : nil
         do {
             guard let plot = try await plotForStep(slot: slot, query: query, context: context) else { return true }
+            guard seenType == plot.plotType else {
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+                try await showPlotUpgrade(plot, message: message, context: context)
+                return true
+            }
             let result = try await PlotService.upgrade(plot, seenLevel: seen, for: context.session, on: context.db)
             switch result {
             case .stale:
@@ -3200,6 +3232,7 @@ extension EstateController {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
             return true
         }
+        if await refusedByRoom(tier: recipe.category.roomTier, query: query, context: context) { return true }
 
         if recipe.category.requiresLearning, !RecipeCatalog.starterRecipeIds.contains(recipeId) {
             let known = try await LearnedRecipe.has(recipeId, for: context.session, on: context.db)
@@ -3257,6 +3290,7 @@ extension EstateController {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
             return true
         }
+        if await refusedByRoom(tier: recipe.category.roomTier, query: query, context: context) { return true }
         if recipe.category.requiresLearning, !RecipeCatalog.starterRecipeIds.contains(recipeId) {
             let known: Bool
             do {
@@ -3274,6 +3308,22 @@ extension EstateController {
         if try await RecipeNoteDisplay.toggle(.recipe(recipe.id), query: query, context: context) {
             try await showRecipeDetail(recipe, message: message, context: context)
         }
+        return true
+    }
+
+    /// The room's own door for a card or a tap behind it (2026-12-06): when the
+    /// estate is below `tier`, the tap is answered with the alert the door
+    /// gives («🔒 … рівня маєтку N») and `true` comes back — the caller draws
+    /// and makes nothing. The rooms' doors were gated and the cards behind them
+    /// were not, so a card left in chat by the game before a wipe smelted ore,
+    /// cooked and reforged at T1. `nil` (a category no room makes) passes.
+    private static func refusedByRoom(tier: Int?, query: TGCallbackQuery, context: Context) async -> Bool {
+        guard let tier, context.session.estateLevel < tier else { return false }
+        // 🔒 prepended in Swift — a leading emoji breaks Lingo's `%{var}` parser.
+        let alert = "🔒 " + context.lingo.localize("estate.locked.room", locale: context.session.locale,
+                                                  interpolations: ["tier": "\(tier)"])
+        _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(
+            callbackQueryId: query.id, text: alert, showAlert: true))
         return true
     }
 
@@ -3305,6 +3355,8 @@ extension EstateController {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
             return true
         }
+
+        if await refusedByRoom(tier: recipe.category.roomTier, query: query, context: context) { return true }
 
         // A refusal here is a modal, so the tap is answered late — and answered
         // in the `catch` too, or a throw ahead of the answer spins the button.
@@ -3351,6 +3403,7 @@ extension EstateController {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
             return true
         }
+        if await refusedByRoom(tier: recipe.category.roomTier, query: query, context: context) { return true }
 
         do {
             if try await isUnlearned(recipe, context: context) {
@@ -3394,6 +3447,11 @@ extension EstateController {
         case .unknownRecipe, .unknownItem:
             let toast = context.lingo.localize("workshop.alert.unknown_recipe", locale: locale)
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
+
+        case .roomLocked(let tier):
+            // The handlers ask the room first; this answers the funnel's own
+            // refusal the same way, should anything reach it without them.
+            _ = await refusedByRoom(tier: tier, query: query, context: context)
 
         case .missingMaterials(let shortages):
             let toast = RequirementLine.shortageModal(shortages, lingo: context.lingo, locale: locale)
@@ -3629,6 +3687,8 @@ extension EstateController {
         message: TGMaybeInaccessibleMessage,
         context: Context
     ) async throws -> Bool {
+        // The workshop's card: its door's gate (2026-12-06).
+        if await refusedByRoom(tier: EstateTierGates.workshop, query: query, context: context) { return true }
         _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
         try await showWeaponUpgrade(message: message, context: context)
         return true
@@ -3680,6 +3740,9 @@ extension EstateController {
     /// today; a card with no step left is answered and redrawn.
     static func handleUpgradePin(data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
         let session = context.session
+        // The weapon's card is the workshop's: its door's gate (2026-12-06).
+        if data == "weapon:upgrade:pin",
+           await refusedByRoom(tier: EstateTierGates.workshop, query: query, context: context) { return true }
         let key: RecipeNote.Key?
         switch data {
         case "weapon:upgrade:pin":
@@ -3723,6 +3786,10 @@ extension EstateController {
     ) async throws -> Bool {
         let locale = context.session.locale
         let ctrl = Controllers.estateController
+
+        // The workshop's yes: its door's gate (2026-12-06) — a stale tier only
+        // redraws the card, and the redraw would put a fresh stamp under it.
+        if await refusedByRoom(tier: EstateTierGates.workshop, query: query, context: context) { return true }
 
         guard data.hasPrefix(weaponUpgradeConfirmPrefix),
               let seenTier = Int(data.dropFirst(weaponUpgradeConfirmPrefix.count)) else {
