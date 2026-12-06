@@ -953,6 +953,12 @@ extension MainController {
             try await ReferralScreen.onCallback(data, query: query, message: message, context: context)
             return true
         }
+        // The player's guide (2026-12-06, `spec-help.md`), opened from any screen
+        // by `/help` and read from any other.
+        if data.hasPrefix(HelpScreen.callbackPrefix) {
+            await HelpScreen.onCallback(data, query: query, message: message, context: context)
+            return true
+        }
 
         // Default: a button nothing claims — answered, and its message deleted,
         // or only its buttons taken away when the message is too old to delete

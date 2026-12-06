@@ -1,0 +1,49 @@
+# The player's guide — `/help` (2026-12-06)
+
+**Status: BUILT 2026-12-06, NOT live, never walked in Telegram** — it ships with the 14.12 deploy (Swift + uk/en; no content, no
+migration, the digest unmoved). The code says `help`; the player reads «📖 Довідник».
+
+## 1. What was asked
+
+The owner, 2026-12-06: a help for the players, on the model of another Telegram game's (`HelpController.swift` of Orion Nebula, sent
+by its author): a knowledge base of sections and topics with exact numbers. First as a telegra.ph page, whose full text was drafted
+in the chat; then, told that such a page is edited only from its author's browser or account and goes stale with every balance change,
+«від телеграфу поки відмовлюсь, робитимемо хелп прямо в боті».
+
+## 2. Decided (the owner, quiz of 2026-12-06)
+
+1. **Section → topic**, every screen short, one message edited in place. Not taken: a whole section as one screen; pages with arrows.
+   The menu is the approved preview's twelve buttons, so two subjects of the draft moved inside: the name rules are a topic of
+   «👤 Персонаж», the holidays a topic of «📜 Укази».
+2. **Opened by `/help` and by «📖 Довідник» in ⚙️ Налаштування** — «Довідник», not «Допомога», beside «💛 Допомога грі». Not taken:
+   `/help` alone.
+3. **A bug or an idea goes to the game's chat** — the owner's own answer; the link comes later. Until then the screen names no link.
+
+## 3. How it works
+
+- `Modules/ROIContent/HelpPages.swift` — the sections, the topics, every key, and `required` for the validator.
+- `Modules/ROISim/HelpBook.swift` — the text: words from the locale, **every number and list from the live content**, so a `/reload`
+  moves the guide too. `{name}` is a value, `{=key}` another key's text (a button is named by its own label), and a `%{name}` inside a
+  borrowed key is filled from the same values: the gear sheet's wear rules and the Arena's rules are quoted, not retold.
+- `Swift/Controllers/HelpScreen.swift` — the buttons: `help:`, `help:<section>`, `help:<section>:<topic>`. It reads no player state
+  but the locale and the gender (the expedition's page says намісник / намісниця), so it opens from any screen, in a fight and during registration.
+- `HelpTests` renders every page in both languages (nothing unfilled, ≤ 4,096 UTF-16, clean HTML) and **pins every claim made in
+  words** — «вдвічі дорожче», «третя — потрійний», who pays with what, what each class is best at. A tuning that breaks one fails the
+  test whose comment quotes the sentence: change the sentence with it. **`/reload` runs no test**: after a balance edit made by hand,
+  `swift test --filter HelpTests` first. The tests cover the claims listed in the file, not every sentence.
+
+## 4. Adding a page
+
+A topic: its id in `HelpPages.sections`, `help.<section>.<topic>.title` / `.body` in both locales, a value in `HelpBook.values()` for
+every number. A new mechanic that players ask about gets its page in the same change.
+
+## 5. Left out on the owner's earlier word
+
+That the creatures grow with the estate tier (so the beasts' page carries level, km, XP and drops, never HP or ATK); how many decrees
+there are; which recipe comes when; the stances' numbers; the Christmas event's contents.
+
+## 6. Waiting on the owner
+
+- the link to the game's chat (`help.report.body`, uk/en);
+- the line on obscene names (`spec-names.md` §1.7), for `help.character.name.body` — the owner writes it;
+- the English text is a working translation, not reviewed.

@@ -72,6 +72,16 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
         return true
     }
 
+    /// `/settings` from the lobby leaves it, as «🔙 До столиці» does. Mid-duel it
+    /// would be a surrender nobody meant, so the round is redrawn instead.
+    override func openSettings(context: Context) async throws -> Bool {
+        let tg = context.session.telegramId
+        guard await ArenaStore.shared.activeDuel(for: tg) == nil else { return false }
+        await forfeitIfDueling(context: context)
+        await ArenaStore.shared.leaveLobby(telegramId: tg)
+        return try await super.openSettings(context: context)
+    }
+
     // MARK: - Top-level handlers
 
     public func onStart(context: Context) async throws -> Bool {

@@ -46,10 +46,20 @@ final class Registration: TGControllerBase, @unchecked Sendable {
         return true
     }
 
+    /// Settings wait for a character: `/settings` shows the current step again.
+    override func openSettings(context: Context) async throws -> Bool {
+        try await showCurrentStep(context: context)
+    }
+
     override func unmatched(context: Context) async throws -> Bool {
         guard let text = context.update.message?.text, !text.isEmpty else {
             return try await showCurrentStep(context: context)
         }
+        // A global command is answered by its own handler: without this, `/help`
+        // typed at a name step was also refused as a name (2026-12-06). The other
+        // steps show their prompt again under the answer, as they always did.
+        if [2, 6].contains(context.session.registrationStep),
+           try await super.unmatched(context: context) == false { return false }
 
         switch context.session.registrationStep {
         case 2:
@@ -390,7 +400,9 @@ extension Registration {
         // again (2026-12-04): answered by the shop, whose pre-checkout then
         // asks the player to finish registration first — never a spinning
         // button. Ahead of the strip below, which would leave the shop bare.
-        if data.hasPrefix(StarShopScreen.callbackPrefix) || data.hasPrefix(ReferralScreen.callbackPrefix) {
+        // The guide goes the same way (2026-12-06): `/help` answers a newcomer too.
+        if data.hasPrefix(StarShopScreen.callbackPrefix) || data.hasPrefix(ReferralScreen.callbackPrefix)
+            || data.hasPrefix(HelpScreen.callbackPrefix) {
             return try await MainController.onCallbackQuery(context: context)
         }
 

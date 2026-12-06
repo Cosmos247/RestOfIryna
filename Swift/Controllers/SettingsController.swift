@@ -25,6 +25,9 @@ final class SettingsController: TGControllerBase, @unchecked Sendable {
 
             let supportLocales = Commands.support.buttonsForAllLocales(lingo: lingo)
             for button in supportLocales { router[button.text] = onSupport }
+
+            let guideLocales = Commands.guide.buttonsForAllLocales(lingo: lingo)
+            for button in guideLocales { router[button.text] = onGuide }
             
             let cancelLocales = Commands.cancel.buttonsForAllLocales(lingo: lingo)
             for button in cancelLocales { router[button.text] = onCancel }
@@ -86,6 +89,14 @@ final class SettingsController: TGControllerBase, @unchecked Sendable {
         return true
     }
 
+    /// «📖 Довідник»: the guide `/help` opens, for a player who never looks into
+    /// Telegram's command list (2026-12-06, the owner's pick). `HelpScreen`
+    /// draws it.
+    private func onGuide(context: Context) async throws -> Bool {
+        try await HelpScreen.send(session: context.session, bot: context.bot, lingo: context.lingo)
+        return true
+    }
+
     private func onSettingsMenu(context: Context) async throws -> Bool {
         try await showSettingsMenu(context: context)
         return true
@@ -105,6 +116,7 @@ final class SettingsController: TGControllerBase, @unchecked Sendable {
     override public func generateControllerKB(session: User, lingo: Lingo) -> TGReplyMarkup? {
         let markup = TGReplyKeyboardMarkup(keyboard: [
             [Commands.language.button(for: session, lingo), Commands.support.button(for: session, lingo)],
+            [Commands.guide.button(for: session, lingo)],
             [Commands.cancel.button(for: session, lingo)]
         ], resizeKeyboard: true)
         return TGReplyMarkup.replyKeyboardMarkup(markup)

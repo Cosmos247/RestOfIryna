@@ -19,6 +19,8 @@ enum Commands: String, Codable, CaseIterable {
     case language = "commands.language"
     /// Settings → how to support the game financially (2026-10-04).
     case support = "commands.support"
+    /// Settings → the player's guide, the same one `/help` opens (2026-12-06).
+    case guide = "commands.guide"
     case profile = "commands.profile"
     case explore = "commands.explore"
     case estate = "commands.estate"

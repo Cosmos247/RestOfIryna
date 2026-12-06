@@ -36,12 +36,31 @@ public class TGControllerBase: @unchecked Sendable {
     
     public func unmatched(context: Context) async throws -> Bool {
         guard let message = context.update.message else { return false }
-        let globalCommands = ["/buttons", "/help", "/settings", "/terms", "/paysupport"]
+        let globalCommands = ["/buttons", "/help", "/terms", "/paysupport"]
         if let text = message.text {
+            if text == "/settings", try await openSettings(context: context) { return false }
             return globalCommands.contains(text) == false
         } else {
             return true
         }
+    }
+
+    /// `/settings` typed on this screen: open Settings the way its ⚙️ button
+    /// does — the menu AND the router. True when the command is answered here;
+    /// false leaves it to the screen's own fallback.
+    ///
+    /// It was a global handler until 2026-12-06, beside the per-user chain: it
+    /// sent the Settings keyboard and moved nobody, so on every screen but the
+    /// menu and the walk the buttons under it reached the screen the player had
+    /// been on (and on those two the menu came twice). A screen that cannot be
+    /// left by a command overrides this — the fight, a live duel, the
+    /// registration — and answers with itself, which also keeps its keyboard up.
+    func openSettings(context: Context) async throws -> Bool {
+        let settings = Controllers.settingsController
+        try await settings.showSettingsMenu(context: context)
+        context.session.routerName = settings.routerName
+        try await context.session.saveAndCache(in: context.db)
+        return true
     }
     
     /// An inline message whose button nothing acts on any more — the old

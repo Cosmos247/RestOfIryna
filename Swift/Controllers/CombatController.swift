@@ -147,6 +147,10 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         return true
     }
 
+    /// A fight is not left by a command: `/settings` gets the in-combat notice
+    /// below, with the fight's keyboard.
+    override func openSettings(context: Context) async throws -> Bool { false }
+
     override func unmatched(context: Context) async throws -> Bool {
         guard try await super.unmatched(context: context) else { return false }
         // Free-form text (or any input that isn't a combat button / global
@@ -273,6 +277,12 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
     /// already ended.
     static func onCallbackQuery(context: Context) async throws -> Bool {
         guard let query = context.update.callbackQuery else { return false }
+        // The guide is read mid-fight like anywhere else (2026-12-06): what a
+        // technique does is a question asked exactly here. Ahead of the redraw
+        // below, which answers every other tap with the fight.
+        if query.data?.hasPrefix(HelpScreen.callbackPrefix) == true {
+            return try await MainController.onCallbackQuery(context: context)
+        }
         let ctrl = Controllers.combatController
         _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
         if let state = try await ExplorationState.current(for: context.session, on: context.db),

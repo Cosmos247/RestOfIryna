@@ -11,7 +11,9 @@ import Foundation      // Date / DateFormatter — the /link deadline
 @preconcurrency import Lingo
 import SwiftTelegramBot
 
-/// Controller for global commands (/help, /settings, /buttons)
+/// Controller for global commands (/help, /buttons, /terms …). `/settings` is not
+/// one of them: it moves the player to another screen, so each screen answers it
+/// inside the per-user chain (`TGControllerBase.openSettings`).
 final class GlobalCommandsController: @unchecked Sendable {
 
     let bot: TGBot
@@ -30,10 +32,6 @@ final class GlobalCommandsController: @unchecked Sendable {
     func registerHandlers(dispatcher: TGDefaultDispatcher) async {
         await dispatcher.add(TGCommandHandler(commands: ["/help"]) { update in
             try await self.handleHelp(update: update)
-        })
-
-        await dispatcher.add(TGCommandHandler(commands: ["/settings"]) { [weak self] update in
-            try await self?.handleSettings(update: update)
         })
 
         await dispatcher.add(TGCommandHandler(commands: ["/buttons"]) { [weak self] update in
@@ -109,23 +107,7 @@ final class GlobalCommandsController: @unchecked Sendable {
 
         let session = try await User.cachedSession(for: fromId, db: db)
 
-        let helpText = generateHelpText(lingo: lingo, session: session)
-        try await bot.sendMessage(session: session, text: helpText, parseMode: .html)
-    }
-
-    private func handleSettings(update: TGUpdate) async throws {
-        guard let fromId = update.message?.from ?? update.editedMessage?.from else { return }
-
-        // AUTH: Comment out this block to disable authorization
-        guard await accessControl.isAllowed(fromId.id, on: db) else { return }
-
-        let session = try await User.cachedSession(for: fromId, db: db)
-
-        let settingsController = Controllers.settingsController
-        try await settingsController.showSettingsMenuLogic(bot: bot, session: session, lingo: lingo)
-
-        // Use partial update for better performance
-        try await session.saveAndCache(in: db)
+        try await HelpScreen.send(session: session, bot: bot, lingo: lingo)
     }
 
     private func handleButtons(update: TGUpdate) async throws {
@@ -385,41 +367,6 @@ final class GlobalCommandsController: @unchecked Sendable {
 
         let msg = lingo.localize("revoke.success", locale: locale, interpolations: ["item": itemName, "qty": "\(quantity)"])
         try await bot.sendMessage(session: session, text: msg, parseMode: .html)
-    }
-
-    // MARK: - Helper Methods
-
-    private func generateHelpText(lingo: Lingo, session: User) -> String {
-
-        let welcome = lingo.localize("welcome", locale: session.locale)
-        let hereAreTheCommands = lingo.localize("here.are.commands", locale: session.locale)
-        let helpMainMenu = lingo.localize("help.main.menu", locale: session.locale)
-        let helpShowButtons = lingo.localize("help.show.buttons", locale: session.locale)
-        let settingsButtons = lingo.localize("settings.title", locale: session.locale)
-
-        let howToUse = lingo.localize("how.to.use", locale: session.locale)
-        let howToShowButtons = lingo.localize("how.to.show.buttons", locale: session.locale)
-        let howToSettings = lingo.localize("how.to.settings", locale: session.locale)
-
-        let enjoyChatting = lingo.localize("enjoy.chatting", locale: session.locale)
-
-        return """
-        <b>RestOfIryna Help</b>
-
-        \(welcome)!
-
-        \(hereAreTheCommands):
-
-        <b>/start</b> – 📟 \(helpMainMenu)
-        <b>/buttons</b> – ⌨️ \(settingsButtons)
-        <b>/settings</b> – ⚙️ \(helpShowButtons)
-
-        <b>\(howToUse):</b>
-        • \(howToShowButtons).
-        • \(howToSettings).
-
-        \(enjoyChatting).
-        """
     }
 
     // MARK: - Stars (2026-12-04, `spec-stars.md`)

@@ -1576,6 +1576,20 @@ public enum ContentValidator {
             }
         }
 
+        // The player's guide (2026-12-06): the menu, every section and topic and
+        // the rows drawn from the content — `HelpScreen` opens all of them from
+        // `/help`, and `HelpPages.required` is the list it draws from. Required
+        // only beside the tuning, without which `HelpBook` draws nothing.
+        if bundle.tuning != nil {
+            for key in HelpPages.required {
+                for locale in locales.missing(key) {
+                    issues.append(.init(severity: .error, file: "\(locale).json", path: "help", id: nil,
+                                        rule: "locale.key.missing",
+                                        message: "missing key \"\(key)\""))
+                }
+            }
+        }
+
         // Winter in the forest (2026-12-01): every line it prints — the step
         // card's, the meeting's own message, the 🏕 report's tag
         // (`WinterKeys`, each key names its screen). Required only while the
