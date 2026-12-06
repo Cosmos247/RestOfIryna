@@ -238,16 +238,21 @@ public struct EventKeys: Sendable {
     // The road and the carol (`TravelService` + `CapitalController+Carols`).
     /// `%{estate}`, `%{time}`.
     public var carolRoad: String { "\(stem).carol.road" }
-    /// `%{estate}`, `%{plot}`, `%{grew}`, `%{bonus}`.
+    /// `%{estate}`. The plot that grew is the host's news alone (2026-12-06,
+    /// the owner: the caroler's line names the manor and stops).
     public var carolDone: String { "\(stem).carol.done" }
-    /// «підріс» / «підросла» / «підросло» / «підросли» — `.m`/`.f`/`.n`/`.pl`.
-    public var carolGrew: String { "\(stem).carol.grew" }
     /// `%{n}` (by count) — carols left today; `carolDoneNone` when none.
     public var carolDoneLeft: String { "\(stem).carol.done.left" }
     public var carolDoneNone: String { "\(stem).carol.done.none" }
     public var carolDoneBack: String { "\(stem).carol.done.back" }
     /// `%{estate}`.
     public var carolWindowGone: String { "\(stem).carol.window_gone" }
+    /// The window went out while the caroler stood at it (2026-12-06). No placeholder.
+    public var carolWindowGoneWaiting: String { "\(stem).carol.window_gone_waiting" }
+    /// The host's manor card at the end of the road (2026-12-06): `%{estate}`,
+    /// and its button, «🎶» prepended in Swift.
+    public var carolAtWindow: String { "\(stem).carol.at_window" }
+    public var carolSingButton: String { "\(stem).carol.sing" }
 
     // The host (`MainController` → `CarolHostService`).
     /// `%{nick}`, `%{plot}`, `%{bonus}`.
@@ -300,7 +305,7 @@ public struct EventKeys: Sendable {
     public func deerTrack(_ track: DeerTrack) -> String { "\(stem).deer.track.\(track.rawValue)" }
     /// `%{km}` — the day's first carol.
     public var deerHint: String { "\(stem).deer.hint" }
-    /// `%{enemy}`.
+    /// The meeting's line — the deer alone (2026-12-06: no beast, no fight).
     public var deerScene: String { "\(stem).deer.scene" }
     public var deerChoice: String { "\(stem).deer.choice" }
     public var deerBow: String { "\(stem).deer.bow" }
@@ -315,8 +320,6 @@ public struct EventKeys: Sendable {
     public var deerShotGot: String { "\(stem).deer.shot.got" }
     public var deerShotStored: String { "\(stem).deer.shot.stored" }
     public var deerLeft: String { "\(stem).deer.left" }
-    public var deerFled: String { "\(stem).deer.fled" }
-    public var deerDeath: String { "\(stem).deer.death" }
     public var deerSaleButton: String { "\(stem).deer.sale.button" }
     public var deerSaleBag: String { "\(stem).deer.sale.bag" }
     public var deerSaleWarehouse: String { "\(stem).deer.sale.warehouse" }
@@ -341,8 +344,8 @@ public struct EventKeys: Sendable {
         if carols {
             keys += [carolButton, carolListHeader, carolListToday, carolRowFresh, carolRowCount, carolSearchButton,
                      carolSearchPrompt, carolSearchNone, carolNoWindows, carolLimit, carolSameHouse, carolPickTitle,
-                     carolHostWord, carolPickPrompt, carolRoad, carolDone, carolGrew, carolDoneLeft, carolDoneNone,
-                     carolDoneBack, carolWindowGone, carolHostCame, carolHostBowlLeft, carolHostAsk, carolGuestWord,
+                     carolHostWord, carolPickPrompt, carolRoad, carolDone, carolDoneLeft, carolDoneNone,
+                     carolDoneBack, carolWindowGone, carolWindowGoneWaiting, carolAtWindow, carolSingButton, carolHostCame, carolHostBowlLeft, carolHostAsk, carolGuestWord,
                      carolHostGift, carolHostThank, carolHostThanked, carolHostAuto, giftPick, giftHowMany, giftAll,
                      giftSent, giftFull, carolThanks, carolGifted, carolGiftStored, carolAuto, carolKutiaLost,
                      windowButton, windowAskTitle, windowAskBody, windowAskLight, windowLit, windowStatus, windowEmpty,
@@ -350,8 +353,8 @@ public struct EventKeys: Sendable {
         }
         if deer {
             keys += [deerDaily, deerHint, deerScene, deerChoice, deerBow, deerShoot, deerLeave, deerBowed,
-                     deerShootAsk, deerShootYes, deerShootNo, deerShot, deerShotGot, deerShotStored, deerLeft, deerFled,
-                     deerDeath, deerSaleButton, deerSaleBag, deerSaleWarehouse, deerSaleNote]
+                     deerShootAsk, deerShootYes, deerShootNo, deerShot, deerShotGot, deerShotStored, deerLeft,
+                     deerSaleButton, deerSaleBag, deerSaleWarehouse, deerSaleNote]
             keys += DeerTrack.allCases.map(deerTrack)
         }
         if farewell {

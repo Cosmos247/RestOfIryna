@@ -635,12 +635,6 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
                 line += "\n\(broken)"
             }
 
-            // The Christmas deer's guard fled from: the deer is gone till 12:00.
-            if let deerLine = await ExplorationController.deerLostLine(state: state, death: false, user: player,
-                                                                       on: context.db, lingo: lingo, locale: locale) {
-                line += "\n" + deerLine
-            }
-
             // Step out of the encounter: clear combat fields, walk back one km.
             // Through `moveTo` like every other depth change — it only lowers
             // here, so the run's high-water mark is untouched, but a rule with
@@ -1245,8 +1239,6 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         try await context.session.saveAndCache(in: context.db)
 
         try await handBackToExploration(context: context, prefix: finalPrefix)
-        // The Christmas deer's guard beaten: the deer's choice (part 2).
-        try await ExplorationController.postDeerChoice(context: context, state: state)
 
         // The level-up gets its own bubble, sent last so it sits under the
         // kill report and the status card rather than inside them.
@@ -1390,11 +1382,7 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
             + " " + lingo.localize("combat.defeat.enemy_left", locale: locale, interpolations: [
                 "hp": "❤️ \(enemyHP)/\(enemy.hp)"
             ])
-        var cause = roundLines + [defeat] + Self.brokenGearLines(brokeOnLoss, lingo: lingo, locale: locale)
-        if let deerLine = await ExplorationController.deerLostLine(state: state, death: true, user: context.session,
-                                                                   on: context.db, lingo: lingo, locale: locale) {
-            cause.append(deerLine)
-        }
+        let cause = roundLines + [defeat] + Self.brokenGearLines(brokeOnLoss, lingo: lingo, locale: locale)
         try await ExplorationController.handleDeath(context: context, causeNarrative: cause.joined(separator: "\n"),
                                                     manor: ManorDeath(state: state))
     }

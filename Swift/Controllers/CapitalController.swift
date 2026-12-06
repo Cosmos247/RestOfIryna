@@ -118,8 +118,8 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             let profileLocales = Commands.profile.buttonsForAllLocales(lingo: lingo)
             for button in profileLocales { router[button.text] = onProfile }
 
-            // Settings stays reachable via /settings — no button on the
-            // capital keyboard (player rarely changes language mid-game).
+            // Settings: «⚙️ Налаштування» beside «🏡 До маєтку» on the square
+            // (2026-12-06, the owner's pick; it was /settings alone before).
             let settingsLocales = Commands.settings.buttonsForAllLocales(lingo: lingo)
             for button in settingsLocales { router[button.text] = onSettings }
 
@@ -593,6 +593,25 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                                         tapped: TravelDestination? = nil) async throws {
         let lingo = context.lingo
         let locale = context.session.locale
+        // A caroler at the host's window (2026-12-06) is on no road: its row
+        // runs to 12:00, so a countdown would read hours. The card's own line.
+        if trip.carolLeg == "window", let carolId = trip.carolId,
+           let carol = try await EventCarol.find(carolId, on: context.db),
+           let event = EventCatalog.find(carol.eventId) {
+            let host = try await User.find(carol.$host.id, on: context.db)
+            let text = "🎶 " + lingo.localize(event.keys.carolAtWindow, locale: locale, interpolations: [
+                "estate": TelegramHTML.escaped(host?.estateName ?? ""),
+            ])
+            try await Self.sendRoadCard(context: context, text: text)
+            // The card with «🎶 Заколядувати» again, the old one's button taken
+            // away: it may be far up the chat (the review of 2026-12-06).
+            if let host {
+                await CarolService.closeCard(of: context.session, bot: context.bot)
+                await CarolService.sendWindowCard(carolId: carolId, host: host, event: event, to: context.session,
+                                                  bot: context.bot, lingo: lingo)
+            }
+            return
+        }
         let destKey = trip.destination == .capital ? "travel.destination.capital" : "travel.destination.estate"
         let destLabel = lingo.localize(destKey, locale: locale)
         // 🐎 prepended in Swift — leading supplementary-plane emoji breaks
@@ -4812,11 +4831,13 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 [back]
             ]
         case nil:
-            // The square: the two roads out of it, and the road home.
+            // The square: the two roads out of it, the road home and, beside it,
+            // Settings (2026-12-06, the owner's pick — the square alone; the
+            // streets keep their rows).
             rows = [
                 [button(Street.castle.buttonKey), button(Street.lower.buttonKey)],
                 utility,
-                [button(Self.leaveButtonKey)]
+                [button(Self.leaveButtonKey), Commands.settings.button(for: session, lingo)]
             ]
         }
         return TGReplyMarkup.replyKeyboardMarkup(

@@ -59,6 +59,9 @@ frost, blizzard, the frozen find, the refugee, «Морозе, ходи кутю
 17. **Speech is set in «…», never „…“** (the owner, 2026-12-03: the low-high quotes «дуже погано виглядають на
     екрані»): the hunter's and the stranger's lines now read like the Master's, the stable's and the King's. Shown
     and not taken: a dash on a new line, straight "…". Ships with the next restart (Lingo is not reloaded).
+18. **The fire and the sled take 1 of 100 each, not 2** (the owner, 2026-12-06: «трохи зменши вирогідність випадіння
+    зимових подій»): each comes in ~40% of 50-step walks instead of 64%. Shown and not taken: at most one meeting a walk;
+    one of the two alone at 1. The numbers in the prose of §2 and §3 keep the 2 of their day; §2a prints today's.
 
 ## 2a. The numbers
 
@@ -67,11 +70,11 @@ frost, blizzard, the frozen find, the refugee, «Морозе, ходи кутю
 
 | visits at the km | finds, other seasons | finds, winter | 🔥 fire | 🛷 sled |
 |---|---|---|---|---|
-| 0 | 48 | 44 | 2 | 2 |
-| 1 | 33 | 29 | 2 | 2 |
-| 2 | 23 | 19 | 2 | 2 |
+| 0 | 48 | 46 | 1 | 1 |
+| 1 | 33 | 31 | 1 | 1 |
+| 2 | 23 | 21 | 1 | 1 |
 
-Out of 100; once a meeting has come its share goes back to the finds. In a walk of 50 steps the fire comes in 63.6% of walks, the sled in 63.6%. The 🏕 run's rows keep their finds.
+Out of 100; once a meeting has come its share goes back to the finds. In a walk of 50 steps the fire comes in 39.5% of walks, the sled in 39.5%. The 🏕 run's rows keep their finds.
 
 **The fire** roasts up to 2 × `food.raw_meat` → `food.roasted_meat`: +14 🍖 each, up to +28.
 

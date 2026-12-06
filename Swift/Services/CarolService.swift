@@ -171,11 +171,6 @@ enum CarolService {
         return PlotCatalog.icon(for: type) + " " + name
     }
 
-    static func plotGender(_ plot: Plot, lingo: Lingo, locale: String) -> String {
-        guard let type = PlotType(rawValue: plot.plotType) else { return "m" }
-        return lingo.localize(PlotCatalog.genderKey(for: type, level: plot.tier), locale: SupportedLocale.ua.rawValue)
-    }
-
     // MARK: - Setting out
 
     enum StartRefusal {
@@ -183,7 +178,9 @@ enum CarolService {
     }
 
     /// Set out for a host's window with the plot chosen: the carol's row
-    /// (`going`) and the road there — the normal crossing, stamped on the trip.
+    /// (`going`) and the road there — `roadSeconds` each way, whatever the
+    /// Rysak or the wagon (2026-12-06, the owner: 30 s, «з колядкою час
+    /// летить»; it was the normal crossing), stamped on the trip.
     static func start(caroler: User, hostId: UUID, slot: Int, on db: any Database, bot: TGBot,
                       lingo: Lingo) async throws -> Result<(EventCarol, TravelState), StartRefusalError> {
         guard let (event, dto) = open(), let me = caroler.id else { return .failure(.init(.closed)) }
@@ -199,7 +196,7 @@ enum CarolService {
               window.carols(on: today) < dto.windowDailyCarols else { return .failure(.init(.windowGone)) }
         let carol = EventCarol(eventId: event.id, carolerId: me, hostId: hostId, day: today, plotSlot: slot)
         try await carol.save(on: db)
-        let crossing = try await TravelService.crossingSeconds(for: caroler, on: db)
+        let crossing = Double(dto.roadSeconds)
         let trip = try await TravelState.begin(for: caroler, destination: .capital,
                                                endsAt: Date().addingTimeInterval(crossing),
                                                crossingSeconds: crossing, on: db)
@@ -233,12 +230,95 @@ enum CarolService {
         return !rows.isEmpty
     }
 
-    // MARK: - Arriving
+    // MARK: - At the window (2026-12-06, the owner's flow)
 
-    /// The road there ends: the carol lands — or the window went dark on the
-    /// way (К8) — and the road back begins. Called by `TravelService` for a
-    /// carol trip's `out` leg, in place of an arrival.
-    static func arrive(trip: TravelState, user: User, db: any Database, bot: TGBot, lingo: Lingo) async {
+    /// The road there ends at the host's window: the caroler gets the host's
+    /// manor — its picture at the host's level — with «🎶 Заколядувати» under
+    /// it, and stands there until the tap (`sing`), a turn-back or 12:00, on a
+    /// trip leg of its own (`window`) so the road's guards hold. A window that
+    /// went dark on the way, or filled up, is sung at once — `sing` says so and
+    /// walks the caroler back. Called by `TravelService` for the `out` leg.
+    static func reachWindow(trip: TravelState, user: User, db: any Database, bot: TGBot, lingo: Lingo) async {
+        guard let carolId = trip.carolId,
+              let carol = try? await EventCarol.find(carolId, on: db), carol.carolStatus == .going,
+              let event = EventCatalog.find(carol.eventId), let dto = event.dto.carols else {
+            await sing(trip: trip, user: user, db: db, bot: bot, lingo: lingo)
+            return
+        }
+        let today = GameDay.stamp()
+        guard let window = try? await window(of: carol.$host.id, eventId: event.id, on: db), window.portions > 0,
+              window.carols(on: today) < dto.windowDailyCarols,
+              let host = try? await User.find(carol.$host.id, on: db) else {
+            await sing(trip: trip, user: user, db: db, bot: bot, lingo: lingo)
+            return
+        }
+        // This runs off the player's chain, so a «↩️» tapped this very moment may
+        // already have dropped the carol and set out back (the review of
+        // 2026-12-06): its row stands, and it owns the ending.
+        if (try? await TravelState.current(for: user, on: db)) != nil { return }
+        let crossing = trip.crossingSeconds ?? Double(dto.roadSeconds)
+        guard let waiting = try? await TravelState.begin(for: user, destination: .capital,
+                                                         endsAt: GameDay.nextRollover(after: Date())
+                                                             ?? Date().addingTimeInterval(86_400),
+                                                         crossingSeconds: crossing, on: db) else { return }
+        waiting.carolId = carol.id
+        waiting.carolLeg = "window"
+        try? await waiting.save(on: db)
+        // …or between that check and `begin`, which then deleted its road back:
+        // the carol is no longer going, so the caroler walks back after all.
+        if let now = try? await EventCarol.find(carolId, on: db), now.carolStatus != .going {
+            try? await waiting.delete(on: db)
+            if let back = try? await TravelState.begin(for: user, destination: .capital,
+                                                       endsAt: Date().addingTimeInterval(crossing),
+                                                       crossingSeconds: crossing, on: db) {
+                back.carolId = carol.id
+                back.carolLeg = "back"
+                try? await back.save(on: db)
+                TravelService.scheduleArrival(stateId: back.id, endsAt: back.endsAt, db: db, bot: bot, lingo: lingo)
+            }
+            return
+        }
+        TravelService.scheduleArrival(stateId: waiting.id, endsAt: waiting.endsAt, db: db, bot: bot, lingo: lingo)
+        await sendWindowCard(carolId: carolId, host: host, event: event, to: user, bot: bot, lingo: lingo)
+    }
+
+    /// The host's manor at its level's picture, «🎶 Ви стоїте під засвіченим
+    /// вікном…» and «🎶 Заколядувати» — sent on arriving, and again whenever a
+    /// guard of the road answers a caroler standing there (the review of
+    /// 2026-12-06: the card may be far up the chat, and the button is the only
+    /// way to sing). Its id is kept so the button can be taken away.
+    static func sendWindowCard(carolId: UUID, host: User, event: GameEvent, to user: User, bot: TGBot,
+                               lingo: Lingo) async {
+        let locale = user.locale
+        let keys = event.keys
+        let level = min(max(host.estateLevel, 1), 7)
+        let caption = "🎶 " + lingo.localize(keys.carolAtWindow, locale: locale, interpolations: [
+            "estate": TelegramHTML.escaped(host.estateName ?? ""),
+        ])
+        let button = TGInlineKeyboardButton(text: "🎶 " + lingo.localize(keys.carolSingButton, locale: locale),
+                                            callbackData: MainController.carolSingPrefix + short(carolId))
+        if let sent = try? await sendCachedPhoto(assetPath: "\(projectPath)/Assets/estate/level_\(level).jpg",
+                                                 caption: caption,
+                                                 replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[button]])),
+                                                 toUser: user, bot: bot) {
+            await EphemeralChatState.shared.setCarolCard(telegramId: user.telegramId, messageId: sent)
+        }
+    }
+
+    /// Takes «🎶 Заколядувати» off the caroler's card, when it is known — a
+    /// turn-back, 12:00, or the tap itself. Its words stay.
+    static func closeCard(of user: User, bot: TGBot) async {
+        guard let messageId = await EphemeralChatState.shared.takeCarolCard(telegramId: user.telegramId) else { return }
+        _ = try? await bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
+            chatId: .chat(user.telegramId), messageId: messageId, replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
+    }
+
+    // MARK: - Singing
+
+    /// The carol lands — or the window went dark (К8) — and the road back
+    /// begins. Called by «🎶 Заколядувати» with the `window` leg already
+    /// gone, and by `reachWindow` for a window that cannot take it.
+    static func sing(trip: TravelState, user: User, db: any Database, bot: TGBot, lingo: Lingo) async {
         let locale = user.locale
         guard let carolId = trip.carolId,
               let carol = try? await EventCarol.find(carolId, on: db),
@@ -291,11 +371,9 @@ enum CarolService {
             try? await carol.save(on: db)
             let hostTotal = (try? await EventLight.add(dto.hostLight, userId: carol.$host.id, eventId: event.id, on: db)) ?? 0
             let bonusText = bonusLabel(parts)
-            let grew = lingo.localize(keys.carolGrew, agreeingWith: plotGender(plot, lingo: lingo, locale: locale),
-                                      locale: locale)
-            lines.append("🎶 " + lingo.localize(keys.carolDone, locale: locale, interpolations: [
-                "estate": estate, "plot": plotName(plot, lingo: lingo, locale: locale), "grew": grew, "bonus": bonusText,
-            ]))
+            // The caroler's line names the manor and stops (2026-12-06, the
+            // owner); what grew is the host's news.
+            lines.append("🎶 " + lingo.localize(keys.carolDone, locale: locale, interpolations: ["estate": estate]))
             let made = (try? await carolsToday(carol.$caroler.id, eventId: event.id, today: carol.day, on: db)) ?? 0
             let left = max(0, dto.carolerDailyCarols - made)
             lines.append(left > 0
@@ -313,7 +391,11 @@ enum CarolService {
         } else {
             carol.status = EventCarol.Status.missed.rawValue
             try? await carol.save(on: db)
-            lines.append("🎶 " + lingo.localize(keys.carolWindowGone, locale: locale, interpolations: ["estate": estate]))
+            // A caroler who stood at the window while it went out reads a line of
+            // his own (2026-12-06, the owner's pick); «Поки ви йшли…» is the road's.
+            lines.append("🎶 " + (trip.carolLeg == "window"
+                ? lingo.localize(keys.carolWindowGoneWaiting, locale: locale)
+                : lingo.localize(keys.carolWindowGone, locale: locale, interpolations: ["estate": estate])))
         }
         // The road back: a trip of its own, the same crossing.
         let crossing = trip.crossingSeconds ?? TravelService.travelSeconds

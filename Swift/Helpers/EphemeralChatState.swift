@@ -177,6 +177,24 @@ public actor EphemeralChatState {
         return tavernResults[telegramId]
     }
 
+    // MARK: - A caroler's card at the window (2026-12-06)
+    //
+    // The host's manor with «🎶 Заколядувати» under it. Kept so its button can
+    // be taken away when the carol ends another way — a turn-back or 12:00.
+    // Lost on a restart: the button still sings while the caroler stands at
+    // that window (the trip row survives a restart); after the carol ended
+    // another way it answers once, does nothing, and goes.
+
+    private var carolCards: [Int64: Int] = [:]
+
+    public func setCarolCard(telegramId: Int64, messageId: Int) {
+        carolCards[telegramId] = messageId
+    }
+
+    public func takeCarolCard(telegramId: Int64) -> Int? {
+        carolCards.removeValue(forKey: telegramId)
+    }
+
     // MARK: - Trader bulk-N (Phase 6.1 polish)
     //
     // Tap of `[✏️ N]` on a trader buy/sell row opens a prompt asking for

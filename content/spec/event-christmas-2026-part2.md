@@ -130,3 +130,32 @@ holding where the build had let it slip, not a new mechanic:
 16. **The host's «У мисці лишилось 🥣 N» counts the bowl** — the build passed the caroler's carols left today, so the line was
     wrong and «Миска порожня — вікно згасло» went out on the caroler's last carol instead of the bowl's last portion.
 
+## 5. Amended 2026-12-06 — the owner's changes after the first test-bot walk (NOT live)
+
+Decided in the chat and by quiz while the test bot ran with the times moved to "now" (a working copy only):
+
+1. **The caroler's line names the manor and stops**: «🎶 Ви заколядували під вікном маєтку «…».» — the « — 🌳 Ліщина підросла
+   на +2 🌰» part is gone (the host's message still says what grew). `carol.grew` and its forms are retired.
+2. **The carol's road is 30 s each way** (`carols.roadSeconds`), whatever the Rysak or the wagon, explained on the road card:
+   «… Ще 30сек. З колядкою час летить — і дорога минає, мов одна мить.» (the owner's pick of three).
+3. **The caroler arrives at the host's window**: a photo of the host's manor (its level's picture) with «🎶 Ви стоїте під
+   засвіченим вікном маєтку «…».» and «🎶 Заколядувати»; the carol is sung on the tap, then the road back. Until the tap the
+   caroler stands there on a trip leg of its own (`window`): «↩️ Розвернутись» walks back without the carol (neither the
+   caroler's day nor the window's is charged), and at 12:00 the carol is dropped and the caroler is in the capital (the owner's
+   pick of three; "sung by itself after a minute" and "back after a minute" were not taken). A window dark or full on arrival
+   reads «Поки ви йшли, вікно … згасло» as before.
+4. **The deer is met without a fight** — scene 1 of three: «🦌 На галявині, по коліна в снігу, стоїть олень — золоті роги, пара
+   з ніздрів.», then its choice at once. The beast guarding it, the choice after a win or the cub's chase, and the lost-deer
+   lines («Поки ви відступали…», «Олень зник…») are gone.
+5. **The deer is never out on the game day's first active walk, then on one walk in ten** (`deer.walkChance` 0.1;
+   `event_deer.first_walk_id`, migration `AddDeerFirstWalk`). Whether it is out is read once per walk off the walk's id
+   (`DeerMath.isOut`), so the tracks show only on the walks it is out on and never contradict the meeting.
+6. **The deer's daily line and the woodcutter's hint promise less** (a side review's note: they promised a deer most walks no
+   longer have; the owner's pick of three): «Кажуть, у лісі знову бачили золоторогого оленя. Він показується не кожному і не
+   щоразу — придивляйтеся до слідів.» and «… «Кажуть, оленя сьогодні бачили біля N км. Та він не кожному показується.»».
+7. **A caroler whose window went out while he stood at it** reads «Поки ви стояли під вікном, воно згасло. Ви повертаєтесь до
+   столиці.» (`carol.window_gone_waiting`); «Поки ви йшли…» stays the road's (the owner's pick; not taken: one line for both,
+   or a place at the window reserved on arrival).
+8. **"The day's first walk" is the first walk STARTED in the game day** (the owner's pick): a walk begun before 12:00 and still
+   out after it is neither marked nor first, and has the ordinary one-in-ten chance.
+

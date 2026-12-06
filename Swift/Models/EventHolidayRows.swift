@@ -82,6 +82,9 @@ public final class EventDeer: Model, @unchecked Sendable {
     @Field(key: "shot") public var shot: Bool
     /// The antler went from the warehouse and the manor has not said so yet.
     @Field(key: "sale_note") public var saleNote: Bool
+    /// The game day's first active walk that looked for the deer — never met on
+    /// it (2026-12-06). Cleared with each new day's km.
+    @OptionalField(key: "first_walk_id") public var firstWalkId: UUID?
     @Timestamp(key: "created_at", on: .create) public var createdAt: Date?
     @Timestamp(key: "updated_at", on: .update) public var updatedAt: Date?
 

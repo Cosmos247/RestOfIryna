@@ -78,8 +78,6 @@ extension CombatController {
         let line = "🐺 " + lingo.localize(event.keys.cubChaseDone(wolf: stage == .wolf), locale: locale,
                                          interpolations: ["enemy": enemyName])
         try await handBackToExploration(context: context, prefix: line)
-        // The Christmas deer's guard chased off: the deer is saved (part 2).
-        try await ExplorationController.postDeerChoice(context: context, state: state)
         return true
     }
 }

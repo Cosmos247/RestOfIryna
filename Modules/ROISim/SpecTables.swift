@@ -359,11 +359,11 @@ public enum SpecTables {
         var out: [String] = []
         if let c = event.carols {
             let bowl = c.bowlInputs.map { "\($0.count)× `\($0.itemId)`" }.joined(separator: " + ")
-            out.append("**The carols** — from \(c.startsAt). A window: \(bowl) → \(c.bowlPortions) × `\(c.kutiaItemId)`; it takes \(c.windowDailyCarols) carols a game day, a caroler makes \(c.carolerDailyCarols). A carol lifts a plot \(format(c.bonusHours)) h of its production above capacity and pays \(c.hostLight) 🌟 to the host at once, \(c.carolerLight) 🌟 + 1 kutia to the caroler on the host's answer or at 12:00.")
+            out.append("**The carols** — from \(c.startsAt). A window: \(bowl) → \(c.bowlPortions) × `\(c.kutiaItemId)`; it takes \(c.windowDailyCarols) carols a game day, a caroler makes \(c.carolerDailyCarols). The road takes \(c.roadSeconds) s each way, on any mount. A carol lifts a plot \(format(c.bonusHours)) h of its production above capacity and pays \(c.hostLight) 🌟 to the host at once, \(c.carolerLight) 🌟 + 1 kutia to the caroler on the host's answer or at 12:00.")
             out.append("")
         }
         if let d = event.deer {
-            out.append("**The deer** — from \(d.startsAt). A day's km: \(d.minKm) … max(\(d.minTopKm), the deepest km banked). Tracks under \(percent(d.trackChance)) of steps while it is ahead: far beyond \(d.farBeyond) km, near 2–\(d.farBeyond), close at 1. A bow: \(d.bowLight) 🌟. A shot: `\(d.antlerItemId)`, which the stranger of the winter sled buys for \(d.antlerPrice) 🪙.")
+            out.append("**The deer** — from \(d.startsAt). Met without a fight, never on the game day's first active walk, then on \(percent(d.walkChance)) of walks. A day's km: \(d.minKm) … max(\(d.minTopKm), the deepest km banked). Tracks, on the walks it is out on, under \(percent(d.trackChance)) of steps while it is ahead: far beyond \(d.farBeyond) km, near 2–\(d.farBeyond), close at 1. A bow: \(d.bowLight) 🌟. A shot: `\(d.antlerItemId)`, which the stranger of the winter sled buys for \(d.antlerPrice) 🪙.")
             out.append("")
         }
         return out

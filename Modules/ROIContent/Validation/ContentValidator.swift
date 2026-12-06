@@ -3604,6 +3604,11 @@ public enum ContentValidator {
                 if !itemIds.contains(carols.kutiaItemId) {
                     fail(cpath + ".kutiaItemId", "event.carols_unknown_item", "no item \"\(carols.kutiaItemId)\"", id: id)
                 }
+                // The caroler's road each way (2026-12-06): a road of no time
+                // would arrive before its own card.
+                if carols.roadSeconds < 1 {
+                    fail(cpath + ".roadSeconds", "event.carols_road", "\(carols.roadSeconds) s — a carol's road takes time", id: id)
+                }
                 if carols.bowlPortions < 1 || carols.windowDailyCarols < 1 || carols.carolerDailyCarols < 1 {
                     fail(cpath, "event.carols_counts", "a bowl's portions and the daily carols are at least 1", id: id)
                 }
@@ -3621,6 +3626,12 @@ public enum ContentValidator {
                 }
                 if !(0...1).contains(deer.trackChance) || deer.farBeyond < 2 {
                     fail(dpath, "event.deer_tracks", "trackChance is a chance and «far» starts beyond 2 km at least", id: id)
+                }
+                // The share of walks the deer is out on (2026-12-06): a chance,
+                // and above nothing, or the deer would never come.
+                if !(deer.walkChance > 0 && deer.walkChance <= 1) {
+                    fail(dpath + ".walkChance", "event.deer_walk_chance",
+                         "\(deer.walkChance) — a share of walks above 0, at most 1", id: id)
                 }
                 if deer.bowLight < 1 {
                     fail(dpath + ".bowLight", "event.deer_bow_pays_nothing", "a bow that pays no light", id: id)

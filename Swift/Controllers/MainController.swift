@@ -197,18 +197,20 @@ final class MainController: TGControllerBase, @unchecked Sendable {
     /// `/menu`, and the restart broadcast); the rest get the plain keyboard, which
     /// self-heals — one tap on Estate or Capital re-sends the countdown banner,
     /// and that one knows.
+    ///
+    /// On the road the two place buttons go (2026-12-06, the owner: they did
+    /// nothing there but print the countdown). Their handlers stay, so a
+    /// keyboard left over from before the trip still answers with it.
     func mainKeyboard(session: User, lingo: Lingo, traveling: Bool = false) -> TGReplyMarkup {
         let first = traveling
             ? Commands.turnBack.button(for: session, lingo)
             : Commands.explore.button(for: session, lingo)
-        let markup = TGReplyKeyboardMarkup(keyboard: [
-            [ first,
-              Commands.inventory.button(for: session, lingo) ],
-            [ Commands.estate.button(for: session, lingo),
-              Commands.capital.button(for: session, lingo) ],
-            [ Commands.profile.button(for: session, lingo),
-              Commands.settings.button(for: session, lingo) ]
-        ], resizeKeyboard: true)
+        var rows: [[TGKeyboardButton]] = [[first, Commands.inventory.button(for: session, lingo)]]
+        if !traveling {
+            rows.append([Commands.estate.button(for: session, lingo), Commands.capital.button(for: session, lingo)])
+        }
+        rows.append([Commands.profile.button(for: session, lingo), Commands.settings.button(for: session, lingo)])
+        let markup = TGReplyKeyboardMarkup(keyboard: rows, resizeKeyboard: true)
         return TGReplyMarkup.replyKeyboardMarkup(markup)
     }
 
@@ -931,6 +933,11 @@ extension MainController {
         // A Christmas carol's host answering (2026-12-03), from any screen.
         if data.hasPrefix(carolHostPrefix) {
             try await onCarolHostCallback(data, query: query, message: message, context: context)
+            return true
+        }
+        // The caroler at the host's window (2026-12-06), from any screen.
+        if data.hasPrefix(carolSingPrefix) {
+            try await onCarolSingCallback(data, query: query, message: message, context: context)
             return true
         }
         // «💛 Допомога грі»'s packs and terms (2026-12-04, `spec-stars.md`): the

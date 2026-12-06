@@ -516,6 +516,8 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         let priorVisits = state.visitCount(state.stepsDeep)
         // The Christmas deer's km, going deeper (2026-12-03). It goes before the
         // cub: the deer comes once a day on its own km, the cub on any of 1–5.
+        // Met without a fight since 2026-12-06 (`.deerMet`), and only on a walk
+        // it is out on (`deerOnWalk`).
         let deerHere = await deerDue(state: state, context: context)
         let cub = deerHere ? nil : try await cubRoll(state: state, homeward: false, context: context)
 
@@ -541,7 +543,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
 
         if case .encounterStarted(let enemy) = result.outcome {
             try await handOffToCombat(context: context, state: state, enemy: enemy,
-                                      starvationHpLost: result.starvationHpLost, deer: deerHere)
+                                      starvationHpLost: result.starvationHpLost)
             return true
         }
 
@@ -626,7 +628,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             case .encounterWon(_, _, _, _, let drops):
                 // Passive-only today; counted here so the switch is the whole answer.
                 for drop in drops { haul.take(drop.itemId, quantity: drop.taken) }
-            case .nothing, .trip, .encounterStarted, .encounterLost, .campfire, .sled, .cubFound:
+            case .nothing, .trip, .encounterStarted, .encounterLost, .campfire, .sled, .cubFound, .deerMet:
                 // A meeting's roast and pay feed the haul at their own taps
                 // (`ExplorationController+Winter`).
                 break
@@ -669,7 +671,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
     /// keyboard. Called from the step handlers when `rollStep` rolls an
     /// encounter in active mode.
     func handOffToCombat(context: Context, state: ExplorationState, enemy: Enemy,
-                                 starvationHpLost: Int, deer: Bool = false) async throws {
+                                 starvationHpLost: Int) async throws {
         let uses = CombatService.initialUsesForUser(context.session)
         state.beginCombat(enemyId: enemy.id, hp: enemy.hp, specialAtkUses: uses.atk, specialDefUses: uses.def, superUses: uses.sup,
                           playerHP: context.session.hp)
@@ -677,9 +679,6 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         // stamped on the row, which the fight's keyboard reads.
         let cubStands = await CombatController.stampCubChase(for: context.session, state: state, on: context.db,
                                                              lingo: context.lingo)
-        // The Christmas deer's guard (2026-12-03): a win posts its choice.
-        state.deerFight = deer ? true : nil
-        state.deerDay = deer ? GameDay.stamp() : nil
         try await state.save(on: context.db)
 
         let combatCtrl = Controllers.combatController
@@ -698,9 +697,6 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         if let hunger = narrateStarvation(starvationHpLost, lingo: context.lingo, locale: context.session.locale) {
             try await context.bot.sendMessage(session: context.session, text: hunger, parseMode: .html, replyMarkup: nil)
         }
-        if deer, let scene = Self.deerSceneLine(enemy: enemy, lingo: context.lingo, locale: context.session.locale) {
-            try await context.bot.sendMessage(session: context.session, text: scene, parseMode: .html, replyMarkup: nil)
-        }
         if let cubStands {
             try await context.bot.sendMessage(session: context.session, text: cubStands, parseMode: .html, replyMarkup: nil)
         }
@@ -718,12 +714,15 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         // step that is its own find.
         var foundCub = false
         if case .cubFound = result.outcome { foundCub = true }
-        if !foundCub, let line = await Self.cubStepLine(context.session, on: context.db, lingo: lingo, locale: locale) {
+        var metDeer = false
+        if case .deerMet = result.outcome { metDeer = true }
+        if !foundCub, !metDeer,
+           let line = await Self.cubStepLine(context.session, on: context.db, lingo: lingo, locale: locale) {
             narrative += "\n" + line
         }
-        // The deer's tracks while it is ahead (2026-12-03).
-        if !foundCub, let tracks = await Self.deerTracksLine(context.session, km: state.stepsDeep, on: context.db,
-                                                             lingo: lingo, locale: locale) {
+        // The deer's tracks while it is ahead (2026-12-03), on a walk it is out on.
+        if !foundCub, !metDeer, let tracks = await Self.deerTracksLine(context.session, state: state, on: context.db,
+                                                                       lingo: lingo, locale: locale) {
             narrative += "\n" + tracks
         }
         let status = renderStatusCard(user: context.session, state: state, lingo: lingo, locale: locale)
@@ -733,6 +732,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         try await offerManorIfDue(context: context, state: state)
         try await offerWinterMeeting(context: context, state: state, outcome: result.outcome)
         if foundCub { try await offerCub(context: context, state: state) }
+        if metDeer { try await Self.offerDeer(context: context, state: state) }
     }
 
     // MARK: - Bag
@@ -1122,6 +1122,9 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
 
         case .cubFound:
             return Self.cubSceneLine(lingo: lingo, locale: locale)
+
+        case .deerMet:
+            return Self.deerMeetLine(lingo: lingo, locale: locale) ?? ""
 
         case .encounterWon(let enemy, let rounds, let hpLost, let vigorLost, let loot):
             let enemyName = "\(enemy.icon) " + lingo.localize(enemy.nameKey, locale: locale)

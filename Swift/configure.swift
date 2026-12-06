@@ -361,6 +361,8 @@ public func configure(logger: Logger) async throws {
     // The invite-a-friend programme (2026-12-05, `spec-referrals.md`): the
     // codes (kept by any wipe), the invitations and the rewards.
     migrations.add(CreateReferrals())
+    // The deer is never out on the game day's first walk (2026-12-06).
+    migrations.add(AddDeerFirstWalk())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

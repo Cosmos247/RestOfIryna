@@ -199,6 +199,7 @@
         "carolerLight" : 1,
         "hostLight" : 1,
         "kutiaItemId" : "food.kutia",
+        "roadSeconds" : 30,
         "startsAt" : "2026-12-24T17:00:00+02:00",
         "windowDailyCarols" : 3
       },
@@ -228,7 +229,8 @@
         "minKm" : 2,
         "minTopKm" : 5,
         "startsAt" : "2026-12-24T17:00:00+02:00",
-        "trackChance" : 0.25
+        "trackChance" : 0.25,
+        "walkChance" : 0.1
       },
       "endsAt" : "2027-01-06T12:00:00+02:00",
       "id" : "christmas_2026",

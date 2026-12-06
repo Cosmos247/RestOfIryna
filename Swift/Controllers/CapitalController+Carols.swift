@@ -7,9 +7,10 @@
 //  The carolers at the palace (`event-christmas-2026-part2.md` §1 C): «🌟
 //  Колядувати» opens the lit windows (К2), a nick finds one (К3), a window
 //  shows its manor and the plots a carol can praise (К6) — chosen here, before
-//  the road (2026-12-03) — and a plot sets the caroler on the road (К5). The
-//  carol lands on arrival (`CarolService.arrive`). Every screen is the palace
-//  card's own message, redrawn in place.
+//  the road (2026-12-03) — and a plot sets the caroler on the road (К5). Since
+//  2026-12-06 the road ends at the host's window (`CarolService.reachWindow`)
+//  and the carol is sung on its card's «🎶 Заколядувати» (`CarolService.sing`).
+//  Every screen is the palace card's own message, redrawn in place.
 //
 
 import Fluent

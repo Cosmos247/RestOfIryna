@@ -99,10 +99,12 @@ final class EventCubTests: XCTestCase {
         XCTAssertEqual([carols.bowlPortions, carols.windowDailyCarols, carols.carolerDailyCarols], [3, 3, 3])
         XCTAssertEqual(carols.bonusHours, 2)
         XCTAssertEqual([carols.carolerLight, carols.hostLight], [1, 1])
+        XCTAssertEqual(carols.roadSeconds, 30, "the owner, 2026-12-06: 30 s each way")
         let deer = try XCTUnwrap(event.deer)
         XCTAssertEqual(deer.startsAt, "2026-12-24T17:00:00+02:00")
         XCTAssertEqual([deer.minKm, deer.minTopKm, deer.farBeyond, deer.bowLight, deer.antlerPrice], [2, 5, 5, 5, 100])
         XCTAssertEqual(deer.trackChance, 0.25)
+        XCTAssertEqual(deer.walkChance, 0.1, "the owner, 2026-12-06: one walk in ten, never the day's first")
         let items = try shipped().items
         let kutia = try XCTUnwrap(items.first { $0.id == "food.kutia" })
         XCTAssertEqual(kutia.effects.map(\.amount), [20, 10])
@@ -119,6 +121,27 @@ final class EventCubTests: XCTestCase {
         XCTAssertEqual(DeerMath.track(km: 3, deerKm: 9, deer: deer), .far)
         XCTAssertNil(DeerMath.track(km: 5, deerKm: 5, deer: deer), "not ahead")
         XCTAssertNil(DeerMath.track(km: 7, deerKm: 5, deer: deer))
+    }
+
+    /// The deer on a walk (2026-12-06): never the day's first walk, whatever
+    /// the chance; then about one walk in ten, the same answer for one walk
+    /// every time it is asked.
+    func testDeerIsOutOnAboutOneWalkInTenButNeverTheFirst() {
+        var rng = SystemRandomNumberGenerator()
+        let walks = (0..<20_000).map { _ in UUID(uuid: (UInt8.random(in: 0...255, using: &rng), UInt8.random(in: 0...255, using: &rng),
+            UInt8.random(in: 0...255, using: &rng), UInt8.random(in: 0...255, using: &rng), UInt8.random(in: 0...255, using: &rng),
+            UInt8.random(in: 0...255, using: &rng), UInt8.random(in: 0...255, using: &rng), UInt8.random(in: 0...255, using: &rng),
+            0, 0, 0, 0, 0, 0, 0, 0)) }
+        XCTAssertTrue(walks.allSatisfy { !DeerMath.isOut(walkId: $0, firstWalkOfDay: true, chance: 1) })
+        XCTAssertTrue(walks.allSatisfy { DeerMath.isOut(walkId: $0, firstWalkOfDay: false, chance: 1) })
+        XCTAssertTrue(walks.allSatisfy { !DeerMath.isOut(walkId: $0, firstWalkOfDay: false, chance: 0) })
+        let share = Double(walks.filter { DeerMath.isOut(walkId: $0, firstWalkOfDay: false, chance: 0.1) }.count)
+            / Double(walks.count)
+        XCTAssertEqual(share, 0.1, accuracy: 0.01)
+        for walk in walks.prefix(50) {
+            XCTAssertEqual(DeerMath.isOut(walkId: walk, firstWalkOfDay: false, chance: 0.1),
+                           DeerMath.isOut(walkId: walk, firstWalkOfDay: false, chance: 0.1))
+        }
     }
 
     /// «+2 hours» is what two hours grow: the spec's «18/18 · 🎶 +7».
@@ -139,19 +162,23 @@ final class EventCubTests: XCTestCase {
                      rollovers: [], cub: base.cub, carols: c ?? carols, deer: d ?? deer)
         }
         func c(startsAt: String? = nil, inputs: [EventRewardItemDTO]? = nil, portions: Int? = nil,
-               hours: Double? = nil, kutia: String? = nil) -> EventCarolsDTO {
+               hours: Double? = nil, kutia: String? = nil, road: Int? = nil) -> EventCarolsDTO {
             EventCarolsDTO(startsAt: startsAt ?? carols.startsAt, bowlInputs: inputs ?? carols.bowlInputs,
                            bowlPortions: portions ?? carols.bowlPortions, windowDailyCarols: carols.windowDailyCarols,
                            carolerDailyCarols: carols.carolerDailyCarols, bonusHours: hours ?? carols.bonusHours,
                            kutiaItemId: kutia ?? carols.kutiaItemId, carolerLight: carols.carolerLight,
-                           hostLight: carols.hostLight)
+                           hostLight: carols.hostLight, roadSeconds: road ?? carols.roadSeconds)
         }
-        func d(minKm: Int? = nil, bow: Int? = nil, antler: String? = nil, track: Double? = nil) -> EventDeerDTO {
+        func d(minKm: Int? = nil, bow: Int? = nil, antler: String? = nil, track: Double? = nil,
+               walk: Double? = nil) -> EventDeerDTO {
             EventDeerDTO(startsAt: deer.startsAt, minKm: minKm ?? deer.minKm, minTopKm: deer.minTopKm,
-                         trackChance: track ?? deer.trackChance, farBeyond: deer.farBeyond, bowLight: bow ?? deer.bowLight,
+                         trackChance: track ?? deer.trackChance, walkChance: walk ?? deer.walkChance,
+                         farBeyond: deer.farBeyond, bowLight: bow ?? deer.bowLight,
                          antlerItemId: antler ?? deer.antlerItemId, antlerPrice: deer.antlerPrice)
         }
         XCTAssertTrue(try rules([with(carols: c(startsAt: "2027-02-01T12:00:00+02:00"))]).contains("event.part_starts_outside"))
+        XCTAssertTrue(try rules([with(carols: c(road: 0))]).contains("event.carols_road"))
+        XCTAssertFalse(try rules([with(carols: c(road: 30))]).contains("event.carols_road"))
         XCTAssertTrue(try rules([with(carols: c(inputs: [EventRewardItemDTO(itemId: "food.nothing", count: 3)]))])
             .contains("event.carols_bowl_input"))
         XCTAssertTrue(try rules([with(carols: c(portions: 0))]).contains("event.carols_counts"))
@@ -161,6 +188,9 @@ final class EventCubTests: XCTestCase {
         XCTAssertTrue(try rules([with(deer: d(bow: 0))]).contains("event.deer_bow_pays_nothing"))
         XCTAssertTrue(try rules([with(deer: d(antler: "mat.nothing"))]).contains("event.deer_antler"))
         XCTAssertTrue(try rules([with(deer: d(track: 2))]).contains("event.deer_tracks"))
+        XCTAssertTrue(try rules([with(deer: d(walk: 0))]).contains("event.deer_walk_chance"))
+        XCTAssertTrue(try rules([with(deer: d(walk: 1.5))]).contains("event.deer_walk_chance"))
+        XCTAssertFalse(try rules([with(deer: d(walk: 0.1))]).contains("event.deer_walk_chance"))
         XCTAssertEqual(try rules([with()]), [])
     }
 

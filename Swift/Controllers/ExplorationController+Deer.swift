@@ -6,12 +6,14 @@
 //
 //  The Christmas event's wondrous deer on the walk (`event-christmas-2026-part2.md`
 //  §1 B): each player's own km a day, tracks under about one step in four while
-//  it is ahead, the ordinary beast of its km guarding it, and — after a win or the
-//  cub's chase-off — its choice on a message of its own: «🙇 Вклонитися» (5 🌟),
+//  it is ahead, and its choice on a message of its own: «🙇 Вклонитися» (5 🌟),
 //  «🏹 Стріляти» (asked first; the antler; never again this holiday), «🚶 Піти».
-//  A lost or fled fight ends its day; so does walking past its choice. The antler
-//  sells to the stranger of the winter sled for 100 🪙, from the bag or the
-//  warehouse.
+//  Walking past its choice ends its day. The antler sells to the stranger of the
+//  winter sled for 100 🪙, from the bag or the warehouse.
+//
+//  2026-12-06, the owner: met WITHOUT a fight (its km's beast guarded it until
+//  then), and never on the game day's first active walk — then on one walk in
+//  ten (`deer.walkChance`, `DeerMath.isOut`), its tracks only on those walks.
 //
 
 import Fluent
@@ -47,6 +49,7 @@ extension ExplorationController {
                     row.day = today
                     row.km = Int.random(in: range)
                     row.outcome = nil
+                    row.firstWalkId = nil
                     try await row.save(on: db)
                 }
                 return (event, dto, row)
@@ -65,26 +68,46 @@ extension ExplorationController {
         return today
     }
 
-    /// Whether the step that just landed on the walk's km starts the deer's
-    /// fight: an active walk going deeper, onto the deer's km.
+    /// The deer still out today AND out on this active walk (2026-12-06): the
+    /// day's first walk marks the row and never meets it; any other walk does
+    /// on `walkChance` of walks, read off its own id. "The day's first" is the
+    /// first walk STARTED in this game day (the owner's pick): one begun before
+    /// 12:00 and still out after it is neither marked nor first.
+    static func deerOnWalk(_ user: User, state: ExplorationState,
+                           on db: any Database) async -> (event: GameEvent, dto: EventDeerDTO, row: EventDeer)? {
+        guard state.mode == .active, let walkId = state.id, let out = await deerOut(user, on: db) else { return nil }
+        let startedToday = state.createdAt.map { GameDay.stamp($0) == out.row.day } ?? true
+        if startedToday, out.row.firstWalkId == nil {
+            out.row.firstWalkId = walkId
+            try? await out.row.save(on: db)
+        }
+        let first = startedToday && out.row.firstWalkId == walkId
+        return DeerMath.isOut(walkId: walkId, firstWalkOfDay: first, chance: out.dto.walkChance) ? out : nil
+    }
+
+    /// Whether the step that just landed on the walk's km meets the deer: an
+    /// active walk the deer is out on, going deeper, onto its km.
     func deerDue(state: ExplorationState, context: Context) async -> Bool {
-        guard state.mode == .active, !state.isInManor,
-              let out = await Self.deerOut(context.session, on: context.db) else { return false }
+        guard !state.isInManor, let out = await Self.deerOnWalk(context.session, state: state, on: context.db) else {
+            return false
+        }
         return out.row.km == state.stepsDeep
     }
 
-    /// The tracks under a step (about one in four) while the deer is ahead.
-    static func deerTracksLine(_ user: User, km: Int, on db: any Database, lingo: Lingo, locale: String) async -> String? {
-        guard let out = await deerOut(user, on: db), Double.random(in: 0..<1) < out.dto.trackChance,
-              let track = DeerMath.track(km: km, deerKm: out.row.km, deer: out.dto) else { return nil }
+    /// The tracks under a step (about one in four) while the deer is ahead, on
+    /// a walk it is out on.
+    static func deerTracksLine(_ user: User, state: ExplorationState, on db: any Database, lingo: Lingo,
+                               locale: String) async -> String? {
+        guard let out = await deerOnWalk(user, state: state, on: db), Double.random(in: 0..<1) < out.dto.trackChance,
+              let track = DeerMath.track(km: state.stepsDeep, deerKm: out.row.km, deer: out.dto) else { return nil }
         return "🦌 " + lingo.localize(out.event.keys.deerTrack(track), locale: locale)
     }
 
-    /// The scene before the deer's fight (О5): the deer, and its beast.
-    static func deerSceneLine(enemy: Enemy, lingo: Lingo, locale: String) -> String? {
+    /// The step that meets the deer (О5): the deer alone, no beast since
+    /// 2026-12-06.
+    static func deerMeetLine(lingo: Lingo, locale: String) -> String? {
         guard let (event, _) = openDeer() else { return nil }
-        let name = "\(enemy.icon) " + lingo.localize(enemy.nameKey, locale: locale)
-        return "🦌 " + lingo.localize(event.keys.deerScene, locale: locale, interpolations: ["enemy": name])
+        return "🦌 " + lingo.localize(event.keys.deerScene, locale: locale)
     }
 
     /// The day ends with `outcome` (a lost fight, a choice).
@@ -93,19 +116,6 @@ extension ExplorationController {
         today.row.outcome = outcome.rawValue
         if outcome == .shot { today.row.shot = true }
         try? await today.row.save(on: db)
-    }
-
-    /// A lost or fled deer fight: the deer is gone till 12:00. The line (О11)
-    /// for the flee or the death screen, or nil when this was not its fight.
-    static func deerLostLine(state: ExplorationState, death: Bool, user: User, on db: any Database,
-                             lingo: Lingo, locale: String) async -> String? {
-        guard state.deerFight == true else { return nil }
-        state.deerFight = nil
-        // A fight across 12:00 lost yesterday's deer, which is gone with its day.
-        guard state.deerDay == GameDay.stamp() else { return nil }
-        await endDeerDay(user, outcome: .lost, on: db)
-        guard let (event, _) = openDeer() else { return nil }
-        return "🦌 " + lingo.localize(death ? event.keys.deerDeath : event.keys.deerFled, locale: locale)
     }
 
     // MARK: - The choice
@@ -118,17 +128,12 @@ extension ExplorationController {
         ]])
     }
 
-    /// After the deer's fight was won, or its beast chased off: the choice (О6),
-    /// under the walk's screen. Called by `CombatController`.
-    static func postDeerChoice(context: Context, state: ExplorationState) async throws {
-        guard state.deerFight == true else { return }
-        state.deerFight = nil
-        // A fight won across 12:00 guarded yesterday's deer, gone with its day.
-        guard state.deerDay == GameDay.stamp(),
-              let (event, _) = openDeer(), await deerOut(context.session, on: context.db) != nil else {
-            try await state.save(on: context.db)
-            return
-        }
+    /// The step met the deer: its choice (О6), under the walk's screen
+    /// (2026-12-06: at once, no fight before it). The day it belongs to is
+    /// stamped on the walk, which the choice's taps check.
+    static func offerDeer(context: Context, state: ExplorationState) async throws {
+        guard let (event, _) = openDeer(), await deerOut(context.session, on: context.db) != nil else { return }
+        state.deerDay = GameDay.stamp()
         let ctrl = Controllers.explorationController
         let lingo = context.lingo
         let locale = context.session.locale

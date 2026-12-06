@@ -24,6 +24,35 @@ import SwiftTelegramBot
 extension MainController {
 
     static let carolHostPrefix = "crl:"
+    /// The caroler's «🎶 Заколядувати» under the host's manor (2026-12-06) —
+    /// `crs:` + the carol's id without dashes. Claimed here for the same reason
+    /// as the host's answer: every router's unknown callbacks arrive here.
+    static let carolSingPrefix = "crs:"
+
+    /// The tap at the window: sung only while the caroler still stands at that
+    /// carol's window. Anything else — a turn-back, 12:00, a second tap, a card
+    /// from before a restart — takes the button away and does nothing.
+    static func onCarolSingCallback(_ data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage,
+                                    context: Context) async throws {
+        _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+        // Forget the kept card only if it is this one: an old card's tap must not
+        // lose the id of the card standing now (the review of 2026-12-06).
+        if let kept = await EphemeralChatState.shared.takeCarolCard(telegramId: context.session.telegramId),
+           kept != message.messageId {
+            await EphemeralChatState.shared.setCarolCard(telegramId: context.session.telegramId, messageId: kept)
+        }
+        _ = try? await context.bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
+            chatId: .chat(message.chat.id), messageId: message.messageId,
+            replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
+        guard let carolId = CarolService.uuid(String(data.dropFirst(carolSingPrefix.count))),
+              let trip = try await TravelState.current(for: context.session, on: context.db),
+              trip.carolLeg == "window", trip.carolId == carolId else { return }
+        // The `window` row goes first, so the 12:00 task armed on it finds
+        // nothing; `sing` claims the carol, and a 12:00 that claimed it first
+        // leaves `sing` nothing to do.
+        try await trip.delete(on: context.db)
+        await CarolService.sing(trip: trip, user: context.session, db: context.db, bot: context.bot, lingo: context.lingo)
+    }
 
     static func onCarolHostCallback(_ data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage,
                                     context: Context) async throws {

@@ -163,9 +163,10 @@ final class ForestWinterTests: XCTestCase {
         let winter = try XCTUnwrap(bundle.tuning?.exploration.winter)
         XCTAssertEqual(winter.from, "12-01")
         XCTAssertEqual(winter.to, "03-01")
-        XCTAssertEqual(winter.campfire.weight, 2)
+        // 1 of 100 each since 2026-12-06 (the owner: «трохи зменши»; 2 before).
+        XCTAssertEqual(winter.campfire.weight, 1)
         XCTAssertEqual(winter.campfire.roastMax, 2)
-        XCTAssertEqual(winter.sled.weight, 2)
+        XCTAssertEqual(winter.sled.weight, 1)
         XCTAssertEqual(winter.sled.vigorCost, 2)
         XCTAssertEqual(winter.sled.silver, 15)
         XCTAssertEqual(winter.sled.emptyPurseOneIn, 3)

@@ -146,10 +146,19 @@ public enum TravelService {
                 return try await TravelState.current(for: user, on: db)
             }
             let crossing = trip.crossingSeconds ?? travelSeconds
-            let walked = crossing - min(crossing, max(0, trip.endsAt.timeIntervalSince(now)))
+            // At the window (2026-12-06) the whole road is behind: its row ends
+            // at 12:00, not at the window, so `endsAt` cannot place the caroler.
+            let atWindow = trip.carolLeg == "window"
+            if atWindow { await CarolService.closeCard(of: user, bot: bot) }
+            let walked = atWindow ? crossing : crossing - min(crossing, max(0, trip.endsAt.timeIntervalSince(now)))
             let state = try await TravelState.begin(for: user, destination: .capital,
                                                     endsAt: now.addingTimeInterval(walked),
                                                     crossingSeconds: crossing, on: db)
+            // The carol's road back (the review of 2026-12-06): marked as one, so
+            // a second «↩️» does not turn it into a 30-second road to the estate.
+            state.carolId = trip.carolId
+            state.carolLeg = "back"
+            try await state.save(on: db)
             scheduleArrival(stateId: state.id, endsAt: state.endsAt, db: db, bot: bot, lingo: lingo)
             return state
         }
@@ -250,13 +259,27 @@ public enum TravelService {
         let user = await sessionCache.peek(telegramId: state.user.telegramId) ?? state.user
         let destination = state.destination
 
-        // A Christmas carol's road there (2026-12-03): the carol lands and the
-        // road back begins — no arrival, the caroler never left the capital's
-        // `location`. The road back arrives as any trip to the capital does.
+        // A Christmas carol's road there (2026-12-03): no arrival — the caroler
+        // never left the capital's `location`. Since 2026-12-06 it ends at the
+        // host's window, a card with «🎶 Заколядувати» and a `window` leg until
+        // the tap (`CarolService.reachWindow`). The road back arrives as any
+        // trip to the capital does.
         if state.carolId != nil, state.carolLeg == "out" {
             try? await state.delete(on: db)
-            await CarolService.arrive(trip: state, user: user, db: db, bot: bot, lingo: lingo)
+            await CarolService.reachWindow(trip: state, user: user, db: db, bot: bot, lingo: lingo)
             return
+        }
+        // Still at the window at 12:00 (the owner's pick, 2026-12-06): the carol
+        // is dropped — neither the caroler's day nor the window's is charged —
+        // and the caroler stands in the capital, arrived as any trip there. A
+        // tap that got there first owns the carol and its road back.
+        if state.carolId != nil, state.carolLeg == "window", let carolId = state.carolId {
+            // A tap deletes this row before it claims, so a row still standing
+            // whose claim fails is a stale one (a turn-back raced the arrival at
+            // the window, the review of 2026-12-06): it arrives all the same.
+            let claimed = (try? await CarolService.claimGoing(carolId, as: .missed, on: db)) == true
+            if !claimed, (try? await TravelState.find(stateId, on: db)) == nil { return }
+            await CarolService.closeCard(of: user, bot: bot)
         }
 
         user.location = destination.rawValue

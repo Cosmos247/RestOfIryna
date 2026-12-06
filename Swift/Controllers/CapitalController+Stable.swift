@@ -125,8 +125,8 @@ extension CapitalController {
     }
 
     /// The answer, wherever it is tapped: it arrives through
-    /// `MainController.onCallbackQuery`, by name from Settings, which deletes
-    /// what it does not know. The buttons go first, then the state is asked
+    /// `MainController.onCallbackQuery` — from Settings too, which forwards every
+    /// tap but the language's (2026-12-06). The buttons go first, then the state is asked
     /// again: a question left in chat can be answered from the road, the forest
     /// or town, and `showCapital` draws whichever of those it is.
     static func onRoadCallback(_ data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage,

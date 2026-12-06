@@ -38,7 +38,16 @@ final class SettingsController: TGControllerBase, @unchecked Sendable {
         await processRouterForEachName(router)
     }
     
+    /// Back from Settings lands where the player stands (2026-12-06): the
+    /// capital's square in town — Settings opens from there now — and the main
+    /// menu everywhere else, a trip's road included.
     public func onStart(context: Context) async throws -> Bool {
+        if context.session.location == TravelDestination.capital.rawValue,
+           try await TravelState.current(for: context.session, on: context.db) == nil,
+           try await ExplorationState.current(for: context.session, on: context.db) == nil {
+            try await Controllers.capitalController.showCapital(context: context)
+            return true
+        }
         let mainController = Controllers.mainController
         try await mainController.showMainMenu(context: context)
         context.session.routerName = mainController.routerName
@@ -123,22 +132,17 @@ extension SettingsController {
         if data.hasPrefix("combat:") {
             return try await CombatController.onCallbackQuery(context: context)
         }
-        // The question at the estate's door can still be in chat when the player
-        // opens settings; the delete below would swallow the answer.
-        if data.hasPrefix(CapitalController.roadCallbackPrefix) {
+        // Everything but the language goes to MainController, which owns the
+        // rest and deletes only what nobody claims (2026-12-06: a catch-all, not
+        // a list — the list had missed a carol host's answer, which this
+        // screen deleted under the host's finger; the road's question, the
+        // shop and the invitations went this way already).
+        guard data.starts(with: "set_lang:") else {
             return try await MainController.onCallbackQuery(context: context)
         }
-
-        // «💛 Допомога грі»'s packs and terms (2026-12-04) live on this screen;
-        // the delete below would take the shop away under the player's finger.
-        if data.hasPrefix(StarShopScreen.callbackPrefix) || data.hasPrefix(ReferralScreen.callbackPrefix) {
-            return try await MainController.onCallbackQuery(context: context)
-        }
-
         let chatId = TGChatId.chat(message.chat.id)
         let deleteParams = TGDeleteMessageParams(chatId: chatId, messageId: message.messageId)
         try await context.bot.deleteMessage(params: deleteParams)
-        guard data.starts(with: "set_lang:") else { return false }
         let locale = data.replacingOccurrences(of: "set_lang:", with: "")
         context.session.locale = locale
         try await context.session.saveAndCache(in: context.db)

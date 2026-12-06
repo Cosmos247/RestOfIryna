@@ -58,6 +58,9 @@ public enum StepOutcome: Sendable {
     /// §4.1): the step IS the find — no fight, no find of its own. «🐾 Забрати
     /// додому» is a tap on the find's own message, never part of the step.
     case cubFound
+    /// The Christmas deer on its km (2026-12-06: met without a fight — its km's
+    /// beast guarded it before). The choice is a message of its own.
+    case deerMet
     /// Active mode: an enemy is in front of the player and the controller
     /// should hand off to CombatController. The fight isn't resolved yet —
     /// no HP / vigor has been spent on the encounter itself (only the
@@ -314,11 +317,11 @@ public enum ExplorationService {
            CubMath.findsCub(km: kmDepth, homeward: cub.homeward, roll: Double.random(in: 0..<1), cub: cub.dto) {
             return step(.cubFound)
         }
-        // The Christmas deer (2026-12-03): on its km the step is the fight with
-        // the ordinary beast of that km — the forest's own encounter, scaled by
-        // the estate as always (the caller decides the km).
+        // The Christmas deer (2026-12-03): on its km the step is the deer — met
+        // without a fight since 2026-12-06, the owner's pick (the caller decides
+        // the km and whether the deer is out on this walk).
         if mode == .active, deer, user.hp > 0 {
-            return step(try await rollEncounter(for: user, kmDepth: kmDepth, mode: mode, on: db))
+            return step(.deerMet)
         }
 
         // Pick the event bucket.

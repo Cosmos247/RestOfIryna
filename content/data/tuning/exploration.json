@@ -68,14 +68,14 @@
       "input" : "food.raw_meat",
       "output" : "food.roasted_meat",
       "roastMax" : 2,
-      "weight" : 2
+      "weight" : 1
     },
     "from" : "12-01",
     "sled" : {
       "emptyPurseOneIn" : 3,
       "silver" : 15,
       "vigorCost" : 2,
-      "weight" : 2
+      "weight" : 1
     },
     "to" : "03-01"
   }
