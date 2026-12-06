@@ -11,7 +11,8 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-06)* **the records of the terms' point 3 and the Pi's table check** — records only; fill in `a296f21`.
+- *(next commit, 12-06)* **the records of «Новачки»** — records only (the three left as is, the Pi's chain read); fill in `c3b0899`.
+- `c3b0899` (12-06) **the records of the terms' point 3 and the Pi's table check** — records only; fill in `a296f21`.
 - `4e5312e` (12-06) **the stars' terms: point 3 names point 5's exception** — uk/en only (the owner's quiz pick).
 - `b709cd6` (12-06, branch `wipe-2026-12-14`, NOT on `main`) **`WipeForTheMove`** — cut from `a296f21`; bring it up to `main` before
   the 14.12 deploy.
@@ -1280,6 +1281,10 @@ list offered. Raised, not changed: terms points 3 and 5 pull against each other.
 callback, Lingo, `termsVersion`'s readers, `opensAt` (no path records or pays wrongly around the restart), the wipe's SQL and
 transaction, every created table in one of the two lists, no foreign key from a preserved table, `main` booting a database the
 branch wiped.
+
+**«Новачки»** (report with numbers, then quizzes): the 90-minute 🏕 run for L1–5 and the Vigor prices LEFT AS IS; decree #15 — the
+Pi's chain read first (nobody on #15; the active players past it or at #3/#5/#8; the ore ask live only since 11-29), then LEFT,
+to be read a week after the wipe.
 
 **Then** (quizzes): terms point 3 gained «окрім випадку з п. 5» (uk/en, `termsVersion` stays 2); the Pi's table list read on the
 owner's OK (names and approximate counts only) — 26 tables, 24 player tables, 2 preserved, no stray one, the seven new ones

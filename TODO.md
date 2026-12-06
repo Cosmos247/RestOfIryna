@@ -3993,9 +3993,14 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   buttons answer nothing). Not touched: player ids, `allowed_users`, the referral links (`getMe`), the photo cache (in memory).
   The old chat buttons would mostly stay behind in the old chat; the fixes still cover re-sent prompts, messages over 48 h and
   the testers' own chats with that bot.
-- **Before the wipe — strongly advised:** «Новачки» — the 90-minute 🏕 run for L1–5 (a model says 40–60% deaths; read real reports
-  first, a Pi read on the owner's OK); cheaper Vigor (PUT OFF 11-04 — the opening is Vigor-bankrupt and after the wipe everyone
-  walks it); «Камінь і залізо» before «Добра земля» (free to reorder with no progress standing). **Raised by the name rules'
+- **Before the wipe — strongly advised:** «Новачки» — **answered 12-06 (quiz, numbers first):** the 90-minute 🏕 run for L1–5 —
+  **LEFT AS IS** (the model: 26–60% deaths at L3–5; no real data exists — a delivered report is deleted and the autobattle logs no
+  death); cheaper Vigor — **LEFT AS IS** (shown: step 2 · attack 2 · defend 1 · flee 3, the opening −286 at km 1, −87 at km 5,
+  +100 at km 6 with the kitchen; the 11-03 variant's pace and pacing-refill costs recalled); «Камінь і залізо» (#15, L5, 20 🪨 +
+  8 🟤) before «Добра земля» (#18) — **the Pi read first** (12-06, on the owner's OK): nobody stands on #15; the active players are
+  past it or at #3 / #5 / #8; 16 at #1 and 7 at #2, on them 51 and 42 days on average with no fight in 3 days — no evidence either way, the ore ask live only since 11-29.
+  **The owner: leave it, look after the wipe** — a Pi read of who stands on #15 (index 14) a week after 14.12 (a reorder then
+  costs a migration: `ReseatDecreesById`'s shape). **Raised by the name rules'
   review, answered 12-06:** uniqueness lived in code alone, so two registrations in the same instant could both pass — **the
   owner: do it** («Сумніваюсь що так вийде, але давай зробимо»), described first, then **BUILT the same day (NOT LIVE, `38fdea0`)**:
   `users.nickname_key` under a UNIQUE index (`AddNicknameKey`, filled oldest first by `PlayerNameRules.keyHolders`), written by
@@ -4177,7 +4182,8 @@ was not quizzed on these, so each is still open (`king.md` §6.10):**
   taps (`project-double-tap-audit`).
 - **Old chat buttons** after the deploy: an old ingot card's «🔨 Створити» takes 2 🪵 it never listed; an old mine build
   card builds a «Каменярня» at level 1. Both harmless.
-- **«Камінь і залізо» (L5) asks 8 🟤 before «Добра земля» (L6).** On it the estate is T2 — the hazel and one built plot;
+- **«Камінь і залізо» (L5) asks 8 🟤 before «Добра земля» (L6).** (12-06: left as is before the wipe, the owner — read #15 a week
+  after 14.12.) On it the estate is T2 — the hazel and one built plot;
   a Рудня makes 6 🟤 in 5 h, the forest ~0.76 🟤 a walk to km 10. Read how many stand on it (#15, index 14) a week after the deploy.
 
 **From the 2026-11-22 session — the Pi's reboots (likely power cuts — not confirmed):** seven boots from 11-17 to 11-22
@@ -4319,8 +4325,8 @@ The bot also crash-loops on DNS until the network is up after a boot (`ROI-error
   owner MARKED A and 6% in the dialog, but pressed «clarify» instead of submitting and then parked it. That is a
   leaning, not a decision: re-confirm it before building. Every table: `.memory/rebalance.md` → "Stronger beasts — step 2". Re-read the Pi before resuming: the
   numbers age.
-- **Is the 90-minute 🏕 run a trap for newcomers?** (raised 2026-10-30 in the stronger-beasts audit, NOT verified live,
-  not asked.) It turns at km 15 for everyone (`PassiveRoute`), and a model of the run — the autobattle never defends,
+- **Is the 90-minute 🏕 run a trap for newcomers?** — **ASKED 2026-12-06: left as is, the owner's pick** (no real data — reports
+  are deleted on delivery and passive deaths are logged nowhere). (Raised 2026-10-30 in the stronger-beasts audit.) It turns at km 15 for everyone (`PassiveRoute`), and a model of the run — the autobattle never defends,
   home below 50% HP, the governor's meals and hunger left out — kills a level 1–5 player in 40–60% of runs already
   today, by the fox and the boar on the way back; a passive death takes the bag. Players L1–5 do send 90-minute runs
   (Catimperator L3 on 10-30, Leyfor L5 on 10-26, two L1s on 10-12). Read a few real reports first; the question for

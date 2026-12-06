@@ -62,8 +62,8 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 **W — The wipe and the MOVE to `@artania_gamebot`, Mon 14.12 at 20:00 Kyiv** (decided 12-06; each step on the owner's word):
 1. **Built and rehearsed 12-06 (NOT live):** the stars' terms v2, `opensAt` = 14.12 20:00, `ROI_MOVED_TO`, the nickname index, the
    eight migrations rehearsed, **`WipeForTheMove`** written and rehearsed — on a commit of its own (branch `wipe-2026-12-14`), never
-   on `main` before the deploy (the owner's guard). Left in the triage: «Новачки» (the owner's pick when), the event's English copy
-   and the six changed lines for the owner's look; `/help` and the name prompts' warning line are his, later.
+   on `main` before the deploy (the owner's guard). «Новачки» answered 12-06: all three LEFT AS IS (the 90-minute 🏕 run, the Vigor prices, decree #15 — read who stands
+   on #15 a week after 14.12). Left: the event's English copy (the uk lines he looked at were kept); `/help` and the name prompts' warning line are his, later.
 2. **The ONE big test-bot walk once everything is built** (the owner's word, 12-06): every unticked block of `TODO.md` → Walk list —
    the stars with a 1 🟡 · 5 ⭐ pack in a working copy (a real payment, `/refund`, `/reconcile`), the event with its times moved to
    "now" in a working copy, the referrals with two accounts, the old buttons, the names. ASK before starting the bot.
