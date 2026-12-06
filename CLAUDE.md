@@ -284,7 +284,7 @@ a whole point after rounding. Auto-memory `project-tarot-phrased-once`.
 **A Vigor reward that will not fit is asked about, never silently clamped.**
 `VigorRewardNotice` is the one phrasing of that loss:
 - a warning on the card once the decree is done or the job is ready;
-- a question on the turn-in tap (`king:report` → `king:report_ok:<decree>`, `quest:do:` →
+- a question on the turn-in tap (`king:report` → `king:report_ok:<decree>:<lost>`, `quest:do:` →
   `quest:do_ok:<npc>:<job row>`);
 - a banner line naming what was lost.
 
@@ -639,7 +639,7 @@ every built plot down a slot, so a rollback past it is unsafe. Auto-memory `proj
 **A plot has levels** (`spec-progression.md` §9): `plots.json` → `levels` say what a FULL holds, stream by stream, and a
 full takes `fillIntervals` at every level — growth is `PlotLevels.grown`, never a rate an hour; `Plot.tier` is the level. `PlotLevels`
 is the one reading for the card, the step, the validator, the simulator and `spec plots`. A step pays the type's recipe ×
-`upgrade.recipesByStep` + its silver, and its yes names the level (`estate:plot:upok:<slot>:<level>`). A stream never shrinks with a
+`upgrade.recipesByStep` + its silver, and its yes names the type and the level (`estate:plot:upok:<slot>:<type>:<level>`). A stream never shrinks with a
 level; a harvest keeps every stream's part-grown unit on its OWN clock (`PlotLevels.kept`; the ore's is `plots.second_harvested_at`)
 — **never put two streams on one clock** (the slower one starves), so the validator refuses a third stream. The ore — the mine's and the forest's — becomes iron
 only in the workshop (the smelt, category `furnace`, on the workshop's list), and the trader never
@@ -796,7 +796,14 @@ has — list → detail → act, and `ItemCard` before every purchase. Auto-memo
 both run, the second after the first). A ladder's yes carries the level or tier (`master:enchantok:<row>:<level>`,
 `estate:upgrade:confirm:<tier>`, `weapon:` / `bag:upgrade:confirm:<tier>`), a purchase the balance, a craft or a brew what the card
 counted (`CraftMath.covered`), a tavern roll the round count; a mismatch — and a bare pre-stamp button — is `.stale`: redraw, pay
-nothing. Never let a yes read "the next rung" off the current state. Auto-memory `project-double-tap-audit`.
+nothing. Never let a yes read "the next rung" off the current state. **A wipe makes every old question a stale one**: the new
+character has the same decree ids, slots and NPCs, so since 12-06 a plot's build carries its plot number, a plot's step its type, the
+class change its starting class and price, a job's drop its row, the decree's «report anyway» the Vigor it said would be lost.
+Auto-memory `project-double-tap-audit`.
+
+**A room's door is asked again behind it.** The kitchen (T2) and the workshop (T3) are gated at `estate:home:*`, and every card
+and tap inside asks the same tier — `RecipeCategory.roomTier` in `CraftingService.craft`, `refusedByRoom` on the recipe, batch, pin
+and weapon cards — or an old card in chat smelts ore at T1. A new room's inner buttons do the same.
 
 **«✅» after a button's name means every line on the card behind it is green**:
 recipes, the armour's enchant, the plot picker and the single upgrades; `ReadyMark` writes it, `ReadyChecks` asks what that card prints,
@@ -812,7 +819,10 @@ another controller's screen must END by forwarding what it does not recognise �
 it must be **a catch-all, never a list of prefixes**. A handler that answers LATE — because a
 refusal is a modal, which must be the tap's only answer (`finishMasterLesson`,
 `finishMasterEnchant`, the workshop's `handleWeaponUpgradeConfirm`) — answers in a `catch` before
-rethrowing, or a throw ahead of it spins the button. Auto-memory `project-dead-inline-buttons`.
+rethrowing, or a throw ahead of it spins the button. **Telegram will not let a bot delete a message over 48 h old**, so
+`MainController`'s catch-all answers and calls `TGControllerBase.removeStaleButtons` (delete, else strip the markup) — never a bare
+`try await deleteMessage`. **Registration's buttons act only at their own step**; any other tap re-shows the step (a re-sent prompt,
+or the whole old game after a wipe, leaves live buttons behind). Auto-memory `project-dead-inline-buttons`.
 
 **A number typed before its button gets a hint, never the root screen.** Every quantity is
 asked AFTER a button, and the server never knows which inline screen is open, so it cannot

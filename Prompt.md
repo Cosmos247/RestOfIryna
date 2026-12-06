@@ -33,7 +33,7 @@ which holds only at its price — a cheaper enchant or anything stronger still n
 
 | | |
 |---|---|
-| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit; the docs trim `b1588ae`; the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, each
+| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit; the docs trim `b1588ae`; the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, each
 with its records commit. Read HEAD off the machine; every hash and what it did is the **Commit index** in `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
@@ -48,13 +48,12 @@ between letters, Latin diacritics, one emoji at each end, unique nicknames, the 
 DECLINED by the owner (an obscene name is deleted by hand). **The owner's, later:** the rule's warning line under the name
 prompts, a deletion tool. `.memory/sessions.md` → the 12-06 morning entry.
 
-**12-06 — the first test-bot walk (the bot started with the owner's yes; `events.json` moved to "now" in a WORKING COPY only).**
-The owner's changes, built and committed as `a8ac404` + records (NOT live): a carol is a 30-second road, the host's manor card with «🎶 Заколядувати»,
-and the road back; the deer without a fight, never on the day's first walk, then 1 walk in 10, its lines promising less; winter's
-fire and sled at 1 of 100; Settings on the capital's square; no place buttons on the road; then the review's two answers folded
-in (a waiting caroler's own line; the deer's first walk counted by its start). **The test bot is STOPPED** (on the owner's word,
-12-06) and `events.json`'s test copy restored — the 12-06 changes were never run in Telegram; the walk is `TODO.md` → Walk list,
-the 2026-12-06 block. `.memory/sessions.md` → the 12-06 entries.
+**12-06, late morning — the «на потім» list (the wipe triage) brought up to date, then OLD CHAT BUTTONS read and fixed (NOT live,
+`a0dc205` + records)**: every callback read against a fresh post-wipe character; eight findings, all four groups built on the owner's
+pick — registration's buttons only at their own step, no spinning old buttons (`removeStaleButtons`), the workshop and kitchen cards
+behind their doors' tiers, stamps on the plot build / step, the class change, a job's drop and the decree's «report anyway». A Pi read
+(the owner's OK): all 15 Велесова ніч prizes collected. Never run in Telegram: `TODO.md` → Walk list, the old-buttons block.
+`.memory/sessions.md` → the 12-06 late-morning entry. (The first test-bot walk of 12-06, `a8ac404`: the test bot is STOPPED.)
 
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
@@ -62,8 +61,8 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 
 **W — The wipe before the Christmas event** (the work in flight; each step on the owner's word):
 1. **The owner's next pick from the triage** — `TODO.md` → Open → "Triage for the wipe" (PROPOSED 12-05). «Надійність» and «Гроші» are
-   built (`4e700dd`), «Перше враження» (`5d2fae3`) and «Баланс» (`49cb899`) too but the name refusal and `/help` (both the owner's, later); left: «Новачки» and the
-   required items; ask which next. Build nothing from it unasked (auto-memory `feedback-unanswered-means-nothing`).
+   built (`4e700dd`), «Перше враження» (`5d2fae3`), «Баланс» (`49cb899`), the name rules (`714cb02`) and the old chat buttons (`a0dc205`) too; `/help`, the name prompts' warning line and a deletion tool are the owner's, later; left: «Новачки», the
+   unique-nickname index at the wipe and the required items; ask which next. Build nothing from it unasked (auto-memory `feedback-unanswered-means-nothing`).
 2. **The stars' deploy, BEFORE the wipe** (`80b257e`, `spec-stars.md` §2.4): the test-bot walk with a 1 🟡 · 5 ⭐ pack in a working copy
    (`TODO.md` → Walk list, the 2026-12-04 block — a real payment, `/refund`, `/reconcile`); the seven migrations rehearsed against a v34
    database (auto-memory `reference-deploy-rehearsal`); then the deploy ("Deploying to the Pi" below) — it carries the event closed by

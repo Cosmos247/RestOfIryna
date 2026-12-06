@@ -11,7 +11,15 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-06)* **the records of the name rules** — records only (`CLAUDE.md`'s name rule, `TODO.md`'s walk block and the
+- *(next commit, 12-06)* **the records of the old-buttons fixes** — records only (`CLAUDE.md`'s two rules and the stamps, `TODO.md`'s
+  triage brought up to date, the old-buttons block and its walk, `Prompt.md`, status); fill in `8357623`.
+- `a0dc205` (12-06) **old chat buttons before the wipe** — Swift only, no copy, no migration, the digest unmoved: registration's
+  buttons only at their own step; `removeStaleButtons` in Main's catch-all, Settings' `set_lang:` and the April
+  `explore:passive:close` (no longer ends a row); `RecipeCategory.roomTier` in `CraftingService.craft` and on every workshop / kitchen
+  card and the weapon's; stamps on the plot build (N), the plot step (type), the class change (from + price), a job's drop (row), the
+  decree's «report anyway» (the loss); `event:reward:` asks `owed` first. 762 tests. Audited by an independent review: no
+  defect; five stale descriptions of the old shapes fixed. NOT LIVE.
+- `8357623` (12-06) **the records of the name rules** — records only (`CLAUDE.md`'s name rule, `TODO.md`'s walk block and the
   review's left items, `Prompt.md`, README, status, the file map, the test counts); fill in `6e60c30`.
 - `714cb02` (12-06) **the name rules** (`content/spec/spec-names.md`) — Swift + uk/en: `PlayerNameRules` widened (' - _ .
   between letters, Latin diacritics, one emoji at each end, `uniqueKey`), `NameService` (unique nicknames; the guild invite and
@@ -1220,6 +1228,40 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-06, late morning (the «на потім» list; old chat buttons read and fixed) — `a0dc205`
+
+**Asked:** «Давай продовжимо по списку "на потім", онови його» — the list is the wipe triage (`TODO.md` → Open), named so by the
+owner on 12-05/12-06 (found in the transcripts). Brought up to date: the name rules into "Done" with `ILIKE`'s wildcards and the
+guild-name rule taken off "After the release" (and their three older blocks closed), the review's raised items placed (the
+same-instant registration: an index at the wipe; the step-2 nickname; the flag pair after the release), a tier "the owner's,
+later" (`/help`, the warning line, a deletion tool). **The owner's pick (quiz):** «Старі кнопки».
+
+**Read** every callback against a fresh post-wipe character (level 1, T1, decree 0, the same Telegram chat): the estate and
+registration by me, the capital and the rest by two read-only agents; every finding re-checked in the code before it was
+reported. Eight findings (`TODO.md` → the old-buttons block): registration's buttons at any step (a character with no name, class
+or weapon; a second class weapon; the ⚙️ picker sends any step back to 1); the workshop and kitchen cards behind gated doors (a
+smelt at T1); the class change's yes without its start or price (carried-over zlatnyks); the plots' yeses (N, type); a job's drop
+without its row; the April `explore:passive:close` ending any row; Main's `try await deleteMessage` spinning every message over
+48 h old; the decree's «report anyway» valid again after a wipe, and the prize button's misleading alert. The 11-12 «estate buttons
+during an expedition» moot by the code. **A Pi read** (the owner's OK, the quiz): all 15 Велесова ніч prizes collected, so the wipe
+loses none.
+
+**The owner's pick (quiz): all four groups.** Built with no new copy (the room's own «🔒 estate.locked.room», the existing
+screens as the redraws). The bag's upgrade card was left out of the room gate: its own steps start at T3 and refuse already. **Verified:**
+build clean (no warnings in the touched files), 762 tests, `validate --strict` clean, the digest unmoved (COMBINED
+`624da75873e4949e`). Nothing of it reaches `swift test`; the walk is `TODO.md` → Walk list, the old-buttons block.
+
+**Asked between:** does moving every player to the test bot (a better name) make it moot? Answered: half of it is needed in
+any chat (re-sent registration prompts, messages over 48 h, two questions open at once); the rest guards the testers' own
+chats with that bot and every later wipe. What a move DOES touch, raised, not decided: stars bound to the bot that took them
+(ship them on the new bot), players must press Start before it can write, the Mac test bot needs a token of its own.
+
+**Audited** (the owner's short-form prompt): an independent review read all twelve files with their producers and services —
+no defect; every stamped callback has one producer, all updated; worst case 61 bytes; no unanswered throw, no lost alert. Fixed
+from it: five stale descriptions of the old shapes (`CLAUDE.md` ×2, two code comments, the file map). Left as recorded: the bag's
+upgrade card opens behind no room gate (its own T3 step refuses the spend). Build clean, 762 tests, `validate --strict`, the
+digest unmoved.
 
 ## Session — 2026-12-06, morning (the name rules) — `714cb02`
 

@@ -2257,6 +2257,31 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-06 — old chat buttons before the wipe (NOT LIVE, committed as `a0dc205`; Swift only, no copy, no migration, the digest unmoved; nothing
+of it reaches `swift test` — Fluent and the controllers are not in the test target, so this block is the proof):**
+- [ ] Registration: start a fresh account (or `/start` mid-way), type a word at the class step so the class prompt comes twice,
+      pick a class on the second, then tap the FIRST one's other class — the oath step is shown again, no second weapon in the
+      bag; at step 0 tap an old «бій із собакою» or an old ⚙️ language picker from another account's history (or a forwarded
+      one) — the current step is shown, nothing skipped. Any old game button during registration loses its buttons and the
+      current step comes back.
+- [ ] An old button no screen claims (a weeks-old card in chat, tapped from the main menu) stops spinning at once and loses its
+      buttons; a fresh one (under 48 h) is deleted as before. The same for an old ⚙️ language picker in Settings: the language
+      changes, the picker loses its buttons.
+- [ ] An estate at T1 or T2 (a fresh account): an old workshop card in chat («🔥 Виплавити», the ingot, «⚔️ Покращити зброю»)
+      answers «🔒 … рівня маєтку 3» and makes nothing; at T1 an old kitchen card answers «… 2». At T3 they work as before.
+- [ ] A plot's build card → build another plot first → tap the first card's «✅ Будувати» — the card redraws at the new price
+      (or «ділянка зайнята» if it was the same slot); a step card for a farm, with a mine on that slot in the test copy — the
+      mine's own step card is drawn, nothing paid. A normal build and a normal step work in one tap.
+- [ ] The Chancellery: open a class preview, change class by another path (or edit the price in a working copy of
+      `treasury.json` + `/reload`), tap the old «✅ Скріпити печаткою» — the class choice is drawn again, no zlatnyks taken. A
+      normal change works; a double tap pays once and leaves the first banner.
+- [ ] A carried job: ask «Відмовитись», turn the job in, take the next day's, tap the old «Так, відмовитись» — the board is
+      redrawn, the new job stays.
+- [ ] The decree's question with Vigor to lose: eat something, then tap «Здати однаково» — the palace is redrawn and the report
+      asks again with the new number (or pays at once if nothing is lost now).
+- [ ] An April passive report's «Закрити» (the owner's chat), tapped mid-walk: the walk goes on, the report loses its button.
+- [ ] Велесова ніч's old «🎁 Отримати нагороду» on a collected prize, tapped away from the palace: the button goes, no alert.
+
 **Added 2026-12-06 — the name rules (NOT LIVE, committed as `714cb02`; Swift + uk/en, no migration, the digest unmoved;
 `content/spec/spec-names.md`):**
 - [ ] Registration: «Анна-Марія», «Dark_Knight», «St. George», «José», «🐺 Вовк 🔥», «🇺🇦 Козак» pass; «Во🐺вк», «🐺🐺 Вовк», «🅰 Вовк»,
@@ -3854,31 +3879,90 @@ migration and nobody's rules change mid-game. The owner's next answer was «З �
 **Picked first, 2026-12-05 night: «Надійність» and «Гроші» — built, NOT LIVE** (the quiz: only the newest tavern result replays; the
 weapon's and the bag's confirms in the same pass; the tarot as 1280-px JPEG). Every known paid button now names what its question
 showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 22 cards went from 69 MB to 10 MB. The walk is the
-2026-12-05 night block of the "Walk list". Committed as `4e700dd`. The tiers below stay PROPOSED, the done items taken out.
+2026-12-05 night block of the "Walk list". Committed as `4e700dd`. The tiers below stay PROPOSED, the done items taken out
+(last brought up to date 2026-12-06, morning, after the name rules).
 - **Before the wipe — required:** the wipe's own migration (copy the unspent zlatnyks into `zlatnyk_carryover`, keep
   `allowed_users`, `star_payments`, `zlatnyk_carryover`, `referral_codes`; rehearse on a copy); `referrals.json` → `opensAt` =
   the wipe's moment; the stars' terms (zlatnyks if the game closes, an age limit); the Christmas event's display name, English
-  copy and the owner's look at the changed copy; **old chat buttons** — every player's history keeps the old game's inline
-  buttons, which will act on the new character (review the ones that spend or grant; the 11-12 «old estate buttons during an
-  expedition» check belongs here; since `4e700dd` the paid ones without a stamp only redraw — the King's, the jobs', the plots', the
-  trader's and the free ones are still to read); the test-bot walks.
-- **Before the wipe — strongly advised:** the 90-minute 🏕 run for L1–5 (a model says 40–60% deaths; read real reports first);
-  cheaper Vigor (PUT OFF 11-04 — the opening is Vigor-bankrupt and after the wipe everyone walks it); «Камінь і залізо» before
-  «Добра земля» (free to reorder with no progress standing); `/help`'s template (the owner: reworked
-  separately, later). The name refusal: DONE with the name rules (12-06, `spec-names.md`; the rule's warning line under the
-  prompts is the owner's, later; a deletion tool for obscene names, later). Raised by the review, NOT asked: a nickname saved at
-  registration's step 2 by someone who never finishes stays taken; uniqueness lives in code, so two registrations in the same
-  instant can both pass (an index after the wipe would close it); an invalid flag pair (🇫🇺) reads as letters on some clients.
-  Done — the first pick «Надійність» + «Гроші» (`4e700dd`): the paid buttons that paid twice and the smelt's double tap; the
-  tarot as JPEG; the text fallback for every picture. The second, «Перше враження» (`5d2fae3`, NOT LIVE): the fortune screen after
+  copy (the 12-06 lines written by Claude, unread) and the owner's look at the changed copy; **old chat buttons** — every player's
+  history keeps the old game's inline buttons, which will act on the new character (review the ones that spend or grant; the 11-12
+  «old estate buttons during an expedition» check belongs here; since `4e700dd` the paid ones without a stamp only redraw — the
+  rest READ and FIXED 2026-12-06, the block below, NOT LIVE); the test-bot walks — none of the stars, the referral programme,
+  the double taps, «Перше враження», «Баланс», the 12-06 event changes, the name rules or the old-buttons fixes has run in Telegram,
+  and the name tests must run on the Pi itself (Linux's Foundation; the 2026-12-06 name-rules block of the Walk list).
+- **Old chat buttons — READ and BUILT 2026-12-06, NOT LIVE** (the owner's pick; a read of every callback against a fresh
+  post-wipe character, Claude + two read-only agents, each finding re-checked in the code; all eight fixed the same day on the
+  owner's pick as `a0dc205` — Swift only, no copy, no migration, the digest unmoved; the walk is the 2026-12-06 old-buttons block of the Walk
+  list). Holes, most serious first:
+  1. **Registration's buttons act at any step** (`RegistrationController.onCallbackQuery`): `set_lang:` / `set_gender:` /
+     `set_class:` / `reg:to_estate` / `reg:fight_dog` never compare `registrationStep`, and a re-sent prompt (`showCurrentStep`,
+     on any typed text) leaves the earlier one's buttons live. An old `reg:fight_dog` at step 0–4 → the dog → step 6 → a
+     registered character with no nickname, gender, class, stats or weapon; an old `set_class:` past step 3 grants a second class
+     weapon; the old Settings language picker (`set_lang:` too) sends any step back to 1. And any OTHER old button at registration
+     only loses its keyboard: nothing answers, nothing is drawn — the likely first tap after the wipe. Shape: each acts only at its
+     own step; everything else answers and `showCurrentStep`.
+  2. **The workshop's and kitchen's inner buttons skip the room's tier**: the rooms are gated (`estate:home:workshop` T3,
+     `estate:home:kitchen` T2) but `craft:detail:` / `craft:` / `craft:n:` / `craft:all:` / `craft:pin:` and
+     `weapon:upgrade:detail` / `confirm` are not (salvage and the Training Ground are) — an old card smelts ore into iron at T1
+     (iron is only bought before the workshop), cooks the starter dishes at T1, reforges the weapon to t3+ before T3. The craft's
+     stamp is no bar: a mismatch redraws the card with a fresh one. Shape: the room's tier asked in `CraftingService.craft` and on
+     every inner card; the refusal is the existing «🔒 estate.locked.room».
+  3. **The class change's yes names only the target** (`treasury:class_ok:<item>:<to>`): an unconfirmed old preview spends the
+     carried-over zlatnyks and changes the new character's class off a screen of another class and maybe another price. Shape:
+     stamp the class it started from and the price.
+  4. **The plots' yeses name too little**: `estate:plot:build:<slot>:<type>` builds at the CURRENT plot number's price, unseen
+     (the card showed its own N); `estate:plot:upok:<slot>:<level>` raises whatever type stands on that slot now. Shape: the
+     build carries N, the step carries the type.
+  5. **`quest:abandon_ok:<npc>` names no job** — an old «Так, відмовитись» drops the job the NPC holds now, unasked. Nothing is
+     paid. Shape: carry the row, as `do_ok` does.
+  6. **`explore:passive:close`** (on reports until `ab374c6`, April) ends any `exploration_state` row with no check — a free exit
+     from an active walk, a running 🏕 run or a holiday manor. Likely only in the owner's chat. Shape: end only a passive row with
+     a report, or delete the handler.
+  7. **Spins**: `MainController`'s default `try await deleteMessage` — every old button no router claims (Telegram refuses to
+     delete a message older than 48 h) throws unanswered; Settings' `set_lang:` the same before it saves. Shape: answer, `try?`
+     the delete, strip the markup when it fails.
+  8. Small: an old `king:report_ok:<decree>` becomes valid again when the new character reaches that decree and skips the
+     overflow question (pays only a complete decree; the banner names the loss); `event:reward:` off the palace tells a player
+     with nothing owed to come to the palace.
+  Read and SAFE: the King's report, a job's take and turn-in, the trader, the fortune teller, the market, trades, the tavern,
+  the Master, the stable, the carols, guilds, the arena, the bag, the forest edge (`edgeIsStale`), the step events, stars,
+  referrals, harvests, the warehouse, the Training Ground, the stamped upgrades. **The 11-12 «old estate buttons during an
+  expedition» is moot by the code**: `showEstate` refuses while any `exploration_state` row stands, a walk moves the router to
+  `exploration` or `main`, and neither acts on `estate:` / `craft:`. **For the wipe's design, not a button:** prizes still owed
+  in `event_blood` are truncated, not carried over — read off the Pi 2026-12-06 on the owner's word: all 15 Велесова ніч prizes
+  collected, nothing owed, so moot for this wipe; ask again if a holiday with prizes closes before a later one.
+  **The fixes, as built:** registration's five buttons act only at their own step, anything else answers and `showCurrentStep`;
+  `TGControllerBase.removeStaleButtons` (delete, else strip) in `MainController`'s catch-all, Settings' `set_lang:` and the old
+  `explore:passive:close`, which no longer touches a row; `RecipeCategory.roomTier` asked by `CraftingService.craft`
+  (`.roomLocked`) and `refusedByRoom` on `craft:detail|pin|n|all|<id>` and `weapon:upgrade:detail|confirm|pin` (the bag's
+  upgrade left alone: its own T3 step gate refuses already); stamps `estate:plot:build:<slot>:<type>:<n>`,
+  `estate:plot:upok:<slot>:<type>:<level>`, `treasury:class_ok:<item>:<from>:<to>:<price>`,
+  `quest:abandon_ok:<npc>:<row>`, `king:report_ok:<decree>:<lost>` — each mismatch, and each bare older form, redraws its
+  question; `event:reward:` asks `owed` first and only strips the button when nothing is owed.
+- **Before the wipe — strongly advised:** «Новачки» — the 90-minute 🏕 run for L1–5 (a model says 40–60% deaths; read real reports
+  first, a Pi read on the owner's OK); cheaper Vigor (PUT OFF 11-04 — the opening is Vigor-bankrupt and after the wipe everyone
+  walks it); «Камінь і залізо» before «Добра земля» (free to reorder with no progress standing). **Raised by the name rules'
+  review, NOT asked** (both are cheapest at the wipe, when `users` is empty): uniqueness lives in code, so two registrations in the
+  same instant can both pass — a stored key column with a UNIQUE index closes it, and with no rows standing it needs no
+  backfill and meets no duplicate; a nickname saved at registration's step 2 by someone who never finishes stays taken.
+- **The owner's, later (nothing to build until then):** `/help`'s template (reworked separately); the name rule's warning line
+  under the name prompts; a deletion tool for obscene names (the word filter DECLINED 12-06 — an obscene name goes by `/rename`
+  or by hand).
+- **Done, NOT LIVE:** the first pick «Надійність» + «Гроші» (`4e700dd`): the paid buttons that paid twice and the smelt's double
+  tap; the tarot as JPEG; the text fallback for every picture. The second, «Перше враження» (`5d2fae3`): the fortune screen after
   a draw, the archer's one name «Тінь лісу» (the owner's pick), the five declined plurals; «Скільки Лісові горіхи продати?» had
-  been closed on 11-04 by quoting the name. The third, «Баланс» (`49cb899`, NOT LIVE): the staff's t3 at 1 🧱 (54 🪙); the forest
-  pie at 10 HP, alone (the owner's picks); the arena riposte's level gap LEFT AS IS (the owner, after the measurement).
+  been closed on 11-04 by quoting the name. The third, «Баланс» (`49cb899`): the staff's t3 at 1 🧱 (54 🪙); the forest pie at
+  10 HP, alone (the owner's picks); the arena riposte's level gap LEFT AS IS (the owner, after the measurement). The test-walk
+  changes (`a8ac404`): the carol at the window, the deer without a fight, winter's fire and sled at 1/100, Settings on the
+  square, no place buttons on the road. The fourth, the name rules (`714cb02`, `spec-names.md`): ' - _ . between letters, Latin
+  diacritics, an emoji at each end, unique nicknames, the same rule for guild names (which also closes «/menu» founding a guild),
+  `/rename`, the refusal naming what is allowed, and `ILIKE`'s `%` and `_` escaped in the guild and invite lookups.
 - **After the release:** the zlatnyk wagon, class sets, the inviters' leaderboard, Telegram's affiliate programme, the event
   drops, repair for hides, the Master's «Відновити»; the event's finale thresholds and prizes (before 6.01) and the cub pictures;
-  «Принесено» undercount, the trader's «❌ Скасувати», two questions open in town, the stale fortune button, `ILIKE` wildcards;
+  «Принесено» undercount, the trader's «❌ Скасувати», two questions open in town, the stale fortune button; an invalid flag pair
+  (🇫🇺) in a name reads as letters on some clients;
   the monochrome icons, level-name descriptions, t6–t9 weapon descriptions, the emblem, the class-change banner's gender,
-  Defend's silent lines; `HealingService.tick`'s test, `is_persistent`, `/menu` global, guild-name rule, the capital square's
+  Defend's silent lines; `HealingService.tick`'s test, `is_persistent`, `/menu` global, the capital square's
   re-send, the `treasury` rename, the spark's validator ceiling, the Master and a piece at 1/1.
 
 **The invite-a-friend programme (2026-12-05, built, `spec-referrals.md`) — what is owed before it opens:**
@@ -3965,7 +4049,8 @@ mage: L10 v L13 9.5 / 16 / 16% (5 / 11 / 12% with the gap on the riposte), L10 v
       builds a «Каменярня» at level 1. Both harmless; watch whether a player notices.
 - [ ] **`HealingService.tick` has no test** — `HealingMath` is covered (`HealingMathTests`), but a revert of `tick`'s one line
       (`last + clockAdvance` back to `now`) passes every test: Fluent is not in the test target.
-- [ ] **Check first: old estate buttons during an expedition** (the 11-12 review: «still act during an expedition, as the build
+- [x] **Moot by the code, 2026-12-06** (the old-buttons read: `showEstate` refuses while any `exploration_state` row stands, so
+      the router is never `estate` during a walk; still worth one tap on the test bot). **Check first: old estate buttons during an expedition** (the 11-12 review: «still act during an expedition, as the build
       and the craft do»; recorded only in `.memory/sessions.md`). On a read of the routing on 11-29 it looks moot: an expedition
       moves the player off the `estate` router (to `exploration` or `main`), `EstateController` is the only reader of
       `estate:` / `craft:` callbacks, and `MainController` deletes what it does not claim. Not tried in Telegram: walk it once on
@@ -4228,8 +4313,9 @@ unasked (auto-memory `project-reply-keyboard-lives-on-its-message`):
   characters, no character rule); in a training fight `/menu` returns the non-training keyboard,
   whose flee button does nothing there (`CombatController` ~557) — the next attack or `/start` brings
   «🚪 Вийти» back, since every round re-sends the state-aware keyboard.
-- **A guild name has no character rule** — the «/menu» case above and the HTML hole raised 10-17;
-  `PlayerNameRules` is the shape.
+- **Done 2026-12-06 (`714cb02`, NOT LIVE): a guild name has no character rule** — the «/menu» case above and the HTML hole
+  raised 10-17; `PlayerNameRules` is the shape. Founding now runs the player's name rule at the guild's own length, so «/menu»
+  and «<» are refused before any silver is taken.
 
 **From the 2026-10-20 session, later** — the hub's «👋 Вітаю» replaced; found in the same sweep, raised
 and not changed:
@@ -4266,7 +4352,8 @@ and not changed:
   delete the handler, or end only a passive row in it.
 
 **From the 2026-10-17 session** — the Telegram name in the welcome escaped:
-- **A guild name is checked for length only** (`GuildController.handleFoundNameInput`), so `<`, `>`
+- **Done 2026-12-06 (`714cb02`, NOT LIVE — the first shape, the name rule at founding):**
+  **A guild name is checked for length only** (`GuildController.handleFoundNameInput`), so `<`, `>`
   or `&` in one makes Telegram refuse every HTML message that prints it — the welcome's defect again,
   for every member. One guild live, clean. Two shapes: hold it to `PlayerNameRules`' characters at
   founding, or escape it at every render through `TelegramHTML`. Raised, not asked.
@@ -4306,11 +4393,14 @@ built since 2026-10-12, above):
   trader, market and trade question can be open at once, and the capital's `unmatched` checks them in
   a fixed order, so a number typed for one can answer another left open. One open question at a time
   (opening one closes the others) would close it.
-- **The refusal copy does not mention the apostrophe.** An apostrophe inside a word is allowed
+- **Done 2026-12-06 (`714cb02`, NOT LIVE — the refusal lists what is allowed, apostrophe included):**
+  **The refusal copy does not mention the apostrophe.** An apostrophe inside a word is allowed
   since 10-11 (`PlayerNameRules`), but `registration.*.invalid_chars` still reads «Лише літери,
   цифри та одиничні пробіли — без символів, емодзі чи розділових знаків.» — true of every name it
   refuses, silent about the apostrophe. Copy is the owner's: offered, not changed.
-- **The guild invite's nickname lookup is an `ILIKE` on the typed text**, so `%` and `_` act as
+- **Done 2026-12-06 (`714cb02`, NOT LIVE — a nickname is looked up by `uniqueKey`, the `@username` and the guild-name `ILIKE`
+  escape `%`, `_` and `\`):**
+  **The guild invite's nickname lookup is an `ILIKE` on the typed text**, so `%` and `_` act as
   wildcards: typing «%» invites the first account the query returns. Latent (the invitee can
   decline); found while normalizing the apostrophe, not fixed.
 

@@ -21,6 +21,11 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-06, late morning — old chat buttons before the wipe** (Swift only; `a0dc205`, NOT deployed): registration's buttons
+act only at their own step; an unclaimed old button loses its buttons instead of spinning (`removeStaleButtons`); the workshop and
+kitchen cards ask their room's tier (`RecipeCategory.roomTier`); the plot build / step, the class change, a job's drop and the
+decree's «report anyway» name what their question showed. 762 tests.
+
 **2026-12-06, morning — the name rules** (`spec-names.md`; Swift + uk/en; `714cb02`, NOT deployed):
 joiners and diacritics, an emoji at each end, unique nicknames (`NameService`), guild names under the same rule, `/rename`; the
 word filter declined. 762 tests.
