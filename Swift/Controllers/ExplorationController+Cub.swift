@@ -65,14 +65,23 @@ extension ExplorationController {
             TGInlineKeyboardButton(text: "🐾 " + lingo.localize(keys.cubFindButton, locale: locale),
                                    callbackData: "explore:cub:take:\(km)")
         ]])
-        let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(context.session.telegramId),
-            text: "🐾 " + lingo.localize(textKey, locale: locale),
-            parseMode: .html,
-            replyMarkup: .inlineKeyboardMarkup(markup)
-        ))
+        let text = "🐾 " + lingo.localize(textKey, locale: locale)
+        // The holiday's picture of the find, when it ships one (2026-12-06):
+        // the same text as its caption; with no file, a text message as before.
+        let messageId: Int
+        if let art = event.artPath(.cubFind) {
+            messageId = try await sendCachedPhoto(assetPath: art, caption: text, replyMarkup: .inlineKeyboardMarkup(markup),
+                                                  toUser: context.session, bot: context.bot)
+        } else {
+            messageId = try await context.bot.sendMessage(params: TGSendMessageParams(
+                chatId: .chat(context.session.telegramId),
+                text: text,
+                parseMode: .html,
+                replyMarkup: .inlineKeyboardMarkup(markup)
+            )).messageId
+        }
         state.cubOfferKm = km
-        state.cubOfferMessageId = sent.messageId
+        state.cubOfferMessageId = messageId
         try await state.save(on: context.db)
     }
 
@@ -81,14 +90,13 @@ extension ExplorationController {
     /// come again. Saves the row.
     func closeCubOffer(context: Context, state: ExplorationState) async {
         guard state.cubOfferMessageId != nil || state.cubOfferKm != nil else { return }
-        if let messageId = state.cubOfferMessageId {
-            let text = EventCatalog.openCub().map {
-                "🐾 " + context.lingo.localize($0.keys.cubFindPassed, locale: context.session.locale)
-            }
-            if let text {
-                await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: false,
-                                 text: text, replyMarkup: nil, bot: context.bot)
-            }
+        if let messageId = state.cubOfferMessageId, let event = EventCatalog.openCub() {
+            let text = "🐾 " + context.lingo.localize(event.keys.cubFindPassed, locale: context.session.locale)
+            // A find sent with its picture is a caption (`editScreen` falls back
+            // either way; this saves the failed first try).
+            await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId,
+                             isPhoto: event.artPath(.cubFind) != nil,
+                             text: text, replyMarkup: nil, bot: context.bot)
         }
         state.clearCubOffer()
         try? await state.save(on: context.db)

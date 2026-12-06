@@ -169,6 +169,19 @@ public enum EventArtSlot: String, Sendable {
     case palace
     /// The manor's first screen, as the player steps through the gate.
     case manor
+    /// Scenes that are text until a holiday ships a picture for them
+    /// (2026-12-06, the owner, the Christmas event): the cub found in the
+    /// forest, the wondrous deer met on a walk, the farewell. No usual art —
+    /// with no file the scene goes as text, as before; with one, the same text
+    /// rides as its caption and every later edit is a caption edit.
+    case cubFind = "cub_find"
+    case deer
+    /// The deer answering a bow: swapped in over `deer` in the same message
+    /// (`editScreen(_:art:…)`), so it needs the choice to have gone as a picture.
+    case deerBow = "deer_bow"
+    /// The farewell in which the deer takes the wolf along — that one alone: a
+    /// player who shot the deer, or never had a cub, reads the text without it.
+    case farewellDeer = "farewell_deer"
 }
 
 extension GameEvent {

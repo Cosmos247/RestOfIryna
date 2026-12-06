@@ -78,7 +78,16 @@ extension RestNotificationService {
                                                                     standings: standings ?? EventStandings(rows: []),
                                                                     for: user, lingo: lingo)
             case .farewell:
-                text = await EventNoticeText.farewell(event, for: user, db: db, lingo: lingo)
+                let farewell = await EventNoticeText.farewell(event, for: user, db: db, lingo: lingo)
+                text = farewell.text
+                // The deer leading the wolf away (2026-12-06, the owner's picture),
+                // only for a reader whose wolf it takes: the text as its caption
+                // (`sendCachedPhoto` falls back to text on any failure but a
+                // blocked player); with no file, as before.
+                if farewell.deerTakesWolf, let art = event.artPath(.farewellDeer) {
+                    _ = try? await sendCachedPhoto(assetPath: art, caption: text, replyMarkup: nil, toUser: user, bot: bot)
+                    continue
+                }
             }
             await push(text, to: user, bot: bot)
         }
@@ -134,15 +143,19 @@ enum EventNoticeText {
     /// The Christmas farewell (2026-12-03, part 2): the deer takes the wolf —
     /// or the wolf goes alone, the deer shot — and the cub's care becomes light
     /// one for one; then the holiday's total. Written once, under its marker.
-    static func farewell(_ event: GameEvent, for user: User, db: any Database, lingo: Lingo) async -> String {
+    /// `deerTakesWolf` is the variant the farewell's picture shows.
+    static func farewell(_ event: GameEvent, for user: User, db: any Database,
+                         lingo: Lingo) async -> (text: String, deerTakesWolf: Bool) {
         let keys = event.keys
         let locale = user.locale
-        guard let userId = user.id else { return "" }
+        guard let userId = user.id else { return ("", false) }
         var lines: [String] = []
+        var deerTakesWolf = false
         if let cub = try? await EventCub.find(for: user, eventId: event.id, on: db) {
             let shot = (try? await EventDeer.query(on: db).filter(\.$user.$id == userId)
                 .filter(\.$eventId == event.id).first())?.shot ?? false
             let warm = cub.care > 0
+            deerTakesWolf = !shot
             if warm { _ = try? await EventLight.add(cub.care, userId: userId, eventId: event.id, on: db) }
             let key = shot ? (warm ? keys.farewellAlone : keys.farewellAloneCold)
                            : (warm ? keys.farewellDeer : keys.farewellDeerCold)
@@ -155,7 +168,7 @@ enum EventNoticeText {
         }
         let total = (try? await EventLight.total(userId: userId, eventId: event.id, on: db)) ?? 0
         lines.append("🌟 " + lingo.localize(keys.farewellTotal, locale: locale, interpolations: ["n": "\(total)"]))
-        return lines.joined(separator: "\n")
+        return (lines.joined(separator: "\n"), deerTakesWolf)
     }
 
 

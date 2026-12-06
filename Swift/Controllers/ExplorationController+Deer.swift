@@ -137,13 +137,23 @@ extension ExplorationController {
         let ctrl = Controllers.explorationController
         let lingo = context.lingo
         let locale = context.session.locale
-        let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(context.session.telegramId),
-            text: "🦌 " + lingo.localize(event.keys.deerChoice, locale: locale),
-            parseMode: .html,
-            replyMarkup: .inlineKeyboardMarkup(ctrl.deerChoiceMarkup(event, lingo: lingo, locale: locale))
-        ))
-        state.deerOfferMessageId = sent.messageId
+        let text = "🦌 " + lingo.localize(event.keys.deerChoice, locale: locale)
+        let markup = ctrl.deerChoiceMarkup(event, lingo: lingo, locale: locale)
+        // The holiday's picture of the deer, when it ships one (2026-12-06):
+        // the choice as its caption; with no file, a text message as before.
+        let messageId: Int
+        if let art = event.artPath(.deer) {
+            messageId = try await sendCachedPhoto(assetPath: art, caption: text, replyMarkup: .inlineKeyboardMarkup(markup),
+                                                  toUser: context.session, bot: context.bot)
+        } else {
+            messageId = try await context.bot.sendMessage(params: TGSendMessageParams(
+                chatId: .chat(context.session.telegramId),
+                text: text,
+                parseMode: .html,
+                replyMarkup: .inlineKeyboardMarkup(markup)
+            )).messageId
+        }
+        state.deerOfferMessageId = messageId
         try await state.save(on: context.db)
     }
 
@@ -157,7 +167,8 @@ extension ExplorationController {
             await Self.endDeerDay(context.session, outcome: .left, on: context.db)
         }
         if let (event, _) = Self.openDeer() {
-            await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: false,
+            await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId,
+                             isPhoto: event.artPath(.deer) != nil,
                              text: "🚶 " + context.lingo.localize(event.keys.deerLeft, locale: context.session.locale),
                              replyMarkup: nil, bot: context.bot)
         }
@@ -205,8 +216,15 @@ extension ExplorationController {
                 let total = try await EventLight.add(out.dto.bowLight, userId: userId, eventId: out.event.id, on: context.db)
                 let gain = "🌟 " + lingo.localize(keys.lightGain, locale: locale,
                                                  interpolations: ["n": "\(out.dto.bowLight)", "total": "🌟 \(total)"])
-                await editScreen(message, text: "🙇 " + lingo.localize(keys.deerBowed, locale: locale) + "\n" + gain,
-                                 replyMarkup: nil, bot: context.bot)
+                let text = "🙇 " + lingo.localize(keys.deerBowed, locale: locale) + "\n" + gain
+                // The deer answering the bow (2026-12-06, the owner's picture):
+                // the message's photo changes with its caption; with no file, or
+                // a choice that went as text, the text alone changes as before.
+                if let art = out.event.artPath(.deerBow) {
+                    await editScreen(message, art: art, text: text, replyMarkup: nil, bot: context.bot)
+                } else {
+                    await editScreen(message, text: text, replyMarkup: nil, bot: context.bot)
+                }
             case "shootok":
                 guard let text = try await shootDeer(out, state: state, context: context) else {
                     _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(
