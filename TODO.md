@@ -2292,6 +2292,12 @@ of it reaches `swift test` — Fluent and the controllers are not in the test ta
       «вовк 🐺» finds «Вовк»; the carols' «За ніком» likewise.
 - [ ] **On the Pi before the restart: `swift test --filter PlayerNameRulesTests`** — the key's accent fold and the composition run
       through Foundation on Linux, and the tests have only run on the Mac (the review of 2026-12-06).
+- [ ] **`AddNicknameKey` (later on 12-06, not rehearsed):** on a scratch Postgres seeded with two players sharing a key, the older
+      gets it, the younger none, and the log names the one keyless; a second `UPDATE` to a held key is refused
+      (`NameService.isTakenByIndex` true); a fresh database boots it in the same batch. After the deploy: `\d users` shows
+      `users_nickname_key_unique`, and `SELECT count(*) FROM users WHERE nickname IS NOT NULL AND nickname_key IS NULL` is the
+      number the log named (0 after the wipe). On the test bot: a taken nickname is still refused at registration and by
+      `/rename`; a fresh registration and a rename to a free name save.
 - [ ] `/rename Вовк | Сірий Вовк` (a developer): «✅ «Вовк» → «Сірий Вовк».», the player reads «✏️ Канцелярія Короля переписала ваше
       ім'я: тепер ви — «Сірий Вовк».»; `/rename estate …`, `/rename guild …` (every member told); a taken or bad name refused;
       `/rename` alone prints the usage.
@@ -3880,14 +3886,12 @@ migration and nobody's rules change mid-game. The owner's next answer was «З �
 weapon's and the bag's confirms in the same pass; the tarot as 1280-px JPEG). Every known paid button now names what its question
 showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 22 cards went from 69 MB to 10 MB. The walk is the
 2026-12-05 night block of the "Walk list". Committed as `4e700dd`. The tiers below stay PROPOSED, the done items taken out
-(last brought up to date 2026-12-06, morning, after the name rules).
+(last brought up to date 2026-12-06, after the old chat buttons, `a0dc205`).
 - **Before the wipe — required:** the wipe's own migration (copy the unspent zlatnyks into `zlatnyk_carryover`, keep
   `allowed_users`, `star_payments`, `zlatnyk_carryover`, `referral_codes`; rehearse on a copy); `referrals.json` → `opensAt` =
   the wipe's moment; the stars' terms (zlatnyks if the game closes, an age limit); the Christmas event's display name, English
-  copy (the 12-06 lines written by Claude, unread) and the owner's look at the changed copy; **old chat buttons** — every player's
-  history keeps the old game's inline buttons, which will act on the new character (review the ones that spend or grant; the 11-12
-  «old estate buttons during an expedition» check belongs here; since `4e700dd` the paid ones without a stamp only redraw — the
-  rest READ and FIXED 2026-12-06, the block below, NOT LIVE); the test-bot walks — none of the stars, the referral programme,
+  copy (the 12-06 lines written by Claude, unread) and the owner's look at the changed copy; the test-bot walks — none of the
+  stars, the referral programme,
   the double taps, «Перше враження», «Баланс», the 12-06 event changes, the name rules or the old-buttons fixes has run in Telegram,
   and the name tests must run on the Pi itself (Linux's Foundation; the 2026-12-06 name-rules block of the Walk list).
 - **Old chat buttons — READ and BUILT 2026-12-06, NOT LIVE** (the owner's pick; a read of every callback against a fresh
@@ -3939,15 +3943,26 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   `estate:plot:upok:<slot>:<type>:<level>`, `treasury:class_ok:<item>:<from>:<to>:<price>`,
   `quest:abandon_ok:<npc>:<row>`, `king:report_ok:<decree>:<lost>` — each mismatch, and each bare older form, redraws its
   question; `event:reward:` asks `owed` first and only strips the button when nothing is owed.
+- **The owner's plan, NOT decided (12-06): move every player to the test bot** (`@artania_gamebot`, the better name). Raised with
+  it, nothing decided: the stars are bound to the bot that took them (payments and `/refund`), so ship them on the new bot and
+  not before the move; the new bot cannot write to anyone who has not pressed Start in it, so the move is announced by `/news` on
+  the old one; the Mac's test bot needs a token of its own (one bot per token); what the old bot does after (stopped, its old
+  buttons answer nothing). Not touched: player ids, `allowed_users`, the referral links (`getMe`), the photo cache (in memory).
+  The old chat buttons would mostly stay behind in the old chat; the fixes still cover re-sent prompts, messages over 48 h and
+  the testers' own chats with that bot.
 - **Before the wipe — strongly advised:** «Новачки» — the 90-minute 🏕 run for L1–5 (a model says 40–60% deaths; read real reports
   first, a Pi read on the owner's OK); cheaper Vigor (PUT OFF 11-04 — the opening is Vigor-bankrupt and after the wipe everyone
   walks it); «Камінь і залізо» before «Добра земля» (free to reorder with no progress standing). **Raised by the name rules'
-  review, NOT asked** (both are cheapest at the wipe, when `users` is empty): uniqueness lives in code, so two registrations in the
-  same instant can both pass — a stored key column with a UNIQUE index closes it, and with no rows standing it needs no
-  backfill and meets no duplicate; a nickname saved at registration's step 2 by someone who never finishes stays taken.
+  review, answered 12-06:** uniqueness lived in code alone, so two registrations in the same instant could both pass — **the
+  owner: do it** («Сумніваюсь що так вийде, але давай зробимо»), described first, then **BUILT the same day (NOT LIVE, `38fdea0`)**:
+  `users.nickname_key` under a UNIQUE index (`AddNicknameKey`, filled oldest first by `PlayerNameRules.keyHolders`), written by
+  `User.setNickname`, a refused save answered as a taken name. **Its scratch-Postgres rehearsal is NOT done**: running downloaded
+  Postgres binaries on the Mac was refused by the session's safety check — it goes with the deploy's rehearsal of the other
+  migrations, on the owner's word. A nickname saved at registration's step 2 by someone who never finishes stays taken — **LEFT AS
+  IS, the owner's word** («Це не страшно, нехай так і залишається»).
 - **The owner's, later (nothing to build until then):** `/help`'s template (reworked separately); the name rule's warning line
-  under the name prompts; a deletion tool for obscene names (the word filter DECLINED 12-06 — an obscene name goes by `/rename`
-  or by hand).
+  under the name prompts. (A deletion tool for obscene names is NOT needed for now, the owner 12-06 — dropped; the word filter
+  DECLINED 12-06; an obscene name goes by `/rename` or by hand.)
 - **Done, NOT LIVE:** the first pick «Надійність» + «Гроші» (`4e700dd`): the paid buttons that paid twice and the smelt's double
   tap; the tarot as JPEG; the text fallback for every picture. The second, «Перше враження» (`5d2fae3`): the fortune screen after
   a draw, the archer's one name «Тінь лісу» (the owner's pick), the five declined plurals; «Скільки Лісові горіхи продати?» had
@@ -3956,11 +3971,16 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   changes (`a8ac404`): the carol at the window, the deer without a fight, winter's fire and sled at 1/100, Settings on the
   square, no place buttons on the road. The fourth, the name rules (`714cb02`, `spec-names.md`): ' - _ . between letters, Latin
   diacritics, an emoji at each end, unique nicknames, the same rule for guild names (which also closes «/menu» founding a guild),
-  `/rename`, the refusal naming what is allowed, and `ILIKE`'s `%` and `_` escaped in the guild and invite lookups.
+  `/rename`, the refusal naming what is allowed, and `ILIKE`'s `%` and `_` escaped in the guild and invite lookups. The fifth,
+  the old chat buttons (`a0dc205`, the block above): registration's buttons at their own step only, no spinning old buttons,
+  the workshop and kitchen cards behind their rooms' tiers, five yeses stamped; the 11-12 «estate buttons during an expedition»
+  moot by the code; the holiday prizes all collected (a Pi read). The sixth, unique nicknames held by the database
+  (`AddNicknameKey`, not rehearsed yet).
 - **After the release:** the zlatnyk wagon, class sets, the inviters' leaderboard, Telegram's affiliate programme, the event
   drops, repair for hides, the Master's «Відновити»; the event's finale thresholds and prizes (before 6.01) and the cub pictures;
   «Принесено» undercount, the trader's «❌ Скасувати», two questions open in town, the stale fortune button; an invalid flag pair
-  (🇫🇺) in a name reads as letters on some clients;
+  (🇫🇺) in a name reads as letters on some clients; the bag's upgrade card opens behind no room gate (nothing is spent: its own
+  steps start at T3);
   the monochrome icons, level-name descriptions, t6–t9 weapon descriptions, the emblem, the class-change banner's gender,
   Defend's silent lines; `HealingService.tick`'s test, `is_persistent`, `/menu` global, the capital square's
   re-send, the `treasury` rename, the spark's validator ceiling, the Master and a piece at 1/1.

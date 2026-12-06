@@ -33,20 +33,21 @@ which holds only at its price — a cheaper enchant or anything stronger still n
 
 | | |
 |---|---|
-| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit; the docs trim `b1588ae`; the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, each
+| HEAD | committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, each with its records commit; the docs trim `b1588ae`; the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, each
 with its records commit. Read HEAD off the machine; every hash and what it did is the **Commit index** in `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Every boot logs ~14–26 `403 blocked` lines. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
 | the tree | content schema **v35** (the event, `treasury.json` → `stars`, `referrals.json`); the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included; **762 tests**, `validate --strict` clean |
 | access | **The door is OPEN** — `ROI_OPEN_ACCESS=1` in the Pi's `.env`. Close it by removing the line and restarting; nobody already in is locked out. Snapshots: `.memory/live-ops.md` |
-| waiting for a restart | Everything on `main` past `af37fd4`. **Never `git pull` + a bare `pm2 restart ROI`**: the v35 content stops the v34 binary at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`). The next deploy is pull, a Pi build, the digest, the migrations, the restart — and carries the event (closed by its dates), the stars and the referral programme (closed until `opensAt`), `8346e28`'s quotes, the double-tap stamps and the photo fallback with the tarot's JPEGs (`4e700dd`; a button from before the restart redraws and pays nothing), and **seven migrations**: `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`, `AddDeerFirstWalk`. **Never walked in Telegram before going live:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]` and `[PHOTO]` after the first evening |
+| waiting for a restart | Everything on `main` past `af37fd4`. **Never `git pull` + a bare `pm2 restart ROI`**: the v35 content stops the v34 binary at boot (`ContentLoader` → `schemaMismatch`, thrown out of `configure`). The next deploy is pull, a Pi build, the digest, the migrations, the restart — and carries the event (closed by its dates), the stars and the referral programme (closed until `opensAt`), `8346e28`'s quotes, the double-tap stamps and the photo fallback with the tarot's JPEGs (`4e700dd`; a button from before the restart redraws and pays nothing), and **eight migrations**: `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`, `AddDeerFirstWalk`, `AddNicknameKey` (the UNIQUE nickname key, filled oldest first; never rehearsed yet). **Never walked in Telegram before going live:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]` and `[PHOTO]` after the first evening |
 
 ### Where the last sessions stopped
 
-**12-06, morning — the name rules BUILT and committed (NOT live): `714cb02` + records**, `content/spec/spec-names.md`: ' - _ .
-between letters, Latin diacritics, one emoji at each end, unique nicknames, the same rule for guilds, `/rename`; the word filter
-DECLINED by the owner (an obscene name is deleted by hand). **The owner's, later:** the rule's warning line under the name
-prompts, a deletion tool. `.memory/sessions.md` → the 12-06 morning entry.
+**12-06, afternoon — unique nicknames held by the database BUILT (NOT live, `38fdea0` + records; NOT rehearsed)**: `users.nickname_key`
+under a UNIQUE index (`AddNicknameKey`, filled oldest first), so two registrations in the same instant cannot take one name; the
+owner's answers on the list: the deletion tool not needed for now (dropped), a step-2 nickname stays taken (left as is). Running
+the downloaded Postgres binaries for the rehearsal was refused by the session's safety check — the rehearsal is the owner's to
+allow, with the deploy's other migrations. `.memory/sessions.md` → the 12-06 afternoon entry.
 
 **12-06, late morning — the «на потім» list (the wipe triage) brought up to date, then OLD CHAT BUTTONS read and fixed (NOT live,
 `a0dc205` + records)**: every callback read against a fresh post-wipe character; eight findings, all four groups built on the owner's
@@ -61,10 +62,10 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 
 **W — The wipe before the Christmas event** (the work in flight; each step on the owner's word):
 1. **The owner's next pick from the triage** — `TODO.md` → Open → "Triage for the wipe" (PROPOSED 12-05). «Надійність» and «Гроші» are
-   built (`4e700dd`), «Перше враження» (`5d2fae3`), «Баланс» (`49cb899`), the name rules (`714cb02`) and the old chat buttons (`a0dc205`) too; `/help`, the name prompts' warning line and a deletion tool are the owner's, later; left: «Новачки», the
+   built (`4e700dd`), «Перше враження» (`5d2fae3`), «Баланс» (`49cb899`), the name rules (`714cb02`) and the old chat buttons (`a0dc205`) too; `/help` and the name prompts' warning line are the owner's, later; left: «Новачки», the
    unique-nickname index at the wipe and the required items; ask which next. Build nothing from it unasked (auto-memory `feedback-unanswered-means-nothing`).
 2. **The stars' deploy, BEFORE the wipe** (`80b257e`, `spec-stars.md` §2.4): the test-bot walk with a 1 🟡 · 5 ⭐ pack in a working copy
-   (`TODO.md` → Walk list, the 2026-12-04 block — a real payment, `/refund`, `/reconcile`); the seven migrations rehearsed against a v34
+   (`TODO.md` → Walk list, the 2026-12-04 block — a real payment, `/refund`, `/reconcile`); the eight migrations rehearsed against a v34
    database (auto-memory `reference-deploy-rehearsal`); then the deploy ("Deploying to the Pi" below) — it carries the event closed by
    its dates and the referral programme closed until `opensAt`. The stars' terms (closure, age) are the owner's before it.
 3. **The wipe's migration** — not written; designed with the owner (what resets: `WipeForRebalance.playerTables`; what stays:

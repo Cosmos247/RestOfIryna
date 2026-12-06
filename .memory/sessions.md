@@ -11,7 +11,14 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-06)* **the records of the old-buttons fixes** — records only (`CLAUDE.md`'s two rules and the stamps, `TODO.md`'s
+- *(next commit, 12-06)* **the records of the nickname index and the triage update** — records only (`CLAUDE.md`'s name rule and
+  the field-read rule, `spec-names.md` §1.8/§4/§8, `TODO.md`'s triage and walk, `Prompt.md`, status, the file map); fill in `d7a3963`.
+- `38fdea0` (12-06) **unique nicknames held by the database** — Swift + a migration, no copy, the digest unmoved:
+  `users.nickname_key` under a UNIQUE index (`AddNicknameKey`, filled oldest first by `PlayerNameRules.keyHolders`),
+  `User.setNickname` the one writer, registration's step 2 and `/rename` answer a refused save as a taken name and put the
+  session back on any failed save; `NameService` reads the key column; `User.init` assigns the nickname (the review's crash).
+  763 tests (+1, mutation-tested). Not rehearsed on Postgres yet. NOT LIVE.
+- `d7a3963` (12-06) **the records of the old-buttons fixes** — records only (`CLAUDE.md`'s two rules and the stamps, `TODO.md`'s
   triage brought up to date, the old-buttons block and its walk, `Prompt.md`, status); fill in `8357623`.
 - `a0dc205` (12-06) **old chat buttons before the wipe** — Swift only, no copy, no migration, the digest unmoved: registration's
   buttons only at their own step; `removeStaleButtons` in Main's catch-all, Settings' `set_lang:` and the April
@@ -1228,6 +1235,38 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-06, afternoon (the triage updated; the nickname index) — `38fdea0`
+
+**The owner, on the updated list:** the deletion tool for obscene names is not needed for now — dropped from every live list
+and the spec; the review's two name items: a step-2 nickname of an unfinished registration stays taken — **left as is**
+(«Це не страшно»); the same-instant registration race — «Сумніваюсь що так вийде, але давай зробимо», **described first**
+(what the player sees, the column and the index, the migration that fills it oldest first so it runs on any table, the
+recompute cost if the key's rule changes, the eighth migration), then «Так, роби».
+
+**Built:** `PlayerNameRules.storedKey` / `keyHolders` (ROIContent, tested: the oldest keeps the key, a younger «вовк 🐺» and a
+Latin-B «Bовк» get none, an emoji-only name stores none; mutation-tested — dropping the "first holder" check fails it);
+`users.nickname_key` + `User.setNickname`; `AddNicknameKey` (one transaction: the column, the keys, the index; SQL reads of
+`id`/`nickname` only); `NameService` by the column plus the keyless rows, `isTakenByIndex` (Fluent's `isConstraintFailure`,
+which the Postgres driver sets for a unique violation); registration's step 2 and `/rename` catch it, answer the existing
+«taken» line and restore the cached session exactly — never by recomputing the key, which would hand a keyless younger
+namesake the older's key and fail every later save of that player. The dev profile reset clears both. Fluent's `== nil`
+filter is `IS NULL` (read in `SQLQueryConverter`). **Not done: the scratch-Postgres rehearsal** — the embedded Postgres
+binaries were downloaded from Maven Central as in `reference-deploy-rehearsal`, and running them was refused by the session's
+safety check; nothing was worked around, the download deleted. The rehearsal goes with the deploy's other seven migrations.
+Build clean, 763 tests, `validate --strict`, the digest unmoved.
+
+**Audited** (the owner's short-form prompt): an independent review read the change against fluent-kit's own code and probed it
+in a scratch package on XCTFluent's test database. **It found a crash I had made**: `User.init` never assigned `nickname`, and
+reading a never-assigned `@Field` is a fatal error — registration's step 2 read it (the restore's `before`) on the very object
+the session cache kept from the first contact, so almost every new player would have stopped the bot once. Fixed: `User.init`
+sets `nickname` and `nicknameKey` to nil (the probe: the old shape dies with «Cannot access field before it is initialized», the
+fixed one reads nil); `CLAUDE.md` gained the rule. Also from it: the session is put back on ANY failed save (a dropped
+connection left the new name pending for the next tap), `holders` breaks ties by id as the migration does, `uniqueKey`'s doc
+comment moved back. Checked clean by it: the migration on an empty, a populated and a re-run database (Postgres DDL in one
+transaction), no earlier migration decodes a whole `User`, no other nickname writer, the restore leaves no refused key pending
+(Fluent replaces the pending input), the `holders` SQL. Left broad on purpose: `isConstraintFailure` (any 23xxx) — narrowing to
+the index's name waits for a live database to show which error type carries it. Still not rehearsed on Postgres.
 
 ## Session — 2026-12-06, late morning (the «на потім» list; old chat buttons read and fixed) — `a0dc205`
 

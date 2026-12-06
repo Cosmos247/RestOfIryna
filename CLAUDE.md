@@ -181,7 +181,9 @@ player in. Auto-memory `invite-only-access`.
 
 **A name — a nickname, an estate's, a guild's — passes `PlayerNameRules`**, and **a nickname is unique by `uniqueKey`**
 (`NameService`: case, end emoji, accents, joiners and Latin look-alikes make no new name); every lookup by nickname compares
-that key. **There is no word filter, on the owner's word** (`spec-names.md` §3, declined): an obscene name is deleted by hand;
+that key, **stored in `users.nickname_key` under a UNIQUE index** (`AddNicknameKey`, written only by `User.setNickname`; the index
+is the judge, a refused save is a taken name) — **change what the key reads and a migration recomputes the column**.
+**There is no word filter, on the owner's word** (`spec-names.md` §3, declined): an obscene name is deleted by hand;
 **to correct a name, `/rename`** (developer-only), never a DBeaver edit of a cached session. Auto-memory `project-name-apostrophe`.
 
 ### Quests and the daily cycle
@@ -1074,6 +1076,9 @@ Optional:
   change. The one proven exception: `json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False,
   separators=(',', ' : ')) + "\n"` reproduces every file byte for byte; Swift's `JSONEncoder` and
   a DTO round-trip do NOT. Auto-memory `reference-house-json-style`.
+- **Never read a `@Field` that neither `init` nor the database gave a value** — Fluent fatal-errors and the bot dies (`@OptionalField`
+  returns nil instead). A freshly created `User` is the cached session itself, so `User.init` assigns every field a handler may READ
+  before the player sets it (`nickname`, 2026-12-06: registration's step 2 read it and stopped the process).
 - Never interpolate an Optional directly into a player-facing string (`"\(item.icon)"` prints `Optional("🪖")`) — unwrap it (`item.icon.map { "\($0) " } ?? ""`). A clean build won't catch this; verify new strings actually render. (Same vigilance as the Lingo emoji-before-`%{}` rule in `.memory/localization.md`.)
 - Text nobody curated — a Telegram name, validator prose, anything stored as typed — goes through `TelegramHTML.escaped` before an HTML message. Telegram refuses the whole message, and the throw takes the rest of the handler with it.
 - **Dead-looking code kept on purpose — do not delete:** the passive report's unread `stepsTaken` (the Pi's binary decodes it as required, so a rollback would strand a report) and the `walkRoomDoubleSpeed` knob (deleting it moves the digest a restart is checked against).

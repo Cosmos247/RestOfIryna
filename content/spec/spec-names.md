@@ -1,7 +1,8 @@
 # Names — what a player, an estate and a guild may be called, and the filter (2026-12-06)
 
 **Status: BUILT 2026-12-06 and committed as `714cb02` (NOT live) from the quiz answers of §1; the filter (§3) DECLINED
-the same day; the rule's warning line and the deletion tool are the owner's, later (§1.7–8).** Asked by the owner on 2026-12-06 («що можна додати в імʼя, але не
+the same day; the rule's warning line is the owner's, later (§1.7); the deletion tool is not needed for now (§1.8, the owner,
+2026-12-06).** Asked by the owner on 2026-12-06 («що можна додати в імʼя, але не
 можна у нас в грі, і чи захищена гра від мату та нецензурних слів у імені?»); §1 holds the answers to that day's quiz. The
 lists in §3 are a first draft for the owner to cut and extend; §8 holds what is still open. Ships before the wipe: everyone
 registers again after it, so every new name meets these rules.
@@ -21,7 +22,8 @@ registers again after it, so every new name meets these rules.
    in `/help`** when it is reworked: an obscene name is a reason to delete the account or the guild. **The owner writes that
    line himself, later** («його додам пізніше») — nothing built for it.
 8. **The tool for that deletion is for later** (the owner: «Це потім»): until then by hand in DBeaver. Shown: a developer
-   command with a ban (the door is open, so a deleted account can register again), the command without one.
+   command with a ban (the door is open, so a deleted account can register again), the command without one. **2026-12-06,
+   later: not needed for now** (the owner: «взагалі поки не потрібен») — dropped from the open list.
 
 ## 2. The rules
 
@@ -105,8 +107,13 @@ folded (which also reads й as и and ї as і), spaces and joiners dropped, Lat
 letters read as them, ł ø đ ı ĸ as l o d i к — «Вовк», «вовк», «🐺 Вовк», «Во-вк», «Boвк» with a Latin B, «В0вк» are one. A Latin l
 is NOT read as і («Lia» and «Ila» stay two). Asked at
 registration's step 2 and by `/rename`; refused with its own line (§6). Estates and guilds: estate names may repeat; a guild
-name is already one per name. Enforced in code (the registration step asks before it saves); no database index until after the
-wipe — today's table may hold duplicates.
+name is already one per name. Enforced in code (the registration step asks before it saves) and, since later on 2026-12-06 (the
+owner: «давай зробимо»), by the database: `users.nickname_key` holds `PlayerNameRules.storedKey` under a UNIQUE index
+(`AddNicknameKey`), written only through `User.setNickname`; two registrations in the same instant both pass the check, and the
+second save is refused and answered with the same «Це ім'я вже зайняте» (`NameService.isTakenByIndex`), the session put back as it
+was. The migration fills the column oldest first (`PlayerNameRules.keyHolders`): a younger player sharing a key with an older one
+from before the rule keeps the name and gets no key, so it runs on any table, before the wipe or after it. Lookups read the rows
+holding the key plus the keyless ones. **A change to what `uniqueKey` reads ships with a migration that recomputes the column.**
 
 The guild invite («by nickname») and the carol search then find exactly one player; they compare the same reading.
 
@@ -142,4 +149,8 @@ and the carols' search use it (the invite's `@username` lookup is unchanged). Th
 ## 8. Open — the owner's
 
 1. The rule's warning line under the three prompts (§1.7) — the owner writes it.
-2. The deletion tool (§1.8) — later.
+
+Answered 2026-12-06, later (the review's two raised items): a nickname saved at registration's step 2 by someone who never
+finishes stays taken — **left as is** (the owner: «Це не страшно»); two registrations in the same instant can both pass the check
+in code — **to be closed by a stored key with a UNIQUE index** (the owner: «давай зробимо», described to the owner before it is
+built).
