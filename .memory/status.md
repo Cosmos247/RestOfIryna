@@ -21,6 +21,11 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-08 — the eight known defects** (Swift + uk/en + `quests.json`; `6e5ad93`, NOT deployed, no migration): an unknown `arena:` tap no longer loops;
+a mage whose fire outlives him wins on 1 HP; «Постачання шкур» and «Мисливські припаси» from level 3; one open question a player and a «❌ Скасувати» that
+takes its own; `/menu` gives back the keyboard of the player's real state on every screen; a trade invite closes with its outcome and a trade can
+be answered and continued from any screen in town; the Master's enchant list shows the wear. 778 tests; the digest moved `records` and `quests`.
+
 **2026-12-06, night — the player's guide** (Swift + uk/en; `79fe411`, NOT deployed, the digest unmoved): `/help` and «⚙️ → 📖 Довідник» open twelve
 sections and 42 topics in one message, every number from the live content (`content/spec/spec-help.md`). `/settings` typed on any screen opens a working Settings (a fight, a live duel and the registration
 keep the player). 777 tests.

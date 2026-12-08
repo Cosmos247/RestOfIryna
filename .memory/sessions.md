@@ -11,7 +11,14 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-06)* **the records of the guide** — records only; the hash filled in.
+- *(next commit, 12-08)* **the records of the eight defects** — records only (`CLAUDE.md`'s rules — one open question, the prefix Main hands back, the burn's kill,
+  `/menu` — the primer and its baseline, `TODO.md`: the closed items, the walk block, the re-read of what was put off, two new 14.12 steps); fill in `ed5616c`, `6e5ad93`.
+- `6e5ad93` (12-08) **the eight known defects** — Swift + uk/en + `quests.json` (`trader.hides`, `tavern.supplies` from level 3), no migration: the
+  arena's unknown-callback loop closed; a burn's kill at 0 HP wins and leaves 1 (`CombatMath.hpAfterBurnKill`, the simulator with it); one open
+  question a player and «❌ Скасувати» on its own question (`closeOpenQuestions`, `cancelQuestion`); `/menu` and `/buttons` in the per-user
+  chain (`restoreKeyboard`); the trade invite closed on every ending and the trade's buttons taken from any screen in town
+  (`onTradeFromElsewhere`); the enchant list's wear and the broken piece's line. 778 tests; the digest moved `records` and `quests`. NOT LIVE.
+- `ed5616c` (12-06) **the records of the guide** — records only; the hash filled in.
 - `79fe411` (12-06) **the player's guide, «📖 Довідник»** — `/help` and a button in Settings: `HelpPages` (ROIContent), `HelpBook` (ROISim),
   `HelpScreen`, 127 keys in uk/en, the template's eight keys deleted; `spec-help.md`; `/settings` answered by the screen it is typed on;
   three lines on «ти» said «ви»; 777 tests; the digest unmoved.
@@ -1121,6 +1128,11 @@ Moved here from `Prompt.md` on 2026-10-09, word for word: every superseded `--co
 baseline, newest first, with what moved it. The current baseline is kept in `Prompt.md` alone;
 what each restart carried is its `## Deploy —` entry below.
 
+**The tree's from 2026-12-06, afternoon, to 2026-12-08 (never on the Pi, schema v35):** `records 39872e59b4341056` · `tuning d236733cefee79e3` ·
+`spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `29e2ca2e` (COMBINED `23c71ede789707c6`); `records`
+had moved for `termsVersion` and `opensAt` (before them, at `a8ac404`: `records 18dfbbc7278f28de`, content `bb556f68`, COMBINED `624da75873e4949e`).
+Two jobs from level 3 (12-08) moved `records` and `quests`.
+
 **The baseline the Pi ran from 2026-11-10 23:05 to 2026-11-29 17:10 (`487b6b0`, schema v33):** `records 44ac628c24ed47be` ·
 `tuning 3f1b3b14b94825c9` · `spawns fcd0d9e62756e83c` · `quests 30de20902006e3b9` · `king e3a492be1b017e81`, content hash `0b82dc59`
 (COMBINED `40f970baec4a21ce`). Plot levels, the ingot, the forest's ore, the iron package and the arena's parry (schema v34) moved
@@ -1260,6 +1272,33 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-08 (what was put off; the eight known defects) — `6e5ad93`
+
+**The ask:** «Продивись, що за останні 3 місяці … я залишав "на потім" і так до цього не повернувся. Перед релізом хочу наздогнати все», and ideas for the
+game. Read: every prompt since 09-08 (`~/.claude/history.jsonl`, 958 distinct ones), the 215 quiz answers the transcripts still hold (from early
+November), `TODO.md` → Open; each open item then checked in the code. **Found:** seven things put off in the owner's own words that the 12-06 list had missed, two records
+that were stale (`arena.locked`, the second weapon decree), and the funnel in the decree table read on 12-06 (23 of 54 on decrees #1–2, 7 on #30, 2 on the duel). All of it:
+`TODO.md` → "Re-read 2026-12-08". Told in the chat, no page.
+**«Давай почнемо з розділу 3 … питання постав квізом»** — the eight defects. Described first, then four questions, the recommended option each time: the
+mage's both-fall round is a VICTORY on 1 HP; the hides and the raw-meat jobs from level 3; the trade invite closed with a caption, like the duel's; a broken piece may be
+enchanted and its card says so.
+**What the build found on the way:**
+- *The simulator and the game disagreed about the mage's round*: `won: !e.isAlive && p.isAlive` counted a defeat where the bot granted a win. One function now
+  (`CombatMath.hpAfterBurnKill`); the report came out identical but for the content hash, so the round is rare. The test fails 343 assertions without the line.
+- *`/menu` was not a one-line fix.* The filter proposed since 09-27 would have left only the global handler, which knows a router's RESTING keyboard: the arena's hub
+  over a live duel, the forest fight's flee over a training one. It went the way of `/settings` (12-06): each screen answers inside the per-user chain.
+- *The cancel had four twins.* The market's, the trade's and the guild's deleted whatever was pending; the warehouse's deleted the tapped bubble and forgot the newer question.
+- *Raising the two jobs costs a newcomer 23 silver a day* on average (123 → 100 at L1, nothing from L3): `spec-economy.md`, the 12-08 amendment. Told to the owner.
+**Reviewed by an independent reader of the diff** — no serious defect, four findings, all fixed the same evening: «❌ Скасувати» tapped from another screen went through Main's
+catch-all, which deleted the bubble and left the bot waiting (the next number at the estate moved the cancelled item); a trade invite answered from the Guildhall, the Arena or
+Settings never reached `TradeStore`, and neither did an open trade's own buttons; a double tap on «✅ Погодитись» returned without redrawing; the carols' search prompt stayed in the chat.
+One claim of mine to the owner was wrong and corrected in the same turn: in town the bag does NOT move the router, so it was never part of this.
+**A side note the owner forwarded:** `@artania_gamebot`'s token sits in the Mac's prompt history since 10-31. He wants that bot to stay the main one — it does; Revoke changes the key
+alone. The step is on the 14.12 list, his to do; my scratch copies of the prompts that held it were deleted, and no tracked file holds a token.
+**Audited before the commit** («Перевір зміни, надай репорт та зроби коміт»): the trade and question stores run on copies of the real files in a scratch package — 24 checks, a mutant of
+the cancel failing two; the guide read against the changed rules (nothing contradicts them); all ten screens reach `super.unmatched` before an open question is read.
+**Not done:** a walk in Telegram, a Linux build; section 4 of the list (proposed, not answered).
 
 ## Session — 2026-12-06, night (the player's guide; `/settings`) — `79fe411`
 

@@ -33,9 +33,8 @@
 ```
 TGUpdate arrives via long polling
   -> TGDispatcher.process() iterates handlers in order:
-     1. TGCommandHandler("/help")    -> GlobalCommandsController.handleHelp
-     2. TGCommandHandler("/buttons")  -> GlobalCommandsController.handleButtons
-     3. TGBaseHandler (catch-all)     -> Auth check -> SessionCache -> RouterStore.process()
+     1. TGCommandHandler("/help")    -> GlobalCommandsController.handleHelp (and /terms, /paysupport, the developers' commands)
+     2. TGBaseHandler (catch-all)     -> Auth check -> SessionCache -> RouterStore.process()
         -> serialize per user -> re-read `routerName` -> route
 ```
 

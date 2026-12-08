@@ -62,9 +62,9 @@ func handlerName(context: Context) async throws -> Bool
 
 ### Keyboard Generation
 Override `generateControllerKB(session:lingo:)` to define persistent reply keyboard.
-Used by `/buttons` command to restore keyboards, and by the bot-restart notice in `configure.swift` to redraw whichever keyboard the player had before downtime.
+Used by `/menu` to restore keyboards (`TGControllerBase.restoreKeyboard`, inside the per-user chain since 2026-12-08; overridden by the fight, the arena in a live duel, the walk and the registration, whose keyboard depends on more than the session), and by the bot-restart notice in `configure.swift` to redraw whichever keyboard the player had before downtime.
 
-A controller can return `nil` if it owns no reply keyboard. `CombatController` used to do this (combat was inline-button driven) but since the 2026-05-27 reply-keyboard switch it returns the combat keyboard itself: `generateControllerKB` hands back the default (non-training) `[Attack][Defend]/[🪄 Techniques][Flee]` layout — used by `/buttons` and the restart greeting — while the live round messages build the state-aware version (training swaps Flee for `[🚪 Exit]`) via `combatReplyKeyboard`. The combat keyboard replaces the player's previous one for the fight and is restored to the parent controller's keyboard on victory / flee / death.
+A controller can return `nil` if it owns no reply keyboard. `CombatController` used to do this (combat was inline-button driven) but since the 2026-05-27 reply-keyboard switch it returns the combat keyboard itself: `generateControllerKB` hands back the default (non-training) `[Attack][Defend]/[🪄 Techniques][Flee]` layout — used by refusals and the restart greeting — while the live round messages build the state-aware version (training swaps Flee for `[🚪 Exit]`) via `combatReplyKeyboard`. The combat keyboard replaces the player's previous one for the fight and is restored to the parent controller's keyboard on victory / flee / death.
 
 **State-dependent keyboards are told, not asked.** `generateControllerKB` is
 synchronous and has no database, so anything that depends on a row has to arrive as
@@ -97,7 +97,7 @@ fight, so the mis-tap is also the tap that repairs the screen.
   a check only one of two paths performs is the one that gets forgotten.
 
 ### Unmatched Handler
-Override `unmatched(context:)`. Call `super.unmatched(context:)` first — it returns `false` for global commands (/help, /buttons, /terms, /paysupport) so they get handled by GlobalCommandsController instead. It also answers `/settings` itself (`openSettings`, 2026-12-06: the menu and the router together, inside the per-user chain); a screen that must not be left by a command overrides it — the fight, a live duel, the registration. `/menu` is NOT in that list, so the screen handles it too (raised 2026-10-21, `TODO.md` → "Open").
+Override `unmatched(context:)`. Call `super.unmatched(context:)` first — it returns `false` for global commands (/help, /terms, /paysupport) so they get handled by GlobalCommandsController instead, and answers `/menu` (and its older name `/buttons`) itself. It also answers `/settings` itself (`openSettings`, 2026-12-06: the menu and the router together, inside the per-user chain); a screen that must not be left by a command overrides it — the fight, a live duel, the registration. `/menu` is NOT in that list, so the screen handles it too (raised 2026-10-21, `TODO.md` → "Open").
 
 The order inside it is fixed (2026-09-27): **open prompts first** (each `peekPending…` in
 `EphemeralChatState` owns the next text), **then `answerStrayNumber(context:)`**, **then the

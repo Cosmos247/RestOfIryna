@@ -28,27 +28,32 @@ palace's Chancellery («🟡 Канцелярія», code `treasury`); class set
 which holds only at its price — a cheaper enchant or anything stronger still needs the re-solve
 (auto-memory `project-post-rebalance-package`).
 
-### Where things stand right now (git as read 2026-12-06, night; the Pi as last read 2026-12-06 — tables only)
+### Where things stand right now (git as read 2026-12-08; the Pi as last read 2026-12-06 — tables only)
 
 | | |
 |---|---|
-| HEAD | `main`, committed and **NOT pushed** on top of `af37fd4`: the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, the docs trim `b1588ae`, the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, the move's parts `4485a5a` and `4e5312e`, each with its records commit; the docs sync `263e7a4`; the event's pictures `e25e785` and the player's guide `79fe411`, each with its records commit, the last. **Branch `wipe-2026-12-14`**: `b709cd6` (`WipeForTheMove`) on top of `a296f21` — behind `main`, NEVER merged before the deploy. Read HEAD off the machine; every hash is the **Commit index** in `.memory/sessions.md` |
+| HEAD | `main`, committed and **NOT pushed** on top of `af37fd4`, the newest first: **the eight known defects `6e5ad93`** (12-08) and its records; before them the Christmas event `28603e4`, the stars `80b257e`, the referral programme `4d8dc47`, the docs trim `b1588ae`, the double-tap stamps and the photo fallback `4e700dd`, «Перше враження» `5d2fae3`, «Баланс» `49cb899`, the test-walk changes `a8ac404`, the name rules `714cb02`, the old chat buttons `a0dc205`, the nickname index `38fdea0`, the move's parts `4485a5a` and `4e5312e`, each with its records commit; the docs sync `263e7a4`; the event's pictures `e25e785` and the player's guide `79fe411`, each with its records commit, the last. **Branch `wipe-2026-12-14`**: `b709cd6` (`WipeForTheMove`) on top of `a296f21` — behind `main`, NEVER merged before the deploy. Read HEAD off the machine; every hash is the **Commit index** in `.memory/sessions.md` |
 | pushed | `origin/main` is **`af37fd4`** (pushed by the owner 2026-12-02). Push is the owner's |
 | running on the Pi | **`af37fd4`**, a debug build on the Pi, online since the **2026-12-02 00:26:05** restart. Content schema **v34**, content hash **`0f30ca2b`**, COMBINED `f4fc76d631332848`; 95 migrations. Its 26 tables read 12-06: none outside the wipe's two lists. **Read it off the machine before acting on this line** (auto-memory `feedback-ask-the-machine-not-the-record`) |
-| the tree | content schema **v35**; **777 tests**, `validate --strict` clean; the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included |
+| the tree | content schema **v35**; **778 tests**, `validate --strict` clean; the Pi runs v34 and the handshake refuses a mismatch, so content and binary ship together, a build on the Pi included |
 | access | **The door is OPEN** on the Pi — `ROI_OPEN_ACCESS=1` in its `.env`. On the Mac it is shut (no such line) |
 | the test bot | `@artania_gamebot` on the Mac with `roi_test`, **STOPPED** (the owner, 12-06); `AddDeerFirstWalk` and `AddNicknameKey` already ran on `roi_test`. After 14.12 the tokens swap (`CLAUDE.md` → Running the bot) |
 | waiting for the 14.12 deploy | Everything on `main` past `af37fd4` plus the wipe branch. **Never `git pull` + a bare `pm2 restart ROI`**: v35 content stops the v34 binary at boot. The deploy is the branch brought up to `main`, a Pi build, the digest, the NEW token in the Pi's `.env`, the restart — **eight migrations** (`CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`, `CreateStarPayments`, `AddStarsTermsVersion`, `CreateReferrals`, `AddDeerFirstWalk`, `AddNicknameKey`) **and the wipe**, all rehearsed 12-06 on a scratch Postgres. **Never walked in Telegram:** winter on the walk and the winter art — read the log for `error`, `[SCREEN]`, `[PHOTO]` after the first evening |
 
 ### Where the last sessions stopped
 
+**12-08, evening — what the owner had put off, and the eight known defects** (`6e5ad93` + records; `.memory/sessions.md` → the 12-08 entry): three months of
+prompts re-read, seven put-off things the list had missed recorded (`TODO.md` → Open → "Re-read 2026-12-08"); then, on «Давай почнемо з
+розділу 3», the defects built after a quiz — the arena's callback loop, a burn's kill leaves the mage on 1 HP, two newcomers' jobs from level 3,
+«❌ Скасувати» and one open question, `/menu` in the per-user chain, the trade invite closed on every ending, the enchant list's wear. Reviewed
+by an independent reader, its four findings fixed. No migration. Never walked in Telegram. **Waiting on the owner:** section 4 of
+that day's list (decrees #1–2 as one, the guild's founding level, the duel decree, zlatnyks to the testers, a daily backup, a weekly task) — proposed, not answered.
+
 **12-06, night, later — the player's guide and `/settings`** (`79fe411` + records; `content/spec/spec-help.md`): `/help` and «📖 Довідник» in
 Settings, twelve sections and 42 topics in one message, every number from the live content; telegra.ph dropped by the owner. `/settings`
 works on every screen; three lines on «ти» fixed. Waiting on the owner: the chat's link, the line on obscene names, a look at the
 copy. Never walked in Telegram (its block is on top of `TODO.md` → Walk list).
 
-**12-06, night — the event's pictures and the backup step** (`e25e785` + records): the owner's eight pictures, four new `EventArtSlot`s, the
-cub's first stage little, not blind; a full `pg_dump` added to the 14.12 steps. `.memory/sessions.md` → the 12-06 evening entry, its end.
 
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
@@ -66,7 +71,7 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 4. **14.12, 20:00 — the deploy, done BY THE OWNER** ("Deploying to the Pi" below; the traps: `.memory/live-ops.md` → "The move
    to `@artania_gamebot`"), in this order: `/news` on the old bot; on the Pi the branch pulled, a detached build and the digest
    while the old bot still runs; at 20:00 `pm2 stop ROI`; **a FULL `pg_dump -Fc` of `ArtaniaDB`**, checked with `pg_restore -l` and
-   copied to the Mac's `~/RestOfIryna-backups/` (the wipe has no undo); the NEW token in the Pi's `.env`; `pm2 start ROI` (eight
+   copied to the Mac's `~/RestOfIryna-backups/` (the wipe has no undo); a FRESH token for `@artania_gamebot` (Revoke in @BotFather — the one in use was typed into a chat) pasted by the owner into the Pi's `.env`; `pm2 start ROI` (eight
    migrations + the wipe). Then on the Mac: wipe `roi_test`, the old token, `ROI_MOVED_TO=artania_gamebot`. **Never a
    hand truncate in DBeaver.**
 5. **After the deploy:** verify the TABLES (`users` empty, the carry-over sums the log named, `users_nickname_key_unique`,
@@ -116,9 +121,8 @@ no Swift needs no build there. Restart with plain `pm2 restart ROI` (no `--updat
 
 **On the Pi since 2026-12-02 00:26:05 (`af37fd4`, schema v34):** `records 28cec7acf497402b` · `tuning a32cd943d2618bf1` ·
 `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED
-`f4fc76d631332848`). **The tree's since 2026-12-06, afternoon (the stars' terms v2 and `opensAt` 14.12 20:00, schema v35):** `records 39872e59b4341056`,
-`tuning d236733cefee79e3`, the other three as on the Pi, content hash `29e2ca2e`, COMBINED `23c71ede789707c6` — `records` moved for
-`termsVersion` and `opensAt` (before them, at `a8ac404`: `records 18dfbbc7278f28de`, content `bb556f68`, COMBINED `624da75873e4949e`);
+`f4fc76d631332848`). **The tree's since 2026-12-08 (two jobs from level 3, schema v35):** `records 09977a9c3611a7f2`, `quests e56ef3bd822d7027`,
+`tuning d236733cefee79e3`, `spawns` and `king` as on the Pi, content hash `6999ecde`, COMBINED `e3fece30ec8a379c`;
 the Pi's pre-flight must read these before the next restart. **This is the one place the current baseline is kept**; the superseded ones are in
 `.memory/sessions.md` → "Digest baselines — superseded", and the tree's steps in the Commit index.
 A knob is invisible to the digest until it is hashed (auto-memory `feedback-digest-names-constants`).
@@ -136,7 +140,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 777 tests, ~11s
+swift test                                   # 778 tests, ~11s
 ```
 
 

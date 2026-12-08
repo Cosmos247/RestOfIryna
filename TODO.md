@@ -2257,6 +2257,28 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-08 — the eight known defects (NOT LIVE, committed as `6e5ad93`; Swift + uk/en + `quests.json`, no migration, schema v35 stays):**
+- [ ] One open question: «Скільки … продати?» at the Крамар, then the same for another item — the first leaves the chat, and a typed number sells
+      the second. Then a lot at the Базар over the Крамар's question, a guild's name, the warehouse's «✏️», the wagon's, and the carols'
+      «🔎 За ніком» (a number typed for the Крамар is no longer read as a nick).
+- [ ] «❌ Скасувати» under each of them takes its own question away; after a restart an older question's «❌ Скасувати» does too. The warehouse's
+      question open, 👤 Профіль, «❌ Скасувати» from there, back to the estate, a number: the hint, and nothing moves.
+- [ ] `/menu` with a question open: «⌨️ Клавіатура відновлена.», the question stays and a number still answers it.
+- [ ] `/menu` on the road (with «Розвернутись»), in the bag on the road, at the estate, on both streets and the square, in Settings (its own
+      buttons), on the walk (the walk redrawn), in a fight (the notice with the fight's buttons), in a TRAINING fight («🚪 Вийти» stays), in a
+      LIVE duel (the round redrawn for that fighter alone, the clock still running), in the middle of registration (the step again).
+- [ ] Two accounts, a trade: a refusal → «❌ N пропонує вам обмін — відхилено.» with no buttons, the inviter told and back on the Базар's menu; the
+      inviter cancels → «🚫 … — скасовано.»; five minutes of silence → «⌛ … — час на відповідь минув.», the inviter told, his waiting screen
+      without «❌ Скасувати»; a fast double tap on «✅ Погодитись» → the trade opens and goes on; an open trade left for five minutes → both
+      screens lose their buttons; a restart under an open invite, then «✅ Погодитись» → «Запит більше не дійсний.» and no buttons.
+- [ ] The same trade answered from elsewhere: the invitee opens «🤝 Обмін», steps into the Гільдії (then the Ристалище, then ⚙️) and declines — the inviter is
+      told at once; accepts — «⌨️ Клавіатура відновлена.» with the capital's buttons and the trade opens; sets off home and accepts — both
+      read that it is off («🚫 … — скасовано.», «❌ Обмін скасовано.»). An open trade, one side in the Гільдії taps «✅ Погодити» — it goes on.
+- [ ] The Master → «✨ Покращення броні»: every button carries the wear; a piece at 0 reads «💥 Зламано — не дає бонусу, доки не полагодите»
+      under its name on the card, and «✅ Так» still works.
+- [ ] A level-1 account: the Крамар offers boards or berries, the Шинкар nuts or berries; hides and raw meat join at level 3.
+- [ ] After the deploy, off the Pi: no `fight_log` row with `outcome = 'win'` and `hp_end = 0` (a mage the fire outlived ends on 1).
+
 **Added 2026-12-06, night — the player's guide (NOT LIVE; Swift + uk/en, no content, no migration; `spec-help.md`):**
 - [ ] `/help` from the main menu: the menu of twelve buttons; every section, every topic, «🔙 Назад» from each — one message all along.
 - [ ] «📖 Довідник» in ⚙️ Налаштування opens the same; the buttons under the input field stay Settings' own.
@@ -4006,6 +4028,14 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
      Pi: `scp rpi5@192.168.0.203:~/RestOfIryna-backups/ArtaniaDB-2026-12-14-pre-wipe.dump ~/RestOfIryna-backups/` on the Mac.
     The dump is the owner's: a `pg_dump` of the Pi by Claude was refused as a production read. Taken with the bot stopped, so
     nothing is written between the copy and the wipe; the 09-02 wipe's copy is in the same folder;
+  - **a NEW token for `@artania_gamebot`, on the day itself** (a side note, 2026-12-08; the owner: «Я хочу щоб основним ботом залишався саме
+    @artania_gamebot» — it does, Revoke changes the key and nothing else: the name, the chats and the stars' history stay): the current
+    token was typed into a chat on 10-31 and sits in the Mac's prompt history, and from 14.12 this bot takes real money. In @BotFather,
+    Revoke, and the owner pastes the new one into the Pi's `.env` himself, never into a chat. Not before the big walk: the Mac's test
+    bot runs on the same token until the swap;
+  - **the bot's own face in @BotFather, before the `/news`** (found 2026-12-08): `@artania_gamebot` was set up on 10-31 as «Артанія (тест)», and nothing on
+    this list renames it — the name, the picture and the description of the bot players will see, and «(тест)» moves to the old one. The
+    record is from 10-31: the owner looks at what it says now;
   - **refund every star payment the walks make on the test bot** before the swap — `@artania_gamebot`'s transaction history goes
     with its token, and the Pi's reconcile (a minute after boot) credits every unrefunded payment missing from production's
     `star_payments` (into a player or the carry-over); a check: `SELECT charge_id FROM star_payments WHERE refunded_at IS NULL` on
@@ -4060,13 +4090,28 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   branch (`b709cd6`). «Новачки» answered: all three left as is.
 - **After the release:** the zlatnyk wagon, class sets, the inviters' leaderboard, Telegram's affiliate programme, the event
   drops, repair for hides, the Master's «Відновити»; the event's finale thresholds and prizes (before 6.01);
-  «Принесено» undercount, the trader's «❌ Скасувати», two questions open in town, the stale fortune button; an invalid flag pair
+  «Принесено» undercount, the stale fortune button (the trader's «❌ Скасувати» and the two questions done 12-08); an invalid flag pair
   (🇫🇺) in a name reads as letters on some clients; the bag's upgrade card opens behind no room gate (nothing is spent: its own
   steps start at T3);
   **a week after 14.12: read who stands on decree #15 «Камінь і залізо»** (the owner, 12-06; a change then is a migration);
   the monochrome icons, level-name descriptions, t6–t9 weapon descriptions, the emblem, the class-change banner's gender,
-  Defend's silent lines; `HealingService.tick`'s test, `is_persistent`, `/menu` global, the capital square's
+  Defend's silent lines; `HealingService.tick`'s test, `is_persistent`, the capital square's
   re-send, the `treasury` rename, the spark's validator ceiling, the Master and a piece at 1/1.
+
+**Re-read 2026-12-08 (the owner: «Продивись, що за останні 3 місяці … я залишав "на потім" і так до цього не повернувся»)** — every prompt since 09-08 and
+every quiz answer since early November, each item then checked in the code. Put off in the owner's own words and MISSING from the 12-06 list
+(none is asked for now; big ones after the release, each moves the balance):
+- the arena's special defence («спецзахист додамо пізніше», 10-03) — as a class upgrade of Defend, auto-memory `project-arena-technique-cycle`;
+- «Тінь лісу» («повернемось, коли будемо перероблювати всі прийоми», 10-27; first 09-09);
+- more estate levels («корисних рівнів маєтку скоро буде більше, ми зробимо це пізніше», 10-02) — still 7;
+- more beasts («Я буду додавати більше звірів потім», 10-13) — still 14 on the trail;
+- the two decrees cut on 09-21 («запам'ятай на майбутнє»): «Не в лахмітті» (no item fills the off-hand or the accessories) and «Серед своїх» (a guild);
+- seasonal leaderboards (09-12); a use for 🐾 Кіготь (11-05: the other four trophies went into tinctures, the trader buys none).
+**Shown the same day, NOT answered — build none of it unasked:** decrees #1 and #2 as one (23 of the 54 players in `king_progress` on 12-06 stood on them; #2's
+five beasts count only from #1's report at the palace, so a newcomer rides to town twice — `MainController`'s comment «turned in there in one
+visit» is wrong about #2); the guild's founding level (30; the last decree, level 25, was reached by 3 of 54 in two months, and the wipe takes the guild that
+exists); «виграйте герць» counting a duel played, not won (#34: two players on it for 21 days on average); zlatnyks to the testers
+before the wipe (`WipeForTheMove` carries them); a daily copy of the database off the Pi; a weekly task of the King's (7 stood on #30, level 13).
 
 **The invite-a-friend programme (2026-12-05, built, `spec-referrals.md`) — what is owed before it opens:**
 - [x] **The commit** — 2026-12-05: `4d8dc47`, after the audit (spec §7.8–12), and the records after it.
@@ -4113,8 +4158,8 @@ BEFORE the wipe, carrying the Christmas event's code closed by its dates):
       name after «маєтку» (a typed name cannot be declined); К12's accusative «звеличує 🪚 Лісопилку»; the new lines «На сьогодні це була
       остання колядка.», «🌟 Світло: +N», «🌟 За свята ви зібрали світла: N.»; the gift's «×1» «×5» «Усі (N)».
 - [ ] **Small things the 12-04 audit left for the owner** (none blocks the deploy; ask before building any):
-  - the carols' nick search («🔎 За ніком») never expires: a number typed later for the trader's «Скільки?» is read as a nick once
-    («Засвіченого вікна з таким ніком немає»), and the next number works;
+  - **done 2026-12-08 (the one-open-question rule):** the carols' nick search («🔎 За ніком») never expires: a number typed later for the
+    trader's «Скільки?» is read as a nick once («Засвіченого вікна з таким ніком немає»), and the next number works;
   - three numbers are typed into the copy while the data owns them — «Сьогодні ви вже колядували тричі» (`carolerDailyCarols`), «Ділянка
     підросте на 2 години» (`bonusHours`), «3 порції» (`bowlPortions`): a `/reload` that changes one leaves the words behind;
   - `CreateEventHolidayTables` makes seven schema changes without `database.transaction` (DDL only, like every Create migration here; a
@@ -4137,7 +4182,8 @@ to be built before it. The detail stays in the blocks named:
       dish (`tavern:food:buy:`), a tavern roll (`tavern:roll:`); materials only, same shape: `weapon:upgrade:confirm`,
       `bag:upgrade:confirm`. Each delivers what it charged for. Shape: a yes that carries the balance it saw. The 11-08 block
       below, auto-memory `project-double-tap-audit`.
-- [ ] **«❌ Скасувати» on an older trader question deletes the newer one** — `cancelTraderBulkPrompt`
+- [x] **Done 2026-12-08 (NOT LIVE), with its four twins** — the market's, the trade's, the guild's and the warehouse's (`TGControllerBase.cancelQuestion`: the
+      TAPPED question goes, and the bot stops waiting only for that one). Was: **«❌ Скасувати» on an older trader question deletes the newer one** — `cancelTraderBulkPrompt`
       (`CapitalController.swift`) takes the pending transfer without comparing its `promptMessageId` with the tapped message,
       so the question the trader is waiting on goes and the tapped one stays. Older than «Продати всі» (found in its 11-23
       review). Shape: take the pending only when it is the tapped message, otherwise delete the tapped message alone.
@@ -4415,7 +4461,7 @@ unasked (auto-memory `project-reply-keyboard-lives-on-its-message`):
 - **`is_persistent` on the reply keyboards** (variant C). None of the ten sets it, so a phone lets the
   keyboard be hidden behind the ⊞ icon. The trade-off: the player can no longer hide
   the buttons. Not seen for certain on the 10-20 screenshots.
-- **`/menu` is handled twice** (variant D). `TGControllerBase.unmatched` passes only `["/buttons",
+- **Done 2026-12-08 (NOT LIVE), variant D by another road: the per-user chain.** **`/menu` is handled twice** (variant D). `TGControllerBase.unmatched` passes only `["/buttons",
   "/help", "/settings"]`, and the SDK runs every matching handler, so `/menu` also reaches the
   screen: in Settings it races the move to the menu (the settings keyboard can land under the main
   router); an open prompt takes it as the answer («❌ не число» at the trader, market, trade, warehouse)
@@ -4493,13 +4539,14 @@ built since 2026-10-12, above):
   a confirmation, so a mis-tap on a lone 🔳 Залізний злиток sells it for 100 and it costs 200 to buy
   back. Shown before the choice; the «1» / «Усі (N)» buttons (B) are the alternative if it bites. (2026-11-22: the
   trader's quantity question gained «💰 Продати всі (N) · 🪙 M» on a player's ask — the lone unit still sells on one tap.)
-- **«❌ Скасувати» on an older trader question deletes the NEWER pending one**, not the one tapped
+- **Done 2026-12-08 (NOT LIVE).** **«❌ Скасувати» on an older trader question deletes the NEWER pending one**, not the one tapped
   (`cancelTraderBulkPrompt` deletes `pending.promptMessageId`); the tapped bubble stays. Older than «Продати всі», found by
   its review (2026-11-23). Not fixed — not asked.
 - **Closed 2026-11-04 (found stale 12-05):** the prompts quote the name — «Скільки «Лісові горіхи» продати?». **The trader's prompt reads «Скільки Лісові горіхи продати?»** — the item name in the nominative
   where Ukrainian needs the genitive (`capital.trader.bulkN.sell_prompt` / `buy_prompt`). Offered
   to rephrase on 10-11, no answer; copy is the owner's.
-- **Two open questions: the older one takes the number** (found 2026-10-12, not fixed). In town a
+- **Done 2026-12-08 (NOT LIVE):** one open question a player — asking a new one takes the older out of the chat (`TGControllerBase.closeOpenQuestions`, all
+  five kinds and the carols' search by nick). **Two open questions: the older one takes the number** (found 2026-10-12). In town a
   trader, market and trade question can be open at once, and the capital's `unmatched` checks them in
   a fixed order, so a number typed for one can answer another left open. One open question at a time
   (opening one closes the others) would close it.
@@ -4575,7 +4622,7 @@ means nothing is built for it** — never fill one in with a default (auto-memor
 
 **From the 2026-10-06 pre-deploy audit** of `8ae6772..HEAD` (`.memory/sessions.md`). Its four
 fixes are `f2ae7ea`; these were found, verified and left:
-- **Two level-1 jobs need km 6 or deeper since tier 2.** `trader.hides` (10 hides) and
+- **Done 2026-12-08 (NOT LIVE):** both open at level 3 (the owner's quiz pick; `spec-economy.md`). **Two level-1 jobs need km 6 or deeper since tier 2.** `trader.hides` (10 hides) and
   `tavern.supplies` (6 raw meat) are `minLevel` 1. The boar, the first source of both, moved from
   km 2–11 to km 6–10, and the viper and the eagle drop nothing. Both jobs can still be done
   (deeper, or with silver at the trader) and dropped; raise their `minLevel` if a new player
@@ -4585,7 +4632,8 @@ fixes are `f2ae7ea`; these were found, verified and left:
   durability, so a Forester set worn to 0 still granted +2 dodge, +2 DEF and +6 HP while every
   piece granted nothing. The set pass now skips a piece `isBroken` names — the test
   `contributedStats` uses.
-- **The enchant list names no row.** «🦺 Жилет лісника · +0→+1» is one button per piece. So:
+- **Done 2026-12-08 (NOT LIVE):** the list prints the wear («🦺 Жилет лісника 34/50 · +1→+2 ✅»); a broken piece may still be enchanted and its card says
+  «💥 Зламано…» in the bag's own line (the owner's quiz pick over a refusal and over hiding it). **The enchant list names no row.** «🦺 Жилет лісника · +0→+1» is one button per piece. So:
   - two copies at one level are identical buttons;
   - wear is not shown;
   - a broken spare can be enchanted at full price;
@@ -4603,7 +4651,7 @@ fixes are `f2ae7ea`; these were found, verified and left:
   `SELECT count(*) FROM inventory WHERE enchant_level > 0 AND item_id IN ('gear.rusty_sword',
   'gear.simple_bow','gear.wooden_staff')`, and the same over `warehouse`, should read 0.
 - **The arena's four.**
-  - An `arena:` datum no case claims recurses between `ArenaController` and `MainController` with
+  - **Done 2026-12-08 (NOT LIVE):** answered and stripped inside the arena, never handed to Main. An `arena:` datum no case claims recurses between `ArenaController` and `MainController` with
     no await between. Only five forms were ever emitted, so it is latent; acknowledge and return
     instead.
   - The accept-time refusals are written for the challenger and shown to the acceptor: a broke
@@ -4619,10 +4667,9 @@ fixes are `f2ae7ea`; these were found, verified and left:
   replaces the payout's (`postStatusBanner` deletes the previous one). The question's answer no
   longer can; this tap still does.
 - **Copy for the owner to decide**, not unified unasked:
-  - `arena.locked` names «Тренувальний двір», while every other screen says «Тренувальний
-    майданчик»;
-  - two weapon decrees say «Покращіть зброю», while the weapon's verb is now «перекувати» and
-    «✨ Покращити» is the armour's button at the Master;
+  - ~~`arena.locked` names «Тренувальний двір»~~ — read 2026-12-08: it says «на Тренувальному майданчику» already;
+  - ONE weapon decree still says «Покращіть зброю» (`king.tempered_steel.desc`; read 2026-12-08), while the weapon's verb is
+    «перекувати» and «✨ Покращити» is the armour's button at the Master;
   - English says "the Podil" next to the "Lower Town" button.
 - **Decided, no change: the bag gates +4 and +5.** The Master draws hides from the bag alone,
   +4 / +5 cost 26 / 42 and the starter bag holds 25, so +4 needs bag tier 2 (estate T3) and +5
@@ -4744,7 +4791,9 @@ fixes are `f2ae7ea`; these were found, verified and left:
   After the rework an elite fight with the full kit costs +35% (warrior), +16% (archer) and
   +36% (mage) more Vigor than plain attacks, for ~20% fewer rounds. The prices (4/4/5, 3/3/4,
   stance 4/4/5) were left alone on purpose until the owner says otherwise.
-- **A mage can win a fight at 0 HP** (found 2026-09-27, not touched). `finishRound` ticks the
+- **Done 2026-12-08 (NOT LIVE):** the fire wins and the mage is left on 1 HP (the owner's quiz pick over a death) — `CombatMath.hpAfterBurnKill`, asked by
+  the fight and by the simulator, which had counted the same round as a DEFEAT; the report's numbers did not move. With it, 0 HP on the
+  walk cannot happen that way any more. **A mage can win a fight at 0 HP** (found 2026-09-27). `finishRound` ticks the
   burn BEFORE it checks the player's HP, so when the enemy's counter drops the player to 0 and
   that same round's burn finishes the enemy, the fight is a victory and the player walks on at
   0 HP — the next step (`rollStep` returns `.nothing` at 0 HP) kills them with an empty step
@@ -4753,7 +4802,9 @@ fixes are `f2ae7ea`; these were found, verified and left:
   burn is 0.15 of ATK. **Also undeclared:** at 0 HP the walk screen still offers the bag, and
   `explore:eat:` has no HP guard, so the player can eat and walk on (2026-10-06 audit). The
   estate scaling (`4be2758`) makes the lethal counter during a burn more likely.
-- **`/menu` is missing from the base `unmatched` filter** (found 2026-09-27, not touched). The
+- **Done 2026-12-08 (NOT LIVE):** `/menu` and `/buttons` left the global handlers for the per-user chain (`TGControllerBase.restoreKeyboard`), as `/settings` did
+  on 12-06 — the one-line filter proposed here would have put the arena's hub keyboard over a live duel and the forest's over a training
+  fight. **`/menu` is missing from the base `unmatched` filter** (found 2026-09-27). The
   SDK runs EVERY matching handler, so `/menu` both restores the keyboard (global handler) and
   falls through to the current controller's root re-render. `TGControllerBase.unmatched`
   filters `/buttons`, `/help`, `/settings` only; adding `/menu` is one line.
@@ -4784,7 +4835,9 @@ fixes are `f2ae7ea`; these were found, verified and left:
   not folded into it — same shape as `project-fit-check-matches-the-writer`: the check
   counts something the writer does not. The bag also still offers «❌ Зняти» on the class
   weapon, left alone on purpose now that taking it off is no longer fatal.
-- **`CapitalController.pushTradeInvite` discards its message id**, exactly as the arena's
+- **Done 2026-12-08 (NOT LIVE):** closed on every ending with a caption, the duel invite's shape (the owner's quiz pick over a delete): «❌ … — відхилено.»,
+  «🚫 … — скасовано.», «⌛ … — час на відповідь минув.»; a timed-out trade's two screens lose their buttons too.
+  **`CapitalController.pushTradeInvite` discards its message id**, exactly as the arena's
   duel invite did before `b63f835`, so a trade invite keeps live buttons after the session it
   belongs to is gone. Found by the pre-commit audit on 2026-09-16 and left alone on purpose:
   the fix is mechanical but the trade flow has its own delete-vs-keep policy, so which shape

@@ -154,6 +154,10 @@ One deploy carries everything past `af37fd4` plus the wipe; the steps and their 
   ~/RestOfIryna-backups/ArtaniaDB-2026-12-14-pre-wipe.dump`, then `pg_restore -l` on it (it must list `users`, `inventory`,
   `fight_log`), then `scp` it to the Mac's `~/RestOfIryna-backups/`. The owner's step — Claude's `pg_dump` of the Pi was refused
   as a production read.
+- **The token left as it is**: the one in use was typed into a chat on 10-31 (the Mac's prompt history), and whoever holds it can write to the
+  players and refund their stars. Revoke in @BotFather on the day, the new one pasted by the owner into the Pi's `.env`, never into a chat; the bot,
+  its chats and its star history stay (2026-12-08). Not before the big walk — the Mac's test bot uses the same token until the swap.
+- **The bot's name left as it is**: set up on 10-31 as «Артанія (тест)» — its name, picture and description are @BotFather's, not the code's.
 - **A test payment not refunded** before the swap is CREDITED to production: the bot's star history goes with its token, and
   the Pi's reconcile (a minute after boot) credits every unrefunded payment missing from `star_payments`.
 - **The wipe branch not brought up to `main`** ships a build without the latest commits (`wipe-2026-12-14` is cut from

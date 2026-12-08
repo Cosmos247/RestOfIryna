@@ -501,6 +501,9 @@ player's action, the killing blow, a failed flee, a burn tick — and the enemy'
 took (`InventoryEntry.wipeOnDeath` returns `[DeathLoss]`, not a count). Auto-memory
 `project-combat-lines-and-death-screen`.
 
+**A burn that finishes the enemy wins even when its blow took the last HP**: the player is left on 1 (the owner, 2026-12-08) —
+`CombatMath.hpAfterBurnKill`, asked by `finishRound` and the simulator alike. It is the only round of the forest in which both can fall.
+
 **Techniques are bought with the Training Ground**, a room of the house
 (`EstateTierGates.trainingGround`, T4), not a plot: `training_ground.json` sells one technique
 per level, and each level's player-level floor is the technique's own `requiredLevel` in
@@ -828,7 +831,8 @@ handler claims** is just as silent: `Router.process` reaches `unmatched` only wh
 `update.message != nil`, which a callback query never has. So a controller that renders
 another controller's screen must END by forwarding what it does not recognise —
 `ExplorationController` and `CapitalController` both hand the rest to `MainController` — and
-it must be **a catch-all, never a list of prefixes**. A handler that answers LATE — because a
+it must be **a catch-all, never a list of prefixes** — less the prefix Main hands back (`explore:`, `arena:`): an unknown one
+ends in its own controller, or the two pass it round for ever (2026-12-08; a modified client sends any datum). A handler that answers LATE — because a
 refusal is a modal, which must be the tap's only answer (`finishMasterLesson`,
 `finishMasterEnchant`, the workshop's `handleWeaponUpgradeConfirm`) — answers in a `catch` before
 rethrowing, or a throw ahead of it spins the button. **Telegram will not let a bot delete a message over 48 h old**, so
@@ -843,6 +847,11 @@ pending-prompt checks and **before** its root fallback. WORDS still fall through
 re-render, because stray text is usually a stale reply-keyboard tap and the redraw is what
 repairs it; a number is never a button label. A prompt still waiting for a BUTTON (the
 warehouse's «Куди?») repeats itself with a hint instead. Auto-memory `project-stray-number-hint`.
+
+**A player has ONE open question.** Whoever asks for typed text calls `closeOpenQuestions` once its message is sent and before its
+own record is set; a new kind of question joins `EphemeralChatState.dropOpenQuestions` and `.dropQuestion`. Every «❌ Скасувати» is
+`cancelQuestion` — the bubble TAPPED, never whatever is pending — and Main's catch-all ends in it too, so a question cancelled from
+another screen is not still waited on. Auto-memory `project-one-open-question`.
 
 **A reply keyboard lives on the message that brought it, and Telegram drops it when that message
 is deleted** — so a message carrying one is never deleted (`postStatusBanner` does not remember
@@ -877,7 +886,8 @@ content no longer backs is dropped the same way. Auto-memory `project-recipe-not
    and override `attachHandlers(to:lingo:)` (create the Router, register paths — button text for
    ALL locales via `buttonsForAllLocales`), `generateControllerKB(session:lingo:)` (the persistent
    keyboard) and `unmatched(context:)` (call `super.unmatched()` first — it skips the global
-   commands and answers `/settings`; a screen no command may leave overrides `openSettings`). Callback handlers must be `static`.
+   commands and answers `/settings` and `/menu`; a screen no command may leave overrides `openSettings`, one whose keyboard
+   depends on more than the session — a fight, a live duel, the walk — overrides `restoreKeyboard`). Callback handlers must be `static`.
 2. Register it in `AllControllers.swift` — a `static let` built with its `routerName`, added to `all`.
 3. Transition from another controller by setting `context.session.routerName` and calling
    `saveAndCache(in: context.db)`.
@@ -1062,7 +1072,9 @@ Optional:
 - **The Mac runs only the TEST bot** (`@artania_gamebot`, its own token and database `roi_test`);
   the production token lives in the Pi's `.env` alone. **On 14.12 the tokens swap** (the owner's move): `@artania_gamebot`
   becomes production on the Pi and the old bot's token becomes the Mac's test bot, with `ROI_MOVED_TO` in its `.env` —
-  wipe `roi_test` before the old token first boots on it (the other bot's message ids). **The test bot is under the same rule — ask before
+  wipe `roi_test` before the old token first boots on it (the other bot's message ids). **Advised for that day, the owner's step: a
+  NEW token for `@artania_gamebot`** (Revoke in @BotFather; the bot, its chats and its stars stay) — the old one was typed into a chat. He
+  pastes it into the Pi's `.env` himself: never ask for a token in the chat, never print one. **The test bot is under the same rule — ask before
   starting, restarting or stopping it.** Auto-memory `project-test-bot`, `never-start-the-bot` (the `debugserver` trap).
 - **The bot restarts itself when its poll loop dies, and that is the one automatic
   restart.** `PollWatchdog` exits the process when no `getUpdates` has COMPLETED for 120 s,
