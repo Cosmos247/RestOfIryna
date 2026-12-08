@@ -333,6 +333,7 @@ extension EstateController {
                 TGInlineKeyboardButton(text: cancelLabel, callbackData: "estate:wh:cancelN")
             ]]))
         ))
+        await closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingWarehouseTransfer(
             telegramId: context.session.telegramId,
             itemId: itemId,

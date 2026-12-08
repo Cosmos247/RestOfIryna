@@ -442,6 +442,10 @@ public enum CombatService {
                                        rules: rules, using: &rng)
     }
 
+    /// The HP the player stands on when the burn finishes the enemy — never 0
+    /// (2026-12-08). The rule and the simulator's reading: `CombatMath`.
+    public static func hpAfterBurnKill(_ hp: Int) -> Int { CombatMath.hpAfterBurnKill(hp) }
+
     /// Extra flat vigor drained beyond the base Flee cost. Zero for every class
     /// but the mage today — but stored per class, so making a second class pay
     /// a premium is a JSON edit rather than a new `case` here.

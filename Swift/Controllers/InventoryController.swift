@@ -165,7 +165,7 @@ final class InventoryController: TGControllerBase, @unchecked Sendable {
     }
 
     override public func generateControllerKB(session: User, lingo: Lingo) -> TGReplyMarkup? {
-        // Reuse main's keyboard so `/buttons` restores nav while in inventory.
+        // Reuse main's keyboard so `/menu` restores nav while in inventory.
         return Controllers.mainController.generateControllerKB(session: session, lingo: lingo)
     }
 

@@ -910,6 +910,14 @@ extension MainController {
         if data.hasPrefix("arena:") {
             return try await ArenaController.onCallbackQuery(context: context)
         }
+        // A trade's buttons, from a screen that is not the capital's (2026-12-08):
+        // the invite and the trade's own screen are tapped from the Guildhall, the
+        // Arena, Settings or the road. Never through the capital's whole
+        // `onCallbackQuery`, which hands what it does not know back here.
+        if data.hasPrefix("trade:"),
+           try await CapitalController.onTradeFromElsewhere(data, query: query, message: message, context: context) {
+            return true
+        }
         // «🐎 Верхи» / «🫏 З возом» at the estate's door (2026-11-08): the player
         // may be on any router when they answer.
         if data.hasPrefix(CapitalController.roadCallbackPrefix) {
@@ -965,8 +973,13 @@ extension MainController {
         // (2026-12-06: the bare `try await deleteMessage` threw on every message
         // over 48 h old and left the button spinning — after a wipe, the whole
         // old game in every chat).
+        //
+        // And nobody waits for an answer to it any more (2026-12-08): «❌
+        // Скасувати» under the warehouse's question, tapped from the profile,
+        // took the question away and left the bot waiting — the next number
+        // typed at the estate moved the cancelled item.
         _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-        await TGControllerBase.removeStaleButtons(message: message, chatId: .chat(message.chat.id), bot: context.bot)
+        await TGControllerBase.cancelQuestion(messageId: message.messageId, context: context)
         return true
     }
 }

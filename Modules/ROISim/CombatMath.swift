@@ -355,6 +355,18 @@ public enum CombatMath {
         return Swift.max(1, Int(varied.rounded()))
     }
 
+    /// The HP a player stands on when the BURN finishes the enemy (2026-12-08,
+    /// the owner's pick).
+    ///
+    /// The fire ticks at the end of the round, after the enemy's blow, so that
+    /// blow may already have taken the player's last HP — the one way both fall
+    /// in the same forest round: every other killing blow lands before the
+    /// enemy answers. The fire still wins the fight, and the player walks on
+    /// with 1. Until then the game granted the victory at 0 HP and the next
+    /// step killed the player with an empty line, while the simulator counted
+    /// the same round as a defeat.
+    public static func hpAfterBurnKill(_ hp: Int) -> Int { max(1, hp) }
+
     /// Does an escape attempt succeed?
     ///
     /// Two rules, and the second one is why this is a function rather than a

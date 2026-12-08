@@ -151,6 +151,12 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
     /// below, with the fight's keyboard.
     override func openSettings(context: Context) async throws -> Bool { false }
 
+    /// `/menu` gets that notice too: its keyboard is built from the fight's own
+    /// row, so a training one keeps «🚪 Вийти» and no flee button that does nothing.
+    override func restoreKeyboard(context: Context) async throws {
+        try await sendInCombatNotice(context: context)
+    }
+
     override func unmatched(context: Context) async throws -> Bool {
         guard try await super.unmatched(context: context) else { return false }
         // Free-form text (or any input that isn't a combat button / global
@@ -162,8 +168,8 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
 
     /// Combat owns a reply keyboard that replaces the main one for the fight.
     /// State isn't available here (sync, no db), so this returns the default
-    /// (non-training) layout — used by `/buttons` and the configure.swift
-    /// fallback. The actual round messages build the state-aware keyboard via
+    /// (non-training) layout — used by refusals (`currentKeyboard`) and the
+    /// configure.swift fallback. The actual round messages build the state-aware keyboard via
     /// `combatReplyKeyboard` so the training-mode Exit button shows correctly.
     override public func generateControllerKB(session: User, lingo: Lingo) -> TGReplyMarkup? {
         return combatReplyKeyboard(session: session, state: nil, lingo: lingo)
@@ -1124,6 +1130,10 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
                                                            interpolations: ["enemy": enemyName,
                                                                             "damage": "\(burnDamage)"]))
             if remainingEnemyHP <= 0 {
+                // The enemy's blow came before the fire and may have taken the
+                // last HP: the fire still wins, and the player walks on with 1
+                // (2026-12-08). Before the victory, which logs and saves the HP.
+                context.session.hp = CombatService.hpAfterBurnKill(context.session.hp)
                 try await finishVictory(context: context, state: state, enemy: enemy, headerLines: allLines)
                 return
             }

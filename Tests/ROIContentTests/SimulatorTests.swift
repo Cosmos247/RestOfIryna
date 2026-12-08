@@ -31,7 +31,7 @@ final class SimulatorTests: XCTestCase {
         CombatCurvesDTO(mitigation: mitigation, dodge: dodge, crit: crit, accuracy: accuracy)
     }
 
-    private func combat(fleeMaxFailures: Int = 4) -> CombatTuningDTO {
+    private func combat(fleeMaxFailures: Int = 4, special: [SpecialAttackTuningDTO]? = nil) -> CombatTuningDTO {
         CombatTuningDTO(
             hitChance: HitChanceDTO(base: 85, min: 40, max: 95),
             curves: curves(),
@@ -48,7 +48,7 @@ final class SimulatorTests: XCTestCase {
                 StanceTuningDTO(id: "bloodlust", characterClass: "warrior", activationVigor: 4,
                                 attackMultiplier: 1.35, defenseMultiplier: 1.15,
                                 vigorMultiplier: 1.5)]),
-            specialAttack: [SpecialAttackTuningDTO(
+            specialAttack: special ?? [SpecialAttackTuningDTO(
                 characterClass: "warrior", vigor: 4, hitChanceModifier: -10, cannotMiss: false,
                 zeroesDodge: false, effect: .armourBreak(rounds: 3))],
             specialDefense: SpecialDefenseSectionDTO(
@@ -200,6 +200,34 @@ final class SimulatorTests: XCTestCase {
     }
 
     // MARK: - Techniques
+
+    /// The burn ticks after the enemy's blow, so both can fall in one round
+    /// (2026-12-08, the owner's pick): the fire wins and the mage is left on 1 —
+    /// never a victory at 0 HP, which is what the bot used to grant, and never
+    /// the defeat this model used to count for the same round.
+    func testAFireThatOutlivesTheMageWinsOnOneHP() {
+        XCTAssertEqual([0, 1, 37].map(CombatMath.hpAfterBurnKill), [1, 1, 37])
+
+        let soulfire = SpecialAttackTuningDTO(
+            characterClass: "mage", vigor: 5, hitChanceModifier: 0, cannotMiss: true,
+            zeroesDodge: false, effect: .burn(rounds: 3, fractionOfAttack: 5))
+        let simulator = FightSimulator(combat: combat(special: [soulfire]), vigor: vigor())
+        // The swing (at most 10 × 1.1 × 1.5) cannot take 40 HP and the first
+        // tick (50) does; one blow of the enemy's takes the mage whole.
+        let mage = CombatantStats(level: 10, maxHP: 100, attack: 10, defense: 0)
+        let enemy = CombatantStats(level: 10, maxHP: 40, attack: 10_000, defense: 0)
+        var bothFell = 0
+        for seed in UInt64(1)...200 {
+            var rng = SplitMix64(seed: seed)
+            let outcome = simulator.fight(player: mage, characterClass: "mage",
+                                          enemy: enemy, profile: .techniques, using: &rng)
+            XCTAssertTrue(outcome.won, "seed \(seed): the fire finished the enemy")
+            XCTAssertEqual(outcome.rounds, 1, "seed \(seed)")
+            XCTAssertTrue([0, 99].contains(outcome.hpLost), "seed \(seed): lost \(outcome.hpLost)")
+            if outcome.hpLost == 99 { bothFell += 1 }
+        }
+        XCTAssertGreaterThan(bothFell, 100, "the enemy's blow landed in too few rounds to prove anything")
+    }
 
     /// Raising a stance is a strike (2026-09-27): the opening round swings with
     /// the stance up and is paid by the activation alone. Against a 1-HP enemy

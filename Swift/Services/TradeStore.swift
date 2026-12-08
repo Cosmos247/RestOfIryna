@@ -67,6 +67,11 @@ public actor TradeStore {
         public var secondConfirmed = false              // tapped «✅ Підтвердити обмін»
         public var screenMessageId: Int? = nil          // message we edit in place
         public var isPhoto = false
+        /// The invite bubble in the invitee's chat while nobody has answered it
+        /// (2026-12-08) — kept so every ending can close it. Nil once accepted:
+        /// the bubble is the trade screen then, so a torn-down side that still
+        /// carries it is a request that never became a trade.
+        public var inviteMessageId: Int? = nil
     }
 
     public struct TradeSession: Sendable {
@@ -154,6 +159,14 @@ public actor TradeStore {
 
     // MARK: - Accept / decline
 
+    /// The invite went out as `messageId`. The request exists before its message
+    /// does, so the id follows the send; an answer that beat it has already
+    /// moved the request on, and then there is nothing to remember.
+    public func attachInvite(sessionId: UUID, messageId: Int) {
+        guard sessions[sessionId]?.phase == .pendingAccept else { return }
+        sessions[sessionId]?.b.inviteMessageId = messageId
+    }
+
     public enum AcceptResult: Sendable { case opened(TradeSession); case stale }
 
     public func accept(sessionId: UUID, tapper bTg: Int64, screenMessageId: Int, isPhoto: Bool, now: Date = Date()) -> AcceptResult {
@@ -162,6 +175,7 @@ public actor TradeStore {
         }
         s.b.screenMessageId = screenMessageId
         s.b.isPhoto = isPhoto
+        s.b.inviteMessageId = nil
         s.phase = .building
         s.lastActivity = now
         sessions[sessionId] = s
@@ -169,10 +183,13 @@ public actor TradeStore {
     }
 
     /// Decline a pending request (or tear down a pre-commit trade). Returns both
-    /// sides so the controller can notify each.
-    public func decline(sessionId: UUID, tapper tg: Int64) -> Sides? {
+    /// sides so the controller can notify each. `inviteMessageId` is the bubble
+    /// that was tapped — the invite itself, known here even when the tap beat
+    /// `attachInvite`.
+    public func decline(sessionId: UUID, tapper tg: Int64, inviteMessageId: Int) -> Sides? {
         guard let s = sessions[sessionId], s.phase == .pendingAccept,
               s.a.telegramId == tg || s.b.telegramId == tg else { return nil }
+        if s.b.telegramId == tg { sessions[sessionId]?.b.inviteMessageId = inviteMessageId }
         return teardown(sessionId: sessionId)
     }
 
@@ -314,22 +331,14 @@ public actor TradeStore {
     }
 
     /// Background loop, mirrors `TavernCleanupService.startSweeper`. Fire-and-
-    /// forget from `configure.swift`. Pushes a localized timeout notice to both
-    /// participants of any trade it reaps.
+    /// forget from `configure.swift`. A trade it reaps is told to both players
+    /// and loses its buttons in both chats (`closeTimedOutTrade`).
     public static func startSweeper(bot: TGBot, lingo: Lingo) {
         Task.detached {
             while true {
                 try? await Task.sleep(nanoseconds: UInt64(sweepInterval * 1_000_000_000))
-                let timedOut = await shared.sweep()
-                for sides in timedOut {
-                    for side in [sides.a, sides.b] {
-                        let text = lingo.localize("capital.trade.timed_out", locale: side.locale)
-                        _ = try? await bot.sendMessage(params: TGSendMessageParams(
-                            chatId: .chat(side.telegramId),
-                            text: text,
-                            parseMode: .html
-                        ))
-                    }
+                for sides in await shared.sweep() {
+                    await CapitalController.closeTimedOutTrade(sides, bot: bot, lingo: lingo)
                 }
             }
         }

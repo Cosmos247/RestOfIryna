@@ -36,9 +36,13 @@ public class TGControllerBase: @unchecked Sendable {
     
     public func unmatched(context: Context) async throws -> Bool {
         guard let message = context.update.message else { return false }
-        let globalCommands = ["/buttons", "/help", "/terms", "/paysupport"]
+        let globalCommands = ["/help", "/terms", "/paysupport"]
         if let text = message.text {
             if text == "/settings", try await openSettings(context: context) { return false }
+            if text == "/menu" || text == "/buttons" {
+                try await restoreKeyboard(context: context)
+                return false
+            }
             return globalCommands.contains(text) == false
         } else {
             return true
@@ -63,6 +67,37 @@ public class TGControllerBase: @unchecked Sendable {
         return true
     }
     
+    /// `/menu` (and its older name `/buttons`): give this screen's own reply
+    /// keyboard back. Nothing else happens — a question left open keeps waiting
+    /// for its answer.
+    ///
+    /// Both were global handlers until 2026-12-08, beside the per-user chain,
+    /// and the screen got the same text: the trader's open «Скільки?» answered
+    /// `/menu` with «не число», the menu drew itself twice, and the global half
+    /// only knew the RESTING keyboard of a router — the arena's hub over a live
+    /// duel, the forest fight's buttons over a training one. A screen whose
+    /// keyboard depends on more than the session overrides this and redraws
+    /// itself instead: the fight, the duel, the walk, the registration.
+    func restoreKeyboard(context: Context) async throws {
+        let session = context.session
+        // On the road the nav keyboard carries Turn back where Explore normally
+        // sits, and only a query knows. Two routers wear it mid-trip: the hub
+        // and the bag (opening the bag flips routerName without touching what
+        // is on screen).
+        let wearsNavKeyboard = [Controllers.mainController.routerName,
+                                Controllers.inventoryController.routerName]
+        let markup: TGReplyMarkup?
+        if wearsNavKeyboard.contains(routerName),
+           try await TravelState.current(for: session, on: context.db) != nil {
+            markup = Controllers.mainController.mainKeyboard(session: session, lingo: context.lingo, traveling: true)
+        } else {
+            markup = generateControllerKB(session: session, lingo: context.lingo)
+        }
+        guard let markup else { return }
+        let restored = context.lingo.localize("keyboard.restored", locale: session.locale)
+        try await context.bot.sendMessage(session: session, text: "⌨️ \(restored).", replyMarkup: markup)
+    }
+
     /// An inline message whose button nothing acts on any more — the old
     /// game's, left in chat: delete it, and when Telegram refuses (a bot cannot
     /// delete a message over 48 h old) take its buttons away instead, which has
@@ -72,11 +107,47 @@ public class TGControllerBase: @unchecked Sendable {
     /// (the old-buttons read, 2026-12-06). The caller answers the tap.
     static func removeStaleButtons(message: TGMaybeInaccessibleMessage, chatId: TGChatId,
                                    bot: SwiftTelegramBot.TGBot) async {
+        await removeStaleButtons(messageId: message.messageId, chatId: chatId, bot: bot)
+    }
+
+    static func removeStaleButtons(messageId: Int, chatId: TGChatId, bot: SwiftTelegramBot.TGBot) async {
         let deleted = (try? await bot.deleteMessage(params: TGDeleteMessageParams(
-            chatId: chatId, messageId: message.messageId))) ?? false
+            chatId: chatId, messageId: messageId))) ?? false
         guard !deleted else { return }
+        await stripButtons(messageId: messageId, chatId: chatId, bot: bot)
+    }
+
+    /// Take an inline message's buttons away and leave its text standing — no
+    /// age limit, unlike a delete. Best effort, and never a throw: a throw out
+    /// of a callback handler leaves the button spinning.
+    static func stripButtons(messageId: Int, chatId: TGChatId, bot: SwiftTelegramBot.TGBot) async {
         _ = try? await bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
-            chatId: chatId, messageId: message.messageId, replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
+            chatId: chatId, messageId: messageId, replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
+    }
+
+    /// One open question at a time (2026-12-08): call it where a question that
+    /// waits for typed text is asked — after its message went out, so a failed
+    /// send leaves the old one standing, and BEFORE its own record is set.
+    /// The older question leaves the chat, the carols' search by nick among
+    /// them: it used to take the number typed for the trader as a nick.
+    static func closeOpenQuestions(context: Context) async {
+        let telegramId = context.session.telegramId
+        var asked = await EphemeralChatState.shared.dropOpenQuestions(telegramId: telegramId)
+        if let search = await CarolSearchPending.shared.take(telegramId) { asked.append(search.promptMessageId) }
+        for messageId in asked {
+            await removeStaleButtons(messageId: messageId, chatId: .chat(telegramId), bot: context.bot)
+        }
+    }
+
+    /// «❌ Скасувати» under a question: the bubble that was TAPPED goes, and the
+    /// bot stops waiting only when that is the question it waits on. Four of
+    /// the five cancels used to delete whatever was pending instead — an older
+    /// question's «Скасувати» took the newer one away and stayed itself — and
+    /// the warehouse's forgot the newer question while leaving it on screen.
+    static func cancelQuestion(messageId: Int, context: Context) async {
+        let telegramId = context.session.telegramId
+        await EphemeralChatState.shared.dropQuestion(telegramId: telegramId, askedIn: messageId)
+        await removeStaleButtons(messageId: messageId, chatId: .chat(telegramId), bot: context.bot)
     }
 
     internal func processRouterForEachName(_ router: Router) async {

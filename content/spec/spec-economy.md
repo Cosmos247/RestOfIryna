@@ -416,11 +416,11 @@ the draft band lives and where content arrives after the rebalance.
 
 | NPC | jobs | offered from | L1 | L8 | L20 | L40 |
 |---|---|---|---|---|---|---|
-| trader | 5 | 1 / 1 / 1 / 6 / 8 | 37 | 48 | 55 | 69 |
+| trader | 5 | 1 / 1 / 3 / 6 / 8 | 25 | 48 | 55 | 69 |
 | master | 5 | 1 / 1 / 1 / 5 / 7 | 25 | 28 | 33 | 41 |
-| tavern | 5 | 1 / 1 / 1 / 4 / 5 | 37 | 39 | 45 | 56 |
+| tavern | 5 | 1 / 1 / 3 / 4 / 5 | 25 | 39 | 45 | 56 |
 | fortune | 4 | 1 / 1 / 2 / 3 | 25 | 28 | 32 | 40 |
-| **per day** | | | **123** | **143** | **165** | **205** |
+| **per day** | | | **100** | **143** | **165** | **205** |
 <!-- /generated -->
 
 *AMENDED 2026-09-07 — the faucet was retuned by the finding below.* The authored
@@ -454,6 +454,13 @@ a new player the same job every day until level 6.
 > from level 5 at 3 🪙 an ore where it asked 8 iron from level 10 at the trader's 20. Read off
 > the Pi the same day: the three changed jobs paid 3,394 🪙 in their last week, 1,016 under the
 > new rewards, and a fourth board used as much as the others would pay about 2,200.
+>
+> *Amended 2026-12-08, before the wipe (the owner's pick by quiz).* `trader.hides` and `tavern.supplies`
+> open at level 3, not 1: hides and raw meat drop only from a kill, and the first beast that carries
+> either is the boar at km 6–10 (0.8 of a hide and 0.7 of a meat a kill, so ≈13 and ≈9 boars a job) —
+> where the King himself sends a player at level 3 («Глибше в гущавину», km 7). The trader and the
+> innkeeper offer two jobs each below level 3 where they offered three, and the take at L1 falls
+> **123 → 100** (the two dearest jobs of the first board left it); from level 3 on nothing moved.
 
 Against that, **the mandatory spend is 1,600 silver** (2,950 with the Training Ground since 2026-09-27), every other silver cost in
 the game is optional, and the largest optional one is enchanting at 1,660 an

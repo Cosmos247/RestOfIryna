@@ -11,9 +11,11 @@ import Foundation      // Date / DateFormatter — the /link deadline
 @preconcurrency import Lingo
 import SwiftTelegramBot
 
-/// Controller for global commands (/help, /buttons, /terms …). `/settings` is not
-/// one of them: it moves the player to another screen, so each screen answers it
-/// inside the per-user chain (`TGControllerBase.openSettings`).
+/// Controller for global commands (/help, /terms, /paysupport and the developers').
+/// `/settings` and `/menu` are not among them: the first moves the player to
+/// another screen and the second gives back the keyboard of the one they are on,
+/// so each screen answers both inside the per-user chain
+/// (`TGControllerBase.openSettings`, `.restoreKeyboard`).
 final class GlobalCommandsController: @unchecked Sendable {
 
     let bot: TGBot
@@ -32,19 +34,6 @@ final class GlobalCommandsController: @unchecked Sendable {
     func registerHandlers(dispatcher: TGDefaultDispatcher) async {
         await dispatcher.add(TGCommandHandler(commands: ["/help"]) { update in
             try await self.handleHelp(update: update)
-        })
-
-        await dispatcher.add(TGCommandHandler(commands: ["/buttons"]) { [weak self] update in
-            try await self?.handleButtons(update: update)
-        })
-
-        // `/menu` is the player-facing alias for `/buttons`. Surfaced via
-        // `setMyCommands` in the Telegram hamburger menu so the player has a
-        // discoverable escape hatch if the reply keyboard ever collapses or a
-        // second device opens the chat with a stale keyboard from another
-        // routerName.
-        await dispatcher.add(TGCommandHandler(commands: ["/menu"]) { [weak self] update in
-            try await self?.handleButtons(update: update)
         })
 
         await dispatcher.add(TGCommandHandler(commands: ["/grant"]) { [weak self] update in
@@ -108,36 +97,6 @@ final class GlobalCommandsController: @unchecked Sendable {
         let session = try await User.cachedSession(for: fromId, db: db)
 
         try await HelpScreen.send(session: session, bot: bot, lingo: lingo)
-    }
-
-    private func handleButtons(update: TGUpdate) async throws {
-        guard let fromId = update.message?.from ?? update.editedMessage?.from else { return }
-
-        // AUTH: Comment out this block to disable authorization
-        guard await accessControl.isAllowed(fromId.id, on: db) else { return }
-
-        let session = try await User.cachedSession(for: fromId, db: db)
-
-        guard let controller = Controllers.all.first(where: { $0.routerName == session.routerName }) else { return }
-        // The escape hatch has to restore the keyboard the player should have,
-        // not the resting one: on the road the nav keyboard carries Turn back
-        // where Explore normally sits, and only a query knows — so this one
-        // asks, being async with a database in hand. Two routers wear that
-        // keyboard and both are reachable mid-trip: the hub itself, and the bag
-        // (opening it flips routerName without touching what is on screen).
-        let wearsNavKeyboard = [Controllers.mainController.routerName,
-                                Controllers.inventoryController.routerName]
-        let markup: TGReplyMarkup?
-        if wearsNavKeyboard.contains(controller.routerName),
-           try await TravelState.current(for: session, on: db) != nil {
-            markup = Controllers.mainController.mainKeyboard(session: session, lingo: lingo, traveling: true)
-        } else {
-            markup = controller.generateControllerKB(session: session, lingo: lingo)
-        }
-        if let markup {
-            let keyboardRestored = lingo.localize("keyboard.restored", locale: session.locale)
-            try await bot.sendMessage(session: session, text: "⌨️ \(keyboardRestored).", replyMarkup: markup)
-        }
     }
 
     /// Escape text destined for a `parseMode: .html` message — through

@@ -18,7 +18,8 @@
 //      player swing (armour break, if up, is already applied)
 //        → enemy dies? victory, no counter
 //      enemy counter
-//      burn tick — can kill, and absorption never touches it
+//      burn tick — can kill, and absorption never touches it; a player the
+//        counter took to 0 is left on 1 (`CombatMath.hpAfterBurnKill`)
 //      stance tick, then defence-effect tick
 //      player dead? defeat
 //
@@ -182,7 +183,10 @@ public struct FightSimulator: Sendable {
             if burnRounds > 0 {
                 e.take(burnDamage)
                 burnRounds -= 1
-                if !e.isAlive { break }
+                if !e.isAlive {
+                    p.hp = CombatMath.hpAfterBurnKill(p.hp)
+                    break
+                }
             }
 
             if stanceRoundsLeft > 0 {

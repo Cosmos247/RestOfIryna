@@ -192,18 +192,12 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(context.session.telegramId), text: prompt, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
         ))
+        await Self.closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingGuildInput(
             telegramId: context.session.telegramId,
             input: EphemeralChatState.PendingGuildInput(kind: .foundName, promptMessageId: sent.messageId)
         )
         return true
-    }
-
-    func cancelFoundPrompt(context: Context) async throws {
-        guard let pending = await EphemeralChatState.shared.takePendingGuildInput(telegramId: context.session.telegramId) else { return }
-        _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(
-            chatId: .chat(context.session.telegramId), messageId: pending.promptMessageId
-        ))
     }
 
     private func handleFoundNameInput(text: String, pending: EphemeralChatState.PendingGuildInput, context: Context) async throws {
@@ -368,6 +362,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(context.session.telegramId), text: prompt, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
         ))
+        await Self.closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingGuildInput(
             telegramId: context.session.telegramId,
             input: EphemeralChatState.PendingGuildInput(kind: .inviteName, promptMessageId: sent.messageId)
@@ -606,6 +601,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             chatId: .chat(context.session.telegramId), text: prompt, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
         ))
         let kind: EphemeralChatState.PendingGuildInput.Kind = deposit ? .vaultDeposit(itemId: itemId) : .vaultWithdraw(itemId: itemId)
+        await Self.closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingGuildInput(
             telegramId: context.session.telegramId,
             input: EphemeralChatState.PendingGuildInput(kind: kind, promptMessageId: sent.messageId)
@@ -748,6 +744,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             chatId: .chat(context.session.telegramId), text: prompt, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
         ))
         let kind: EphemeralChatState.PendingGuildInput.Kind = deposit ? .treasuryDeposit : .treasuryWithdraw
+        await Self.closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingGuildInput(
             telegramId: context.session.telegramId,
             input: EphemeralChatState.PendingGuildInput(kind: kind, promptMessageId: sent.messageId)
@@ -820,7 +817,10 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
 
         switch true {
         case data == "guild:cancelfound":
-            await ack(); try await ctrl.cancelFoundPrompt(context: context); return true
+            // «❌ Скасувати» of all four questions: the name, the invite, the vault and the treasury.
+            await ack()
+            if let message = query.message { await cancelQuestion(messageId: message.messageId, context: context) }
+            return true
         case data == "guild:leave":
             await ack(); try await ctrl.handleLeave(context: context); return true
         case data == "guild:disband":

@@ -77,16 +77,25 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
     override func openSettings(context: Context) async throws -> Bool {
         let tg = context.session.telegramId
         guard await ArenaStore.shared.activeDuel(for: tg) == nil else { return false }
-        await forfeitIfDueling(context: context)
-        await ArenaStore.shared.leaveLobby(telegramId: tg)
+        await leaveArena(context: context)
         return try await super.openSettings(context: context)
+    }
+
+    /// `/menu` in a live duel gives the round back: `generateControllerKB` only
+    /// knows the hub's keyboard, which would take the fight's buttons away with
+    /// the clock running.
+    override func restoreKeyboard(context: Context) async throws {
+        guard await ArenaStore.shared.activeDuel(for: context.session.telegramId) != nil else {
+            try await super.restoreKeyboard(context: context)
+            return
+        }
+        try await showArenaHome(context: context)
     }
 
     // MARK: - Top-level handlers
 
     public func onStart(context: Context) async throws -> Bool {
-        await forfeitIfDueling(context: context)
-        await ArenaStore.shared.leaveLobby(telegramId: context.session.telegramId)
+        await leaveArena(context: context)
         try await Controllers.mainController.showMainMenu(context: context)
         context.session.routerName = Controllers.mainController.routerName
         try await context.session.saveAndCache(in: context.db)
@@ -94,10 +103,18 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
     }
 
     private func onBackToCapital(context: Context) async throws -> Bool {
-        await forfeitIfDueling(context: context)
-        await ArenaStore.shared.leaveLobby(telegramId: context.session.telegramId)
+        await leaveArena(context: context)
         try await Controllers.capitalController.showCapital(context: context)
         return true
+    }
+
+    /// What walking out of the arena gives up, whichever door it is — «🔙 До
+    /// столиці», `/start`, `/settings`, a trade accepted from here: the place in
+    /// the lobby and a challenge still waiting. A LIVE duel is surrendered, so a
+    /// caller that may not cost the player one asks `activeDuel` first.
+    func leaveArena(context: Context) async {
+        await forfeitIfDueling(context: context)
+        await ArenaStore.shared.leaveLobby(telegramId: context.session.telegramId)
     }
 
     /// Leaving mid-duel counts as a surrender. Settles + notifies the winner.
@@ -215,9 +232,7 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
     /// the player deleted has nothing left to strip.
     private static func stripTappedButtons(context: Context) async {
         guard let message = context.update.callbackQuery?.message else { return }
-        let params = TGEditMessageReplyMarkupParams(chatId: .chat(message.chat.id), messageId: message.messageId,
-                                                    replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: []))
-        _ = try? await context.bot.editMessageReplyMarkup(params: params)
+        await stripButtons(messageId: message.messageId, chatId: .chat(message.chat.id), bot: context.bot)
     }
 
     /// Opponent picked — offer the stake tiers.
@@ -481,6 +496,16 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
             if let id = UUID(uuidString: String(data.dropFirst("arena:dec:".count))) { try await ctrl.declineChallenge(pendingId: id, context: context) }
             return true
         default:
+            // An `arena:` datum no case claims ends here (2026-12-08). Main
+            // forwards every `arena:` tap back to this function, so handing it
+            // over passed it between the two for ever, with no await to stop
+            // at. No button of ours carries such a datum, but a modified client
+            // can send any: the `explore:` guard, for this prefix.
+            guard !data.hasPrefix("arena:") else {
+                await ack()
+                await stripTappedButtons(context: context)
+                return true
+            }
             return try await MainController.onCallbackQuery(context: context)
         }
     }

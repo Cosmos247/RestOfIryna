@@ -51,6 +51,12 @@ final class Registration: TGControllerBase, @unchecked Sendable {
         try await showCurrentStep(context: context)
     }
 
+    /// There is no keyboard to give back before a character stands: `/menu`
+    /// shows the current step again too.
+    override func restoreKeyboard(context: Context) async throws {
+        _ = try await showCurrentStep(context: context)
+    }
+
     override func unmatched(context: Context) async throws -> Bool {
         guard let text = context.update.message?.text, !text.isEmpty else {
             return try await showCurrentStep(context: context)

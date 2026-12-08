@@ -335,4 +335,35 @@ public actor EphemeralChatState {
         pendingGuildInputs.removeValue(forKey: telegramId)
     }
 
+    // MARK: - One open question (2026-12-08)
+    //
+    // Each question above waits for typed text in a record of its own, and
+    // that let two wait at once: the trader's, the market's and the trade's are
+    // asked in a fixed order, so a number typed for the newer question answered
+    // the older one. A player has one open question now — whoever asks the next
+    // one takes the rest away (`TGControllerBase.closeOpenQuestions`). A NEW
+    // kind of question joins both functions below.
+
+    /// Stop waiting for every open question. Returns the bubbles they were
+    /// asked in, for the caller to take out of the chat.
+    public func dropOpenQuestions(telegramId: Int64) -> [Int] {
+        [
+            pendingWarehouseTransfers.removeValue(forKey: telegramId)?.promptMessageId,
+            pendingTraderTransfers.removeValue(forKey: telegramId)?.promptMessageId,
+            pendingMarketListings.removeValue(forKey: telegramId)?.promptMessageId,
+            pendingTradeInputs.removeValue(forKey: telegramId)?.promptMessageId,
+            pendingGuildInputs.removeValue(forKey: telegramId)?.promptMessageId
+        ].compactMap { $0 }
+    }
+
+    /// «❌ Скасувати» under the question asked in `messageId`: stop waiting for
+    /// that one and for no other. An older question — or one a restart forgot —
+    /// is nobody's, and the one being waited on stays open.
+    public func dropQuestion(telegramId: Int64, askedIn messageId: Int) {
+        if pendingWarehouseTransfers[telegramId]?.promptMessageId == messageId { pendingWarehouseTransfers[telegramId] = nil }
+        if pendingTraderTransfers[telegramId]?.promptMessageId == messageId { pendingTraderTransfers[telegramId] = nil }
+        if pendingMarketListings[telegramId]?.promptMessageId == messageId { pendingMarketListings[telegramId] = nil }
+        if pendingTradeInputs[telegramId]?.promptMessageId == messageId { pendingTradeInputs[telegramId] = nil }
+        if pendingGuildInputs[telegramId]?.promptMessageId == messageId { pendingGuildInputs[telegramId] = nil }
+    }
 }

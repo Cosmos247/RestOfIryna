@@ -18,12 +18,17 @@ import Foundation
 @preconcurrency import Lingo
 import SwiftTelegramBot
 
-/// Who is typing a nick for the carols' search, and on which message.
+/// Who is typing a nick for the carols' search: the palace card the answer is
+/// drawn on, and the message that asked — kept so a newer question can take it
+/// out of the chat (`TGControllerBase.closeOpenQuestions`, 2026-12-08).
 actor CarolSearchPending {
+    typealias Search = (messageId: Int, isPhoto: Bool, promptMessageId: Int)
     static let shared = CarolSearchPending()
-    private var waiting: [Int64: (messageId: Int, isPhoto: Bool)] = [:]
-    func set(_ telegramId: Int64, messageId: Int, isPhoto: Bool) { waiting[telegramId] = (messageId, isPhoto) }
-    func take(_ telegramId: Int64) -> (messageId: Int, isPhoto: Bool)? { waiting.removeValue(forKey: telegramId) }
+    private var waiting: [Int64: Search] = [:]
+    func set(_ telegramId: Int64, messageId: Int, isPhoto: Bool, promptMessageId: Int) {
+        waiting[telegramId] = (messageId, isPhoto, promptMessageId)
+    }
+    func take(_ telegramId: Int64) -> Search? { waiting.removeValue(forKey: telegramId) }
 }
 
 extension CapitalController {
@@ -57,10 +62,14 @@ extension CapitalController {
             try await Controllers.capitalController.editToPalace(messageId: messageId, isPhoto: isPhoto, context: context)
         case "search":
             await answer()
-            await CarolSearchPending.shared.set(context.session.telegramId, messageId: messageId, isPhoto: isPhoto)
-            try await context.bot.sendMessage(session: context.session,
-                                              text: "🔎 " + lingo.localize(keys.carolSearchPrompt, locale: locale),
-                                              parseMode: .html)
+            let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
+                chatId: .chat(context.session.telegramId),
+                text: "🔎 " + lingo.localize(keys.carolSearchPrompt, locale: locale), parseMode: .html))
+            // One open question at a time (2026-12-08): the nick typed next must
+            // not answer the trader's «Скільки?» left open, nor the other way round.
+            await closeOpenQuestions(context: context)
+            await CarolSearchPending.shared.set(context.session.telegramId, messageId: messageId, isPhoto: isPhoto,
+                                                promptMessageId: sent.messageId)
         case "win":
             guard parts.count == 3, let hostId = CarolService.uuid(parts[2]) else { await answer(); return }
             if let refusal = try await carolRefusal(hostId: hostId, me: me, event: event, dto: dto, context: context) {

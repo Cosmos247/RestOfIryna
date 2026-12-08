@@ -109,6 +109,12 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         return true
     }
 
+    /// `/menu` on the trail redraws the walk, as stray text does: the row says
+    /// whether the buttons owed are the walk's, the fight's or the manor's.
+    override func restoreKeyboard(context: Context) async throws {
+        try await showExploration(context: context)
+    }
+
     // MARK: - Public entry
 
     /// Branching entry into the exploration flow:

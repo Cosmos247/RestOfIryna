@@ -196,7 +196,7 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
     }
 
     override public func generateControllerKB(session: User, lingo: Lingo) -> TGReplyMarkup? {
-        // Reuse main's reply keyboard so `/buttons` restores nav while in estate.
+        // Reuse main's reply keyboard so `/menu` restores nav while in estate.
         return Controllers.mainController.generateControllerKB(session: session, lingo: lingo)
     }
 
@@ -1798,6 +1798,7 @@ extension EstateController {
                     TGInlineKeyboardButton(text: cancelLabel, callbackData: "estate:wh:cancelN")
                 ]]))
             ))
+            await closeOpenQuestions(context: context)
             await EphemeralChatState.shared.setPendingWarehouseTransfer(
                 telegramId: context.session.telegramId,
                 itemId: itemId,
@@ -2086,6 +2087,7 @@ extension EstateController {
             replyMarkup: .inlineKeyboardMarkup(inline)
         ))
 
+        await closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingWarehouseTransfer(
             telegramId: context.session.telegramId,
             itemId: itemId,
@@ -2207,19 +2209,15 @@ extension EstateController {
     }
 
     /// `estate:wh:cancelN` — works in either stage (direction picker or
-    /// quantity input). Clears the pending entry, deletes the prompt message,
-    /// and acks with a "Cancelled" toast. Warehouse view stays as-is since it
+    /// quantity input). Takes the tapped question away (`cancelQuestion`) and
+    /// acks with a "Cancelled" toast. Warehouse view stays as-is since it
     /// was never touched by this flow.
     static func handleWarehouseTransferNCancel(
         query: TGCallbackQuery,
         message: TGMaybeInaccessibleMessage,
         context: Context
     ) async throws -> Bool {
-        let telegramId = context.session.telegramId
-        _ = await EphemeralChatState.shared.takePendingWarehouseTransfer(telegramId: telegramId)
-
-        let deleteParams = TGDeleteMessageParams(chatId: .chat(message.chat.id), messageId: message.messageId)
-        _ = try? await context.bot.deleteMessage(params: deleteParams)
+        await cancelQuestion(messageId: message.messageId, context: context)
 
         let toast = context.lingo.localize("estate.warehouse.withdraw_n.cancelled", locale: context.session.locale)
         _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(

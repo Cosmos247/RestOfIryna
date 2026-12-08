@@ -1241,8 +1241,11 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 held[step.materialId] = try await WagonService.townTotal(of: step.materialId, for: context.session, on: context.db)
             }
             let ready = context.session.silver >= step.silver && held[step.materialId, default: 0] >= step.materialQty
-            // Cost is shown on the confirm prompt — list shows just the level step.
-            let label = "\(itemLabel(row.itemId, tier: row.tier, lingo: lingo, locale: locale)) · +\(row.enchantLevel)→+\(step.level)"
+            // Cost is shown on the confirm prompt — the list shows the piece, its
+            // wear as the bag names it (2026-12-08: two copies at one level were
+            // the same button, and a broken spare looked whole) and the step.
+            let label = "\(itemLabel(row.itemId, tier: row.tier, lingo: lingo, locale: locale))"
+                + " \(row.durability)/\(row.maxDurability) · +\(row.enchantLevel)→+\(step.level)"
             rows.append([TGInlineKeyboardButton(text: ReadyMark.label(label, ready: ready), callbackData: "master:enchant:\(id.uuidString)")])
         }
         rows.append([TGInlineKeyboardButton(text: lingo.localize("capital.master.button.back", locale: locale), callbackData: "master:menu")])
@@ -1338,6 +1341,12 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             "",
             "\(itemLabel(row.itemId, tier: row.tier, lingo: lingo, locale: locale)) +\(row.enchantLevel) → +\(step.level)"
         ]
+        // A broken piece may be enchanted — the level stays on it — but it grants
+        // none of the numbers below until it is mended, so the card says so in
+        // the bag's own words (2026-12-08, the owner's pick over a refusal).
+        if EquipmentService.isBroken(row) {
+            lines.append(lingo.localize("inventory.detail.broken", locale: locale))
+        }
         lines += GearStatLines.deltas(from: from, to: to, lingo: lingo, locale: locale,
                                       prefix: RequirementLine.blockIndent)
         lines.append(RequirementLine.silver(have: context.session.silver, need: step.silver,
@@ -2003,7 +2012,8 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         }
         if data == "trader:cancelN" {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            try await ctrl.cancelTraderBulkPrompt(context: context)
+            // The trader's screen stays as it is: nothing changed hands.
+            await cancelQuestion(messageId: message.messageId, context: context)
             return true
         }
         // «💰 Продати всі (N) · 🪙 M» on the quantity question (2026-11-23).
@@ -2361,83 +2371,13 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         }
         if data == "market:cancelN" {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            try await ctrl.cancelMarketSellPrompt(context: context)
+            await cancelQuestion(messageId: message.messageId, context: context)
             return true
         }
 
         // MARK: Trade (Phase 6.5) — synchronous player-to-player exchange
-        if data == "trade:lobby" {
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            try await ctrl.showTradeLobby(messageId: message.messageId, isPhoto: isPhoto, context: context)
-            return true
-        }
-        if data == "trade:back" {
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            await TradeStore.shared.leaveLobby(telegramId: context.session.telegramId)
-            try await ctrl.editToMarketMenu(messageId: message.messageId, isPhoto: isPhoto, context: context)
-            return true
-        }
-        if data.hasPrefix("trade:invite:") {
-            let raw = String(data.dropFirst("trade:invite:".count))
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            if let targetTg = Int64(raw) {
-                try await ctrl.handleTradeInvite(targetTelegramId: targetTg, messageId: message.messageId, isPhoto: isPhoto, context: context)
-            }
-            return true
-        }
-        if data.hasPrefix("trade:accept:") {
-            let raw = String(data.dropFirst("trade:accept:".count))
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            if let id = UUID(uuidString: raw) {
-                try await ctrl.handleTradeAccept(sessionId: id, messageId: message.messageId, isPhoto: isPhoto, context: context)
-            }
-            return true
-        }
-        if data.hasPrefix("trade:decline:") {
-            let raw = String(data.dropFirst("trade:decline:".count))
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            if let id = UUID(uuidString: raw) {
-                try await ctrl.handleTradeDecline(sessionId: id, context: context)
-            }
-            return true
-        }
-        if data.hasPrefix("trade:stack:") {
-            let itemId = String(data.dropFirst("trade:stack:".count))
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            try await ctrl.handleTradeStackTap(itemId: itemId, messageId: message.messageId, isPhoto: isPhoto, context: context)
-            return true
-        }
-        if data.hasPrefix("trade:gear:") {
-            let raw = String(data.dropFirst("trade:gear:".count))
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            if let id = UUID(uuidString: raw) {
-                try await ctrl.handleTradeGearTap(entryId: id, messageId: message.messageId, isPhoto: isPhoto, context: context)
-            }
-            return true
-        }
-        if data == "trade:silver" {
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            try await ctrl.openTradeSilverPrompt(screenMessageId: message.messageId, isPhoto: isPhoto, context: context)
-            return true
-        }
-        if data == "trade:promptcancel" {
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            try await ctrl.cancelTradePrompt(context: context)
-            return true
-        }
-        if data == "trade:ok" {
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            try await ctrl.handleTradeConfirmFirst(messageId: message.messageId, isPhoto: isPhoto, context: context)
-            return true
-        }
-        if data == "trade:final" {
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            try await ctrl.handleTradeConfirmSecond(messageId: message.messageId, isPhoto: isPhoto, context: context)
-            return true
-        }
-        if data == "trade:cancel" {
-            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            try await ctrl.handleTradeCancel(messageId: message.messageId, isPhoto: isPhoto, context: context)
+        if data.hasPrefix("trade:"),
+           try await onTradeCallback(data, query: query, message: message, isPhoto: isPhoto, context: context) {
             return true
         }
 
@@ -2620,6 +2560,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             replyMarkup: .inlineKeyboardMarkup(kb)
         ))
 
+        await Self.closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingTraderTransfer(
             telegramId: context.session.telegramId,
             transfer: EphemeralChatState.PendingTraderTransfer(
@@ -2715,18 +2656,6 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             let category = ItemCatalog.find(itemId)?.type ?? .material
             try await editToSellItems(category: category, messageId: ours.traderScreenMessageId, isPhoto: ours.isPhoto, context: context)
         }
-    }
-
-    /// Cancel the prompt — delete the prompt message + clear pending.
-    /// Trader screen left as-is (no need to refresh — the player's bag /
-    /// silver didn't change).
-    fileprivate func cancelTraderBulkPrompt(context: Context) async throws {
-        let telegramId = context.session.telegramId
-        guard let pending = await EphemeralChatState.shared.takePendingTraderTransfer(telegramId: telegramId) else { return }
-        _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(
-            chatId: .chat(telegramId),
-            messageId: pending.promptMessageId
-        ))
     }
 
     /// Consume the text the player typed in response to the prompt:
@@ -3299,6 +3228,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(kb)
         ))
+        await Self.closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingMarketListing(
             telegramId: context.session.telegramId,
             listing: EphemeralChatState.PendingMarketListing(
@@ -3310,17 +3240,6 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 isPhoto: isPhoto
             )
         )
-    }
-
-    fileprivate func cancelMarketSellPrompt(context: Context) async throws {
-        // The listing prompt (qty → price) is transient input — remove it from
-        // chat on cancel (player asked for this prompt type to be deletable).
-        let telegramId = context.session.telegramId
-        guard let pending = await EphemeralChatState.shared.takePendingMarketListing(telegramId: telegramId) else { return }
-        _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(
-            chatId: .chat(telegramId),
-            messageId: pending.promptMessageId
-        ))
     }
 
     /// The listing prompt's wording at either stage — the quantity question with
@@ -3557,6 +3476,120 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         await editTraderScreen(messageId: messageId, isPhoto: isPhoto, context: context, text: body, keyboard: TGInlineKeyboardMarkup(inlineKeyboard: rows))
     }
 
+    // MARK: - Trade buttons
+
+    /// Every `trade:` button. False for a datum it does not know, which is then
+    /// Main's to take away — Main never hands a `trade:` tap back here through
+    /// `onCallbackQuery`, so the two cannot pass it round (`onTradeFromElsewhere`).
+    static func onTradeCallback(_ data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage,
+                                isPhoto: Bool, context: Context) async throws -> Bool {
+        let ctrl = Controllers.capitalController
+        // One silent answer for all of them: none of these taps has a modal.
+        _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+        if data == "trade:lobby" {
+            try await ctrl.showTradeLobby(messageId: message.messageId, isPhoto: isPhoto, context: context)
+            return true
+        }
+        if data == "trade:back" {
+            await TradeStore.shared.leaveLobby(telegramId: context.session.telegramId)
+            try await ctrl.editToMarketMenu(messageId: message.messageId, isPhoto: isPhoto, context: context)
+            return true
+        }
+        if data.hasPrefix("trade:invite:") {
+            let raw = String(data.dropFirst("trade:invite:".count))
+            if let targetTg = Int64(raw) {
+                try await ctrl.handleTradeInvite(targetTelegramId: targetTg, messageId: message.messageId, isPhoto: isPhoto, context: context)
+            }
+            return true
+        }
+        if data.hasPrefix("trade:accept:") {
+            let raw = String(data.dropFirst("trade:accept:".count))
+            if let id = UUID(uuidString: raw) {
+                try await ctrl.handleTradeAccept(sessionId: id, messageId: message.messageId, isPhoto: isPhoto, context: context)
+            }
+            return true
+        }
+        if data.hasPrefix("trade:decline:") {
+            let raw = String(data.dropFirst("trade:decline:".count))
+            if let id = UUID(uuidString: raw) {
+                try await ctrl.handleTradeDecline(sessionId: id, messageId: message.messageId, context: context)
+            }
+            return true
+        }
+        if data.hasPrefix("trade:stack:") {
+            let itemId = String(data.dropFirst("trade:stack:".count))
+            try await ctrl.handleTradeStackTap(itemId: itemId, messageId: message.messageId, isPhoto: isPhoto, context: context)
+            return true
+        }
+        if data.hasPrefix("trade:gear:") {
+            let raw = String(data.dropFirst("trade:gear:".count))
+            if let id = UUID(uuidString: raw) {
+                try await ctrl.handleTradeGearTap(entryId: id, messageId: message.messageId, isPhoto: isPhoto, context: context)
+            }
+            return true
+        }
+        if data == "trade:silver" {
+            try await ctrl.openTradeSilverPrompt(screenMessageId: message.messageId, isPhoto: isPhoto, context: context)
+            return true
+        }
+        if data == "trade:promptcancel" {
+            try await ctrl.cancelTradePrompt(messageId: message.messageId, context: context)
+            return true
+        }
+        if data == "trade:ok" {
+            try await ctrl.handleTradeConfirmFirst(messageId: message.messageId, isPhoto: isPhoto, context: context)
+            return true
+        }
+        if data == "trade:final" {
+            try await ctrl.handleTradeConfirmSecond(messageId: message.messageId, isPhoto: isPhoto, context: context)
+            return true
+        }
+        if data == "trade:cancel" {
+            try await ctrl.handleTradeCancel(messageId: message.messageId, isPhoto: isPhoto, context: context)
+            return true
+        }
+        return false
+    }
+
+    /// The same buttons tapped from another screen (2026-12-08): the invite
+    /// reaches a player who has stepped into the Guildhall, the Arena or
+    /// Settings, and an open trade's screen stays in the chat behind them. Only
+    /// this router claimed them, so Main deleted the bubble and the trade hung
+    /// for both until it timed out.
+    ///
+    /// Saying no — «❌ Відхилити», the trade's own «❌ Скасувати» — moves nobody.
+    /// Anything that goes on trading brings the player back to the capital's
+    /// router, the one that reads the numbers typed for a trade. A player who
+    /// has left town, or stands in a duel, trades with nobody: the trade ends
+    /// for both. In no trade at all the button is dead, and Main takes it away.
+    static func onTradeFromElsewhere(_ data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage,
+                                     context: Context) async throws -> Bool {
+        let tg = context.session.telegramId
+        let ctrl = Controllers.capitalController
+        let isPhoto = message.getMessage()?.photo != nil
+        let elsewhere = context.session.routerName != ctrl.routerName
+        if elsewhere, await TradeStore.shared.isBusy(tg) == false { return false }
+        if elsewhere, !data.hasPrefix("trade:decline:"), data != "trade:cancel" {
+            let trip = (try? await TravelState.current(for: context.session, on: context.db)) ?? nil
+            let dueling = await ArenaStore.shared.activeDuel(for: tg) != nil
+            guard context.session.location == TravelDestination.capital.rawValue, trip == nil, !dueling else {
+                _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+                await ctrl.cancelTrade(tg: tg, context: context)
+                return true
+            }
+            if context.session.routerName == Controllers.arenaController.routerName {
+                await Controllers.arenaController.leaveArena(context: context)
+            }
+            // Best effort, as an accepted duel's move is: the session in memory
+            // already carries it, and a failed write or a failed line must not
+            // stop the trade.
+            context.session.routerName = ctrl.routerName
+            try? await context.session.saveAndCache(in: context.db)
+            try? await ctrl.restoreKeyboard(context: context)
+        }
+        return try await onTradeCallback(data, query: query, message: message, isPhoto: isPhoto, context: context)
+    }
+
     // MARK: Invite / accept / decline
 
     func handleTradeInvite(targetTelegramId targetTg: Int64, messageId: Int, isPhoto: Bool, context: Context) async throws {
@@ -3609,30 +3642,106 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             TGInlineKeyboardButton(text: accept,  callbackData: "trade:accept:\(session.id.uuidString)"),
             TGInlineKeyboardButton(text: decline, callbackData: "trade:decline:\(session.id.uuidString)")
         ]])
-        _ = try? await context.bot.sendMessage(params: TGSendMessageParams(
+        let sent = try? await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(session.b.telegramId), text: text, parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(kb)
         ))
+        // Kept so the bubble can be closed: thrown away, its buttons outlived
+        // the request for good (2026-12-08, the duel invite's old defect).
+        if let sent { await TradeStore.shared.attachInvite(sessionId: session.id, messageId: sent.messageId) }
     }
 
     func handleTradeAccept(sessionId: UUID, messageId: Int, isPhoto: Bool, context: Context) async throws {
-        let result = await TradeStore.shared.accept(sessionId: sessionId, tapper: context.session.telegramId, screenMessageId: messageId, isPhoto: isPhoto)
+        let tg = context.session.telegramId
+        let result = await TradeStore.shared.accept(sessionId: sessionId, tapper: tg, screenMessageId: messageId, isPhoto: isPhoto)
         switch result {
         case .stale:
+            // A second fast tap: the bubble is the trade's own screen by now.
+            if try await redrawLiveTrade(on: messageId, context: context) { return }
+            // A request that is gone — a restart forgot it, or its closing edit
+            // did not go through: the buttons go with the refusal.
+            await Self.stripButtons(messageId: messageId, chatId: .chat(tg), bot: context.bot)
             await postStatusBanner("❌ \(context.lingo.localize("capital.trade.err.stale", locale: context.session.locale))", context: context)
         case .opened(let session):
             try await renderAndPushBuilding(session: session, context: context)
         }
     }
 
-    func handleTradeDecline(sessionId: UUID, context: Context) async throws {
-        guard let sides = await TradeStore.shared.decline(sessionId: sessionId, tapper: context.session.telegramId) else { return }
-        await finishTradeUI(sides: sides, reasonKey: "capital.trade.declined", context: context)
+    func handleTradeDecline(sessionId: UUID, messageId: Int, context: Context) async throws {
+        let tg = context.session.telegramId
+        guard let sides = await TradeStore.shared.decline(sessionId: sessionId, tapper: tg, inviteMessageId: messageId) else {
+            // Nothing left to decline, which is what the player wanted: only the
+            // buttons go. Not under a live trade's own screen (a tap that raced
+            // the accept).
+            if try await redrawLiveTrade(on: messageId, context: context) { return }
+            await Self.stripButtons(messageId: messageId, chatId: .chat(tg), bot: context.bot)
+            return
+        }
+        await finishTradeUI(sides: sides, reasonKey: "capital.trade.declined",
+                            inviteKey: "capital.trade.invite_closed_declined", inviteIcon: "❌", context: context)
+    }
+
+    /// True when `messageId` is the player's own screen of a live trade — and then
+    /// it is drawn again: an invite tapped twice has become that screen, and if
+    /// its first draw did not go through, the invite's buttons are still on it.
+    private func redrawLiveTrade(on messageId: Int, context: Context) async throws -> Bool {
+        let tg = context.session.telegramId
+        guard let live = await TradeStore.shared.snapshot(for: tg),
+              live.side(for: tg).screenMessageId == messageId else { return false }
+        switch live.phase {
+        case .building: try await renderBuildingSide(session: live, tg: tg, context: context)
+        case .locked:   try await renderLockedSide(session: live, tg: tg, context: context)
+        case .pendingAccept, .committing: break
+        }
+        return true
+    }
+
+    /// The invite bubble, closed: the outcome in place of the question and no
+    /// buttons — «🚫 Нестор пропонує вам обмін — скасовано.», the duel invite's
+    /// shape (`ArenaController.closeInvite`; the owner's pick, 2026-12-08). Only
+    /// a request nobody accepted still has one. True when the bubble now says
+    /// it, and the invitee needs no separate message; an edit that did not go
+    /// through leaves them the old one.
+    static func closeTradeInvite(_ sides: TradeStore.Sides, key: String, icon: String, bot: TGBot, lingo: Lingo) async -> Bool {
+        guard let messageId = sides.b.inviteMessageId else { return false }
+        let text = icon + " " + lingo.localize(key, locale: sides.b.locale, interpolations: ["nick": sides.a.nickname])
+        return await editScreen(chatId: .chat(sides.b.telegramId), messageId: messageId, isPhoto: false,
+                                text: text, replyMarkup: nil, bot: bot)
+    }
+
+    /// Five minutes of silence ended the trade (`TradeStore.startSweeper`):
+    /// the invite closes, or both trade screens lose their buttons with the
+    /// number question left over them, and whoever has no closed invite is told.
+    static func closeTimedOutTrade(_ sides: TradeStore.Sides, bot: TGBot, lingo: Lingo) async {
+        let inviteClosed = await closeTradeInvite(sides, key: "capital.trade.invite_closed_expired", icon: "⌛",
+                                                  bot: bot, lingo: lingo)
+        for side in [sides.a, sides.b] {
+            let chatId = TGChatId.chat(side.telegramId)
+            if let pending = await EphemeralChatState.shared.takePendingTradeInput(telegramId: side.telegramId) {
+                await removeStaleButtons(messageId: pending.promptMessageId, chatId: chatId, bot: bot)
+            }
+            if let screen = side.screenMessageId {
+                await stripButtons(messageId: screen, chatId: chatId, bot: bot)
+            }
+            if inviteClosed, side.telegramId == sides.b.telegramId { continue }
+            _ = try? await bot.sendMessage(params: TGSendMessageParams(
+                chatId: chatId, text: lingo.localize("capital.trade.timed_out", locale: side.locale), parseMode: .html))
+        }
+    }
+
+    /// A trade screen whose trade is gone — a restart forgot it: the Market's
+    /// menu takes its place, as that screen's own «❌ Скасувати» always did.
+    /// The other buttons answered nothing at all.
+    private func tradeIsGone(messageId: Int, isPhoto: Bool, context: Context) async throws -> Bool {
+        guard await TradeStore.shared.snapshot(for: context.session.telegramId) == nil else { return false }
+        try await editToMarketMenu(messageId: messageId, isPhoto: isPhoto, context: context)
+        return true
     }
 
     // MARK: Offer edits
 
     func handleTradeStackTap(itemId: String, messageId: Int, isPhoto: Bool, context: Context) async throws {
+        if try await tradeIsGone(messageId: messageId, isPhoto: isPhoto, context: context) { return }
         guard let session = await TradeStore.shared.snapshot(for: context.session.telegramId), session.phase == .building else { return }
         let side = session.side(for: context.session.telegramId)
         if side.offeredStacks[itemId] != nil {
@@ -3656,6 +3765,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     }
 
     func handleTradeGearTap(entryId: UUID, messageId: Int, isPhoto: Bool, context: Context) async throws {
+        if try await tradeIsGone(messageId: messageId, isPhoto: isPhoto, context: context) { return }
         guard await TradeStore.shared.snapshot(for: context.session.telegramId)?.phase == .building else { return }
         if let updated = await TradeStore.shared.toggleGear(tg: context.session.telegramId, entryId: entryId) {
             try await renderAndPushBuilding(session: updated, context: context)
@@ -3663,6 +3773,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     }
 
     func openTradeSilverPrompt(screenMessageId: Int, isPhoto: Bool, context: Context) async throws {
+        if try await tradeIsGone(messageId: screenMessageId, isPhoto: isPhoto, context: context) { return }
         guard await TradeStore.shared.snapshot(for: context.session.telegramId)?.phase == .building else { return }
         try await openTradeNumberPrompt(kind: .silver, screenMessageId: screenMessageId, isPhoto: isPhoto, context: context)
     }
@@ -3677,6 +3788,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             chatId: .chat(context.session.telegramId), text: promptText, parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(kb)
         ))
+        await Self.closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingTradeInput(
             telegramId: context.session.telegramId,
             input: EphemeralChatState.PendingTradeInput(
@@ -3698,13 +3810,10 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         }
     }
 
-    func cancelTradePrompt(context: Context) async throws {
+    func cancelTradePrompt(messageId: Int, context: Context) async throws {
         // The numeric prompt is transient input — remove it from chat on cancel,
         // then re-render the bag so the screen is interactive again.
-        guard let pending = await EphemeralChatState.shared.takePendingTradeInput(telegramId: context.session.telegramId) else { return }
-        _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(
-            chatId: .chat(context.session.telegramId), messageId: pending.promptMessageId
-        ))
+        await Self.cancelQuestion(messageId: messageId, context: context)
         if let session = await TradeStore.shared.snapshot(for: context.session.telegramId), session.phase == .building {
             try await renderBuildingSide(session: session, tg: context.session.telegramId, context: context)
         }
@@ -3752,6 +3861,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     // MARK: Confirmations
 
     func handleTradeConfirmFirst(messageId: Int, isPhoto: Bool, context: Context) async throws {
+        if try await tradeIsGone(messageId: messageId, isPhoto: isPhoto, context: context) { return }
         switch await TradeStore.shared.confirmFirst(tg: context.session.telegramId) {
         case .noop: return
         case .waiting(let s): try await renderAndPushBuilding(session: s, context: context)
@@ -3760,6 +3870,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     }
 
     func handleTradeConfirmSecond(messageId: Int, isPhoto: Bool, context: Context) async throws {
+        if try await tradeIsGone(messageId: messageId, isPhoto: isPhoto, context: context) { return }
         switch await TradeStore.shared.confirmSecond(tg: context.session.telegramId) {
         case .noop: return
         case .waiting(let s): try await renderAndPushLocked(session: s, context: context)
@@ -3777,12 +3888,21 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     }
 
     func handleTradeCancel(messageId: Int, isPhoto: Bool, context: Context) async throws {
-        guard let sides = await TradeStore.shared.cancel(tg: context.session.telegramId) else {
+        guard await cancelTrade(tg: context.session.telegramId, context: context) else {
             // No active (or mid-commit) — just put the player back on the Market menu.
             try await editToMarketMenu(messageId: messageId, isPhoto: isPhoto, context: context)
             return
         }
-        await finishTradeUI(sides: sides, reasonKey: "capital.trade.cancelled", context: context)
+    }
+
+    /// End whatever trade or unanswered request `tg` is in, for both sides.
+    /// False when there is none, or it is being committed.
+    @discardableResult
+    private func cancelTrade(tg: Int64, context: Context) async -> Bool {
+        guard let sides = await TradeStore.shared.cancel(tg: tg) else { return false }
+        await finishTradeUI(sides: sides, reasonKey: "capital.trade.cancelled",
+                            inviteKey: "capital.trade.invite_closed_cancelled", inviteIcon: "🚫", context: context)
+        return true
     }
 
     // MARK: Screen rendering
@@ -3936,8 +4056,14 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
 
     /// Notify both sides with one localized banner and restore each player's
     /// Market menu in place. Used for done / cancelled / declined.
-    private func finishTradeUI(sides: TradeStore.Sides, reasonKey: String, context: Context) async {
+    private func finishTradeUI(sides: TradeStore.Sides, reasonKey: String, inviteKey: String, inviteIcon: String,
+                               context: Context) async {
+        // A request nobody accepted ends in the invite's own bubble; its invitee
+        // has no trade screen and needs no second message.
+        let inviteClosed = await Self.closeTradeInvite(sides, key: inviteKey, icon: inviteIcon,
+                                                       bot: context.bot, lingo: context.lingo)
         for side in [sides.a, sides.b] {
+            if inviteClosed, side.telegramId == sides.b.telegramId { continue }
             await pushTradeBanner(text: context.lingo.localize(reasonKey, locale: side.locale), to: side, context: context)
             await restoreMarketMenu(for: side, context: context)
         }
