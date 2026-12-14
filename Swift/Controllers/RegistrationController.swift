@@ -9,7 +9,8 @@
 //    0 — language selection
 //    1 — gender selection (inline buttons; drives feminitive text + estate art)
 //    2 — Artanian welcome + name prompt (text input)
-//    3 — class selection (inline buttons; class choice also grants starter weapon)
+//    3 — class selection (inline buttons: a class opens its card in place,
+//        «✅ Обрати» there is the choice and grants the starter weapon)
 //    4 — King's Oath narrative (inline button "Set out for the estate")
 //    5 — rabid-dog encounter on the road (tutorial combat — teaches the fight UI)
 //    6 — estate naming (text input)
@@ -206,27 +207,104 @@ final class Registration: TGControllerBase, @unchecked Sendable {
     // MARK: - Step 3: Class Selection
 
     private func promptClassSelection(context: Context) async throws {
-        let locale = context.session.locale
-        let nickname = context.session.nickname ?? "?"
+        let screen = classListScreen(session: context.session, lingo: context.lingo)
+        let markup = TGReplyMarkup.inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: screen.rows))
+        try await context.bot.sendMessage(session: context.session, text: screen.text, parseMode: .html, replyMarkup: markup)
+    }
 
-        let intro = context.lingo.localize("registration.name_accepted", gender: context.session.gender, locale: locale, interpolations: ["name": nickname])
-        let prompt = context.lingo.localize("registration.class.prompt", locale: locale)
+    /// A class's button opens its card in the list's own message, and the
+    /// card's «🔙 Назад» brings the list back there (2026-12-14, the owner:
+    /// look at a class before choosing it). Only the card's «✅ Обрати» is the
+    /// choice — the same `set_class:` the list's buttons were before.
+    static let classCardPrefix = "reg:class_info:"
+    static let classListCallback = "reg:class_list"
+
+    /// The step's list: the welcome, each class with its description, the
+    /// question and the hint. No database, so a rehearsal reads it as a player will.
+    func classListScreen(session: User, lingo: Lingo) -> (text: String, rows: [[TGInlineKeyboardButton]]) {
+        let locale = session.locale
+        let nickname = session.nickname ?? "?"
+
+        let intro = lingo.localize("registration.name_accepted", gender: session.gender, locale: locale, interpolations: ["name": nickname])
+        let prompt = lingo.localize("registration.class.prompt", locale: locale)
 
         var text = intro + "\n"
-        var inlineKeyboard: [[TGInlineKeyboardButton]] = []
+        var rows: [[TGInlineKeyboardButton]] = []
 
         for cls in CharacterClass.allCases {
-            let name = context.lingo.localize("registration.class.\(cls.rawValue)", locale: locale)
-            let desc = context.lingo.localize("registration.class.\(cls.rawValue).desc", locale: locale)
+            let name = lingo.localize("registration.class.\(cls.rawValue)", locale: locale)
+            let desc = lingo.localize("registration.class.\(cls.rawValue).desc", locale: locale)
             text += "\n\(cls.icon()) <b>\(name)</b> — \(desc)"
-            let button = TGInlineKeyboardButton(text: "\(cls.icon()) \(name)", callbackData: "set_class:\(cls.rawValue)")
-            inlineKeyboard.append([button])
+            rows.append([TGInlineKeyboardButton(text: "\(cls.icon()) \(name)", callbackData: Self.classCardPrefix + cls.rawValue)])
         }
 
-        text += "\n\n\(prompt)"
+        text += "\n\n\(prompt)\n" + lingo.localize("registration.class.tap_hint", locale: locale)
+        return (text, rows)
+    }
 
-        let markup = TGReplyMarkup.inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: inlineKeyboard))
-        try await context.bot.sendMessage(session: context.session, text: text, parseMode: .html, replyMarkup: markup)
+    /// One class up close: its description, the class line it starts with
+    /// (`tuning/progression.json` → `classes`), the starter weapon's own stats
+    /// and the chance to escape a fight — every number read from the data,
+    /// none typed. The techniques are left out on the owner's word (12-14).
+    func classCardScreen(_ cls: CharacterClass, lingo: Lingo, locale: String) -> (text: String, rows: [[TGInlineKeyboardButton]]) {
+        let name = lingo.localize("registration.class.\(cls.rawValue)", locale: locale)
+        let desc = lingo.localize("registration.class.\(cls.rawValue).desc", locale: locale)
+        let s = cls.startingStats
+        func stat(_ icon: String, _ key: String, _ value: Int) -> String {
+            "\(icon) " + lingo.localize(key, locale: locale) + ": \(value)"
+        }
+        var lines = [
+            "\(cls.icon()) <b>\(name)</b>",
+            desc.prefix(1).uppercased() + desc.dropFirst(),
+            "",
+            lingo.localize("registration.class.card.stats", locale: locale),
+            stat("❤️", "profile.health", s.hp),
+            stat("⚔️", "profile.attack", s.attack),
+            stat("🛡", "profile.defense", s.defense),
+            stat("🎯", "profile.accuracy", s.accuracy),
+            stat("💨", "profile.dodge", s.dodge),
+            stat("💥", "profile.crit", s.crit),
+            ""
+        ]
+        // The weapon by its own icon and name, then what it adds — only the
+        // stats it has, in the class line's order.
+        if let weapon = ItemCatalog.find(cls.starterWeaponId) {
+            let g = weapon.gearStats ?? GearStats()
+            let pairs: [(icon: String, value: Int)] = [
+                ("❤️", g.hp), ("⚔️", g.attack), ("🛡", g.defense),
+                ("🎯", g.accuracy), ("💨", g.dodge), ("💥", g.crit)
+            ]
+            let adds = pairs.filter { $0.value != 0 }.map { "\($0.icon) +\($0.value)" }.joined(separator: " · ")
+            let label = (weapon.icon.map { "\($0) " } ?? "") + lingo.localize(ItemDisplay.nameKey(for: weapon, tier: 1), locale: locale)
+            lines.append(adds.isEmpty ? label : "\(label): \(adds)")
+        }
+        // 🏃 prepended in Swift: Lingo drops a `%{var}` after a multi-UTF-16 character.
+        lines.append("🏃 " + lingo.localize("registration.class.card.flee", locale: locale, interpolations: [
+            "chance": "\(CombatService.fleeChance(forClass: cls))"
+        ]))
+        let rows = [
+            [TGInlineKeyboardButton(text: lingo.localize("registration.class.card.choose", locale: locale),
+                                    callbackData: "set_class:\(cls.rawValue)")],
+            [TGInlineKeyboardButton(text: lingo.localize("registration.class.card.back", locale: locale),
+                                    callbackData: Self.classListCallback)]
+        ]
+        return (lines.joined(separator: "\n"), rows)
+    }
+
+    /// The card or the list, drawn over the message that was tapped. A message
+    /// that will not take the edit (deleted, too old) gets the list sent
+    /// afresh, so the step is never left without its buttons.
+    fileprivate func redrawClassStep(_ data: String, message: TGMaybeInaccessibleMessage, context: Context) async throws {
+        let screen: (text: String, rows: [[TGInlineKeyboardButton]])
+        if data.hasPrefix(Self.classCardPrefix),
+           let cls = CharacterClass(rawValue: String(data.dropFirst(Self.classCardPrefix.count))) {
+            screen = classCardScreen(cls, lingo: context.lingo, locale: context.session.locale)
+        } else {
+            screen = classListScreen(session: context.session, lingo: context.lingo)
+        }
+        let drawn = await editScreen(message, text: screen.text,
+                                     replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: screen.rows), bot: context.bot)
+        if !drawn { try await promptClassSelection(context: context) }
     }
 
     // MARK: - Step 4: King's Oath
@@ -410,6 +488,17 @@ extension Registration {
         if data.hasPrefix(StarShopScreen.callbackPrefix) || data.hasPrefix(ReferralScreen.callbackPrefix)
             || data.hasPrefix(HelpScreen.callbackPrefix) {
             return try await MainController.onCallbackQuery(context: context)
+        }
+
+        // A class's card, or «🔙 Назад» to the list (2026-12-14): drawn over the
+        // tapped message, its buttons replaced rather than stripped. At its own
+        // step only — anywhere else it falls through to the strip and the
+        // current step below, as every other button of another step does.
+        if data.hasPrefix(Registration.classCardPrefix) || data == Registration.classListCallback,
+           context.session.registrationStep == 3 {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            try await Controllers.registration.redrawClassStep(data, message: message, context: context)
+            return true
         }
 
         // Strip the inline keyboard from the source message so its buttons can't be

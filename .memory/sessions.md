@@ -11,6 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- *(next commit, 12-15)* **a class's card at registration** — Swift + uk/en, no content: a class's button opens its card in the list's
+  own message (`reg:class_info:`, drawn by `editScreen`), the description, «Сили на старті:» with the class line, the starter weapon's
+  own stats and «🏃 Втеча з бою: N%», every number from the data; «✅ Обрати» is the old `set_class:`, «🔙 Назад» (`reg:class_list`) the
+  list again; both at step 3 only. The list keeps its descriptions plus a tap hint. Techniques and the mage's +2 🍖 flee cost left out on
+  the owner's word (quiz + mockups). 778 tests, the digest unmoved. NOT LIVE.
+- `045dcff` (12-14) **the winter estate art and the road's «⏳ Статус»**; `0ae2e69` main merged into the wipe branch.
 - *(next commit, 12-14)* **the winter estate art and the road's «⏳ Статус»** — the six `Assets/registration/*_estate_*.jpg` replaced by the
   owner's snowy versions (same scene, 1280 × 698/699); the road card's inline «⏳ Статус» (`trip:status` → a popup with the time left,
   `CapitalController.onTripStatus`, claimed in Main's catch-all), the road's reply keyboard moved onto a line sent above the card
@@ -1279,7 +1285,7 @@ alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures 
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
 
-## Session — 2026-12-14 (Hetzner; the walk begins; winter estate art; «⏳ Статус») — *(next commit)*
+## Session — 2026-12-14 (Hetzner; the walk begins; winter estate art; «⏳ Статус») — `045dcff`
 
 **The ask:** «не хочу хостити цього бота на пай» — production to Hetzner Cloud (a friend's advice); the 14.12 20:00 move did not happen and
 is now **15.12 20:00** (the owner's quiz pick). Set up that evening (auto-memory `project-hetzner-server`): `95.217.16.79`, Helsinki, x86_64
@@ -1291,6 +1297,8 @@ the Mac line for line. **The walk runs on the server** (the owner's pick): the t
 designed; registration from scratch «все добре». Then two changes for the deploy: the winter estate art (the six registration
 pictures, matched by class and gender by eye) and «⏳ Статус» under the road card — Telegram puts one markup on a message, so the
 reply keyboard moved onto a line above the card (quiz: inline + popup, both recommended). Not yet on the server.
+After midnight (12-15) a class's card at registration: the owner asked for the options, picked by quiz (in place, without techniques,
+the list as is) and asked to see every class before it was built; built exactly as the mockups, no +2 🍖 line for the mage.
 
 ## Session — 2026-12-08 (what was put off; the eight known defects) — `6e5ad93`
 
