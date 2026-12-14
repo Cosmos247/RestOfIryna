@@ -924,6 +924,12 @@ extension MainController {
             try await CapitalController.onRoadCallback(data, query: query, message: message, context: context)
             return true
         }
+        // The road card's «⏳ Статус» (2026-12-14): a popup with the time left,
+        // from whichever screen the player has opened on the road.
+        if data == CapitalController.tripStatusCallback {
+            try await CapitalController.onTripStatus(query: query, message: message, context: context)
+            return true
+        }
         // A holiday's «🩸 Взяти флягу» under the palace's reveal (2026-10-30).
         // Taken wherever it is tapped while the manor is open, so it is claimed
         // here, where every router's unknown callbacks arrive — the default

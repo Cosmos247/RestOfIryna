@@ -855,7 +855,8 @@ another screen is not still waited on. Auto-memory `project-one-open-question`.
 
 **A reply keyboard lives on the message that brought it, and Telegram drops it when that message
 is deleted** — so a message carrying one is never deleted (`postStatusBanner` does not remember
-such a banner; the road card sends the new card first). A screen that renders inline only (the
+such a banner; the road's keyboard line is sent before its card and deleted only after the arrival's message).
+A screen that renders inline only (the
 estate, the bag) cannot repair a keyboard by redrawing, so a word there gets `showMainMenu`'s
 «👇 Оберіть, куди далі» instead. Auto-memory `project-reply-keyboard-lives-on-its-message`.
 
@@ -1005,7 +1006,10 @@ Photos are **kept in chat history** — nothing is deleted (auto-memory
 `project-tavern-dice-cleanup`). **One exception: the road card.** A trip shows ONE card
 (`Assets/travel/road.jpg`): `CapitalController.sendRoadCard` sends the new card for setting out,
 a turn-back or "how long is left", then deletes the previous card of the SAME trip. Arrival
-forgets the id, so a trip's last card stays in history.
+forgets the id, so a trip's last card stays in history. **The card carries the inline «⏳ Статус»**
+(a popup with the time left, `onTripStatus`, claimed in Main's catch-all), so the road's reply keyboard
+rides on a short line sent just above it («👇 Передумали — …»), replaced with the card; arrival strips the
+last card's button and deletes the line AFTER its own message has brought the next keyboard.
 
 **Exception — tavern dice (24 h sweep).** Telegram refuses to delete a **dice** message in a
 private chat until it is 24 h old, so `TavernCleanupService.record(...)` logs every message id

@@ -2257,6 +2257,16 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-14 — the winter estate art and the road's «⏳ Статус» (NOT LIVE; Swift + uk/en + `Assets/registration/`, no migration,
+the digest unmoved):**
+- [ ] Registration as each class, man and woman: the rabid-dog step shows the SNOWY estate with the right figure (sword / bow / staff).
+- [ ] Setting out (both ways, on the Rysak and with the wagon): «👇 Передумали — «↩️ Розвернутись» внизу.» with the road keyboard, the card
+      under it with «⏳ Статус»; a tap → a popup «🐎 До маєтку ще …», nothing new in chat; from the bag, the profile and ⚙️ too.
+- [ ] «↩️ Розвернутись»: the old line and card go, a new pair comes; the keyboard stays.
+- [ ] Arrival: the arrival's message with its keyboard, then the line is gone; the last card stays without its button.
+- [ ] A carol at the host's window: «⏳ Статус» → «🎶 Ви стоїте під засвіченим вікном маєтку «…».».
+- [ ] After a restart mid-trip, then arrival: the old card's «⏳ Статус» → «Ви вже прибули.», and the button goes.
+
 **Added 2026-12-08 — the eight known defects (NOT LIVE, committed as `6e5ad93`; Swift + uk/en + `quests.json`, no migration, schema v35 stays):**
 - [ ] One open question: «Скільки … продати?» at the Крамар, then the same for another item — the first leaves the chat, and a typed number sells
       the second. Then a lot at the Базар over the Крамар's question, a guild's name, the warehouse's «✏️», the wagon's, and the carols'

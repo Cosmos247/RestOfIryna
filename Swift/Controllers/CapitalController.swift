@@ -559,24 +559,105 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// While en-route the player belongs to the main hub — Profile / Settings
     /// / Inventory stay usable, Estate / Capital taps go through
     /// MainController's travel guard, and Explore lends its slot to Turn back
-    /// for as long as the road lasts. The card carries that keyboard, which is
-    /// what lets any road screen put Turn back back if a colder path dropped it.
+    /// for as long as the road lasts.
+    ///
+    /// The card carries the inline «⏳ Статус» (2026-12-14, the owner: a tap
+    /// answers in a popup how long is left, `onTripStatus`), and Telegram puts
+    /// ONE markup on a message — so the road's reply keyboard rides on a short
+    /// line sent just above the card («👇 Передумали — «↩️ Розвернутись»
+    /// внизу.»). Every card is that pair, sent hint first, and replaces the
+    /// previous pair: a road screen still puts Turn back back if a colder path
+    /// dropped it, and the chat holds one pair per trip. Arrival strips the
+    /// last card's button and deletes the line (`TravelService`), after the
+    /// arrival's own message has brought the next keyboard.
     static func sendRoadCard(context: Context, text: String) async throws {
         let telegramId = context.session.telegramId
-        let markup = Controllers.mainController.mainKeyboard(session: context.session, lingo: context.lingo, traveling: true)
+        let lingo = context.lingo
+        let locale = context.session.locale
+        let keyboard = Controllers.mainController.mainKeyboard(session: context.session, lingo: lingo, traveling: true)
+        // 👇 prepended in Swift, the button's label passed in: Lingo drops a
+        // `%{var}` that follows a multi-UTF-16 character (`.memory/localization.md`).
+        let hint = "👇 " + lingo.localize("travel.keyboard_hint", locale: locale, interpolations: [
+            "button": Commands.turnBack.button(for: context.session, lingo).text
+        ])
+        let hintMessage = try await context.bot.sendMessage(params: TGSendMessageParams(
+            chatId: .chat(telegramId), text: hint, parseMode: .html, replyMarkup: keyboard
+        ))
         let sent = try await sendCachedPhoto(
             assetPath: roadAssetPath,
             caption: text,
-            replyMarkup: markup,
+            replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[
+                TGInlineKeyboardButton(text: lingo.localize("travel.status.button", locale: locale),
+                                       callbackData: tripStatusCallback)
+            ]])),
             toUser: context.session,
             bot: context.bot
         )
-        if let previous = await EphemeralChatState.shared.takeRoadCard(telegramId: telegramId) {
+        let state = EphemeralChatState.shared
+        for previous in [await state.takeRoadCard(telegramId: telegramId),
+                         await state.takeRoadHint(telegramId: telegramId)].compactMap({ $0 }) {
             _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(
                 chatId: .chat(telegramId), messageId: previous
             ))
         }
-        await EphemeralChatState.shared.setRoadCard(telegramId: telegramId, messageId: sent)
+        await state.setRoadCard(telegramId: telegramId, messageId: sent)
+        await state.setRoadHint(telegramId: telegramId, messageId: hintMessage.messageId)
+    }
+
+    /// The road card's «⏳ Статус» (2026-12-14). Claimed in
+    /// `MainController.onCallbackQuery`, where every router's unknown taps
+    /// arrive, so it answers from the bag, the profile or Settings as well.
+    static let tripStatusCallback = "trip:status"
+
+    /// The tap's answer: a popup with the time left, asked of the trip as it
+    /// stands, so it is never stale; nothing new in the chat. A card whose trip
+    /// is over (a restart forgot to strip it) says so and loses its button.
+    static func onTripStatus(query: TGCallbackQuery, message: TGMaybeInaccessibleMessage,
+                             context: Context) async throws {
+        let lingo = context.lingo
+        let locale = context.session.locale
+        let trip: TravelState?
+        var windowLine: String?
+        do {
+            trip = try await TravelState.current(for: context.session, on: context.db)
+            // A caroler at the host's window (2026-12-06): the event's own line, as
+            // the road card prints it there (`renderTravelInProgress`), unescaped —
+            // an alert is plain text.
+            if let trip, trip.carolLeg == "window", let carolId = trip.carolId,
+               let carol = try await EventCarol.find(carolId, on: context.db),
+               let event = EventCatalog.find(carol.eventId) {
+                let host = try await User.find(carol.$host.id, on: context.db)
+                windowLine = "🎶 " + lingo.localize(event.keys.carolAtWindow, locale: locale, interpolations: [
+                    "estate": host?.estateName ?? ""
+                ])
+            }
+        } catch {
+            // Answered before the rethrow, or the button spins for ever.
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
+            throw error
+        }
+        let text = tripStatusText(trip: trip, windowLine: windowLine, lingo: lingo, locale: locale)
+        _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(
+            callbackQueryId: query.id, text: text, showAlert: true))
+        if trip == nil {
+            _ = try? await context.bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
+                chatId: .chat(message.chat.id), messageId: message.messageId))
+        }
+    }
+
+    /// The popup's line — no database, so a rehearsal reads it as a player will.
+    /// Plain text: an alert renders no HTML. At a carol's window the row runs
+    /// to 12:00, so a countdown would read hours: the window's own line instead.
+    static func tripStatusText(trip: TravelState?, windowLine: String? = nil, lingo: Lingo, locale: String,
+                               now: Date = Date()) -> String {
+        guard let trip else { return lingo.localize("travel.status.arrived", locale: locale) }
+        if let windowLine { return windowLine }
+        let destKey = trip.destination == .capital ? "travel.destination.capital" : "travel.destination.estate"
+        // 🐎 prepended in Swift, as on every road line.
+        return "🐎 " + lingo.localize("travel.status.remaining", locale: locale, interpolations: [
+            "destination": lingo.localize(destKey, locale: locale),
+            "remaining": TravelService.formatCountdown(max(1, trip.secondsRemaining(now: now)), lingo: lingo, locale: locale)
+        ])
     }
 
     /// Shared countdown banner for any place that needs to tell the player

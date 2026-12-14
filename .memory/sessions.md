@@ -11,6 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- *(next commit, 12-14)* **the winter estate art and the road's «⏳ Статус»** — the six `Assets/registration/*_estate_*.jpg` replaced by the
+  owner's snowy versions (same scene, 1280 × 698/699); the road card's inline «⏳ Статус» (`trip:status` → a popup with the time left,
+  `CapitalController.onTripStatus`, claimed in Main's catch-all), the road's reply keyboard moved onto a line sent above the card
+  («👇 Передумали — «↩️ Розвернутись» внизу.», `EphemeralChatState.roadHints`), arrival strips the card's button and deletes the line after
+  its own message; four uk/en keys; `CLAUDE.md`'s two road sentences. 778 tests, the digest unmoved. NOT LIVE.
+- `7fa286f` → the wipe branch rebased onto it as `d884f5f` (12-14; was `b709cd6`), pushed by the owner with `main`.
 - *(next commit, 12-08)* **the records of the eight defects** — records only (`CLAUDE.md`'s rules — one open question, the prefix Main hands back, the burn's kill,
   `/menu` — the primer and its baseline, `TODO.md`: the closed items, the walk block, the re-read of what was put off, two new 14.12 steps); fill in `ed5616c`, `6e5ad93`.
 - `6e5ad93` (12-08) **the eight known defects** — Swift + uk/en + `quests.json` (`trader.hides`, `tavern.supplies` from level 3), no migration: the
@@ -1272,6 +1278,19 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-14 (Hetzner; the walk begins; winter estate art; «⏳ Статус») — *(next commit)*
+
+**The ask:** «не хочу хостити цього бота на пай» — production to Hetzner Cloud (a friend's advice); the 14.12 20:00 move did not happen and
+is now **15.12 20:00** (the owner's quiz pick). Set up that evening (auto-memory `project-hetzner-server`): `95.217.16.79`, Helsinki, x86_64
+2 vCPU / 4 GB + 4 GB swap, Ubuntu 24.04, user `artania` (renamed from `roi` on the owner's word), Swift 6.2-RELEASE in `/opt`, PG16
+(`ArtaniaDB` empty for the move, `artania_test` for the walk), pm2 `ROI` + `pm2-artania`, password SSH off, the Pi's `Package.resolved`.
+The owner pushed `main` and the rebased wipe branch (the repo is public — the event's spoiler did not worry him). The digest matched
+the Mac line for line. **The walk runs on the server** (the owner's pick): the test token copied unseen from the Mac's `.env`, started
+22:51 on `main`, then on the wipe branch at 23:04 — `WipeForTheMove` on `artania_test` removed 2 players and carried jj's 100 🟡, as
+designed; registration from scratch «все добре». Then two changes for the deploy: the winter estate art (the six registration
+pictures, matched by class and gender by eye) and «⏳ Статус» under the road card — Telegram puts one markup on a message, so the
+reply keyboard moved onto a line above the card (quiz: inline + popup, both recommended). Not yet on the server.
 
 ## Session — 2026-12-08 (what was put off; the eight known defects) — `6e5ad93`
 
