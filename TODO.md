@@ -2267,6 +2267,15 @@ the digest unmoved):**
 - [ ] A carol at the host's window: «⏳ Статус» → «🎶 Ви стоїте під засвіченим вікном маєтку «…».».
 - [ ] After a restart mid-trip, then arrival: the old card's «⏳ Статус» → «Ви вже прибули.», and the button goes.
 
+**Added 2026-12-15 — a class's card at registration (NOT LIVE; Swift + uk/en, no content, no migration, the digest unmoved):**
+- [ ] The class step: the three descriptions as before, then «Натисніть на клас, щоб роздивитися його ближче.»; a class's button turns the
+      SAME message into its card — the description, «Сили на старті:» with the six numbers, the weapon's line, «🏃 Втеча з бою: N%» —
+      with [✅ Обрати] [🔙 Назад]; each class once (⚔️ 120/12/12/10/5/5 · 🗡 +7/+3/+3 · 40%; 🏹 90/14/8/14/8/10 · 🏹 +6/+3/+3 · 70%;
+      🔮 80/15/6/10/6/12 · 🪄 +7/+1/+5 · 90%).
+- [ ] «🔙 Назад» → the list again in the same message; «✅ Обрати» → the card stays without buttons, the King's charter, ONE weapon worn.
+- [ ] A word typed at the class step (the list comes twice): a card opened from the FIRST list, then «✅ Обрати» there — one weapon; the
+      other list's buttons afterwards show the current step. In English too.
+
 **Added 2026-12-08 — the eight known defects (NOT LIVE, committed as `6e5ad93`; Swift + uk/en + `quests.json`, no migration, schema v35 stays):**
 - [ ] One open question: «Скільки … продати?» at the Крамар, then the same for another item — the first leaves the chat, and a typed number sells
       the second. Then a lot at the Базар over the Крамар's question, a guild's name, the warehouse's «✏️», the wagon's, and the carols'
