@@ -300,8 +300,12 @@ public enum TravelService {
         }
 
         // The trip's last road card stays in history; forgetting it here is
-        // what stops the next trip's first card from deleting it.
-        _ = await EphemeralChatState.shared.takeRoadCard(telegramId: user.telegramId)
+        // what stops the next trip's first card from deleting it. Its
+        // «⏳ Статус» goes (2026-12-14) — there is no road left to ask about.
+        if let card = await EphemeralChatState.shared.takeRoadCard(telegramId: user.telegramId) {
+            _ = try? await bot.editMessageReplyMarkup(params: TGEditMessageReplyMarkupParams(
+                chatId: .chat(user.telegramId), messageId: card))
+        }
 
         // Home again — start the rest clock at the arrival, not at the next
         // tap. No-op when it is already running, so the walk itself keeps
@@ -316,6 +320,14 @@ public enum TravelService {
         // includes the reply-keyboard for wherever they just landed.
         do {
             try await pushArrival(user: user, destination: destination, bot: bot, lingo: lingo)
+            // The line above the road card carried the road's keyboard; the
+            // arrival's message has just brought the next one, so the line
+            // can go (2026-12-14). Never before the push: deleting the message
+            // that brought a reply keyboard takes the keyboard with it.
+            if let hint = await EphemeralChatState.shared.takeRoadHint(telegramId: user.telegramId) {
+                _ = try? await bot.deleteMessage(params: TGDeleteMessageParams(
+                    chatId: .chat(user.telegramId), messageId: hint))
+            }
         } catch {
             appState?.logger.warning("Travel arrival push failed: \(error)")
         }

@@ -140,6 +140,21 @@ public actor EphemeralChatState {
         roadCards.removeValue(forKey: telegramId)
     }
 
+    // The line above the road card that carries the road's reply keyboard
+    // (2026-12-14): the card's own markup is the inline «⏳ Статус» now, and
+    // Telegram puts one markup on a message. Replaced with the card; deleted
+    // at arrival, once the arrival's message has brought the next keyboard.
+
+    private var roadHints: [Int64: Int] = [:]
+
+    public func setRoadHint(telegramId: Int64, messageId: Int) {
+        roadHints[telegramId] = messageId
+    }
+
+    public func takeRoadHint(telegramId: Int64) -> Int? {
+        roadHints.removeValue(forKey: telegramId)
+    }
+
     // MARK: - The tavern's rounds (2026-12-05)
     //
     // A double tap on a roll played two rounds at the same stake. Every roll
