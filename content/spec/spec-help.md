@@ -15,9 +15,12 @@ in the chat; then, told that such a page is edited only from its author's browse
 1. **Section → topic**, every screen short, one message edited in place. Not taken: a whole section as one screen; pages with arrows.
    The menu is the approved preview's twelve buttons, so two subjects of the draft moved inside: the name rules are a topic of
    «👤 Персонаж», the holidays a topic of «📜 Укази».
-2. **Opened by `/help` and by «📖 Довідник» in ⚙️ Налаштування** — «Довідник», not «Допомога», beside «💛 Допомога грі». Not taken:
+2. **Opened by `/help` and by «📖 Довідник» in ⚙️ Налаштування** — «Довідник», not «Допомога», beside «💛 Допомога грі» (since 2026-12-15 «💛 Донат»; the friends' topic points to «👥 Запросити друзів»). Not taken:
    `/help` alone.
 3. **A bug or an idea goes to the game's chat** — the owner's own answer; the link comes later. Until then the screen names no link.
+   **Amended 2026-12-15 (the owner):** «чат гри» on the «report» page is a link to `chat.url`, the one key the capital's
+   square reads for its «Чат гри» line too; the guide is sent and edited with no link preview (`HelpScreen`,
+   `editScreen(linkPreview:)`), and `HelpTests` lets an https `<a href>` through and pins the address.
 
 ## 3. How it works
 
@@ -44,6 +47,6 @@ there are; which recipe comes when; the stances' numbers; the Christmas event's 
 
 ## 6. Waiting on the owner
 
-- the link to the game's chat (`help.report.body`, uk/en);
+- ~~the link to the game's chat~~ — in since 2026-12-15 (`chat.url`, §2.3);
 - the line on obscene names (`spec-names.md` §1.7), for `help.character.name.body` — the owner writes it;
 - the English text is a working translation, not reviewed.

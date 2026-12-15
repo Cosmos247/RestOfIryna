@@ -96,6 +96,7 @@ public func editScreen(
     text: String,
     parseMode: TGParseMode = .html,
     replyMarkup: TGInlineKeyboardMarkup? = nil,
+    linkPreview: Bool = true,
     bot: TGBot,
     origin: String = #function
 ) async -> Bool {
@@ -110,11 +111,14 @@ public func editScreen(
                 replyMarkup: replyMarkup
             ))
         } else {
+            // An edit names its preview again, or Telegram draws one under the
+            // first link (the guide's chat link, 2026-12-15).
             _ = try await bot.editMessageText(params: TGEditMessageTextParams(
                 chatId: chatId,
                 messageId: messageId,
                 text: text,
                 parseMode: parseMode,
+                linkPreviewOptions: linkPreview ? nil : TGLinkPreviewOptions(isDisabled: true),
                 replyMarkup: replyMarkup
             ))
         }
@@ -159,6 +163,7 @@ public func editScreen(
     text: String,
     parseMode: TGParseMode = .html,
     replyMarkup: TGInlineKeyboardMarkup? = nil,
+    linkPreview: Bool = true,
     bot: TGBot,
     origin: String = #function
 ) async -> Bool {
@@ -169,6 +174,7 @@ public func editScreen(
         text: text,
         parseMode: parseMode,
         replyMarkup: replyMarkup,
+        linkPreview: linkPreview,
         bot: bot,
         origin: origin
     )

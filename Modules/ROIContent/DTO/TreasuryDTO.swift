@@ -16,7 +16,7 @@ public struct TreasuryFileDTO: Codable, Sendable, Equatable {
     /// In the order the Treasury lists them.
     public let items: [TreasuryItemDTO]
     /// What zlatnyks cost in Telegram Stars (2026-12-04, `spec-stars.md`).
-    /// Absent: the bot sells none, and «💛 Допомога грі» keeps only its
+    /// Absent: the bot sells none, and «💛 Донат» keeps only its
     /// contact. Optional so the hand-built fixtures need not carry one.
     public let stars: StarShopDTO?
 
@@ -26,7 +26,7 @@ public struct TreasuryFileDTO: Codable, Sendable, Equatable {
     }
 }
 
-/// The zlatnyks «💛 Допомога грі» sells for Telegram Stars (`spec-stars.md`
+/// The zlatnyks «💛 Донат» sells for Telegram Stars (`spec-stars.md`
 /// §2, the owner's quizzes of 2026-12-04).
 ///
 /// A pack is a count of zlatnyks and its price is that count times ONE rate,

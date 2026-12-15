@@ -480,7 +480,7 @@ extension Registration {
         guard let message = query.message else { return false }
         guard let data = query.data else { return false }
 
-        // An old «💛 Допомога грі» from before a wipe, tapped while registering
+        // An old «💛 Донат» from before a wipe, tapped while registering
         // again (2026-12-04): answered by the shop, whose pre-checkout then
         // asks the player to finish registration first — never a spinning
         // button. Ahead of the strip below, which would leave the shop bare.

@@ -2267,6 +2267,20 @@ the digest unmoved):**
 - [ ] A carol at the host's window: «⏳ Статус» → «🎶 Ви стоїте під засвіченим вікном маєтку «…».».
 - [ ] After a restart mid-trip, then arrival: the old card's «⏳ Статус» → «Ви вже прибули.», and the button goes.
 
+**Added 2026-12-15, evening — «Чат гри» (NOT LIVE; Swift + uk/en, no content, no migration, the digest unmoved):**
+- [ ] The capital's square — on arrival and every time it is drawn again (a street's «назад», Settings' «Назад», «🔙 До столиці»):
+      «Чат гри» under the text as a link, tapping it opens the chat; no preview card. In English «Game chat».
+- [ ] `/help` → «Повідомити про помилку» (the report topic): «чат гри» is a link to the same chat; no preview card on that page or
+      any other, sent or turned to.
+
+**Added 2026-12-15, afternoon — «💛 Донат» and «👥 Запросити друзів» (NOT LIVE; Swift + uk/en, no content, no migration, the digest unmoved):**
+- [ ] ⚙️ Налаштування reads [📖 Довідник] [💛 Донат] / [👥 Запросити друзів] [🌐 Мова] / [🔙 Назад] (the owner's layout); in English too.
+- [ ] «💛 Донат»: the bold title «💛 Донат», the balance, the lore line, the contact, the packs — no link, no friends, no «🎁 Забрати», no «📤 Поділитися».
+- [ ] «👥 Запросити друзів»: «👥 Запросіть друзів — …», the link, the friends, «📤 Поділитися»; «🎁 Забрати» on top while a reward is owed, and
+      after a claim this same message is redrawn without it.
+- [ ] The Chancellery («🟡 Канцелярія»): «Як отримати златники — ⚙️ Налаштування → 💛 Донат.»; a purchase refused for the terms names «💛 Донат».
+- [ ] `/help` → «👥 Запросити друзів» reads «… ⚙️ Налаштування → 👥 Запросити друзів»; the zlatnyks' page «… → 💛 Донат».
+
 **Added 2026-12-15 — a class's card at registration (NOT LIVE; Swift + uk/en, no content, no migration, the digest unmoved):**
 - [ ] The class step: the three descriptions as before, then «Натисніть на клас, щоб роздивитися його ближче.»; a class's button turns the
       SAME message into its card — the description, «Сили на старті:» with the six numbers, the weapon's line, «🏃 Втеча з бою: N%» —
@@ -2304,7 +2318,7 @@ the digest unmoved):**
 - [ ] `/help` on the walk, in a fight, on the road, in the capital: the pages open, and the fight goes on from its own buttons.
 - [ ] `/help` at registration's name step: the guide, and no «❌ Можна: …» under it; its buttons work, then a name is taken as usual.
 - [ ] `/settings` typed at the estate, in the bag, on both capital streets, in the guild and in the Arena's lobby: ONE Settings menu, and «🌐 Мова»,
-      «💛 Допомога грі», «📖 Довідник» and «🔙 Назад» work under it. In a fight and in a live duel: the fight stays, with its own buttons, and
+      «💛 Донат», «👥 Запросити друзів», «📖 Довідник» and «🔙 Назад» work under it. In a fight and in a live duel: the fight stays, with its own buttons, and
       the duel is not surrendered. At registration: the step shows again.
 - [ ] The tavern's 🎲 and 🎯: «Поставте ставку».
 - [ ] 🏕 Експедиція as a man and as a woman; 🐾 Звірі and 🪄 Прийоми on a phone (the two longest); the language switched to English.
@@ -2414,10 +2428,10 @@ left in chat from before the build redraw their screen and pay nothing:
 - [ ] Tarot: a card's picture arrives (a JPEG), quickly the first time after a restart. After the first evening,
       `grep '\[PHOTO\]' ~/.pm2/logs/ROI-out.log` names any picture Telegram refused — its text must have arrived.
 
-**Added 2026-12-05 — the invite-a-friend programme on «⚙️ → 💛 Допомога грі» (NOT LIVE, committed 2026-12-05 as `4d8dc47`; Swift +
+**Added 2026-12-05 — the invite-a-friend programme on «⚙️ → 👥 Запросити друзів» (its own screen since 2026-12-15; NOT LIVE, committed 2026-12-05 as `4d8dc47`; Swift +
 `referrals.json` + uk/en + `CreateReferrals`, schema stays v35; `content/spec/spec-referrals.md`).** Opens at `referrals.json` →
 `opensAt`; on the test bot set it in a working copy to a past time, never committed. Two accounts (the second a brand-new one):
-- [ ] «💛 Допомога грі» on the first account: «👥 Запросіть друзів…», the link, «Прийшло друзів: поки нікого.», «📤 Поділитися»
+- [ ] «👥 Запросити друзів» on the first account: «👥 Запросіть друзів…», the link, «Прийшло друзів: поки нікого.», «📤 Поділитися»
       opens Telegram's share sheet with «🌲 Королівству потрібні сміливці…» and the link.
 - [ ] The second account opens the link (its first contact ever): nothing new in its welcome; the first account's screen lists
       «новий гравець — рівень 1», then the nick once registered.
@@ -2430,10 +2444,10 @@ left in chat from before the build redraw their screen and pay nothing:
       for part of it: what fits is paid and «Решта нагороди чекає — звільніть місце в сумці.»
 - [ ] After the deploy: `referral_codes`, `referrals`, `referral_rewards` on the Pi's tables.
 
-**Added 2026-12-04 — zlatnyks for Telegram Stars on «⚙️ → 💛 Допомога грі» (NOT LIVE, committed 2026-12-04 as `80b257e`; Swift + `treasury.json` →
+**Added 2026-12-04 — zlatnyks for Telegram Stars on «⚙️ → 💛 Донат» («💛 Допомога грі» until 2026-12-15; NOT LIVE, committed 2026-12-04 as `80b257e`; Swift + `treasury.json` →
 `stars` + uk/en + `CreateStarPayments`, `AddStarsTermsVersion`, schema stays v35; `content/spec/spec-stars.md`).** Never paid for on
 Telegram. On the test bot (ask before starting it), with a working copy of `treasury.json` holding a pack of 1 🟡 · 5 ⭐, never committed:
-- [ ] «💛 Допомога грі»: «🟡 Ваші златники: N», the lore line, the contact, four (five) pack buttons.
+- [ ] «💛 Донат»: «🟡 Ваші златники: N», the lore line, the contact, four (five) pack buttons — and nothing of the invitations.
 - [ ] The first pack: the terms with «✅ Погоджуюсь» / «🔙 Назад»; «🔙» brings the shop back; «✅» brings it back AND sends the invoice.
 - [ ] The invoice: «5 златників», the description, «Сплатити ⭐5»; pay — «✅ Зараховано 🟡 N златників. Тепер у вас M.», no second
       «Вам нараховано» from the watchman a minute later; the developer's silent «⭐ Покупка: …» with the number.

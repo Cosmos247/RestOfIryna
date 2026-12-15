@@ -344,7 +344,7 @@ tier and wear, the pinned notes, the row and the purchase log. The confirm scree
 `apply` on a stand-in. **Never preview by mutating the session's `User`** — the watchman may save it
 mid-preview.
 
-**Zlatnyks are sold for Telegram Stars on «⚙️ → 💛 Допомога грі»** (`spec-stars.md`). `StarShopService`
+**Zlatnyks are sold for Telegram Stars on «⚙️ → 💛 Донат»** (`spec-stars.md`; «💛 Допомога грі» until 12-15, when the invitations moved to «👥 Запросити друзів»). `StarShopService`
 is the one writer: the pre-checkout is a dispatcher handler of its own (the catch-all drops an update with no message
 and no callback, and an unanswered one fails the payment in 10 s), and `successful_payment` is taken ahead of the gate
 and of routing. **A wipe never takes real money**: `star_payments` and `zlatnyk_carryover` are keyed by Telegram

@@ -88,7 +88,11 @@ extension CapitalController {
         let text = "<b>\(lingo.localize("treasury.title", locale: locale))</b>\n\n"
             + lingo.localize("treasury.body", locale: locale) + "\n\n"
             + "🟡 " + lingo.localize("treasury.balance", locale: locale, interpolations: ["balance": "\(balance)"]) + "\n"
-            + lingo.localize("treasury.how_to_get", locale: locale)
+            // The way there names the buttons by their own keys (2026-12-15):
+            // typed into the line, it would have kept «💛 Допомога грі» after the rename.
+            + lingo.localize("treasury.how_to_get", locale: locale, interpolations: [
+                "settings": lingo.localize("commands.settings", locale: locale),
+                "support": lingo.localize("commands.support", locale: locale)])
         var rows: [[TGInlineKeyboardButton]] = TreasuryCatalog.items.map { item in
             [TGInlineKeyboardButton(text: lingo.localize(TreasuryCatalog.nameKey(item), locale: locale) + " · 🟡 \(item.price)",
                                     callbackData: "treasury:item:\(item.id)")]

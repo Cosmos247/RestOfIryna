@@ -594,7 +594,7 @@ public enum SpecTables {
         return out.joined(separator: "\n")
     }
 
-    /// The zlatnyks «💛 Допомога грі» sells for Telegram Stars (`treasury.json`
+    /// The zlatnyks «💛 Донат» sells for Telegram Stars (`treasury.json`
     /// → `stars`, `spec-stars.md`), and what the Chancellery's goods cost in
     /// stars through them.
     public static func stars(content: GameContent) -> String {

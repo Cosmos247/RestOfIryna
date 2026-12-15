@@ -24,7 +24,8 @@ then decided in four quizzes.
 5. **No limit** on how many invited friends pay one player; the milestones are the brake on farming. Not taken: 10, 25,
    N a day.
 6. **The link and the tally live on «⚙️ → 💛 Допомога грі»**, beside the zlatnyks and the contact. Not taken: a profile
-   button, `/invite`, both.
+   button, `/invite`, both. **Amended 2026-12-15 (the owner): a screen of their own, «⚙️ → 👥 Запросити друзів»**, the
+   support button renamed «💛 Донат» and left to the zlatnyks and the contact (§4.6).
 7. **No leaderboard of inviters for now.**
 8. **Telegram's own affiliate programme for channel owners: not now.**
 9. **200 / 500 / 1,000 🪙 at levels 5 / 10 / 20.** Shown and not taken: 100 / 250 / 500, 500 / 1,000 / 2,500,
@@ -125,7 +126,13 @@ locked then. The banner names what came: «🎁 Отримано: 🪙 200 · �
 nothing is pending any more answers «Нагороду вже забрано» and loses its button (the tapped message is the one edited,
 so no message id needs keeping).
 
-### 4.6 The screen «💛 Допомога грі»
+### 4.6 The screen «👥 Запросити друзів» (until 2026-12-15 a block on «💛 Допомога грі»)
+
+**Amended 2026-12-15 (the owner's quiz):** the block below is a screen of its own, opened by «👥 Запросити друзів» in ⚙️
+Налаштування, laid out [📖 Довідник] [💛 Донат] / [👥 Запросити друзів] [🌐 Мова] / [🔙 Назад]; the support button is
+«💛 Донат» and shows only the zlatnyks, the packs and the contact. The screen is the block's lines, «🎁 Забрати» heading the
+keyboard while anything is pending, «📤 Поділитися» while the link can count; with nothing to show, «👥 Запрошення друзів
+зараз не діє.» (`referral.screen.closed`). As first built, below:
 
 Under the zlatnyks, above the contact (§5.1): the link, the number of friends who came, each friend's nick and level with
 the milestones already reached ✅ (the five most recent; a count beyond), and «📤 Поділитися». The claim button heads the

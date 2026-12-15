@@ -17,8 +17,12 @@ enum Commands: String, Codable, CaseIterable {
     case exit = "commands.exit"
     case settings = "commands.settings"
     case language = "commands.language"
-    /// Settings → how to support the game financially (2026-10-04).
+    /// Settings → how to support the game financially (2026-10-04): «💛 Донат»
+    /// since 2026-12-15, zlatnyks for Telegram Stars and the owner's contact.
     case support = "commands.support"
+    /// Settings → the invite-a-friend programme, «👥 Запросити друзів»
+    /// (2026-12-15; a block on the support screen before).
+    case invite = "commands.invite"
     /// Settings → the player's guide, the same one `/help` opens (2026-12-06).
     case guide = "commands.guide"
     case profile = "commands.profile"

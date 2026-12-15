@@ -3212,7 +3212,7 @@ public enum ContentValidator {
         return issues
     }
 
-    /// `treasury.json` → `stars`: the zlatnyks «💛 Допомога грі» sells for
+    /// `treasury.json` → `stars`: the zlatnyks «💛 Донат» sells for
     /// Telegram Stars (2026-12-04, `spec-stars.md`). Each rule has a failing
     /// case in `StarShopTests`. Telegram documents no ceiling for one invoice,
     /// so none is guessed here.

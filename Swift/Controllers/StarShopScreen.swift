@@ -4,9 +4,10 @@
 //
 //  Created by Dmytro Ihnatyuhin on 04.12.2026.
 //
-//  «⚙️ Налаштування → 💛 Допомога грі»: zlatnyks for Telegram Stars
-//  (`spec-stars.md`, signed off 2026-12-04). The screen is the balance, one
-//  button per pack and the owner's donation contact; a pack opens a Telegram
+//  «⚙️ Налаштування → 💛 Донат» (named «💛 Допомога грі» until 2026-12-15):
+//  zlatnyks for Telegram Stars (`spec-stars.md`, signed off 2026-12-04). The
+//  screen is the balance, one button per pack and the owner's donation
+//  contact — nothing else since 2026-12-15; a pack opens a Telegram
 //  invoice, and the player's first one is preceded by the terms and «✅
 //  Погоджуюсь» (§2.8). Paying is Telegram's screen; what happens after it is
 //  `StarShopService`.
@@ -32,49 +33,28 @@ enum StarShopScreen {
 
     // MARK: - The screen
 
-    /// The shop: the balance read fresh, the packs, the invite-a-friend block
-    /// (`ReferralScreen`, 2026-12-05) while that programme is open, the
-    /// contact. With neither stars nor invitations, only the contact — what the
-    /// screen was before them.
-    static func render(balance: Int, referral: ReferralService.View?, session: User, lingo: Lingo)
+    /// The shop: the balance read fresh, the lore line, the contact, one
+    /// button per pack. With no stars on sale, only the contact — what the
+    /// screen was before them. Donation only since 2026-12-15 (the owner):
+    /// the invite-a-friend block it carried from 2026-12-05 is a screen of its
+    /// own, «👥 Запросити друзів» (`ReferralScreen.send`).
+    static func render(balance: Int, session: User, lingo: Lingo)
         -> (text: String, markup: TGInlineKeyboardMarkup?) {
         let locale = session.locale
         let contact = lingo.localize("settings.support.text", locale: locale,
                                      interpolations: ["contact": lingo.localize("support.contact", locale: locale)])
-        let shop = TreasuryCatalog.stars
-        guard shop != nil || referral != nil else { return (contact, nil) }
-        var text = "<b>\(lingo.localize("commands.support", locale: locale))</b>\n\n"
+        guard let shop = TreasuryCatalog.stars else { return (contact, nil) }
+        let text = "<b>\(lingo.localize("commands.support", locale: locale))</b>\n\n"
             + "🟡 " + lingo.localize("treasury.balance", locale: locale, interpolations: ["balance": "\(balance)"]) + "\n\n"
-        if shop != nil { text += lingo.localize("stars.shop.lore", locale: locale) + "\n\n" }
-        if let referral { text += ReferralScreen.block(referral, lingo: lingo, locale: locale) + "\n\n" }
-        text += contact
+            + lingo.localize("stars.shop.lore", locale: locale) + "\n\n"
+            + contact
 
-        var rows: [[TGInlineKeyboardButton]] = []
-        if let referral, !referral.pending.isEmpty {
-            rows.append([ReferralScreen.claimButton(referral.pending, origin: .screen, lingo: lingo, locale: locale)])
-        }
-        if let shop {
-            rows += shop.packs.map { pack -> [TGInlineKeyboardButton] in
-                let offer = StarPackOffer(zlatnyks: pack, stars: shop.stars(for: pack))
-                return [TGInlineKeyboardButton(text: "🟡 \(offer.zlatnyks) · ⭐ \(offer.stars)",
-                                               callbackData: callbackPrefix + "pack:" + offer.callbackTail)]
-            }
-        }
-        if let link = referral?.link, let share = ReferralScreen.shareButton(link: link, lingo: lingo, locale: locale) {
-            rows.append([share])
+        let rows = shop.packs.map { pack -> [TGInlineKeyboardButton] in
+            let offer = StarPackOffer(zlatnyks: pack, stars: shop.stars(for: pack))
+            return [TGInlineKeyboardButton(text: "🟡 \(offer.zlatnyks) · ⭐ \(offer.stars)",
+                                           callbackData: callbackPrefix + "pack:" + offer.callbackTail)]
         }
         return (text, rows.isEmpty ? nil : TGInlineKeyboardMarkup(inlineKeyboard: rows))
-    }
-
-    /// The programme's block for `session`, or nil — closed, or a failed read,
-    /// which costs the block and never the shop.
-    static func referralView(for session: User, context: Context) async -> ReferralService.View? {
-        do {
-            return try await ReferralService.view(for: session.telegramId, on: context.db)
-        } catch {
-            appState?.logger.error("[REFERRAL] the screen's block failed for \(session.telegramId): \(error)")
-            return nil
-        }
     }
 
     /// The terms, as `/terms` prints them and as the first purchase asks.
@@ -82,12 +62,11 @@ enum StarShopScreen {
         "<b>\(lingo.localize("stars.terms.title", locale: locale))</b>\n\n" + lingo.localize("stars.terms.body", locale: locale)
     }
 
-    /// «⚙️ Налаштування → 💛 Допомога грі» — a new message under the settings
+    /// «⚙️ Налаштування → 💛 Донат» — a new message under the settings
     /// menu, whose reply keyboard stays where it is.
     static func send(context: Context) async throws {
         let balance = try await ZlatnykService.balance(of: context.session.requireID(), on: context.db)
-        let referral = await referralView(for: context.session, context: context)
-        let (text, markup) = render(balance: balance, referral: referral, session: context.session, lingo: context.lingo)
+        let (text, markup) = render(balance: balance, session: context.session, lingo: context.lingo)
         if let markup {
             try await context.bot.sendMessage(session: context.session, text: text, parseMode: .html,
                                               replyMarkup: .inlineKeyboardMarkup(markup))
@@ -167,8 +146,7 @@ enum StarShopScreen {
 
     static func redraw(message: TGMaybeInaccessibleMessage, context: Context) async throws {
         let balance = try await ZlatnykService.balance(of: context.session.requireID(), on: context.db)
-        let referral = await referralView(for: context.session, context: context)
-        let (text, markup) = render(balance: balance, referral: referral, session: context.session, lingo: context.lingo)
+        let (text, markup) = render(balance: balance, session: context.session, lingo: context.lingo)
         _ = await editScreen(message, text: text, replyMarkup: markup, bot: context.bot)
     }
 
