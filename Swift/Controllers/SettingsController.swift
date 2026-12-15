@@ -26,6 +26,9 @@ final class SettingsController: TGControllerBase, @unchecked Sendable {
             let supportLocales = Commands.support.buttonsForAllLocales(lingo: lingo)
             for button in supportLocales { router[button.text] = onSupport }
 
+            let inviteLocales = Commands.invite.buttonsForAllLocales(lingo: lingo)
+            for button in inviteLocales { router[button.text] = onInvite }
+
             let guideLocales = Commands.guide.buttonsForAllLocales(lingo: lingo)
             for button in guideLocales { router[button.text] = onGuide }
             
@@ -80,12 +83,20 @@ final class SettingsController: TGControllerBase, @unchecked Sendable {
         return true
     }
         
-    /// «💛 Допомога грі»: zlatnyks for Telegram Stars and, under them, who to
-    /// contact to support the game otherwise — the owner's text (2026-10-04),
-    /// kept on the owner's word (2026-12-04, `spec-stars.md`). `StarShopScreen`
-    /// draws it.
+    /// «💛 Донат» («💛 Допомога грі» until 2026-12-15): zlatnyks for Telegram
+    /// Stars and who to contact to support the game otherwise — the owner's
+    /// text (2026-10-04), kept on the owner's word (2026-12-04,
+    /// `spec-stars.md`). `StarShopScreen` draws it.
     private func onSupport(context: Context) async throws -> Bool {
         try await StarShopScreen.send(context: context)
+        return true
+    }
+
+    /// «👥 Запросити друзів» (2026-12-15, the owner): the invite-a-friend
+    /// programme on a screen of its own, moved off the support screen.
+    /// `ReferralScreen` draws it.
+    private func onInvite(context: Context) async throws -> Bool {
+        try await ReferralScreen.send(context: context)
         return true
     }
 
@@ -114,9 +125,11 @@ final class SettingsController: TGControllerBase, @unchecked Sendable {
     }
     
     override public func generateControllerKB(session: User, lingo: Lingo) -> TGReplyMarkup? {
+        // The owner's layout (2026-12-15): the guide and the donation on top,
+        // the invitation and the language under them.
         let markup = TGReplyKeyboardMarkup(keyboard: [
-            [Commands.language.button(for: session, lingo), Commands.support.button(for: session, lingo)],
-            [Commands.guide.button(for: session, lingo)],
+            [Commands.guide.button(for: session, lingo), Commands.support.button(for: session, lingo)],
+            [Commands.invite.button(for: session, lingo), Commands.language.button(for: session, lingo)],
             [Commands.cancel.button(for: session, lingo)]
         ], resizeKeyboard: true)
         return TGReplyMarkup.replyKeyboardMarkup(markup)

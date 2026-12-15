@@ -453,7 +453,7 @@ final class GlobalCommandsController: @unchecked Sendable {
     }
 
     /// `/paysupport` — the player's last payments with their numbers, and the
-    /// contact «💛 Допомога грі» names (§2.9, §4.10). Read from the ledger by
+    /// contact «💛 Донат» names (§2.9, §4.10). Read from the ledger by
     /// Telegram account, so it answers across a wipe.
     private func handlePaySupport(update: TGUpdate) async throws {
         guard let fromId = update.message?.from ?? update.editedMessage?.from else { return }

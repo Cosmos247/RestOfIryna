@@ -21,6 +21,12 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-15 — «💛 Донат» and «👥 Запросити друзів»** (Swift + uk/en; NOT committed yet, no migration, the digest unmoved): the
+support button is «💛 Донат» («💛 Donate») and shows the zlatnyks, the lore line, the contact and the packs only; the invite-a-friend
+block is a screen of its own behind «👥 Запросити друзів» (`ReferralScreen.send`/`redraw`, «👥 Запрошення друзів зараз не діє.» with
+nothing to show); Settings reads [📖 Довідник] [💛 Донат] / [👥 Запросити друзів] [🌐 Мова] / [🔙 Назад] (the owner's layout); the
+Chancellery's way there names both buttons by their keys; the guide's friends topic points to the new button. 778 tests.
+
 **2026-12-08 — the eight known defects** (Swift + uk/en + `quests.json`; `6e5ad93`, NOT deployed, no migration): an unknown `arena:` tap no longer loops;
 a mage whose fire outlives him wins on 1 HP; «Постачання шкур» and «Мисливські припаси» from level 3; one open question a player and a «❌ Скасувати» that
 takes its own; `/menu` gives back the keyboard of the player's real state on every screen; a trade invite closes with its outcome and a trade can
@@ -75,12 +81,12 @@ text alone when a picture does not go (anything but a 403); the 22 tarot cards a
 
 **2026-12-05 — the invite-a-friend programme** (Swift + `referrals.json` + uk/en + `CreateReferrals`; schema stays v35;
 committed 2026-12-05 as `4d8dc47`, NOT deployed; `content/spec/spec-referrals.md`, signed off). Both sides are owed 200 / 500 / 1,000 🪙 +
-food when a brand-new account invited by link reaches 5 / 10 / 20; «🎁 Забрати» on «💛 Допомога грі» and under the milestone
+food when a brand-new account invited by link reaches 5 / 10 / 20; «🎁 Забрати» on «💛 Допомога грі» (its own «👥 Запросити друзів» since 12-15) and under the milestone
 notices (`ReferralScreen`); the watchman records milestones (`ReferralService.sweep`); opens at `opensAt` (a placeholder until the
 wipe's moment is known). 753 tests; 24 scenarios on a scratch Postgres. The claim pays milestone by milestone while the bag takes the food (the audit).
 
 **2026-12-04 — zlatnyks for Telegram Stars** (Swift + `treasury.json` → `stars` + uk/en + `CreateStarPayments`, `AddStarsTermsVersion`;
-schema stays v35; committed 2026-12-04 as `80b257e`, NOT deployed; `content/spec/spec-stars.md`, signed off). «⚙️ → 💛 Допомога грі» sells 20 / 50 /
+schema stays v35; committed 2026-12-04 as `80b257e`, NOT deployed; `content/spec/spec-stars.md`, signed off). «⚙️ → 💛 Допомога грі» («💛 Донат» since 12-15) sells 20 / 50 /
 100 / 200 🟡 at 5 ⭐ each (`StarShopScreen`), the terms accepted once before the first purchase, an `XTR` invoice; `StarShopService`
 answers the pre-checkout (a dispatcher handler of its own), credits a `successful_payment` taken ahead of the gate in ONE transaction
 (`star_payments`, UNIQUE `charge_id`), and refunds by `/refund` only while the purchase's zlatnyks are all on the balance. `/terms`,

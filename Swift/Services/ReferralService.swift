@@ -110,7 +110,7 @@ enum ReferralService {
         let pending: Pending
     }
 
-    /// What «💛 Допомога грі» shows, or nil when there is nothing to show.
+    /// What «👥 Запросити друзів» shows (until 2026-12-15 a block on «💛 Допомога грі»), or nil when there is nothing to show.
     ///
     /// The link — and with it the invitation — only while invitations can
     /// count: the programme open (`opensAt`) and the door open

@@ -15,7 +15,7 @@ in the chat; then, told that such a page is edited only from its author's browse
 1. **Section → topic**, every screen short, one message edited in place. Not taken: a whole section as one screen; pages with arrows.
    The menu is the approved preview's twelve buttons, so two subjects of the draft moved inside: the name rules are a topic of
    «👤 Персонаж», the holidays a topic of «📜 Укази».
-2. **Opened by `/help` and by «📖 Довідник» in ⚙️ Налаштування** — «Довідник», not «Допомога», beside «💛 Допомога грі». Not taken:
+2. **Opened by `/help` and by «📖 Довідник» in ⚙️ Налаштування** — «Довідник», not «Допомога», beside «💛 Допомога грі» (since 2026-12-15 «💛 Донат»; the friends' topic points to «👥 Запросити друзів»). Not taken:
    `/help` alone.
 3. **A bug or an idea goes to the game's chat** — the owner's own answer; the link comes later. Until then the screen names no link.
 

@@ -954,7 +954,7 @@ extension MainController {
             try await onCarolSingCallback(data, query: query, message: message, context: context)
             return true
         }
-        // «💛 Допомога грі»'s packs and terms (2026-12-04, `spec-stars.md`): the
+        // «💛 Донат»'s packs and terms (2026-12-04, `spec-stars.md`): the
         // player may have left ⚙️ Налаштування before tapping, and the default
         // below would delete the shop.
         if data.hasPrefix(StarShopScreen.callbackPrefix) {

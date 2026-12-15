@@ -18,7 +18,7 @@ public enum TreasuryCatalog {
         items.first { $0.id == id }
     }
 
-    /// The zlatnyks «💛 Допомога грі» sells for Telegram Stars
+    /// The zlatnyks «💛 Донат» sells for Telegram Stars
     /// (`spec-stars.md`). Nil: none are sold, and the screen keeps only its
     /// contact.
     public static var stars: StarShopDTO? { Catalogs.current.starShop }

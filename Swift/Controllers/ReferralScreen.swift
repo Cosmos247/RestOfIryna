@@ -4,14 +4,17 @@
 //
 //  Created by Dmytro Ihnatyuhin on 05.12.2026.
 //
-//  The invite-a-friend programme on «⚙️ → 💛 Допомога грі»
-//  (`spec-referrals.md` §4.6, §5): the block under the zlatnyks — the link, the
-//  friends who came and the milestones they reached — the «🎁 Забрати» that
-//  heads the keyboard while anything is owed, and «📤 Поділитися».
+//  The invite-a-friend programme on «⚙️ → 👥 Запросити друзів»
+//  (`spec-referrals.md` §4.6, §5): the link, the friends who came and the
+//  milestones they reached, the «🎁 Забрати» that heads the keyboard while
+//  anything is owed, and «📤 Поділитися». A screen of its own since
+//  2026-12-15 (the owner); from 2026-12-05 it was a block under the zlatnyks
+//  on «💛 Допомога грі», which is «💛 Донат» now and sells only.
 //
 //  `ref:claim:s` is the screen's claim and `ref:claim:n` a milestone notice's;
 //  both pay everything owed. Claimed in `MainController.onCallbackQuery`, as
-//  the shop's `stars:` are, so a tap from any screen reaches it.
+//  the shop's `stars:` are, so a tap from any screen reaches it. An old shop
+//  message's `ref:claim:s` redraws as this screen — the button was its.
 //
 
 import Foundation
@@ -24,9 +27,52 @@ enum ReferralScreen {
 
     enum Origin: String { case screen = "s", notice = "n" }
 
+    // MARK: - The screen
+
+    /// «⚙️ Налаштування → 👥 Запросити друзів»: the block, then «🎁 Забрати»
+    /// while anything is owed and «📤 Поділитися» while the link can count.
+    /// With nothing to show — the programme closed or the door shut, and no
+    /// friend and no reward — one line says so (`ReferralService.view` is nil).
+    static func render(_ view: ReferralService.View?, lingo: Lingo, locale: String)
+        -> (text: String, markup: TGInlineKeyboardMarkup?) {
+        guard let view else {
+            return ("👥 " + lingo.localize("referral.screen.closed", locale: locale), nil)
+        }
+        var rows: [[TGInlineKeyboardButton]] = []
+        if !view.pending.isEmpty {
+            rows.append([claimButton(view.pending, origin: .screen, lingo: lingo, locale: locale)])
+        }
+        if let link = view.link, let share = shareButton(link: link, lingo: lingo, locale: locale) {
+            rows.append([share])
+        }
+        return (block(view, lingo: lingo, locale: locale), rows.isEmpty ? nil : TGInlineKeyboardMarkup(inlineKeyboard: rows))
+    }
+
+    /// A new message under the settings menu; with no inline button to carry,
+    /// it brings the settings keyboard back, as the shop's does.
+    static func send(context: Context) async throws {
+        let view = try await ReferralService.view(for: context.session.telegramId, on: context.db)
+        let (text, markup) = render(view, lingo: context.lingo, locale: context.session.locale)
+        if let markup {
+            try await context.bot.sendMessage(session: context.session, text: text, parseMode: .html,
+                                              replyMarkup: .inlineKeyboardMarkup(markup))
+        } else {
+            try await context.bot.sendMessage(session: context.session, text: text, parseMode: .html,
+                                              replyMarkup: Controllers.settingsController.generateControllerKB(
+                                                session: context.session, lingo: context.lingo))
+        }
+    }
+
+    /// The screen again in its own message, after a claim.
+    static func redraw(message: TGMaybeInaccessibleMessage, context: Context) async throws {
+        let view = try await ReferralService.view(for: context.session.telegramId, on: context.db)
+        let (text, markup) = render(view, lingo: context.lingo, locale: context.session.locale)
+        _ = await editScreen(message, text: text, replyMarkup: markup, bot: context.bot)
+    }
+
     // MARK: - The block
 
-    /// The lines under the zlatnyks; empty while the programme is closed.
+    /// The screen's lines; the tally alone while the programme is closed.
     static func block(_ view: ReferralService.View, lingo: Lingo, locale: String) -> String {
         let levels = (ReferralService.programme?.milestones ?? []).map { "\($0.level)" }
         let joined = levels.count > 1
@@ -107,12 +153,12 @@ enum ReferralScreen {
                     chatId: .chat(message.chat.id), messageId: message.messageId,
                     replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
             case .screen:
-                try await StarShopScreen.redraw(message: message, context: context)
+                try await redraw(message: message, context: context)
             }
         }
         guard data.hasPrefix(callbackPrefix + "claim:") else {
             await answer()
-            if origin == .screen { try await StarShopScreen.redraw(message: message, context: context) }
+            if origin == .screen { try await redraw(message: message, context: context) }
             return
         }
         do {

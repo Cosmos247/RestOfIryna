@@ -100,7 +100,12 @@ One zlatnyk: **5 ⭐**, in every pack. Terms version 2.
 `class_change` (100 🟡) costs **500 ⭐**.
 <!-- /generated -->
 
-### 4.2 The screen «💛 Допомога грі»
+### 4.2 The screen «💛 Допомога грі» («💛 Донат» since 2026-12-15)
+
+**Amended 2026-12-15 (the owner):** the button reads «💛 Донат» («💛 Donate») and the screen holds only what is below — the
+invite-a-friend block it gained on 12-05 moved to «👥 Запросити друзів» (`spec-referrals.md` §4.6). The Chancellery's line
+now names both buttons by their keys (`treasury.how_to_get`: «… — %{settings} → %{support}.»), and the refusals' «%{place}»
+was already the button's own label.
 
 The reply button keeps its name and place in ⚙️ Налаштування. The message it sends becomes the shop: the balance read
 fresh (`ZlatnykService.balance`), one inline button per pack, and the donation contact as the text's last paragraph.
