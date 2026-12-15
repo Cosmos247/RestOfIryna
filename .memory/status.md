@@ -21,6 +21,9 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-15, evening, later — «⚖️ Правила гри»** (Swift + uk/en; NOT committed yet, the digest unmoved): a link button under
+the guide's menu to the owner's telegra.ph page (`rules.url` = `https://telegra.ph/PRAVYLA-SVITU-ARTANIYA-12-06`, in the same evening); no button while the key is empty. 780 tests.
+
 **2026-12-15, evening — «Чат гри»** (Swift + uk/en; NOT committed yet, no migration, the digest unmoved): the capital's square
 ends with «Чат гри», a link to `chat.url`, every time it is drawn (the owner's pick over arrival-only); the guide's «report» page
 links «чат гри» to the same key, and the guide goes with no link preview (`editScreen(linkPreview:)`); `HelpTests` lets an https

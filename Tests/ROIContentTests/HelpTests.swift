@@ -115,6 +115,18 @@ final class HelpTests: XCTestCase {
         }
     }
 
+    /// «⚖️ Правила гри» (2026-12-15): the owner's telegra.ph page, the same
+    /// address in both languages — or none yet, and then no button.
+    func testTheRulesAreOneAddressOrNone() throws {
+        let url = try XCTUnwrap(try table("uk")["rules.url"])
+        XCTAssertEqual(try table("en")["rules.url"], url)
+        if !url.isEmpty {
+            XCTAssertTrue(url.hasPrefix("https://telegra.ph/"), url)
+            XCTAssertNil(url.rangeOfCharacter(from: CharacterSet(charactersIn: "\"<>&").union(.whitespacesAndNewlines)), url)
+        }
+        for locale in ["uk", "en"] { XCTAssertNotNil(try table(locale)["help.button.rules"], locale) }
+    }
+
     /// Telegram caps callback data at 64 bytes, and a path is also how a tap
     /// finds its page, so no two pages may share one.
     func testEveryButtonReachesItsOwnPage() {

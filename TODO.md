@@ -2267,6 +2267,11 @@ the digest unmoved):**
 - [ ] A carol at the host's window: «⏳ Статус» → «🎶 Ви стоїте під засвіченим вікном маєтку «…».».
 - [ ] After a restart mid-trip, then arrival: the old card's «⏳ Статус» → «Ви вже прибули.», and the button goes.
 
+**Added 2026-12-15, evening, later — «⚖️ Правила гри» in the guide (NOT LIVE; Swift + uk/en, no content, the digest unmoved):**
+- [ ] While `rules.url` is empty: `/help`'s menu is the twelve sections and nothing under them.
+- [ ] With the owner's telegra.ph address in `rules.url` (both locales; a restart — Lingo is not reloaded): «⚖️ Правила гри» on a
+      row of its own under the sections, opening the page in Telegram; not on any section or topic page. In English «⚖️ Game rules».
+
 **Added 2026-12-15, evening — «Чат гри» (NOT LIVE; Swift + uk/en, no content, no migration, the digest unmoved):**
 - [ ] The capital's square — on arrival and every time it is drawn again (a street's «назад», Settings' «Назад», «🔙 До столиці»):
       «Чат гри» under the text as a link, tapping it opens the chat; no preview card. In English «Game chat».
