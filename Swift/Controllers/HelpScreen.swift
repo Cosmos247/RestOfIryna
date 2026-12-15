@@ -65,6 +65,7 @@ enum HelpScreen {
         let back = lingo.localize("commands.cancel", locale: locale)
         let text: String
         var buttons: [TGInlineKeyboardButton]
+        var isMenu = false
         if let section = parts.first.flatMap(HelpPages.section) {
             if parts.count > 1, section.topics.contains(parts[1]) {
                 text = book.page(section, topic: parts[1])
@@ -80,6 +81,7 @@ enum HelpScreen {
             }
         } else {
             text = book.menu()
+            isMenu = true
             buttons = HelpPages.sections.map {
                 TGInlineKeyboardButton(text: lingo.localize($0.titleKey, locale: locale),
                                        callbackData: callbackPrefix + $0.id)
@@ -90,8 +92,19 @@ enum HelpScreen {
         if !unfilled.isEmpty {
             appState?.logger.error("[HELP] nothing fills \(unfilled) on \"\(path)\"")
         }
-        let rows = stride(from: 0, to: buttons.count, by: 2).map { Array(buttons[$0..<min($0 + 2, buttons.count)]) }
+        var rows = stride(from: 0, to: buttons.count, by: 2).map { Array(buttons[$0..<min($0 + 2, buttons.count)]) }
+        // «⚖️ Правила гри» (2026-12-15, the owner): a row of its own under the
+        // menu's sections, opening the rules' telegra.ph page in Telegram.
+        if isMenu, let rules = rulesButton(lingo: lingo, locale: locale) { rows.append([rules]) }
         return (text, TGInlineKeyboardMarkup(inlineKeyboard: rows))
+    }
+
+    /// The rules' link button, or nil while `rules.url` holds no https address
+    /// — the owner's page comes later, and until then there is no button.
+    private static func rulesButton(lingo: Lingo, locale: String) -> TGInlineKeyboardButton? {
+        let url = lingo.localize("rules.url", locale: locale)
+        guard url.hasPrefix("https://") else { return nil }
+        return TGInlineKeyboardButton(text: lingo.localize("help.button.rules", locale: locale), url: url)
     }
 
     private static func voice(session: User, lingo: Lingo) -> HelpBook.Voice {

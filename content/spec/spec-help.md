@@ -21,6 +21,9 @@ in the chat; then, told that such a page is edited only from its author's browse
    **Amended 2026-12-15 (the owner):** «чат гри» on the «report» page is a link to `chat.url`, the one key the capital's
    square reads for its «Чат гри» line too; the guide is sent and edited with no link preview (`HelpScreen`,
    `editScreen(linkPreview:)`), and `HelpTests` lets an https `<a href>` through and pins the address.
+4. **«⚖️ Правила гри»** (2026-12-15, the owner): a link button, a row of its own under the menu's twelve sections, opening the
+   owner's telegra.ph page (`rules.url`, the same in both languages); no button while the key holds no https address
+   (the page was in the same evening: `https://telegra.ph/PRAVYLA-SVITU-ARTANIYA-12-06`). `HelpTests` pins the address to `https://telegra.ph/` or nothing.
 
 ## 3. How it works
 
