@@ -86,12 +86,32 @@ final class HelpTests: XCTestCase {
                 XCTAssertLessThanOrEqual(text.utf16.count, 4096, "\(locale) \(path)")
                 XCTAssertFalse(text.contains("\n\n\n"), "\(locale) \(path): an empty list leaves a gap")
                 // Telegram refuses the whole message over one stray `<` or `&`.
+                // A link is the one other tag (the game's chat, 2026-12-15):
+                // an https address an href can hold, every one closed.
+                let links = text.components(separatedBy: "<a href=\"").count - 1
+                XCTAssertEqual(links, text.components(separatedBy: "</a>").count - 1, "\(locale) \(path): an unclosed link")
                 let bare = text.replacingOccurrences(of: "<b>", with: "").replacingOccurrences(of: "</b>", with: "")
+                    .replacingOccurrences(of: "<a href=\"https://[^\"<>&\\s]+\">", with: "", options: .regularExpression)
+                    .replacingOccurrences(of: "</a>", with: "")
                 XCTAssertFalse(bare.contains("<") || bare.contains(">") || bare.contains("&"), "\(locale) \(path)")
                 XCTAssertEqual(text.components(separatedBy: "<b>").count,
                                text.components(separatedBy: "</b>").count, "\(locale) \(path)")
             }
             XCTAssertEqual(reader.missed, [], locale)
+        }
+    }
+
+    /// The game's chat (2026-12-15): one address for the square's «Чат гри» and
+    /// the «report» page, the same in both languages, a Telegram link an href
+    /// can hold — and never the placeholder it was written with.
+    func testTheGameChatIsOneAddress() throws {
+        let url = try XCTUnwrap(try table("uk")["chat.url"])
+        XCTAssertEqual(try table("en")["chat.url"], url)
+        XCTAssertTrue(url.hasPrefix("https://t.me/"), url)
+        XCTAssertFalse(url.contains("PASTE"), "chat.url is still the placeholder: put the chat's address in")
+        XCTAssertNil(url.rangeOfCharacter(from: CharacterSet(charactersIn: "\"<>&").union(.whitespacesAndNewlines)), url)
+        for locale in ["uk", "en"] {
+            XCTAssertEqual(try table(locale)["help.report.body"]?.contains("<a href=\"{=chat.url}\">"), true, locale)
         }
     }
 

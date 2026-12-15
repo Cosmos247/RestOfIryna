@@ -2267,6 +2267,12 @@ the digest unmoved):**
 - [ ] A carol at the host's window: «⏳ Статус» → «🎶 Ви стоїте під засвіченим вікном маєтку «…».».
 - [ ] After a restart mid-trip, then arrival: the old card's «⏳ Статус» → «Ви вже прибули.», and the button goes.
 
+**Added 2026-12-15, evening — «Чат гри» (NOT LIVE; Swift + uk/en, no content, no migration, the digest unmoved):**
+- [ ] The capital's square — on arrival and every time it is drawn again (a street's «назад», Settings' «Назад», «🔙 До столиці»):
+      «Чат гри» under the text as a link, tapping it opens the chat; no preview card. In English «Game chat».
+- [ ] `/help` → «Повідомити про помилку» (the report topic): «чат гри» is a link to the same chat; no preview card on that page or
+      any other, sent or turned to.
+
 **Added 2026-12-15, afternoon — «💛 Донат» and «👥 Запросити друзів» (NOT LIVE; Swift + uk/en, no content, no migration, the digest unmoved):**
 - [ ] ⚙️ Налаштування reads [📖 Довідник] [💛 Донат] / [👥 Запросити друзів] [🌐 Мова] / [🔙 Назад] (the owner's layout); in English too.
 - [ ] «💛 Донат»: the bold title «💛 Донат», the balance, the lore line, the contact, the packs — no link, no friends, no «🎁 Забрати», no «📤 Поділитися».

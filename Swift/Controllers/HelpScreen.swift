@@ -31,8 +31,13 @@ enum HelpScreen {
     /// input field stay whatever they were.
     static func send(session: User, bot: TGBot, lingo: Lingo) async throws {
         guard let screen = render("", session: session, lingo: lingo) else { return }
-        try await bot.sendMessage(session: session, text: screen.text, parseMode: .html,
-                                  replyMarkup: .inlineKeyboardMarkup(screen.keyboard))
+        // No preview anywhere in the guide (2026-12-15): a page with the game's
+        // chat link would otherwise carry the chat's card under it, and the
+        // pages are edits of this one message.
+        try await bot.sendMessage(params: TGSendMessageParams(
+            chatId: .chat(session.telegramId), text: screen.text, parseMode: .html,
+            linkPreviewOptions: TGLinkPreviewOptions(isDisabled: true),
+            replyMarkup: .inlineKeyboardMarkup(screen.keyboard)))
     }
 
     static func onCallback(_ data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage,
@@ -40,7 +45,7 @@ enum HelpScreen {
         _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
         guard let screen = render(String(data.dropFirst(callbackPrefix.count)), session: context.session,
                                   lingo: context.lingo) else { return }
-        _ = await editScreen(message, text: screen.text, replyMarkup: screen.keyboard, bot: context.bot)
+        _ = await editScreen(message, text: screen.text, replyMarkup: screen.keyboard, linkPreview: false, bot: context.bot)
     }
 
     // MARK: - Drawing

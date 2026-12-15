@@ -459,14 +459,28 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// and from `TravelService.pushArrival` on capital arrival — same
     /// message shape in both cases. Goes through `sendCachedPhoto` so
     /// the file_id cache applies (photo is kept in chat history).
+    /// «<a href="…">Чат гри</a>», or nil while `chat.url` holds no https
+    /// address (a missing key reads as the key itself).
+    static func chatLink(lingo: Lingo, locale: String) -> String? {
+        let url = lingo.localize("chat.url", locale: locale)
+        guard url.hasPrefix("https://") else { return nil }
+        return lingo.localize("capital.chat_link", locale: locale,
+                              interpolations: ["url": TelegramHTML.escaped(url)])
+    }
+
     public static func sendWelcome(toUser user: User, bot: TGBot, lingo: Lingo) async throws {
         // The last sentence is the King watching over the city — or, while a
         // holiday says he is ill (2026-10-29), the raving from his windows:
         // from the holiday's `artFrom` with the square's picture (2026-10-31,
         // the owner), not with the first decree.
         let tailKey = EventCatalog.showingManor()?.keys.welcomeTail ?? "capital.welcome.tail"
-        let text = lingo.localize("capital.welcome", locale: user.locale) + " "
+        var text = lingo.localize("capital.welcome", locale: user.locale) + " "
             + lingo.localize(tailKey, locale: user.locale)
+        // «Чат гри» under the square, every time it is drawn (2026-12-15, the
+        // owner): the game's chat, a link in the caption, so no preview. The
+        // address is one key, `chat.url`, which the guide's «report» page links
+        // to as well; without an address there is no line.
+        if let chat = Self.chatLink(lingo: lingo, locale: user.locale) { text += "\n\n" + chat }
         let markup = Controllers.capitalController.generateControllerKB(session: user, lingo: lingo)
         // A holiday's own map while it runs (2026-10-30, `EventArt`).
         _ = try await sendCachedPhoto(

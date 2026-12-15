@@ -21,6 +21,11 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-15, evening — «Чат гри»** (Swift + uk/en; NOT committed yet, no migration, the digest unmoved): the capital's square
+ends with «Чат гри», a link to `chat.url`, every time it is drawn (the owner's pick over arrival-only); the guide's «report» page
+links «чат гри» to the same key, and the guide goes with no link preview (`editScreen(linkPreview:)`); `HelpTests` lets an https
+link through and pins the address (never the placeholder). 779 tests.
+
 **2026-12-15 — «💛 Донат» and «👥 Запросити друзів»** (Swift + uk/en; NOT committed yet, no migration, the digest unmoved): the
 support button is «💛 Донат» («💛 Donate») and shows the zlatnyks, the lore line, the contact and the packs only; the invite-a-friend
 block is a screen of its own behind «👥 Запросити друзів» (`ReferralScreen.send`/`redraw`, «👥 Запрошення друзів зараз не діє.» with
