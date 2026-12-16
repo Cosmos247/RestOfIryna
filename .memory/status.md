@@ -21,6 +21,11 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
+**2026-12-15, night — the techniques at 10 / 15 / 20** (`tuning/combat.json` only; NOT committed yet; the digest's `tuning` moves):
+the defensive technique from level 11 to 15, the Super from 14 to 20, the owner's numbers; second uses kept at 17 / 20 / 21. No decree
+moves (#27–28 ask for the first technique, still 10). `simulate --strict` clean (0 broken bands, the 15 standing warnings), the
+pace to 40 unchanged (109.9 / 105.1 / 99.3); at levels 15–19 the kit saves 9–11% of an elite fight's rounds, not 16–20%.
+
 **2026-12-15, evening, later — «⚖️ Правила гри»** (Swift + uk/en; NOT committed yet, the digest unmoved): a link button under
 the guide's menu to the owner's telegra.ph page (`rules.url` = `https://telegra.ph/PRAVYLA-SVITU-ARTANIYA-12-06`, in the same evening); no button while the key is empty. 780 tests.
 

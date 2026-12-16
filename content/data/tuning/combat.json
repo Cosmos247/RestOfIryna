@@ -166,12 +166,12 @@
     },
     {
       "kind" : "special_def",
-      "requiredLevel" : 11,
+      "requiredLevel" : 15,
       "secondUseAtLevel" : 20
     },
     {
       "kind" : "super",
-      "requiredLevel" : 14,
+      "requiredLevel" : 20,
       "secondUseAtLevel" : 21
     }
   ],
