@@ -52,6 +52,17 @@ final public class User: Model, @unchecked Sendable {
     @Field(key: "registration_step")
     var registrationStep: Int
 
+    /// When the current registration step began (2026-12-16,
+    /// `AddRegistrationNudge`): written with every move by
+    /// `setRegistrationStep`, read by the watchman's one reminder.
+    @OptionalField(key: "registration_step_at")
+    var registrationStepAt: Date?
+
+    /// When that reminder went — written by the watchman alone, by a
+    /// one-column update before its push, never by a row save.
+    @OptionalField(key: "registration_nudged_at")
+    var registrationNudgedAt: Date?
+
     // MARK: - Game Stats
 
     @Field(key: "level")
@@ -280,6 +291,19 @@ final public class User: Model, @unchecked Sendable {
         nicknameKey = PlayerNameRules.storedKey(name)
     }
 
+    /// The one writer of the registration step (2026-12-16): it stamps when the
+    /// step began, for the stalled registration's reminder, and logs the move
+    /// as `[REG]` — the read of 12-16 could see where newcomers stood, never
+    /// when they got there.
+    func setRegistrationStep(_ step: Int) {
+        let from = registrationStep
+        registrationStep = step
+        registrationStepAt = Date()
+        if from != step {
+            appState?.logger.info("[REG] \(telegramId) step \(from) → \(step)")
+        }
+    }
+
     /// Guards for `RestNotificationService`. The draw cooldown, once elapsed,
     /// stays elapsed — so "the cards are ready" needs a flag or it would be
     /// said every minute; `questRolloverStamp` holds the `GameDay` key of the
@@ -360,6 +384,8 @@ final public class User: Model, @unchecked Sendable {
         self.lastName = lastName
         self.locale = locale
         self.registrationStep = 0
+        self.registrationStepAt = Date()
+        self.registrationNudgedAt = nil
         // Set, not left out (2026-12-06, the review of the nickname key): a
         // `@Field` never assigned has no value after `create`, and READING it
         // stops the process — registration's step 2 reads the nickname of the

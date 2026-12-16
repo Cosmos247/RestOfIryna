@@ -843,7 +843,11 @@ refusal is a modal, which must be the tap's only answer (`finishMasterLesson`,
 `finishMasterEnchant`, the workshop's `handleWeaponUpgradeConfirm`) — answers in a `catch` before
 rethrowing, or a throw ahead of it spins the button. **Telegram will not let a bot delete a message over 48 h old**, so
 `MainController`'s catch-all answers and calls `TGControllerBase.removeStaleButtons` (delete, else strip the markup) — never a bare
-`try await deleteMessage`. **Registration's buttons act only at their own step**; any other tap re-shows the step (a re-sent prompt,
+`try await deleteMessage`. **A registration step moves only through `User.setRegistrationStep`** (2026-12-16): it stamps when the step began — the watchman's ONE
+reminder after `realTime.registrationNudgeAfter` reads it — and logs `[REG]`, as every refused name does (`Registration.logRefusal`).
+**`/start` mid-registration shows the current step**, never the language again (the reset cost everything walked and, past step 3, granted
+a second class weapon), and **a restart sends no notice to an account in registration** — its `/start` button was that reset.
+**Registration's buttons act only at their own step**; any other tap re-shows the step (a re-sent prompt,
 or the whole old game after a wipe, leaves live buttons behind). Auto-memory `project-dead-inline-buttons`.
 
 **A number typed before its button gets a hint, never the root screen.** Every quantity is

@@ -14,6 +14,7 @@
   "realTime" : {
     "dayRolloverHour" : 12,
     "dayTimeZoneId" : "Europe/Kyiv",
+    "registrationNudgeAfter" : 3600.0,
     "restSweepInterval" : 60.0,
     "tavernDeletableAfter" : 86460.0,
     "tavernSweepInterval" : 1800.0,

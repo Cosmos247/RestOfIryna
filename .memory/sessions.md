@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-16)* **the records of the move** — records only: `CLAUDE.md` (the platform, the database, running the bot, the
+- *(next commit, 12-16)* **the registration funnel** — the read (30 of 86 stuck), the owner's picks A / C / D: the «type it» lines, the
+  Telegram-name button, «add a word or a digit», ONE reminder after an hour (`AddRegistrationNudge`, `RegistrationNudge`, the watchman),
+  `[REG]` lines (`User.setRegistrationStep`, `Registration.logRefusal`); `/start` mid-registration shows the step instead of resetting it, and
+  a restart sends no notice to an account in registration (a side agent's catch: the notice's «/start» reset the very accounts the reminder
+  calls back, and a second pass granted a second class weapon); 787 tests; the digest moved `tuning` (`12178050ae0f1e6a`). NOT live.
+- `1510b48` (12-16) **the records of the move** — records only: `CLAUDE.md` (the platform, the database, running the bot, the
   wipe on `main`, the reasoned zlatnyk credit), README (the deployment on Hetzner, what went live), the specs' live status, `TODO.md`
   (the walk headers, the triage closed, "After the move"), `Prompt.md` reoriented, the `.memory` bank; `WipeForTheMove`'s and
   `configure`'s comments (no code). 780 tests, the digest unmoved.
@@ -1332,6 +1337,12 @@ Iron before T3 explained (160 🪙 at the trader, by design), three softenings o
 numbers (`dc17dfb`, measured — `.memory/rebalance.md`). Four ad variants for the gaming channel KIBER UA, read through a fetch of
 its public page (gaming news, memes; ~11.7k), each with an image prompt — in the chat only. **`main` fast-forwarded onto the wipe
 branch** (the owner's ask; pushed by him), the server switched to `main` with no restart.
+**Where newcomers stop** (the owner's ask, a production read): 56 registered, 30 not — gender 2, name 11, class 6, the dog 7 (five
+mid-fight, the dog at 34 / 34 / 17 / 15 / 10 of 34), estate 4; the log keeps no typed text, so the WHY of the name steps is unknown.
+Offered A (a name button + «type it» lines), B (a fight hint), C (one reminder), D (`[REG]` lines); picked A, C, D — with the owner's
+«add a word or a digit» for a taken name (an emoji or a joiner does not change the unique key, said and kept), no ready estate names,
+the reminder once after an hour and to the 30 already stuck. Copy approved («Тексти годяться»), built (auto-memory
+`project-registration-funnel`).
 
 ## Deploy — 2026-12-16 19:25 (`b8bcecb` → `820f710`, the server) — the techniques at 10 / 15 / 20
 

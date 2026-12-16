@@ -32,7 +32,7 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 | players | 46 registered by 2026-12-16 17:19 (63 accounts); 11 referrals on day one; no star payment yet; 660 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come) |
 | the Pi | `rpi5@192.168.0.203`: its bot stopped and saved stopped (2026-12-15 20:00:49); its `ArtaniaDB` (PG15, 5433) is the **old game's only copy, never dumped**. Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **none.** The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac. The plan: the old bot's token on the Mac with `roi_test` and `ROI_MOVED_TO` (not set up); `artania_test` on the server is unused (one bot per host: port 8080 is hard-coded) |
-| the tree | **780 tests**, `validate --strict` clean; the digest = production's (below) |
+| the tree | **787 tests**, `validate --strict` clean; **the registration funnel committed, NOT live** (auto-memory `project-registration-funnel`; migration `AddRegistrationNudge`): the digest = production's (below) but `tuning` **`12178050ae0f1e6a`**, content hash **`8577221c`** (COMBINED `5584ceabdc9794c6`) |
 
 ### Where the last sessions stopped
 
@@ -56,6 +56,10 @@ token on the Mac with `roi_test` and `ROI_MOVED_TO=artania_gamebot` — `WipeFor
 starting it; the event's times moved to "now" in a working copy of `events.json` only, never committed; `TODO.md` → Walk list, the
 2026-12-03 and 12-06 blocks), or at least the server's log read right after 12:00 (`error`, `[SCREEN]`, `[PHOTO]`). Part 2 opens
 24.12 17:00; **before 6.01** the finale's 🌟 thresholds and a prize mechanism — the owner's numbers, never propose them.
+
+**0a — The registration funnel** (12-16, auto-memory `project-registration-funnel`): committed, not live; ships with a migration, so
+rehearse it off production first (ask before running its binary), then the owner's push, the server's pull and build, the digest, and
+ASK before `pm2 restart ROI`. The 30 accounts standing in registration get their one reminder within a minute of the restart.
 
 **1 — The owner's open questions** — `TODO.md` → Open → "After the move": decree #8 «Ліс годує», decrees #1–2, the estate-name step,
 iron before T3, the two defects, newcomers at km 14, the Super's second use, Revoke + the bot's name, the Pi's dump, the five testers

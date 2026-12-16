@@ -40,11 +40,15 @@ final class Registration: TGControllerBase, @unchecked Sendable {
         await processRouterForEachName(router)
     }
 
+    /// `/start` mid-registration shows the step the player stands on — it no
+    /// longer sends them back to the language (2026-12-16, the owner's pick).
+    /// The reset cost a stuck newcomer everything walked so far, and a second
+    /// pass through step 3 granted a second class weapon (or two classes'
+    /// weapons); Telegram's own «Start» sends the command at any moment. The
+    /// tutorial fight keeps its own `/start` (`CombatController.onStart`): the
+    /// dog again at full HP, still step 5.
     public func onStart(context: Context) async throws -> Bool {
-        context.session.registrationStep = 0
-        try await context.session.saveAndCache(in: context.db)
-        try await showLanguageSelection(context: context)
-        return true
+        try await showCurrentStep(context: context)
     }
 
     /// Settings wait for a character: `/settings` shows the current step again.
@@ -152,9 +156,53 @@ final class Registration: TGControllerBase, @unchecked Sendable {
 
     // MARK: - Step 2: Nickname (Artanian welcome)
 
+    /// The welcome, then a plain «type it» line (2026-12-16, the owner's pick:
+    /// 11 of the day's 30 unfinished accounts stood here, the first step that
+    /// asks for typing after steps of buttons only). Under it a button with the
+    /// Telegram profile's first name, when that passes the rule and nobody holds
+    /// it; when somebody does, the line says so and what to add.
     func promptNickname(context: Context) async throws {
-        let prompt = context.lingo.localize("registration.welcome", gender: context.session.gender, locale: context.session.locale)
-        try await context.bot.sendMessage(session: context.session, text: prompt, parseMode: .html)
+        let lingo = context.lingo, locale = context.session.locale
+        let length = PlayerNameRules.nicknameLength
+        var prompt = lingo.localize("registration.welcome", gender: context.session.gender, locale: locale)
+            + "\n\n✏️ " + lingo.localize("registration.nickname.type_hint", locale: locale, interpolations: [
+                "min": "\(length.lowerBound)", "max": "\(length.upperBound)"])
+        var markup: TGReplyMarkup? = nil
+        if let offer = PlayerNameRules.profileOffer(Self.profileFirstName(context)) {
+            if try await NameService.isTaken(offer, except: context.session.id, on: context.db) {
+                prompt += " " + lingo.localize("registration.nickname.tg_taken", locale: locale,
+                                               interpolations: ["name": TelegramHTML.escaped(offer)])
+            } else {
+                markup = .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[
+                    TGInlineKeyboardButton(text: "✅ " + offer, callbackData: Self.profileNameCallback)
+                ]]))
+            }
+        }
+        try await context.bot.sendMessage(session: context.session, text: prompt, parseMode: .html, replyMarkup: markup)
+    }
+
+    /// «✅ <the profile's first name>» on the welcome (2026-12-16). The name is
+    /// read again from the tap itself, never carried: it may not fit 64 bytes,
+    /// and the tap is answered exactly as the same name typed would be.
+    static let profileNameCallback = "reg:tg_name"
+
+    /// The first name Telegram sends with this update — fresher than the one
+    /// stored at the account's first contact — or the stored one.
+    static func profileFirstName(_ context: Context) -> String? {
+        context.update.callbackQuery?.from.firstName ?? context.update.message?.from?.firstName ?? context.session.firstName
+    }
+
+    /// «❌ Ім'я «Вовк» уже зайняте. Додайте до нього слово чи цифру, наприклад
+    /// «Вовк 7».» (2026-12-16, the owner's words). A word or a digit, never an
+    /// emoji or a joiner: the unique key reads past both (`spec-names.md` §4).
+    /// The example builds on the name without its end emoji, which the rule
+    /// would refuse after a digit. The one phrasing, for every place that
+    /// refuses a nickname as taken.
+    static func takenLine(_ name: String, lingo: Lingo, locale: String) -> String {
+        lingo.localize("registration.nickname.taken", locale: locale, interpolations: [
+            "name": TelegramHTML.escaped(name),
+            "example": TelegramHTML.escaped(PlayerNameRules.coreName(name) + " 7")
+        ])
     }
 
     private func handleNicknameInput(context: Context, text: String) async throws -> Bool {
@@ -168,6 +216,7 @@ final class Registration: TGControllerBase, @unchecked Sendable {
             case .tooLong:            key = "registration.nickname.too_long"
             case .invalidCharacters:  key = "registration.nickname.invalid_chars"
             }
+            Self.logRefusal("name", reason: key, text: name, context: context)
             let message = context.lingo.localize(key, locale: context.session.locale)
             try await context.bot.sendMessage(session: context.session, text: message)
             return true
@@ -175,7 +224,8 @@ final class Registration: TGControllerBase, @unchecked Sendable {
         // Nicknames are unique (2026-12-06, `spec-names.md` §4): one that reads
         // as another player's is refused.
         if try await NameService.isTaken(name, except: context.session.id, on: context.db) {
-            let message = context.lingo.localize("registration.nickname.taken", locale: context.session.locale)
+            Self.logRefusal("name", reason: "taken", text: name, context: context)
+            let message = Self.takenLine(name, lingo: context.lingo, locale: context.session.locale)
             try await context.bot.sendMessage(session: context.session, text: message)
             return true
         }
@@ -186,22 +236,32 @@ final class Registration: TGControllerBase, @unchecked Sendable {
         // session is put back as it was — it is the cached object itself, and the
         // next tap's save would otherwise write the refused name again.
         let before = (nickname: context.session.nickname, key: context.session.nicknameKey,
-                      step: context.session.registrationStep)
+                      step: context.session.registrationStep, stepAt: context.session.registrationStepAt)
         context.session.setNickname(name)
-        context.session.registrationStep = 3
+        context.session.setRegistrationStep(3)
         do {
             try await context.session.saveAndCache(in: context.db)
         } catch {
             context.session.nickname = before.nickname
             context.session.nicknameKey = before.key
             context.session.registrationStep = before.step
+            context.session.registrationStepAt = before.stepAt
             guard NameService.isTakenByIndex(error) else { throw error }
-            let message = context.lingo.localize("registration.nickname.taken", locale: context.session.locale)
+            Self.logRefusal("name", reason: "taken (index)", text: name, context: context)
+            let message = Self.takenLine(name, lingo: context.lingo, locale: context.session.locale)
             try await context.bot.sendMessage(session: context.session, text: message)
             return true
         }
         try await promptClassSelection(context: context)
         return true
+    }
+
+    /// `[REG] <id> name refused (registration.nickname.invalid_chars): «…»`
+    /// (2026-12-16): the 12-16 read could see where newcomers stopped, never
+    /// why. The typed text is the name the player meant to show everyone, cut
+    /// at 40 characters.
+    static func logRefusal(_ what: String, reason: String, text: String, context: Context) {
+        appState?.logger.info("[REG] \(context.session.telegramId) \(what) refused (\(reason)): «\(text.prefix(40))»")
     }
 
     // MARK: - Step 3: Class Selection
@@ -364,7 +424,12 @@ final class Registration: TGControllerBase, @unchecked Sendable {
         // Strip any leftover reply keyboard (combat buttons after the rabid-dog
         // fight) so the player can't tap a button label as their estate name.
         let removeKB = TGReplyMarkup.replyKeyboardRemove(TGReplyKeyboardRemove(removeKeyboard: true))
-        try await context.bot.sendMessage(session: context.session, text: prompt, parseMode: .html, replyMarkup: removeKB)
+        // A plain «type it» line (2026-12-16, the owner's pick; no ready names).
+        let length = PlayerNameRules.estateNameLength
+        let hint = "\n\n✏️ " + context.lingo.localize("registration.estate.type_hint", locale: context.session.locale,
+                                                        interpolations: ["min": "\(length.lowerBound)",
+                                                                         "max": "\(length.upperBound)"])
+        try await context.bot.sendMessage(session: context.session, text: prompt + hint, parseMode: .html, replyMarkup: removeKB)
     }
 
     private func handleEstateNameInput(context: Context, text: String) async throws -> Bool {
@@ -378,6 +443,7 @@ final class Registration: TGControllerBase, @unchecked Sendable {
             case .tooLong:            key = "registration.estate.too_long"
             case .invalidCharacters:  key = "registration.estate.invalid_chars"
             }
+            Self.logRefusal("estate", reason: key, text: name, context: context)
             let message = context.lingo.localize(key, locale: context.session.locale)
             try await context.bot.sendMessage(session: context.session, text: message)
             return true
@@ -405,7 +471,7 @@ final class Registration: TGControllerBase, @unchecked Sendable {
 
         let mainController = Controllers.mainController
         context.session.routerName = mainController.routerName
-        context.session.registrationStep = User.registrationDoneStep
+        context.session.setRegistrationStep(User.registrationDoneStep)
         try await context.session.saveAndCache(in: context.db)
 
         // Phase 5.3c: no starter farm grant — the wooden hut has cleared no
@@ -530,6 +596,7 @@ extension Registration {
         case data.starts(with: "set_class:"):  ownStep = 3
         case data == "reg:to_estate":          ownStep = 4
         case data == "reg:fight_dog":          ownStep = 5
+        case data == Registration.profileNameCallback: ownStep = 2
         default:                               ownStep = nil
         }
         guard let ownStep, ownStep == context.session.registrationStep else {
@@ -540,7 +607,7 @@ extension Registration {
         if data.starts(with: "set_lang:") {
             let locale = data.replacingOccurrences(of: "set_lang:", with: "")
             context.session.locale = locale
-            context.session.registrationStep = 1
+            context.session.setRegistrationStep(1)
             try await context.session.saveAndCache(in: context.db)
             try await Controllers.registration.promptGenderSelection(context: context)
             return true
@@ -551,7 +618,7 @@ extension Registration {
         if data.starts(with: "set_gender:") {
             let gender = data.replacingOccurrences(of: "set_gender:", with: "")
             context.session.gender = CharacterGender(rawValue: gender)?.rawValue ?? CharacterGender.male.rawValue
-            context.session.registrationStep = 2
+            context.session.setRegistrationStep(2)
             try await context.session.saveAndCache(in: context.db)
             try await Controllers.registration.promptNickname(context: context)
             return true
@@ -564,7 +631,7 @@ extension Registration {
             if let charClass = CharacterClass(rawValue: cls) {
                 context.session.applyStartingStats(for: charClass)
             }
-            context.session.registrationStep = 4
+            context.session.setRegistrationStep(4)
             try await context.session.saveAndCache(in: context.db)
 
             if let charClass = CharacterClass(rawValue: cls), let userId = context.session.id {
@@ -584,7 +651,7 @@ extension Registration {
 
         // King's Oath → Set out for the estate (step 4 → 5)
         if data == "reg:to_estate" {
-            context.session.registrationStep = 5
+            context.session.setRegistrationStep(5)
             try await context.session.saveAndCache(in: context.db)
             try await Controllers.registration.promptJourneyDog(context: context)
             return true
@@ -597,6 +664,13 @@ extension Registration {
         if data == "reg:fight_dog" {
             try await Controllers.registration.startDogFight(context: context)
             return true
+        }
+
+        // «✅ <the profile's first name>» (2026-12-16): the name Telegram sends
+        // with this tap, answered exactly as the same name typed.
+        if data == Registration.profileNameCallback {
+            let typed = (query.from.firstName).trimmingCharacters(in: .whitespacesAndNewlines)
+            return try await Controllers.registration.handleNicknameInput(context: context, text: typed)
         }
 
         return false
@@ -638,14 +712,14 @@ extension Registration {
     static func handleCombatEnd(context: Context, won: Bool) async throws {
         let registration = Controllers.registration
         if won {
-            context.session.registrationStep = 6
+            context.session.setRegistrationStep(6)
             context.session.routerName = registration.routerName
             try await context.session.saveAndCache(in: context.db)
             try await registration.promptEstateName(context: context)
         } else {
             // Soft retry — full heal, re-show the rabid-dog prompt at step 5.
             context.session.hp = context.session.effectiveMaxHp
-            context.session.registrationStep = 5
+            context.session.setRegistrationStep(5)
             context.session.routerName = registration.routerName
             try await context.session.saveAndCache(in: context.db)
             let retryText = context.lingo.localize("registration.dog_retry", locale: context.session.locale)

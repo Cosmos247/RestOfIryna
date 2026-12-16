@@ -1110,6 +1110,7 @@ enum ContentDigest {
         d.combine("\(TavernCleanupService.deletableAfter)")
         d.combine("\(TavernCleanupService.sweepInterval)")
         d.combine("\(RestNotificationService.sweepInterval)")
+        d.combine("\(RestNotificationService.registrationNudgeAfter)")
         d.combine(GameDay.rolloverHour)
         d.combine(GameDay.timeZoneID)
         // Replay `stamp` through the real function rather than trusting the two

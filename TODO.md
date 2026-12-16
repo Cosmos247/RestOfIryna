@@ -2261,6 +2261,20 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-16 — the registration funnel (NOT committed, NOT live; Swift + uk/en + `tuning/time.json`, one migration
+`AddRegistrationNudge` — rehearse it off production before the restart; auto-memory `project-registration-funnel`):**
+- [ ] A new account: after the gender, the welcome ends «✏️ Напишіть ім'я у відповідь — від 2 до 20 символів.» with «✅ <your Telegram
+      first name>» under it; the tap registers that name exactly as typing it would. A profile name another player holds → no button,
+      the line adds «Ім'я «…» уже зайняте — додайте до нього слово чи цифру.»; a name the rule refuses (℣iktor) → no button, no extra line.
+- [ ] Type a taken name → «❌ Ім'я «…» уже зайняте. Додайте до нього слово чи цифру, наприклад «… 7».» (the example without the end emoji).
+- [ ] The estate step ends «✏️ Напишіть назву маєтку у відповідь — від 2 до 30 символів.»
+- [ ] Leave a step for an hour → ONE «⏳ …» line for that step with «▶️ Продовжити», which shows the step again (mid-dog-fight: the fight
+      with its buttons); no second reminder, ever. After the deploy the accounts already standing in registration get theirs within a
+      minute — verify `users.registration_step_at` / `registration_nudged_at` on the TABLE, and the `[REG] … reminded` lines.
+- [ ] The log: `[REG] <id> step a → b` on every move, `[REG] <id> name refused (…): «…»` on every refusal.
+- [ ] `/start` on any registration step (and Telegram's «Start») → that step again, nothing reset; mid-dog-fight → the dog again at full
+      HP. A restart sends nothing to an account in registration (no «бот перезапущено», no «/start» button).
+
 **Added 2026-12-14 — the winter estate art and the road's «⏳ Статус» (LIVE since the 2026-12-15 move; Swift + uk/en + `Assets/registration/`, no migration,
 the digest unmoved):**
 - [ ] Registration as each class, man and woman: the rabid-dog step shows the SNOWY estate with the right figure (sword / bow / staff).
@@ -3967,6 +3981,10 @@ unrelated commit on purpose.
   with 2–17 silver): lower it (e.g. 10 / 10 / 3), or count the bag as well as the warehouse. Offered 12-16, not answered.
 - **Decrees #1–2 done and never reported** (7 players): merge them (open since 12-08), or let the ready notice name the palace.
 - **The estate-name step** (3 players stood there for hours): an example in its prompt, and a look at what the name rules refuse.
+  **Superseded 2026-12-16 21:40 by the registration read** (30 of 86 stuck: name 11, class 6, the dog 7 — 5 mid-fight —, estate 4;
+  auto-memory `project-registration-funnel`). **Picked:** a «type it» line on steps 2 and 6, a Telegram-name button on step 2, «add a
+  word or a digit» when a name is taken, ONE reminder after 1 h (the 30 included), `[REG]` log lines. Not picked: a fight hint, ready
+  estate names. Copy to the owner, then the build.
 - **Iron before the workshop**: the estate's T3 asks 8 🔩 at level 7, smelted only in the workshop that T3 opens — 160 🪙 at the trader
   (by design, `CLAUDE.md`). Offered: 4 instead of 8, the furnace at T2, or iron as a decree's reward.
 - **A defect: registration leaves the Vigor ceiling at 100**, not `User.maxVigor(at: 1)` = 105 — `applyStartingStats` sets the class

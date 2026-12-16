@@ -212,6 +212,11 @@ same checks hold — `getWebhookInfo`'s `pending_update_count` (curl from the se
 account that never opened the bot and one `403 bot was blocked by the user` per player who blocked it (19 at the 2026-12-16 19:25
 restart) — not faults. No `[WATCHDOG]` line on the server so far. The Pi notes below are the old host's.
 
+**Where newcomers stop (since the registration-funnel build, 2026-12-16, once deployed):** `grep "\[REG\]" ~/.pm2/logs/ROI-out.log` —
+`[REG] <id> step a → b` on every move, `[REG] <id> name refused (<key>): «…»` / `estate refused (…)` on every refusal, `[REG] <id>
+reminded at step N` once per account. The table: `users.registration_step`, `registration_step_at` (when the step began),
+`registration_nudged_at`. The 12-16 read without them: auto-memory `project-registration-funnel`.
+
 - **The freeze signature:** `getWebhookInfo` → `pending_update_count` rising AND
   `ss -tnp | grep RestOfIryna` showing no `:443` socket, while pm2 says `online`. That is a stuck
   poll loop, not the network. Read the token from the Pi's `.env` inside the ssh command; never

@@ -33,6 +33,7 @@
 //
 
 import Fluent
+import SQLKit
 import Foundation
 @preconcurrency import Lingo
 import SwiftTelegramBot
@@ -44,6 +45,12 @@ public enum RestNotificationService {
     /// `time.scale`.
     public static var sweepInterval: TimeInterval {
         Catalogs.current.tuningTime.realTime.restSweepInterval
+    }
+
+    /// How long a registration step stands before its one reminder
+    /// (2026-12-16): `tuning/time.json` → `realTime`, never scaled.
+    public static var registrationNudgeAfter: TimeInterval {
+        Catalogs.current.tuningTime.realTime.registrationNudgeAfter
     }
 
     public static func startSweeper(on db: any Database, bot: TGBot, lingo: Lingo) {
@@ -61,6 +68,9 @@ public enum RestNotificationService {
 
     /// One pass over the players a notification could be owed to.
     public static func tick(on db: any Database, bot: TGBot, lingo: Lingo, now: Date = Date()) async throws {
+        // Ahead of everything else: the accounts it visits are exactly the ones
+        // the rest of the sweep leaves alone.
+        await nudgeStalledRegistrations(db: db, bot: bot, lingo: lingo, now: now)
         // Registration is not a state to be notified in: the account has no
         // nickname, no estate and nothing to come back to yet.
         let users = try await User.query(on: db)
@@ -114,6 +124,55 @@ public enum RestNotificationService {
         await CarolService.settle(db: db, bot: bot, lingo: lingo)
         await settleWagons(db: db, bot: bot, lingo: lingo, now: now)
         await announceEndedHorses(db: db, bot: bot, lingo: lingo, now: now)
+    }
+
+    // MARK: - A stalled registration (2026-12-16)
+
+    /// One reminder per account whose registration step has stood
+    /// `registrationNudgeAfter` (the owner, after the 12-16 read: 30 of 86
+    /// accounts stood somewhere in it, five of them in the middle of the dog
+    /// fight). Its line names the step (`RegistrationNudge.key`), its
+    /// «▶️ Продовжити» shows the step again — mid-fight, the fight.
+    ///
+    /// The marker is written BEFORE the push, by a one-column update only an
+    /// unmarked row passes — never a row save, which could write a stale copy
+    /// over the player's own tap — so it goes once, whatever happens to the
+    /// message. A blocked bot answers 403 and the account is not asked again.
+    private static func nudgeStalledRegistrations(db: any Database, bot: TGBot, lingo: Lingo, now: Date) async {
+        guard let sql = db as? any SQLDatabase else { return }
+        let after = registrationNudgeAfter
+        let cutoff: Date? = now.addingTimeInterval(-after)
+        guard let rows = try? await User.query(on: db)
+            .filter(\.$registrationStep < User.registrationDoneStep)
+            .filter(\.$registrationNudgedAt == nil)
+            .filter(\.$registrationStepAt <= cutoff)
+            .all() else { return }
+        for row in rows {
+            guard let id = row.id,
+                  RegistrationNudge.isDue(step: row.registrationStep, doneStep: User.registrationDoneStep,
+                                          stepAt: row.registrationStepAt, nudgedAt: row.registrationNudgedAt,
+                                          now: now, after: after),
+                  let key = RegistrationNudge.key(forStep: row.registrationStep) else { continue }
+            let marked = try? await sql.raw("""
+                UPDATE users SET registration_nudged_at = \(bind: now)
+                 WHERE id = \(bind: id) AND registration_nudged_at IS NULL
+                RETURNING id
+                """).first()
+            guard marked != nil else { continue }
+            let button = TGInlineKeyboardButton(text: lingo.localize("registration.nudge.resume", locale: row.locale),
+                                                callbackData: RegistrationNudge.resumeCallback)
+            do {
+                _ = try await bot.sendMessage(params: TGSendMessageParams(
+                    chatId: .chat(row.telegramId),
+                    text: lingo.localize(key, locale: row.locale),
+                    parseMode: .html,
+                    replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[button]]))
+                ))
+                appState?.logger.info("[REG] \(row.telegramId) reminded at step \(row.registrationStep)")
+            } catch {
+                appState?.logger.info("[REG] \(row.telegramId) reminder at step \(row.registrationStep) not delivered: \(error)")
+            }
+        }
     }
 
     // MARK: - The wagon's end (2026-11-08)

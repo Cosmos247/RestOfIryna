@@ -1555,12 +1555,18 @@ public struct RealTimeDTO: Codable, Sendable, Equatable {
     /// Optional with a default, so an older bundle still decodes (see
     /// `ContentSchema`: only a REQUIRED field forces a version bump).
     public let restSweepInterval: Double
+    /// How long a registration step may stand before the watchman sends its
+    /// one reminder (2026-12-16, the owner: once, after an hour). Real time: a
+    /// person's patience, not game pacing. Optional with a default, like the
+    /// sweep above, so an older bundle still decodes.
+    public let registrationNudgeAfter: Double
     public let dayRolloverHour: Int
     public let dayTimeZoneId: String
 
     public init(tradeLobbyTTL: Double, tradeSessionTTL: Double, tradeSweepInterval: Double,
                 tavernDeletableAfter: Double, tavernSweepInterval: Double,
                 restSweepInterval: Double = 60.0,
+                registrationNudgeAfter: Double = 3600.0,
                 dayRolloverHour: Int, dayTimeZoneId: String) {
         self.tradeLobbyTTL = tradeLobbyTTL
         self.tradeSessionTTL = tradeSessionTTL
@@ -1568,13 +1574,14 @@ public struct RealTimeDTO: Codable, Sendable, Equatable {
         self.tavernDeletableAfter = tavernDeletableAfter
         self.tavernSweepInterval = tavernSweepInterval
         self.restSweepInterval = restSweepInterval
+        self.registrationNudgeAfter = registrationNudgeAfter
         self.dayRolloverHour = dayRolloverHour
         self.dayTimeZoneId = dayTimeZoneId
     }
 
     private enum CodingKeys: String, CodingKey {
         case tradeLobbyTTL, tradeSessionTTL, tradeSweepInterval
-        case tavernDeletableAfter, tavernSweepInterval, restSweepInterval
+        case tavernDeletableAfter, tavernSweepInterval, restSweepInterval, registrationNudgeAfter
         case dayRolloverHour, dayTimeZoneId
     }
 
@@ -1586,6 +1593,7 @@ public struct RealTimeDTO: Codable, Sendable, Equatable {
         tavernDeletableAfter = try c.decode(Double.self, forKey: .tavernDeletableAfter)
         tavernSweepInterval  = try c.decode(Double.self, forKey: .tavernSweepInterval)
         restSweepInterval    = try c.decodeIfPresent(Double.self, forKey: .restSweepInterval) ?? 60.0
+        registrationNudgeAfter = try c.decodeIfPresent(Double.self, forKey: .registrationNudgeAfter) ?? 3600.0
         dayRolloverHour      = try c.decode(Int.self, forKey: .dayRolloverHour)
         dayTimeZoneId        = try c.decode(String.self, forKey: .dayTimeZoneId)
     }

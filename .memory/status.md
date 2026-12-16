@@ -519,6 +519,12 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
+**2026-12-16 — the registration funnel** (BUILT, NOT committed, NOT live; auto-memory `project-registration-funnel`): after the read
+(30 of 86 accounts stuck — name 11, class 6, the dog 7 with 5 mid-fight, estate 4) — a «✏️ напишіть … у відповідь» line on steps 2 and 6,
+«✅ <Telegram first name>» on step 2 when it passes the rule and is free, «add a word or a digit» when a name is taken, ONE reminder per account after an hour with «▶️ Продовжити» (`AddRegistrationNudge`: `registration_step_at`,
+`registration_nudged_at`; the accounts standing in registration take their creation as the step's start), `[REG]` log lines. Digest:
+`tuning` → `12178050ae0f1e6a`; 787 tests.
+
 **2026-10-11 — the premium currency, the zlatnyk («златник» 🟡)** (`1f4b442`, deployed 2026-10-11 13:21 — Swift, a migration
 and strings; the digest unmoved). Named 2026-10-10. The balance is `users.zlatnyks` (`AddZlatnyks`, with
 a CHECK ≥ 0), deliberately NOT a field of `User`: the owner credits it by hand in DBeaver, and

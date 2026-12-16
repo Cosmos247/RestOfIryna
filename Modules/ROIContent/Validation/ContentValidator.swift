@@ -3012,7 +3012,8 @@ public enum ContentValidator {
             for (name, value) in [("tradeLobbyTTL", real.tradeLobbyTTL),
                                   ("tradeSessionTTL", real.tradeSessionTTL),
                                   ("tradeSweepInterval", real.tradeSweepInterval),
-                                  ("tavernSweepInterval", real.tavernSweepInterval)]
+                                  ("tavernSweepInterval", real.tavernSweepInterval),
+                                  ("registrationNudgeAfter", real.registrationNudgeAfter)]
             where value <= 0 {
                 fail(file, "realTime.\(name)", "tuning.time.non_positive",
                      "\(name) must be positive, found \(value)")

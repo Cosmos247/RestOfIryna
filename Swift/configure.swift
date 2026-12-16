@@ -372,6 +372,10 @@ public func configure(logger: Logger) async throws {
     // Unique nicknames held by the database (2026-12-06, `spec-names.md` §4): the
     // key column, filled oldest first, under a UNIQUE index.
     migrations.add(AddNicknameKey())
+    // The stalled registration's one reminder (2026-12-16): when the current
+    // step began and when the reminder went; the accounts standing in
+    // registration take their creation as the step's start.
+    migrations.add(AddRegistrationNudge())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.
@@ -490,7 +494,7 @@ public func configure(logger: Logger) async throws {
         for developer in developerUsers {
             if let user = try await User.query(on: db).filter(\.$telegramId, .equal, developer).first() {
                 user.routerName = "registration"
-                user.registrationStep = 0
+                user.setRegistrationStep(0)
                 user.setNickname(nil)
                 user.characterClass = nil
                 user.gender = nil
@@ -762,9 +766,9 @@ public func configure(logger: Logger) async throws {
 
     // MARK: - Notify admins about starting bot
     // Restored players keep whatever reply keyboard their current controller
-    // owns — no one-time `/start` button forced on top of it. Unregistered
-    // users (no row yet, or still mid-registration) get the `/start` button
-    // so they have an obvious entry point. Combat has no reply keyboard of
+    // owns — no one-time `/start` button forced on top of it. An account with
+    // no row yet gets the `/start` button so it has an obvious entry point; one
+    // still mid-registration gets no notice at all (2026-12-16, below). Combat has no reply keyboard of
     // its own (inline only) so we fall back to the exploration keyboard,
     // since combat is always nested inside an active expedition.
     let startKB = TGReplyMarkup.replyKeyboardMarkup(TGReplyKeyboardMarkup(
@@ -781,6 +785,12 @@ public func configure(logger: Logger) async throws {
     for tgId in await accessControl.roster(on: db).map(\.telegramId) {
         let chatId = TGChatId.chat(tgId)
         let user = try? await User.query(on: db).filter(\.$telegramId, .equal, tgId).first()
+        // An account still in registration hears nothing of a restart
+        // (2026-12-16, the owner's pick): it meant nothing to a newcomer, and its
+        // «/start» button used to reset the registration — sent, after the
+        // registration-funnel deploy, to exactly the accounts the one reminder
+        // calls back. The reminder speaks to them instead.
+        if let user, user.registrationStep < User.registrationDoneStep { continue }
         let locale = user?.locale ?? "uk"
         let text = lingo.localize("bot.restarted", gender: user?.gender, locale: locale)
 

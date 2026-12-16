@@ -99,6 +99,23 @@ public enum PlayerNameRules {
         return nil
     }
 
+    /// The core as a string — the name a hint builds on: «Вовк 7» from
+    /// «🐺 Вовк» (2026-12-16, the registration's «taken» line), never «🐺 Вовк 7»,
+    /// which the rule refuses (an emoji stands only at an end).
+    public static func coreName(_ text: String) -> String {
+        String(core(of: text))
+    }
+
+    /// The Telegram profile's first name as registration offers it on a button
+    /// (2026-12-16, the owner's pick): trimmed, normalized as it would be
+    /// stored, and only if it passes the nickname's rule. Nil otherwise — no
+    /// button. Whether another player holds it is the database's question.
+    public static func profileOffer(_ firstName: String?) -> String? {
+        guard let raw = firstName?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
+        let name = normalized(raw)
+        return violation(of: name, length: nicknameLength) == nil ? name : nil
+    }
+
     /// The name without one emoji at its start and one at its end, and the one
     /// space that may part each from it.
     static func core(of text: String) -> [Character] {
