@@ -2267,6 +2267,11 @@ the digest unmoved):**
 - [ ] A carol at the host's window: «⏳ Статус» → «🎶 Ви стоїте під засвіченим вікном маєтку «…».».
 - [ ] After a restart mid-trip, then arrival: the old card's «⏳ Статус» → «Ви вже прибули.», and the button goes.
 
+**Added 2026-12-15, night — the techniques at 10 / 15 / 20 (NOT LIVE; `tuning/combat.json` only — a `/reload` on the running binary):**
+- [ ] The Training Ground's card at level 2 asks for player level 15 (was 11), at level 3 for 20 (was 14); a level-14 player with the
+      materials is refused at level 2 and pays nothing.
+- [ ] `/help` → «🪄 Прийоми» names 10, 15 and 20 (it reads the data).
+
 **Added 2026-12-15, evening, later — «⚖️ Правила гри» in the guide (NOT LIVE; Swift + uk/en, no content, the digest unmoved):**
 - [ ] While `rules.url` is empty: `/help`'s menu is the twelve sections and nothing under them.
 - [ ] With the owner's telegra.ph address in `rules.url` (both locales; a restart — Lingo is not reloaded): «⚖️ Правила гри» on a
