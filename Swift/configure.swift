@@ -792,7 +792,9 @@ public func configure(logger: Logger) async throws {
         // calls back. The reminder speaks to them instead.
         if let user, user.registrationStep < User.registrationDoneStep { continue }
         let locale = user?.locale ?? "uk"
-        let text = lingo.localize("bot.restarted", gender: user?.gender, locale: locale)
+        // One line for everyone (2026-12-16, the owner's words): no noun names
+        // the player any more, so no gendered lookup.
+        let text = lingo.localize("bot.restarted", locale: locale)
 
         let markup: TGReplyMarkup
         if let user = user, user.registrationStep >= User.registrationDoneStep {

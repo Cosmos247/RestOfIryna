@@ -1,7 +1,7 @@
 {
   "registration": "Please select language",
   "lang.name": "English",
-  "bot.restarted": "📟 <b>Artania awakens…</b>\n\nThe Crown's court stirs again, and your Governor's seat awaits.",
+  "bot.restarted": "📟 <b>Artania awakens…</b>\n\nThe server has been restarted.",
   "news.prompt": "Send the message for the players — text, or a photo with a caption. %{count} player(s) will get it.",
   "news.drafted": "Draft received.",
   "news.confirm": "Above is what the players will see. Send it to %{count} player(s)?",

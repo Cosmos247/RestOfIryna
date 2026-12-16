@@ -11,7 +11,10 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-16)* **the registration funnel** — the read (30 of 86 stuck), the owner's picks A / C / D: the «type it» lines, the
+- *(next commit, 12-16)* **the restart notice** — «📟 Артанія прокидається… / Сервер перезапущено.» (the owner's words, after variants
+  of his ask: newcomers did not understand why it came); one `bot.restarted` key for everyone, no gendered lookup. NOT live: the next
+  restart's own notice is the first to say it.
+- `d20d0f4` (12-16, LIVE since the 23:24 restart) **the registration funnel** — the read (30 of 86 stuck), the owner's picks A / C / D: the «type it» lines, the
   Telegram-name button, «add a word or a digit», ONE reminder after an hour (`AddRegistrationNudge`, `RegistrationNudge`, the watchman),
   `[REG]` lines (`User.setRegistrationStep`, `Registration.logRefusal`); `/start` mid-registration shows the step instead of resetting it, and
   a restart sends no notice to an account in registration (a side agent's catch: the notice's «/start» reset the very accounts the reminder
