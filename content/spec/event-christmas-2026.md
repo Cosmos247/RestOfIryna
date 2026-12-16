@@ -1,5 +1,7 @@
 # Content spec — «Зимові знамення» (the 2026 Christmas event; «Три знаки зими» until 2026-12-06), part 1: the wolf cub and the holiday's frame
 
+**LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database); part 1 opens Fri 18.12 12:00 — never walked in Telegram before it.
+
 **Status: SIGNED OFF («Так на специфікацію», 2026-12-03), §7's own decisions and the young wolf's new lines (В15–В17)
 included. BUILT the same day with part 2, audited and committed 2026-12-04 (the fixes: part 2 §4.11–16): schema v35, 729 tests, `validate --strict` clean, the
 digest's `records` moved alone. The pictures are all in since 2026-12-06 (§10); nothing is deployed.** Every rule below was decided by

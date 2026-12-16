@@ -63,7 +63,8 @@
 - Uses `Databases`, `Migrations`, `Migrator` directly (not through Vapor's `Application`)
 - Models use `@ID`, `@Field`, `@Timestamp` property wrappers
 - Database operations via `Database` protocol
-- PostgreSQL **15** — the Pi's native cluster on port 5433, which holds production's `ArtaniaDB` and, since 2026-10-31, the test bot's `roi_test` — the only one the dev Mac (over an SSH tunnel) talks to. A `postgres:16-alpine` Docker container also runs on the Pi but belongs to a DIFFERENT project; connecting there fails with `role "ArtaniaAdmin" does not exist`, i.e. right host, wrong server
+- **Since 2026-12-15 production runs on PostgreSQL 16 on a Hetzner server** (127.0.0.1:5432, `ArtaniaDB`; `artania_test` beside it) —
+  auto-memory `project-hetzner-server`. Before the move: PostgreSQL **15** — the Pi's native cluster on port 5433, which held production's `ArtaniaDB` (the old game, kept there) and, since 2026-10-31, the test bot's `roi_test` — the only one the dev Mac (over an SSH tunnel) talks to. A `postgres:16-alpine` Docker container also runs on the Pi but belongs to a DIFFERENT project; connecting there fails with `role "ArtaniaAdmin" does not exist`, i.e. right host, wrong server
 
 ### Lingo 4.x
 - JSON locale files in `Localizations/` directory

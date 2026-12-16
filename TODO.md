@@ -2023,7 +2023,7 @@ Full plan: `~/.claude/plans/roi-session-primer-eventual-wirth.md`
       owner's answer: nothing reminds a free player of the shop). Not the main menu — status lives
       in the profile.
 - [x] A purchase flow in the bot — Telegram Stars only (the only way a bot may sell digital goods): BUILT 2026-12-04
-      (`80b257e`, `content/spec/spec-stars.md`), NOT live — packs on «⚙️ → 💛 Допомога грі», `/terms`, `/paysupport`,
+      (`80b257e`, `content/spec/spec-stars.md`), live since the 2026-12-15 move — packs on «⚙️ → 💛 Донат» («💛 Допомога грі» until 12-15), `/terms`, `/paysupport`,
       `/refund`, `/reconcile`. Hand credits in DBeaver still work for gifts and rewards.
 - [x] **The Chancellery, selling the class change** (2026-10-11, the owner's quizzes; deployed 2026-10-11 13:21): «🟡 Канцелярія»
       (renamed from «Скарбниця» the same night — the guild already has one; the code keeps `treasury`)
@@ -2235,6 +2235,10 @@ Moved here from `Prompt.md` on 2026-09-20: it had reached 261 lines, 53% of the 
 primer, and a QA checklist read at the start of every session is not a primer. Grouped by
 what shipped when, newest first.
 
+**The blocks added 2026-12-03 → 12-15 went live at the move (2026-12-15 19:58: `@artania_gamebot` on a Hetzner server, a fresh
+database) — the big test-bot walk was cut short by it, so most of them shipped unwalked; the techniques block at the 2026-12-16 19:25
+restart.** The Christmas event's blocks are the urgent ones: part 1 opens Fri 18.12 12:00.
+
 **Every defect this project has found came from someone glancing at a screen**, not from
 running anything, so this is the highest-yield thing available and it costs one session in
 Telegram. **Every block is LIVE and unwalked** — the five on top (2026-10-12: the expedition there and
@@ -2257,7 +2261,7 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
-**Added 2026-12-14 — the winter estate art and the road's «⏳ Статус» (NOT LIVE; Swift + uk/en + `Assets/registration/`, no migration,
+**Added 2026-12-14 — the winter estate art and the road's «⏳ Статус» (LIVE since the 2026-12-15 move; Swift + uk/en + `Assets/registration/`, no migration,
 the digest unmoved):**
 - [ ] Registration as each class, man and woman: the rabid-dog step shows the SNOWY estate with the right figure (sword / bow / staff).
 - [ ] Setting out (both ways, on the Rysak and with the wagon): «👇 Передумали — «↩️ Розвернутись» внизу.» with the road keyboard, the card
@@ -2267,23 +2271,23 @@ the digest unmoved):**
 - [ ] A carol at the host's window: «⏳ Статус» → «🎶 Ви стоїте під засвіченим вікном маєтку «…».».
 - [ ] After a restart mid-trip, then arrival: the old card's «⏳ Статус» → «Ви вже прибули.», and the button goes.
 
-**Added 2026-12-15, night — the techniques at 10 / 15 / 20 (NOT LIVE; `tuning/combat.json` only — a `/reload` on the running binary):**
+**Added 2026-12-15, night — the techniques at 10 / 15 / 20 (LIVE since the 2026-12-16 19:25 restart; `tuning/combat.json` only — a `/reload` on the running binary):**
 - [ ] The Training Ground's card at level 2 asks for player level 15 (was 11), at level 3 for 20 (was 14); a level-14 player with the
       materials is refused at level 2 and pays nothing.
 - [ ] `/help` → «🪄 Прийоми» names 10, 15 and 20 (it reads the data).
 
-**Added 2026-12-15, evening, later — «⚖️ Правила гри» in the guide (NOT LIVE; Swift + uk/en, no content, the digest unmoved):**
+**Added 2026-12-15, evening, later — «⚖️ Правила гри» in the guide (LIVE since the 2026-12-15 move; Swift + uk/en, no content, the digest unmoved):**
 - [ ] While `rules.url` is empty: `/help`'s menu is the twelve sections and nothing under them.
 - [ ] With the owner's telegra.ph address in `rules.url` (both locales; a restart — Lingo is not reloaded): «⚖️ Правила гри» on a
       row of its own under the sections, opening the page in Telegram; not on any section or topic page. In English «⚖️ Game rules».
 
-**Added 2026-12-15, evening — «Чат гри» (NOT LIVE; Swift + uk/en, no content, no migration, the digest unmoved):**
+**Added 2026-12-15, evening — «Чат гри» (LIVE since the 2026-12-15 move; Swift + uk/en, no content, no migration, the digest unmoved):**
 - [ ] The capital's square — on arrival and every time it is drawn again (a street's «назад», Settings' «Назад», «🔙 До столиці»):
       «Чат гри» under the text as a link, tapping it opens the chat; no preview card. In English «Game chat».
 - [ ] `/help` → «Повідомити про помилку» (the report topic): «чат гри» is a link to the same chat; no preview card on that page or
       any other, sent or turned to.
 
-**Added 2026-12-15, afternoon — «💛 Донат» and «👥 Запросити друзів» (NOT LIVE; Swift + uk/en, no content, no migration, the digest unmoved):**
+**Added 2026-12-15, afternoon — «💛 Донат» and «👥 Запросити друзів» (LIVE since the 2026-12-15 move; Swift + uk/en, no content, no migration, the digest unmoved):**
 - [ ] ⚙️ Налаштування reads [📖 Довідник] [💛 Донат] / [👥 Запросити друзів] [🌐 Мова] / [🔙 Назад] (the owner's layout); in English too.
 - [ ] «💛 Донат»: the bold title «💛 Донат», the balance, the lore line, the contact, the packs — no link, no friends, no «🎁 Забрати», no «📤 Поділитися».
 - [ ] «👥 Запросити друзів»: «👥 Запросіть друзів — …», the link, the friends, «📤 Поділитися»; «🎁 Забрати» on top while a reward is owed, and
@@ -2291,7 +2295,7 @@ the digest unmoved):**
 - [ ] The Chancellery («🟡 Канцелярія»): «Як отримати златники — ⚙️ Налаштування → 💛 Донат.»; a purchase refused for the terms names «💛 Донат».
 - [ ] `/help` → «👥 Запросити друзів» reads «… ⚙️ Налаштування → 👥 Запросити друзів»; the zlatnyks' page «… → 💛 Донат».
 
-**Added 2026-12-15 — a class's card at registration (NOT LIVE; Swift + uk/en, no content, no migration, the digest unmoved):**
+**Added 2026-12-15 — a class's card at registration (LIVE since the 2026-12-15 move; Swift + uk/en, no content, no migration, the digest unmoved):**
 - [ ] The class step: the three descriptions as before, then «Натисніть на клас, щоб роздивитися його ближче.»; a class's button turns the
       SAME message into its card — the description, «Сили на старті:» with the six numbers, the weapon's line, «🏃 Втеча з бою: N%» —
       with [✅ Обрати] [🔙 Назад]; each class once (⚔️ 120/12/12/10/5/5 · 🗡 +7/+3/+3 · 40%; 🏹 90/14/8/14/8/10 · 🏹 +6/+3/+3 · 70%;
@@ -2300,7 +2304,7 @@ the digest unmoved):**
 - [ ] A word typed at the class step (the list comes twice): a card opened from the FIRST list, then «✅ Обрати» there — one weapon; the
       other list's buttons afterwards show the current step. In English too.
 
-**Added 2026-12-08 — the eight known defects (NOT LIVE, committed as `6e5ad93`; Swift + uk/en + `quests.json`, no migration, schema v35 stays):**
+**Added 2026-12-08 — the eight known defects (LIVE since the 2026-12-15 move, committed as `6e5ad93`; Swift + uk/en + `quests.json`, no migration, schema v35 stays):**
 - [ ] One open question: «Скільки … продати?» at the Крамар, then the same for another item — the first leaves the chat, and a typed number sells
       the second. Then a lot at the Базар over the Крамар's question, a guild's name, the warehouse's «✏️», the wagon's, and the carols'
       «🔎 За ніком» (a number typed for the Крамар is no longer read as a nick).
@@ -2322,7 +2326,7 @@ the digest unmoved):**
 - [ ] A level-1 account: the Крамар offers boards or berries, the Шинкар nuts or berries; hides and raw meat join at level 3.
 - [ ] After the deploy, off the Pi: no `fight_log` row with `outcome = 'win'` and `hp_end = 0` (a mage the fire outlived ends on 1).
 
-**Added 2026-12-06, night — the player's guide (NOT LIVE; Swift + uk/en, no content, no migration; `spec-help.md`):**
+**Added 2026-12-06, night — the player's guide (LIVE since the 2026-12-15 move; Swift + uk/en, no content, no migration; `spec-help.md`):**
 - [ ] `/help` from the main menu: the menu of twelve buttons; every section, every topic, «🔙 Назад» from each — one message all along.
 - [ ] «📖 Довідник» in ⚙️ Налаштування opens the same; the buttons under the input field stay Settings' own.
 - [ ] `/help` on the walk, in a fight, on the road, in the capital: the pages open, and the fight goes on from its own buttons.
@@ -2333,7 +2337,7 @@ the digest unmoved):**
 - [ ] The tavern's 🎲 and 🎯: «Поставте ставку».
 - [ ] 🏕 Експедиція as a man and as a woman; 🐾 Звірі and 🪄 Прийоми on a phone (the two longest); the language switched to English.
 
-**Added 2026-12-06, evening — the event's scene pictures (NOT LIVE; Swift only, no copy, no migration; `event-christmas-2026.md` §10):**
+**Added 2026-12-06, evening — the event's scene pictures (LIVE since the 2026-12-15 move; Swift only, no copy, no migration; `event-christmas-2026.md` §10):**
 - [ ] With NO file in `Assets/events/christmas_2026/`: the cub's find, the deer's choice and the farewell arrive as text, exactly as
       before (walk the find's «🐾 Забрати додому» and the walk moving past it; the deer's bow / shoot / leave and walking past it).
 - [ ] With the files (all in since 12-06; after «🙇 Вклонитися» the photo itself changes to the bow): the scene arrives as a picture with the same text under
@@ -2344,7 +2348,7 @@ the digest unmoved):**
       blocked the bot is skipped as before.
 - [ ] The cub's card wears its stage's picture (`cub_blind|pup|teen|wolf.jpg`, all in since 12-06); «🔙» to the house puts the manor back.
 
-**Added 2026-12-06 — old chat buttons before the wipe (NOT LIVE, committed as `a0dc205`; Swift only, no copy, no migration, the digest unmoved; nothing
+**Added 2026-12-06 — old chat buttons before the wipe (LIVE since the 2026-12-15 move, committed as `a0dc205`; Swift only, no copy, no migration, the digest unmoved; nothing
 of it reaches `swift test` — Fluent and the controllers are not in the test target, so this block is the proof):**
 - [ ] Registration: start a fresh account (or `/start` mid-way), type a word at the class step so the class prompt comes twice,
       pick a class on the second, then tap the FIRST one's other class — the oath step is shown again, no second weapon in the
@@ -2369,7 +2373,7 @@ of it reaches `swift test` — Fluent and the controllers are not in the test ta
 - [ ] An April passive report's «Закрити» (the owner's chat), tapped mid-walk: the walk goes on, the report loses its button.
 - [ ] Велесова ніч's old «🎁 Отримати нагороду» on a collected prize, tapped away from the palace: the button goes, no alert.
 
-**Added 2026-12-06 — the name rules (NOT LIVE, committed as `714cb02`; Swift + uk/en, no migration, the digest unmoved;
+**Added 2026-12-06 — the name rules (LIVE since the 2026-12-15 move, committed as `714cb02`; Swift + uk/en, no migration, the digest unmoved;
 `content/spec/spec-names.md`):**
 - [ ] Registration: «Анна-Марія», «Dark_Knight», «St. George», «José», «🐺 Вовк 🔥», «🇺🇦 Козак» pass; «Во🐺вк», «🐺🐺 Вовк», «🅰 Вовк»,
       «Вовк.», «Ыгрок» get «❌ Можна: латинські й українські літери, цифри…». A nickname another player holds — «вовк», «Вовк 🐺»,
@@ -2390,7 +2394,7 @@ of it reaches `swift test` — Fluent and the controllers are not in the test ta
       ім'я: тепер ви — «Сірий Вовк».»; `/rename estate …`, `/rename guild …` (every member told); a taken or bad name refused;
       `/rename` alone prints the usage.
 
-**Added 2026-12-06 — the owner's changes from the first test-bot walk (NOT LIVE, committed as `a8ac404`; Swift + uk/en + `events.json`
+**Added 2026-12-06 — the owner's changes from the first test-bot walk (LIVE since the 2026-12-15 move, committed as `a8ac404`; Swift + uk/en + `events.json`
 (`carols.roadSeconds`, `deer.walkChance`) + `tuning/exploration.json` (winter weights) + `AddDeerFirstWalk`):**
 - [ ] A carol: the road card reads «… Ще 30сек. З колядкою час летить — і дорога минає, мов одна мить.» (30 s on the Rysak and
       with the wagon too); after it the host's manor picture with «🎶 Ви стоїте під засвіченим вікном маєтку «…».» and «🎶
@@ -2406,12 +2410,12 @@ of it reaches `swift test` — Fluent and the controllers are not in the test ta
       reads «🦌 На галявині, по коліна в снігу, стоїть олень…» and the choice at once — no fight; tracks only on its walks.
 - [ ] Winter's fire and sled noticeably rarer (1 of 100 each).
 
-**Added 2026-12-05, night, later — «Баланс» (NOT LIVE, committed as `49cb899`; content only — `items.json`, `weapon_upgrades.json`; the
+**Added 2026-12-05, night, later — «Баланс» (LIVE since the 2026-12-15 move, committed as `49cb899`; content only — `items.json`, `weapon_upgrades.json`; the
 digest moves `records` alone; a `/reload` on a binary that already has the schema):**
 - [ ] A mage's workshop card for the staff's t3: «1× 🧱 Дика глина» among the materials (was 3).
 - [ ] 🥧 Лісовий пиріг in the bag, the kitchen card and the tavern's card: «+10 ОЗ», Vigor still 32, the tavern's price still 80.
 
-**Added 2026-12-05, night, later — «Перше враження» (NOT LIVE, committed as `5d2fae3`; Swift + uk/en, no content, the digest unmoved):**
+**Added 2026-12-05, night, later — «Перше враження» (LIVE since the 2026-12-15 move, committed as `5d2fae3`; Swift + uk/en, no content, the digest unmoved):**
 - [ ] The fortune teller: «🔮 Тягнути карту» → the card arrives below, and the screen above now shows the running card and when the
       next comes — no «Тягнути карту» left on it. The same after «🔮 Друга карта», and after a tap with too little silver.
 - [ ] The archer in a fight: «🌑 Тінь лісу» → «… Тінь не розвіється одразу.», and the card's effect line reads «🌑 Тінь лісу — 1 раунд
@@ -2419,7 +2423,7 @@ digest moves `records` alone; a `/reload` on a binary that already has the schem
 - [ ] The plurals: a passive report with fights won in 1, 3 and 5 rounds («перемога за 1 раунд / 3 раунди / 5 раундів»), a fight lost
       («після 3 раундів»), hunger («Голод точив вас 2 кроки»), the warrior's split armour («Розколота броня — 2 удари»).
 
-**Added 2026-12-05, night — a double tap pays once; a refused picture goes as text; the tarot as JPEG (NOT LIVE, committed 2026-12-05 as `4e700dd`;
+**Added 2026-12-05, night — a double tap pays once; a refused picture goes as text; the tarot as JPEG (LIVE since the 2026-12-15 move, committed 2026-12-05 as `4e700dd`;
 Swift + the 22 card pictures — no content, no copy, no migration, the digest unmoved).** Ask before starting the test bot. Old buttons
 left in chat from before the build redraw their screen and pay nothing:
 - [ ] The Master: «🛡 Купити» → a piece → «✅ Так» twice fast: one piece, one payment, one banner, the list. Buying another the
@@ -2438,7 +2442,7 @@ left in chat from before the build redraw their screen and pay nothing:
 - [ ] Tarot: a card's picture arrives (a JPEG), quickly the first time after a restart. After the first evening,
       `grep '\[PHOTO\]' ~/.pm2/logs/ROI-out.log` names any picture Telegram refused — its text must have arrived.
 
-**Added 2026-12-05 — the invite-a-friend programme on «⚙️ → 👥 Запросити друзів» (its own screen since 2026-12-15; NOT LIVE, committed 2026-12-05 as `4d8dc47`; Swift +
+**Added 2026-12-05 — the invite-a-friend programme on «⚙️ → 👥 Запросити друзів» (its own screen since 2026-12-15; LIVE since the 2026-12-15 move, committed 2026-12-05 as `4d8dc47`; Swift +
 `referrals.json` + uk/en + `CreateReferrals`, schema stays v35; `content/spec/spec-referrals.md`).** Opens at `referrals.json` →
 `opensAt`; on the test bot set it in a working copy to a past time, never committed. Two accounts (the second a brand-new one):
 - [ ] «👥 Запросити друзів» on the first account: «👥 Запросіть друзів…», the link, «Прийшло друзів: поки нікого.», «📤 Поділитися»
@@ -2454,7 +2458,7 @@ left in chat from before the build redraw their screen and pay nothing:
       for part of it: what fits is paid and «Решта нагороди чекає — звільніть місце в сумці.»
 - [ ] After the deploy: `referral_codes`, `referrals`, `referral_rewards` on the Pi's tables.
 
-**Added 2026-12-04 — zlatnyks for Telegram Stars on «⚙️ → 💛 Донат» («💛 Допомога грі» until 2026-12-15; NOT LIVE, committed 2026-12-04 as `80b257e`; Swift + `treasury.json` →
+**Added 2026-12-04 — zlatnyks for Telegram Stars on «⚙️ → 💛 Донат» («💛 Допомога грі» until 2026-12-15; LIVE since the 2026-12-15 move, committed 2026-12-04 as `80b257e`; Swift + `treasury.json` →
 `stars` + uk/en + `CreateStarPayments`, `AddStarsTermsVersion`, schema stays v35; `content/spec/spec-stars.md`).** Never paid for on
 Telegram. On the test bot (ask before starting it), with a working copy of `treasury.json` holding a pack of 1 🟡 · 5 ⭐, never committed:
 - [ ] «💛 Донат»: «🟡 Ваші златники: N», the lore line, the contact, four (five) pack buttons — and nothing of the invitations.
@@ -2470,7 +2474,7 @@ Telegram. On the test bot (ask before starting it), with a working copy of `trea
 - [ ] `/reconcile` after the payments: «Зараховано пропущених оплат: 0»; the log a minute after boot reads `[STARS] boot reconciliation`.
 - [ ] After the deploy: `star_payments`, `zlatnyk_carryover` and `users.stars_terms_version` on the Pi's tables.
 
-**Added 2026-12-03 — the Christmas event «Зимові знамення» (named 12-06), both parts (NOT LIVE; audited and committed 2026-12-04 as `28603e4`; Swift + `events.json` →
+**Added 2026-12-03 — the Christmas event «Зимові знамення» (named 12-06), both parts (LIVE since the 2026-12-15 move; audited and committed 2026-12-04 as `28603e4`; Swift + `events.json` →
 `christmas_2026` + `food.kutia` / `mat.golden_antler` + uk/en + `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables`,
 content schema v35; `content/spec/event-christmas-2026.md` + `-part2.md`). `swift test` reaches the cub's schedule, the find's roll, the
 blocks and every validator rule — none of the screens, the taps, the 12:00 sweep or the migrations, so this block is the proof. Walk it on
@@ -2561,7 +2565,7 @@ every validator rule — none of the screens, the taps or the migration, so this
 - The autumn files are the parent of the commit that swapped them (`git show 67821dc^:Assets/…`); the summer road `2ed296e`, the green
   map `873e426`.
 
-**Added 2026-11-11 — plot levels, the mine's ore and the workshop's furnace (NOT LIVE; Swift + content schema v34 + uk/en + `AddPlotSecondClock` (2026-11-12); `spec-progression.md` §9). `swift test` reaches the ladder, the growth, a harvest's leftover on two clocks, the step prices and every validator rule; the harvest, the step and the furnace ran on a scratch Postgres on 11-12 (53 of 53) — the SCREENS have not run anywhere, so this block is the proof:**
+**Added 2026-11-11 — plot levels, the mine's ore and the workshop's furnace (LIVE since the 2026-11-29 17:10 restart; Swift + content schema v34 + uk/en + `AddPlotSecondClock` (2026-11-12); `spec-progression.md` §9). `swift test` reaches the ladder, the growth, a harvest's leftover on two clocks, the step prices and every validator rule; the harvest, the step and the furnace ran on a scratch Postgres on 11-12 (53 of 53) — the SCREENS have not run anywhere, so this block is the proof:**
 - [ ] «🌾 Ділянка»: every row reads «Ділянка N · <name>, рівень 1 — a/cap» with the new level-1 numbers — a farm /5, a lumberyard /15, the mine «Каменярня» /15 🪨 and no iron; a button is the level's name («⛏ Каменярня»), and a type standing twice still counts within the type («⛏ Каменярня (1)», «⛏ Рудня (2)» — does that read right?)
 - [ ] A plot's card: «Ділянка N · <name> · рівень N», one line a stream «… — <b>a/cap</b>», «Повна за 5год.», [⬆️ Покращити до рівня 2] with «✅» only when every line of its card is green
 - [ ] Growth at a non-whole rate: a lumberyard at level 2 (18 a full, one every 16 min 40 s) shows 3 after 50 min; a harvest at 70 min takes 4, and the next board shows about 13 min later, not 17 (the part-grown unit kept, not lost)
@@ -2586,7 +2590,7 @@ every validator rule — none of the screens, the taps or the migration, so this
 - [ ] After the deploy, on the Pi: `AddPlotSecondClock` is in `_fluent_migrations`, `plots.second_harvested_at` exists and is NULL on every
   row until the first harvest of a two-stream plot
 
-**Added 2026-11-10, night — pictures for the estate's rooms and plots (NOT LIVE; Swift + nine files in `Assets/estate/`, no copy, no migration, the digest unmoved). Built only: nothing here has run against Telegram.**
+**Added 2026-11-10, night — pictures for the estate's rooms and plots (LIVE since the 2026-11-10 23:05 restart; Swift + nine files in `Assets/estate/`, no copy, no migration, the digest unmoved). Built only: nothing here has run against Telegram.**
 - [ ] «🏠 Дім» → «📦 Склад»: the photo becomes the warehouse (the FIRST tap after a boot uploads the file — the new multipart path); a category, a card, the wagon and back keep it; «назад у дім» puts the manor back; a second visit swaps from the cache
 - [ ] the same for the kitchen, the workshop and the Training Ground (its build / upgrade card too)
 - [ ] «🌾 Ділянка» → a built farm, sawmill, mine, coop and the hazel: each its own picture; back to the list and a harvest's redraw put the manor back
@@ -2594,26 +2598,26 @@ every validator rule — none of the screens, the taps or the migration, so this
 - [ ] no `[SCREEN] … refused its picture` line in the log
 - [ ] OPEN, asked 11-10, unanswered: a build card and the picture — the Training Ground's wears it before it is built, a plot's does not
 
-**Added 2026-11-09, night — «✅» after a button's name (NOT LIVE; Swift only, no copy, no migration, the digest unmoved). The checks ran against a scratch Postgres; no screen has been drawn in Telegram:**
+**Added 2026-11-09, night — «✅» after a button's name (LIVE since the 2026-11-10 23:05 restart; Swift only, no copy, no migration, the digest unmoved). The checks ran against a scratch Postgres; no screen has been drawn in Telegram:**
 - [ ] The fortune teller's «🧪 Настоянки»: no 🧪 on the five buttons, ✅ after the name only where the card's lines are all green; one unit or one silver short, nothing. Does «Середня настоянка зцілення ✅» fit on a narrow phone?
 - [ ] With the wagon in town the tinctures count its cargo; ridden out «🐎 Верхи», they do not.
 - [ ] The kitchen and the workshop's recipes, the Master's «✨ Покращення» rows and the plot picker's two columns.
 - [ ] One button each: «🏠 Розбудувати маєток», «⚔️ Перекувати зброю», «🎒 Покращити сумку», «🔨 Урок: перекувати зброю», the Training Ground's next level, and its button in the house while unbuilt (once built, that one carries no mark).
 - [ ] A full bag with every ingredient: ✅ stays, and the tap's refusal says there is no room.
 
-**Added 2026-11-09, later — a double tap on three ladders pays once (NOT LIVE; Swift only, no migration, the digest unmoved). Rehearsed on a scratch Postgres at the service level; the buttons' new callbacks have not run in Telegram:**
+**Added 2026-11-09, later — a double tap on three ladders pays once (LIVE since the 2026-11-10 23:05 restart; Swift only, no migration, the digest unmoved). Rehearsed on a scratch Postgres at the service level; the buttons' new callbacks have not run in Telegram:**
 - [ ] «✨ Покращити» at the Master: tap «так» twice fast: one level, one payment, one banner. Then the next level asked for properly works.
 - [ ] Покращення маєтку: two fast taps move the estate one tier and take one recipe. The same for the Training Ground's build or next level.
 - [ ] A question left in chat from before the restart: a redraw, nothing paid, on all three.
 
-**Added 2026-11-09 — the stable's Rysak «🐴 Рисак» (NOT LIVE; Swift + `stable.json` → `horse` under schema v33 + uk/en + `CreateHorses`; `content/spec/spec-horse.md`). `swift test` reaches the arithmetic and the validator; the hire, the crossings and the screens' text were rehearsed on a scratch Postgres, never in Telegram, so this block is the proof:**
+**Added 2026-11-09 — the stable's Rysak «🐴 Рисак» (LIVE since the 2026-11-10 23:05 restart; Swift + `stable.json` → `horse` under schema v33 + uk/en + `CreateHorses`; `content/spec/spec-horse.md`). `swift test` reaches the arithmetic and the validator; the hire, the crossings and the screens' text were rehearsed on a scratch Postgres, never in Telegram, so this block is the proof:**
 - [ ] «🐎 Стайня» on Поділ: the carter's new line, «🐴 Рисак — дорога 1хв 30сек замість 2хв…» above the wagon's, the buttons in two columns: 🐴 on the left, 🫏 on the right. Поділ's caption ends «наймають рисака чи віз під товар».
 - [ ] «🐴 3 год · 100 🪙»: the question ending in «✅ 🪙 Срібло (N/100)»; «❌ Ні» goes back and takes nothing; «✅ Найняти»: the banner «🐴 Рисака найнято на 3 год · −100 🪙», the stable redrawn with «🐴 Рисак ваш ще …» and «🐴 +1 год · 50 🪙». Short of silver: the modal, nothing taken. Two fast taps on «✅ Найняти»: one payment, one banner, the end moved once, for the wagon too. A stable button from chat history at home or on the road: the message is deleted (the main router's default, the wagon's too).
 - [ ] The road home: «Прибуття за 1хв 30сек», «🐴 Рисак ще …» under it, also on «how long is left» and after a turn-back; a turn-back returns as long as was ridden. From the estate with no wagon: «Столиця» asks nothing, 1хв 30сек.
 - [ ] With a wagon too: the door reads «Верхи — 1хв 30сек» and [🐎 Верхи · 1хв 30сек] [🫏 З возом · 3хв]; «З возом» really takes 3 min and the card names only the wagon; «Верхи» takes 1хв 30сек both ways.
 - [ ] The profile: «🐴 Рисак: ще …», gone after the end. The end of a hire: one «🐴 Оренда рисака скінчилась.» (offer to move `horses.ends_at` on `roi_test`), the next trip 2 min, the 🏕 and the walk untouched.
 
-**Added 2026-11-08, later — the estate's door asks «🐎 Верхи» or «🫏 З возом» (NOT LIVE; Swift + uk/en + `AddWagonLeftHome`; `spec-wagon.md` §2.11). `swift test` reaches only `WagonMath`, so this block is the proof:**
+**Added 2026-11-08, later — the estate's door asks «🐎 Верхи» or «🫏 З возом» (LIVE since the 2026-11-10 23:05 restart; Swift + uk/en + `AddWagonLeftHome`; `spec-wagon.md` §2.11). `swift test` reaches only `WagonMath`, so this block is the proof:**
 - [ ] Hire running, «Столиця» at the estate: «🐎 Дорога до столиці», «🫏 Віз: N/200 · ще …», the two lines and [🐎 Верхи · 2хв] [🫏 З возом · 3хв], an empty wagon too. Without a hire, or at a hire that ran out: straight on the road, as before.
 - [ ] «🐎 Верхи»: the buttons go, «Прибуття за 2хв», no «Позаду торохтить». In town the trader, the Master, the fortune teller, a delivery job and a trade see the bag alone; the bag and the profile read «… · чекає вдома». Home in 2хв.
 - [ ] «🫏 З возом»: «Прибуття за 3хв» with «🫏 Позаду торохтить віз: N/200.», the cargo counts in town, home in 3хв, no question in town.
@@ -2622,7 +2626,7 @@ every validator rule — none of the screens, the taps or the migration, so this
 - [ ] A question left in chat: tapped from the road, the forest or town it starts nothing and draws where the player is; «Столиця» twice leaves one question; a button of the main menu removes it (asked from the estate's or the bag's screen it can stay in chat). Opened Settings with the question still there: its button starts the trip.
 - [ ] A running hire ending while the wagon waits at home: the usual notice, the cargo in the warehouse, and a new hire in town starts beside the player.
 
-**Added 2026-11-08 — the stable's wagon «🫏 Віз» (COMMITTED, NOT LIVE; Swift + content schema v33 `stable.json` + uk/en + `CreateWagons`, `AddTravelCrossing`, `AddWagonCargoGear`). `content/spec/spec-wagon.md`. `swift test` reaches the arithmetic and the validator only — none of the screens, the hire, the moves, the capital's second store or the end of a hire — so this block is the only proof:**
+**Added 2026-11-08 — the stable's wagon «🫏 Віз» (LIVE since the 2026-11-10 23:05 restart; Swift + content schema v33 `stable.json` + uk/en + `CreateWagons`, `AddTravelCrossing`, `AddWagonCargoGear`). `content/spec/spec-wagon.md`. `swift test` reaches the arithmetic and the validator only — none of the screens, the hire, the moves, the capital's second store or the end of a hire — so this block is the only proof:**
 - [ ] Поділ shows a third row «🐎 Стайня»; the stable reads the carter's line, «🫏 Віз — 200 місць під матеріали…» and four buttons
       «🫏 1 год · 100 🪙» «🫏 3 год · 190 🪙» / «🫏 1 день · 670 🪙» «🫏 7 днів · 2160 🪙», then «🔙 До столиці».
 - [ ] A length asks «🫏 Найняти віз на 1 год за 100 срібників?», the terms and «✅ 🪙 Срібло (have/100)»; «❌ Ні» returns; «✅ Найняти»
@@ -3952,12 +3956,38 @@ in the capital, one challenging the other.
 Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept out of an
 unrelated commit on purpose.
 
+**After the move (2026-12-15/16) — open, each the owner's; build none unasked** (the readings behind them: `.memory/live-ops.md` → "The move"):
+- **The Christmas event was never walked in Telegram, and part 1 opens Fri 18.12 12:00.** A walk needs a test bot that is not production:
+  the OLD bot's token on the Mac with `roi_test` and `ROI_MOVED_TO=artania_gamebot` (`WipeForTheMove` wipes `roi_test` at its first boot,
+  as the token swap wanted); the Mac's `.env` holds production's token until then — never start a bot on the Mac before that.
+- **Revoke `@artania_gamebot`'s token** (it was typed into a chat; the owner pastes the new one into the server's `.env`) and look at the
+  bot's name in @BotFather («Артанія (тест)» on 10-31).
+- **Copy the Pi's `ArtaniaDB` off the Pi** (`pg_dump -Fc`, the bot is stopped): the old game's only copy, never dumped.
+- **Decree #8 «Ліс годує» is the wall of day one** (9 of 42 at level 4–6; 15 🪵 + 15 🪨 + 5 🟫 on the warehouse, most short of pebbles
+  with 2–17 silver): lower it (e.g. 10 / 10 / 3), or count the bag as well as the warehouse. Offered 12-16, not answered.
+- **Decrees #1–2 done and never reported** (7 players): merge them (open since 12-08), or let the ready notice name the palace.
+- **The estate-name step** (3 players stood there for hours): an example in its prompt, and a look at what the name rules refuse.
+- **Iron before the workshop**: the estate's T3 asks 8 🔩 at level 7, smelted only in the workshop that T3 opens — 160 🪙 at the trader
+  (by design, `CLAUDE.md`). Offered: 4 instead of 8, the furnace at T2, or iron as a decree's reward.
+- **A defect: registration leaves the Vigor ceiling at 100**, not `User.maxVigor(at: 1)` = 105 — `applyStartingStats` sets the class
+  line and not the pool; the boot's `backfillLevelDerivedStats` and the first level-up repair it (the 12-15 00:29 and 12-16 19:25 boots
+  each touched the fresh registrations). A one-line fix offered, not asked.
+- **A defect: the estate name can take a combat button's label** — «⚡ Удар магією» became 💅Sh1bob1💅's estate: a fast second tap on
+  the dog fight's attack arrives at step 6 after the first one won. Offered: refuse any game button's label at that step and ask again.
+  The rename to «⛩️Tokyo⛩️» is the owner's `/rename estate Sh1bob1 | ⛩️Tokyo⛩️` (whether it was typed is not recorded).
+- **Newcomers walking deep at level 1** (two died to the moose at km 14 on their first walk): a warning at the forest edge, offered.
+- **The Super's second use at 21**, one level after it opens since 12-16 — not asked, offered.
+- **Five testers' rewards wait in the carry-over** (Dmytro, Піно, Віталій Дабика, CatImperator, Likeman, 20 🟡 each): the bot cannot
+  write to them first — a word in the game's chat.
+- **The branch `wipe-2026-12-14`** can go from GitHub (merged into `main`).
+- **The four KIBER UA ad variants** — offered to keep in `content/ads.md`, not answered.
+
 **Moved from `CLAUDE.md` on 2026-12-05** (open defects that sat inside the rules): eight older bag-full refusals and
 `InventoryEntry.unitsThatFit` still hand-roll the bag's room left instead of reading `InventoryEntry.freeSlots`
 (found 2026-11-04, `.memory/sessions.md` → that entry). The rest that sat there are already below: the double-tap
 buttons, `CapitalController.pushTradeInvite`'s discarded message id, the photos without a text fallback.
 
-**Raised 2026-12-06 by the review of the test-walk changes — both ASKED and BUILT the same night (NOT live; part2 §5.7–8):
+**Raised 2026-12-06 by the review of the test-walk changes — both ASKED and BUILT the same night (live since the 2026-12-15 move; part2 §5.7–8):
 a line of its own for the waiting caroler; the first walk STARTED after 12:00 is the day's first.** As raised:
 - A caroler who waited at the window while its bowl ran out (or its 3 carols filled) reads «Поки ви йшли, вікно … згасло» on the
   tap, though he was standing, not walking — a line of its own would be new copy. Standing at a window reserves nothing, so several
@@ -3966,11 +3996,13 @@ a line of its own for the waiting caroler; the first walk STARTED after 12:00 is
   so the walk actually started that day gets the 1-in-10 chance. Consistent with "the day's first walk to look"; may not be what
   the owner pictures.
 
-**Triage for the wipe (2026-12-05, PROPOSED in the chat, not yet confirmed by the owner).** The owner asked for every deferred
+**Triage for the wipe (2026-12-05) — CLOSED by the move of 2026-12-15** (what happened: `.memory/live-ops.md` → "The move"): everything
+below that was built shipped at once; the big walk was cut short (its blocks: the Walk list); the event's English copy stays the owner's.
+As written then: The owner asked for every deferred
 item, then for a split into what matters for the wipe and what can follow the release. The argument: the wipe is the cheapest
 moment for any balance or decree-order change — every player restarts at level 1 on the first decree, so nothing needs a
 migration and nobody's rules change mid-game. The owner's next answer was «З чого почнемо?» left open.
-**Picked first, 2026-12-05 night: «Надійність» and «Гроші» — built, NOT LIVE** (the quiz: only the newest tavern result replays; the
+**Picked first, 2026-12-05 night: «Надійність» and «Гроші» — built, LIVE since the 2026-12-15 move** (the quiz: only the newest tavern result replays; the
 weapon's and the bag's confirms in the same pass; the tarot as 1280-px JPEG). Every known paid button now names what its question
 showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 22 cards went from 69 MB to 10 MB. The walk is the
 2026-12-05 night block of the "Walk list". Committed as `4e700dd`. The tiers below stay PROPOSED, the done items taken out
@@ -3984,7 +4016,7 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   2. **the event's English copy** — 136 lines of working translation, the 12-06 ones shown with no remark; optional, the owner's;
   3. **the wipe branch brought up to `main`** before the deploy (`wipe-2026-12-14`, `b709cd6`, cut from `a296f21`);
   4. **14.12 at 20:00 — the owner's own steps** (the "Before and on 14.12" block below).
-- **Done in the required tier (12-06, NOT live):** the wipe's migration `WipeForTheMove` and its rehearsal (the DECIDED block
+- **Done in the required tier (12-06, live since the 2026-12-15 move):** the wipe's migration `WipeForTheMove` and its rehearsal (the DECIDED block
   below); `opensAt` = 14.12 20:00; the stars' terms — points 5 and 6 and point 3's exception, `termsVersion` 2; `ROI_MOVED_TO`;
   the event named «Зимові знамення» and its changed uk copy kept after the owner's look; the Pi's tables checked (no stray one);
   the old chat buttons (`a0dc205`). **The deploy's eight migrations REHEARSED 12-06** (the owner's permission): a scratch Postgres
@@ -3995,7 +4027,7 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   taken, the restore leaves no key pending, lookups, a raw duplicate refused); the verifier mutation-tested (keys handed newest
   first → 4 FAILs). Not covered: seeded walks or event rows (the new tables and columns were met empty). The scratch database
   and binaries deleted; the harness source stays in the session scratchpad.
-- **Old chat buttons — READ and BUILT 2026-12-06, NOT LIVE** (the owner's pick; a read of every callback against a fresh
+- **Old chat buttons — READ and BUILT 2026-12-06, LIVE since the 2026-12-15 move** (the owner's pick; a read of every callback against a fresh
   post-wipe character, Claude + two read-only agents, each finding re-checked in the code; all eight fixed the same day on the
   owner's pick as `a0dc205` — Swift only, no copy, no migration, the digest unmoved; the walk is the 2026-12-06 old-buttons block of the Walk
   list). Holes, most serious first:
@@ -4063,7 +4095,9 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   30 / 50+120 / 7 carried, none for a zero, the stranger's untouched; a new registration claims 170 and spends the row); the
   verifier mutation-tested (DO NOTHING on conflict → 2 FAILs). **The rehearsal caught a real defect**: `sum()` of a bigint is
   NUMERIC in Postgres and the decode failed — the 14.12 boot would have stopped; cast to bigint.
-- **Before and on 14.12 — the owner's steps, raised by the 12-06 review (he does the day's steps himself):**
+- **Before and on 14.12 — the owner's steps — SUPERSEDED 2026-12-15:** the move ran on a Hetzner server on a FRESH database, so no dump
+  was taken and none restored; the Pi's `ArtaniaDB` stands untouched (copying it off the Pi is still owed — the "After the move" block);
+  no Revoke yet; no star payment was ever made, so none needed a refund. As written then:
   - **FIRST, a full backup of `ArtaniaDB`** (raised 12-06 by a side note): the wipe cannot be undone — `WipeForTheMove.revert`
     is a no-op — and without a copy no player's «в мене було…» can be checked and the unread `fight_log` is gone. `pm2 stop ROI`, then on the Pi `mkdir -p ~/RestOfIryna-backups && sudo -u postgres pg_dump -p 5433 -Fc ArtaniaDB >
      ~/RestOfIryna-backups/ArtaniaDB-2026-12-14-pre-wipe.dump` (the redirect is the rpi5 shell's, so the postgres user needs no
@@ -4108,7 +4142,7 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
   **The owner: leave it, look after the wipe** — a Pi read of who stands on #15 (index 14) a week after 14.12 (a reorder then
   costs a migration: `ReseatDecreesById`'s shape). **Raised by the name rules'
   review, answered 12-06:** uniqueness lived in code alone, so two registrations in the same instant could both pass — **the
-  owner: do it** («Сумніваюсь що так вийде, але давай зробимо»), described first, then **BUILT the same day (NOT LIVE, `38fdea0`)**:
+  owner: do it** («Сумніваюсь що так вийде, але давай зробимо»), described first, then **BUILT the same day (LIVE since the 2026-12-15 move, `38fdea0`)**:
   `users.nickname_key` under a UNIQUE index (`AddNicknameKey`, filled oldest first by `PlayerNameRules.keyHolders`), written by
   `User.setNickname`, a refused save answered as a taken name. **Its scratch-Postgres rehearsal is NOT done**: running downloaded
   Postgres binaries on the Mac was refused by the session's safety check — it goes with the deploy's rehearsal of the other
@@ -4117,7 +4151,7 @@ showed; `sendCachedPhoto` sends the text alone when a picture does not go; the 2
 - **The owner's, later (nothing to build until then):** the guide's chat link and its line on obscene names (`/help` itself is BUILT
   12-06, `spec-help.md` §6); the same warning line under the name prompts. (A deletion tool for obscene names is NOT needed for now, the owner 12-06 — dropped; the word filter
   DECLINED 12-06; an obscene name goes by `/rename` or by hand.)
-- **Done, NOT LIVE:** the first pick «Надійність» + «Гроші» (`4e700dd`): the paid buttons that paid twice and the smelt's double
+- **Done, LIVE since the 2026-12-15 move:** the first pick «Надійність» + «Гроші» (`4e700dd`): the paid buttons that paid twice and the smelt's double
   tap; the tarot as JPEG; the text fallback for every picture. The second, «Перше враження» (`5d2fae3`): the fortune screen after
   a draw, the archer's one name «Тінь лісу» (the owner's pick), the five declined plurals; «Скільки Лісові горіхи продати?» had
   been closed on 11-04 by quoting the name. The third, «Баланс» (`49cb899`): the staff's t3 at 1 🧱 (54 🪙); the forest pie at
@@ -4154,7 +4188,7 @@ every quiz answer since early November, each item then checked in the code. Put 
 five beasts count only from #1's report at the palace, so a newcomer rides to town twice — `MainController`'s comment «turned in there in one
 visit» is wrong about #2); the guild's founding level (30; the last decree, level 25, was reached by 3 of 54 in two months, and the wipe takes the guild that
 exists); «виграйте герць» counting a duel played, not won (#34: two players on it for 21 days on average); zlatnyks to the testers
-before the wipe (`WipeForTheMove` carries them); a daily copy of the database off the Pi; a weekly task of the King's (7 stood on #30, level 13).
+before the wipe (`WipeForTheMove` carries them) — **PAID 2026-12-16** by the owner's own table, 460 🟡 (auto-memory `project-tester-rewards-2026-12`); a daily copy of the database off the Pi; a weekly task of the King's (7 stood on #30, level 13).
 
 **The invite-a-friend programme (2026-12-05, built, `spec-referrals.md`) — what is owed before it opens:**
 - [x] **The commit** — 2026-12-05: `4d8dc47`, after the audit (spec §7.8–12), and the records after it.
@@ -4186,9 +4220,9 @@ BEFORE the wipe, carrying the Christmas event's code closed by its dates):
 - [ ] **The test-bot walk** ("Walk list", the 2026-12-03 block; ask before starting the bot), the times moved to "now" in a working copy only.
 - [x] **Done 12-06 with the deploy's eight migrations. A scratch-Postgres rehearsal** of `CreateEventCubs`, `AddCubToExplorationState` and `CreateEventHolidayTables` (auto-memory
       `reference-deploy-rehearsal`).
-- [x] **The owner's EIGHT pictures — ALL IN 12-06** (NOT live; 12-06: the cub's four and four scenes — `event-christmas-2026.md` §10 lists each file, what it
+- [x] **The owner's EIGHT pictures — ALL IN 12-06** (live since the 2026-12-15 move; 12-06: the cub's four and four scenes — `event-christmas-2026.md` §10 lists each file, what it
       shows and the format, ~1280 × 850 JPEG): `cub_blind|cub_pup|cub_teen|cub_wolf.jpg` (the card keeps the house's picture until
-      then), and `cub_find.jpg`, `deer.jpg`, `deer_bow.jpg`, `farewell_deer.jpg` — **their slots built 12-06** (NOT live; with no file the scene is text, as
+      then), and `cub_find.jpg`, `deer.jpg`, `deer_bow.jpg`, `farewell_deer.jpg` — **their slots built 12-06** (live since the 2026-12-15 move; with no file the scene is text, as
       before). The farewell's shows only when the deer takes the wolf. The captions are measured (the longest
       ~220 UTF-16 units). The first stage is LITTLE, not blind (the owner, 12-06): В3, В4, В10, В12 re-worded by quiz; the teen's and the wolf's card lines too, to fit their pictures.
 - [ ] **The finale's 🌟 thresholds and prizes** — the owner's numbers (never propose them); a prize mechanism is still to build before 6.01
@@ -4216,24 +4250,24 @@ BEFORE the wipe, carrying the Christmas event's code closed by its dates):
 13 unpushed commits (`bb1d339` … `9510352`): everything picked for the deploy is fixed in the code, and the tree is green (build, 688
 tests, `validate --strict`, `simulate --strict`, the digest as Next action 00 expects). None of these blocks the deploy, and none is
 to be built before it. The detail stays in the blocks named:
-- [x] **A double tap on «🔥 Виплавити» and «🔥 ×5» smelts twice** — **Done 2026-12-05** (NOT LIVE): the single craft and «×5» carry what the card counted (`CraftMath.covered`), for the furnace, the kitchen and the workshop alike; the walk is the 2026-12-05 night block. Was: `craft:<id>` and `craft:n:<id>:<preset>` carry no stamp
+- [x] **A double tap on «🔥 Виплавити» and «🔥 ×5» smelts twice** — **Done 2026-12-05** (LIVE since the 2026-12-15 move): the single craft and «×5» carry what the card counted (`CraftMath.covered`), for the furnace, the kitchen and the workshop alike; the walk is the 2026-12-05 night block. Was: `craft:<id>` and `craft:n:<id>:<preset>` carry no stamp
       (`EstateController.swift` `recipeDetailKeyboard`); «×5» repeats while 6+ can be smelted (`CraftMath.offer`); only «Усі (N)»
       is safe, its N on the button. Nothing is lost (the ore becomes iron), but it can smelt the ore a taken «Ковальська руда»
       waits for. The kitchen's single cook and «🍳 ×5» are the same two callbacks (live since 11-04). Shape: the button carries what the card
       saw, a mismatch redraws the card. The 11-16 block below.
-- [x] **Four live paid buttons still pay twice** — **Done 2026-12-05** (NOT LIVE): the Master's buy and the tavern's dish carry the balance, the tincture what the card counted, the roll the round count, the weapon and the bag the tier. Was: the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern
+- [x] **Four live paid buttons still pay twice** — **Done 2026-12-05** (LIVE since the 2026-12-15 move): the Master's buy and the tavern's dish carry the balance, the tincture what the card counted, the roll the round count, the weapon and the bag the tier. Was: the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern
       dish (`tavern:food:buy:`), a tavern roll (`tavern:roll:`); materials only, same shape: `weapon:upgrade:confirm`,
       `bag:upgrade:confirm`. Each delivers what it charged for. Shape: a yes that carries the balance it saw. The 11-08 block
       below, auto-memory `project-double-tap-audit`.
-- [x] **Done 2026-12-08 (NOT LIVE), with its four twins** — the market's, the trade's, the guild's and the warehouse's (`TGControllerBase.cancelQuestion`: the
+- [x] **Done 2026-12-08 (LIVE since the 2026-12-15 move), with its four twins** — the market's, the trade's, the guild's and the warehouse's (`TGControllerBase.cancelQuestion`: the
       TAPPED question goes, and the bot stops waiting only for that one). Was: **«❌ Скасувати» on an older trader question deletes the newer one** — `cancelTraderBulkPrompt`
       (`CapitalController.swift`) takes the pending transfer without comparing its `promptMessageId` with the tapped message,
       so the question the trader is waiting on goes and the tapped one stays. Older than «Продати всі» (found in its 11-23
       review). Shape: take the pending only when it is the tapped message, otherwise delete the tapped message alone.
-- [x] **The fortune screen still offers «🔮 Тягнути карту» after a draw** — **Done 2026-12-05 (NOT LIVE):** a draw, the second card and «not enough silver» redraw the tapped screen too. Was: the reveal is a new message and `handleFortuneDraw`
+- [x] **The fortune screen still offers «🔮 Тягнути карту» after a draw** — **Done 2026-12-05 (LIVE since the 2026-12-15 move):** a draw, the second card and «not enough silver» redraw the tapped screen too. Was: the reveal is a new message and `handleFortuneDraw`
       redraws the tapped screen only on the cooldown, which invited the second tap of 11-22. Redraw it on a success and on «not
       enough silver» too. The 11-22 tarot block below.
-- [x] **Three more photos lose their message when Telegram refuses the picture** — **Done 2026-12-05** (NOT LIVE): `sendCachedPhoto` sends the text alone on any failure but a 403 (`[PHOTO]` in the log), the tarot's own fallback folded into it; the 22 cards are 1280-px JPEGs. Was: the tarot's defect: the road card
+- [x] **Three more photos lose their message when Telegram refuses the picture** — **Done 2026-12-05** (LIVE since the 2026-12-15 move): `sendCachedPhoto` sends the text alone on any failure but a 403 (`[PHOTO]` in the log), the tarot's own fallback folded into it; the 22 cards are 1280-px JPEGs. Was: the tarot's defect: the road card
       (`CapitalController.sendRoadCard`, after `TravelService.start`), the arrival's welcome (`CapitalController.sendWelcome`,
       a failure only logged) and the holiday manor's entrance (`ExplorationController+Manor`). The option: the text fallback
       inside `sendCachedPhoto` itself, leaving a 403 (a blocked player) alone. With it, the 22 tarot PNGs of 3.0–3.5 MB.
@@ -4285,18 +4319,18 @@ fills in 7 min 20 s at any rhythm of taps — it took 7½–8½ min left alone a
 **From the 2026-11-22 tarot report** (players: «карта довго дістається», no message saying which card, the effect in the
 profile). Telegram answered `400 IMAGE_PROCESS_FAILED` to the reveal's photo three times that day, after the draw was
 written. Fixed in code (`renderFortuneReveal` falls back to text; the cooldown tap redraws the fortune screen); open:
-- **Done 2026-12-05 (the owner's pick, NOT LIVE):** 1280-px JPEGs at q82, 0.39–0.57 MB, 10 MB in all. **The 22 card pictures are 3.0–3.5 MB PNGs (69 MiB)** — every other picture in `Assets/capital` is 150–260 KB. The file_id
+- **Done 2026-12-05 (the owner's pick, LIVE since the 2026-12-15 move):** 1280-px JPEGs at q82, 0.39–0.57 MB, 10 MB in all. **The 22 card pictures are 3.0–3.5 MB PNGs (69 MiB)** — every other picture in `Assets/capital` is 150–260 KB. The file_id
   cache is in memory, so after every restart (seven boots 11-17 → 11-22) each card's first draw uploads 3.3 MB from the
   Pi: the "slow card". Scaled to 1280 on the long side (Telegram's own largest size; most cards are 941×1672, ten a few
   pixels off, the Tower and the Star about 1040×1510) as JPEG q80 they read 0.38–0.56 MB, depending on the encoder. A swap of
   the owner's art (and `FortuneCatalog.assetPath`'s `.png`) — asked and done 2026-12-05.
-- **Done 2026-12-05 (NOT LIVE), inside `sendCachedPhoto`.** **The same defect at other photos** (the 11-22 review): a write, then a `sendCachedPhoto` as the only receipt and keyboard —
+- **Done 2026-12-05 (LIVE since the 2026-12-15 move), inside `sendCachedPhoto`.** **The same defect at other photos** (the 11-22 review): a write, then a `sendCachedPhoto` as the only receipt and keyboard —
   the road card after `TravelService.start` (`CapitalController.sendRoadCard`), the arrival's welcome (`sendWelcome`, called
   from `TravelService`, a failure only logged), the holiday manor's entrance (`ExplorationController+Manor`); lower risk, the
   estate's and registration's photos (a tap repairs them). The fallback could live in `sendCachedPhoto` itself, which already
   sends text for a MISSING asset (and `editScreen(_:art:)` already redraws without a refused picture) — one implementation
   instead of the tarot's own; it would need to leave a 403 (a blocked player) alone. Not asked.
-- **Done 2026-12-05 (NOT LIVE).** **The fortune screen after a draw still offers «🔮 Тягнути карту»** (the reveal is a new message), which invited the second
+- **Done 2026-12-05 (LIVE since the 2026-12-15 move).** **The fortune screen after a draw still offers «🔮 Тягнути карту»** (the reveal is a new message), which invited the second
   tap; redrawing the tapped screen on a success and on «not enough silver» would close it (the review's suggestion). Not asked.
 - Persisting `PhotoCache`'s file_ids across restarts would end the re-uploads for every picture — not asked.
 
@@ -4305,7 +4339,7 @@ was not quizzed on these, so each is still open (`king.md` §6.10):**
 - **CLOSED 2026-12-05 — left as is (the owner's pick, after a fresh measurement: the "Known open defects" block).** **The arena's riposte ignores the level gap** (`CombatMath.chipDamage` has no `levelDiffMultiplier`, no crit). Measured
   11-16 in a temporary probe: the weaker side now wins 7.0% (warrior) / 15.0% (mage) three levels down, ≤ 0.1% ten down
   — the stronger still wins ≥ 85%. The real gap is older: a challenge pairs any two levels.
-- **Done 2026-12-05 (NOT LIVE).** **A double tap on the single «🔥 Виплавити» and on «🔥 ×5» smelts twice** (`craft:<id>` has no stamp; «×5» repeats
+- **Done 2026-12-05 (LIVE since the 2026-12-15 move).** **A double tap on the single «🔥 Виплавити» and on «🔥 ×5» smelts twice** (`craft:<id>` has no stamp; «×5» repeats
   while 6+ can be smelted; «Усі (N)» is safe). Nothing is lost — the ore becomes iron. Fix with the other open double
   taps (`project-double-tap-audit`).
 - **Old chat buttons** after the deploy: an old ingot card's «🔨 Створити» takes 2 🪵 it never listed; an old mine build
@@ -4347,7 +4381,7 @@ The bot also crash-loops on DNS until the network is up after a boot (`ROI-error
 **From the 2026-11-08 session (the wagon):**
 - **A separate zlatnyk wagon that rides faster** (the owner, 2026-11-09: «Потім буде окремий, донатний віз, який йде швидше»): not designed, build
   nothing until asked. Under 2 minutes it needs its own rule, because `stable.wagon_faster_than_road` refuses any wagon faster than the road.
-- **Done 2026-12-05 (NOT LIVE), the materials-only ones too.** **Four live paid buttons can still pay twice** (the owner took the three worst first, 2026-11-09): the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern dish (`tavern:food:buy:`), a tavern roll (`tavern:roll:`). Each delivers what it charged for. The shape to use is a yes that carries the balance it saw. Materials only, same shape, not read in detail: `weapon:upgrade:confirm`, `bag:upgrade:confirm`, and the crafts — `craft:` and the batches `craft:n:` / `craft:all:`, the kitchen's and since 2026-11-12 the smelt's (the audit: a double tap on «🔥 ×5» smelts ten while the ore lasts; every iron is paid for, nothing is lost).
+- **Done 2026-12-05 (LIVE since the 2026-12-15 move), the materials-only ones too.** **Four live paid buttons can still pay twice** (the owner took the three worst first, 2026-11-09): the Master's armour (`master:buyok:`), a tincture (`tincture:brew:`), a tavern dish (`tavern:food:buy:`), a tavern roll (`tavern:roll:`). Each delivers what it charged for. The shape to use is a yes that carries the balance it saw. Materials only, same shape, not read in detail: `weapon:upgrade:confirm`, `bag:upgrade:confirm`, and the crafts — `craft:` and the batches `craft:n:` / `craft:all:`, the kitchen's and since 2026-11-12 the smelt's (the audit: a double tap on «🔥 ×5» smelts ten while the ore lasts; every iron is paid for, nothing is lost).
 - **Trips are recorded nowhere**, so what a day's or a week's hire of the Rysak saves is unmeasured (`spec-horse.md` §5).
 - **Gear on the wagon is read by no place in town** (the build's own limit, spec §3.4): the Master's repair and enchant and a trade's
   gear name the bag's rows. Offer, if a player asks, the Master reading wagon copies too.
@@ -4475,23 +4509,23 @@ found while building it, NOT raised with the owner yet — build nothing unasked
 **From the 2026-10-23 night session** — the clay price raised to 24 / 12 and «Мʼясо в глині» re-cut to
 2 🥩 + 1 🥔 + 🧱 + 🪵 = 54 Vigor (built, `spec-bestiary.md` §13.5; it closes the clay price the forage session
 postponed); raised in the same report, NOT answered — build nothing unasked:
-- **Done 2026-12-05 (the owner's pick, NOT LIVE): 1 🧱, 54 🪙.** **The staff's t3 rung keeps its 3 🧱.** At 24 it costs 102 🪙 against the sword's 50 and the bow's 38 (the
+- **Done 2026-12-05 (the owner's pick, LIVE since the 2026-12-15 move): 1 🧱, 54 🪙.** **The staff's t3 rung keeps its 3 🧱.** At 24 it costs 102 🪙 against the sword's 50 and the bow's 38 (the
   whole staff ladder is still the cheapest of the three, 7,390). «1 🧱 instead of 3» (54 🪙) was offered.
 
 Asked to be recorded by the owner the same night, answering «Що таке "Серпанок тіні"?» — NOT decided,
 build nothing unasked:
-- **Done 2026-12-05 (NOT LIVE):** «Тінь лісу» everywhere (the owner's pick): the effect line and the activation's last sentence («Тінь не розвіється
+- **Done 2026-12-05 (LIVE since the 2026-12-15 move):** «Тінь лісу» everywhere (the owner's pick): the effect line and the activation's last sentence («Тінь не розвіється
   одразу»); en's effect line «Shadow Veil». **One effect, two names.** The archer's special defence is «🌑 Тінь лісу» on the button and «🌑 Серпанок
   тіні» on the fight card — `combat.effect.shadow_veil`, the dodge ×2 that lingers into the next round; the
   activation line ends «Серпанок не розвіється одразу».
-- **Done 2026-12-05 (NOT LIVE):** `.one` / `.few` / `.many` in uk.json and `localize(_:count:)` at the four call sites. **Five uk lines print a number with an undeclined noun** — «раунд(ів)», «удар(ів)», «крок(ів)»:
+- **Done 2026-12-05 (LIVE since the 2026-12-15 move):** `.one` / `.few` / `.many` in uk.json and `localize(_:count:)` at the four call sites. **Five uk lines print a number with an undeclined noun** — «раунд(ів)», «удар(ів)», «крок(ів)»:
   `combat.effect.shadow_veil`, `combat.effect.armor_split`, `exploration.outcome.encounter.won` and `.lost`
   (the passive report's fight lines), `exploration.passive.report.starvation`. The house rule is
   `lingo.localize(key, count:)` with `.one` / `.few` / `.many` (`CLAUDE.md` → Localization).
 
 **From the 2026-10-23 archer session** — the archer's Defend renamed «💨 Ухилитися» (built); then asked,
 NOT decided:
-- **Done 2026-12-05 (the owner's pick, NOT LIVE): the pie alone at 10 HP** — level with the T4 roast, under the T5 stew; ⅜ for
+- **Done 2026-12-05 (the owner's pick, LIVE since the 2026-12-15 move): the pie alone at 10 HP** — level with the T4 roast, under the T5 stew; ⅜ for
   every dish (pie 12) and ⁵⁄₁₆ for every dish (pie 10) were shown and not picked; Vigor and the tavern price unchanged. **The forest pie at 12 HP instead of 8.** Every taught dish restores ¼ of its inputs' price in HP (the
   pie: 32 silver → 32 Vigor, 8 HP), and no validator checks it. Two shapes shown: the pie alone at 12 (it
   would out-heal the dearer T4 roast, 10, and T5 stew, 11), or every taught dish at ⅜ of the price (pancakes
@@ -4504,7 +4538,7 @@ unasked (auto-memory `project-reply-keyboard-lives-on-its-message`):
 - **`is_persistent` on the reply keyboards** (variant C). None of the ten sets it, so a phone lets the
   keyboard be hidden behind the ⊞ icon. The trade-off: the player can no longer hide
   the buttons. Not seen for certain on the 10-20 screenshots.
-- **Done 2026-12-08 (NOT LIVE), variant D by another road: the per-user chain.** **`/menu` is handled twice** (variant D). `TGControllerBase.unmatched` passes only `["/buttons",
+- **Done 2026-12-08 (LIVE since the 2026-12-15 move), variant D by another road: the per-user chain.** **`/menu` is handled twice** (variant D). `TGControllerBase.unmatched` passes only `["/buttons",
   "/help", "/settings"]`, and the SDK runs every matching handler, so `/menu` also reaches the
   screen: in Settings it races the move to the menu (the settings keyboard can land under the main
   router); an open prompt takes it as the answer («❌ не число» at the trader, market, trade, warehouse)
@@ -4512,7 +4546,7 @@ unasked (auto-memory `project-reply-keyboard-lives-on-its-message`):
   characters, no character rule); in a training fight `/menu` returns the non-training keyboard,
   whose flee button does nothing there (`CombatController` ~557) — the next attack or `/start` brings
   «🚪 Вийти» back, since every round re-sends the state-aware keyboard.
-- **Done 2026-12-06 (`714cb02`, NOT LIVE): a guild name has no character rule** — the «/menu» case above and the HTML hole
+- **Done 2026-12-06 (`714cb02`, LIVE since the 2026-12-15 move): a guild name has no character rule** — the «/menu» case above and the HTML hole
   raised 10-17; `PlayerNameRules` is the shape. Founding now runs the player's name rule at the guild's own length, so «/menu»
   and «<» are refused before any silver is taken.
 
@@ -4523,9 +4557,9 @@ and not changed:
   серце королівства…» again. It is the square's own screen, as a street's is, so it may be by design;
   ask before touching it. The code calls it `welcome` (`capital.welcome`, `sendWelcome`), which is
   what made it look like a greeting.
-- **`/help` was the template's — DONE 2026-12-06 (`79fe411`, NOT LIVE): the player's guide**, `content/spec/spec-help.md`.
+- **`/help` was the template's — DONE 2026-12-06 (`79fe411`, LIVE since the 2026-12-15 move): the player's guide**, `content/spec/spec-help.md`.
 
-**Found while building the guide (2026-12-06) — both FIXED the same night on the owner's word (`79fe411`, NOT LIVE):** `/settings` typed away from the
+**Found while building the guide (2026-12-06) — both FIXED the same night on the owner's word (`79fe411`, LIVE since the 2026-12-15 move):** `/settings` typed away from the
 main menu showed Settings' keyboard and moved nobody, so its buttons did nothing (`TGControllerBase.openSettings` now); the tavern's
 «Постав ставку» ×2 and the guild's «розпусти гільдію» say «ви».
 
@@ -4551,7 +4585,7 @@ main menu showed Settings' keyboard and moved nobody, so its buttons did nothing
   delete the handler, or end only a passive row in it.
 
 **From the 2026-10-17 session** — the Telegram name in the welcome escaped:
-- **Done 2026-12-06 (`714cb02`, NOT LIVE — the first shape, the name rule at founding):**
+- **Done 2026-12-06 (`714cb02`, LIVE since the 2026-12-15 move — the first shape, the name rule at founding):**
   **A guild name is checked for length only** (`GuildController.handleFoundNameInput`), so `<`, `>`
   or `&` in one makes Telegram refuse every HTML message that prints it — the welcome's defect again,
   for every member. One guild live, clean. Two shapes: hold it to `PlayerNameRules`' characters at
@@ -4582,23 +4616,23 @@ built since 2026-10-12, above):
   a confirmation, so a mis-tap on a lone 🔳 Залізний злиток sells it for 100 and it costs 200 to buy
   back. Shown before the choice; the «1» / «Усі (N)» buttons (B) are the alternative if it bites. (2026-11-22: the
   trader's quantity question gained «💰 Продати всі (N) · 🪙 M» on a player's ask — the lone unit still sells on one tap.)
-- **Done 2026-12-08 (NOT LIVE).** **«❌ Скасувати» on an older trader question deletes the NEWER pending one**, not the one tapped
+- **Done 2026-12-08 (LIVE since the 2026-12-15 move).** **«❌ Скасувати» on an older trader question deletes the NEWER pending one**, not the one tapped
   (`cancelTraderBulkPrompt` deletes `pending.promptMessageId`); the tapped bubble stays. Older than «Продати всі», found by
   its review (2026-11-23). Not fixed — not asked.
 - **Closed 2026-11-04 (found stale 12-05):** the prompts quote the name — «Скільки «Лісові горіхи» продати?». **The trader's prompt reads «Скільки Лісові горіхи продати?»** — the item name in the nominative
   where Ukrainian needs the genitive (`capital.trader.bulkN.sell_prompt` / `buy_prompt`). Offered
   to rephrase on 10-11, no answer; copy is the owner's.
-- **Done 2026-12-08 (NOT LIVE):** one open question a player — asking a new one takes the older out of the chat (`TGControllerBase.closeOpenQuestions`, all
+- **Done 2026-12-08 (LIVE since the 2026-12-15 move):** one open question a player — asking a new one takes the older out of the chat (`TGControllerBase.closeOpenQuestions`, all
   five kinds and the carols' search by nick). **Two open questions: the older one takes the number** (found 2026-10-12). In town a
   trader, market and trade question can be open at once, and the capital's `unmatched` checks them in
   a fixed order, so a number typed for one can answer another left open. One open question at a time
   (opening one closes the others) would close it.
-- **Done 2026-12-06 (`714cb02`, NOT LIVE — the refusal lists what is allowed, apostrophe included):**
+- **Done 2026-12-06 (`714cb02`, LIVE since the 2026-12-15 move — the refusal lists what is allowed, apostrophe included):**
   **The refusal copy does not mention the apostrophe.** An apostrophe inside a word is allowed
   since 10-11 (`PlayerNameRules`), but `registration.*.invalid_chars` still reads «Лише літери,
   цифри та одиничні пробіли — без символів, емодзі чи розділових знаків.» — true of every name it
   refuses, silent about the apostrophe. Copy is the owner's: offered, not changed.
-- **Done 2026-12-06 (`714cb02`, NOT LIVE — a nickname is looked up by `uniqueKey`, the `@username` and the guild-name `ILIKE`
+- **Done 2026-12-06 (`714cb02`, LIVE since the 2026-12-15 move — a nickname is looked up by `uniqueKey`, the `@username` and the guild-name `ILIKE`
   escape `%`, `_` and `\`):**
   **The guild invite's nickname lookup is an `ILIKE` on the typed text**, so `%` and `_` act as
   wildcards: typing «%» invites the first account the query returns. Latent (the invitee can
@@ -4665,7 +4699,7 @@ means nothing is built for it** — never fill one in with a default (auto-memor
 
 **From the 2026-10-06 pre-deploy audit** of `8ae6772..HEAD` (`.memory/sessions.md`). Its four
 fixes are `f2ae7ea`; these were found, verified and left:
-- **Done 2026-12-08 (NOT LIVE):** both open at level 3 (the owner's quiz pick; `spec-economy.md`). **Two level-1 jobs need km 6 or deeper since tier 2.** `trader.hides` (10 hides) and
+- **Done 2026-12-08 (LIVE since the 2026-12-15 move):** both open at level 3 (the owner's quiz pick; `spec-economy.md`). **Two level-1 jobs need km 6 or deeper since tier 2.** `trader.hides` (10 hides) and
   `tavern.supplies` (6 raw meat) are `minLevel` 1. The boar, the first source of both, moved from
   km 2–11 to km 6–10, and the viper and the eagle drop nothing. Both jobs can still be done
   (deeper, or with silver at the trader) and dropped; raise their `minLevel` if a new player
@@ -4675,7 +4709,7 @@ fixes are `f2ae7ea`; these were found, verified and left:
   durability, so a Forester set worn to 0 still granted +2 dodge, +2 DEF and +6 HP while every
   piece granted nothing. The set pass now skips a piece `isBroken` names — the test
   `contributedStats` uses.
-- **Done 2026-12-08 (NOT LIVE):** the list prints the wear («🦺 Жилет лісника 34/50 · +1→+2 ✅»); a broken piece may still be enchanted and its card says
+- **Done 2026-12-08 (LIVE since the 2026-12-15 move):** the list prints the wear («🦺 Жилет лісника 34/50 · +1→+2 ✅»); a broken piece may still be enchanted and its card says
   «💥 Зламано…» in the bag's own line (the owner's quiz pick over a refusal and over hiding it). **The enchant list names no row.** «🦺 Жилет лісника · +0→+1» is one button per piece. So:
   - two copies at one level are identical buttons;
   - wear is not shown;
@@ -4694,7 +4728,7 @@ fixes are `f2ae7ea`; these were found, verified and left:
   `SELECT count(*) FROM inventory WHERE enchant_level > 0 AND item_id IN ('gear.rusty_sword',
   'gear.simple_bow','gear.wooden_staff')`, and the same over `warehouse`, should read 0.
 - **The arena's four.**
-  - **Done 2026-12-08 (NOT LIVE):** answered and stripped inside the arena, never handed to Main. An `arena:` datum no case claims recurses between `ArenaController` and `MainController` with
+  - **Done 2026-12-08 (LIVE since the 2026-12-15 move):** answered and stripped inside the arena, never handed to Main. An `arena:` datum no case claims recurses between `ArenaController` and `MainController` with
     no await between. Only five forms were ever emitted, so it is latent; acknowledge and return
     instead.
   - The accept-time refusals are written for the challenger and shown to the acceptor: a broke
@@ -4834,7 +4868,7 @@ fixes are `f2ae7ea`; these were found, verified and left:
   After the rework an elite fight with the full kit costs +35% (warrior), +16% (archer) and
   +36% (mage) more Vigor than plain attacks, for ~20% fewer rounds. The prices (4/4/5, 3/3/4,
   stance 4/4/5) were left alone on purpose until the owner says otherwise.
-- **Done 2026-12-08 (NOT LIVE):** the fire wins and the mage is left on 1 HP (the owner's quiz pick over a death) — `CombatMath.hpAfterBurnKill`, asked by
+- **Done 2026-12-08 (LIVE since the 2026-12-15 move):** the fire wins and the mage is left on 1 HP (the owner's quiz pick over a death) — `CombatMath.hpAfterBurnKill`, asked by
   the fight and by the simulator, which had counted the same round as a DEFEAT; the report's numbers did not move. With it, 0 HP on the
   walk cannot happen that way any more. **A mage can win a fight at 0 HP** (found 2026-09-27). `finishRound` ticks the
   burn BEFORE it checks the player's HP, so when the enemy's counter drops the player to 0 and
@@ -4845,7 +4879,7 @@ fixes are `f2ae7ea`; these were found, verified and left:
   burn is 0.15 of ATK. **Also undeclared:** at 0 HP the walk screen still offers the bag, and
   `explore:eat:` has no HP guard, so the player can eat and walk on (2026-10-06 audit). The
   estate scaling (`4be2758`) makes the lethal counter during a burn more likely.
-- **Done 2026-12-08 (NOT LIVE):** `/menu` and `/buttons` left the global handlers for the per-user chain (`TGControllerBase.restoreKeyboard`), as `/settings` did
+- **Done 2026-12-08 (LIVE since the 2026-12-15 move):** `/menu` and `/buttons` left the global handlers for the per-user chain (`TGControllerBase.restoreKeyboard`), as `/settings` did
   on 12-06 — the one-line filter proposed here would have put the arena's hub keyboard over a live duel and the forest's over a training
   fight. **`/menu` is missing from the base `unmatched` filter** (found 2026-09-27). The
   SDK runs EVERY matching handler, so `/menu` both restores the keyboard (global handler) and
@@ -4878,7 +4912,7 @@ fixes are `f2ae7ea`; these were found, verified and left:
   not folded into it — same shape as `project-fit-check-matches-the-writer`: the check
   counts something the writer does not. The bag also still offers «❌ Зняти» on the class
   weapon, left alone on purpose now that taking it off is no longer fatal.
-- **Done 2026-12-08 (NOT LIVE):** closed on every ending with a caption, the duel invite's shape (the owner's quiz pick over a delete): «❌ … — відхилено.»,
+- **Done 2026-12-08 (LIVE since the 2026-12-15 move):** closed on every ending with a caption, the duel invite's shape (the owner's quiz pick over a delete): «❌ … — відхилено.»,
   «🚫 … — скасовано.», «⌛ … — час на відповідь минув.»; a timed-out trade's two screens lose their buttons too.
   **`CapitalController.pushTradeInvite` discards its message id**, exactly as the arena's
   duel invite did before `b63f835`, so a trade invite keeps live buttons after the session it

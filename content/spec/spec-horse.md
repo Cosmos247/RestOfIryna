@@ -1,5 +1,7 @@
 # The Rysak — a faster horse hired in the capital (2026-11-09)
 
+**LIVE since the 2026-11-10 23:05 restart** (with the wagon).
+
 **Status: DECIDED and BUILT 2026-11-09 (committed, not deployed).** The owner
 signed the draft off («Так») the same day. §2 holds the owner's decisions from the session's quiz. §3 applies
 the wagon's decisions (`spec-wagon.md`) to the horse, and is what the sign-off approved. The code says

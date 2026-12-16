@@ -11,17 +11,38 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-15)* **a class's card at registration** — Swift + uk/en, no content: a class's button opens its card in the list's
+- *(next commit, 12-16)* **the records of the move** — records only: `CLAUDE.md` (the platform, the database, running the bot, the
+  wipe on `main`, the reasoned zlatnyk credit), README (the deployment on Hetzner, what went live), the specs' live status, `TODO.md`
+  (the walk headers, the triage closed, "After the move"), `Prompt.md` reoriented, the `.memory` bank; `WipeForTheMove`'s and
+  `configure`'s comments (no code). 780 tests, the digest unmoved.
+- `820f710` (12-16) main merged into the wipe branch — and `main` fast-forwarded onto it the same day, so `wipe-2026-12-14` is on
+  `main` (pushed by the owner; the server switched to `main`). LIVE since the 2026-12-16 19:25 restart.
+- `dc17dfb` (12-16) **the techniques at 10 / 15 / 20** — `tuning/combat.json` only: the defensive technique from 11 to 15, the Super from
+  14 to 20, the second uses kept; `simulate` before → after at 15–19 in `.memory/rebalance.md`; the digest moved `tuning`
+  (`e908f31f808ef845`) and `records` (`9606e088480cc7a3`). LIVE since 16.12 19:25.
+- `b8bcecb` (12-15) main merged into the wipe branch: «⚖️ Правила гри».
+- `3a735c4` (12-15) **«⚖️ Правила гри»** — a URL button under the guide's menu to `rules.url` (the owner's telegra.ph page,
+  `https://telegra.ph/PRAVYLA-SVITU-ARTANIYA-12-06`); no button while the key holds no https address; `HelpTests` pins the address. 780
+  tests. LIVE since the move.
+- `9cc61ab` (12-15) main merged into the wipe branch: «💛 Донат», «👥 Запросити друзів» and «Чат гри».
+- `a607b0a` (12-15) **«Чат гри»** — the square's caption ends with a link to `chat.url` (`https://t.me/+1b_n_msowGhjZWQy`) every time it is
+  drawn; the guide's «report» page links «чат гри» to the same key; the guide sent and edited with no link preview
+  (`editScreen(linkPreview:)`); `HelpTests` lets an https `<a href>` through. 779 tests. LIVE since the move.
+- `d2a5cff` (12-15) **«💛 Донат» and «👥 Запросити друзів»** — the support screen sells only; the invitations on a screen of their own
+  (`ReferralScreen.render/send/redraw`); Settings [📖 Довідник][💛 Донат] / [👥 Запросити друзів][🌐 Мова] / [🔙 Назад] (the owner's
+  layout); the Chancellery's way there names both buttons by their keys. 778 tests. LIVE since the move.
+- `8c56127` (12-15) main merged into the wipe branch: a class's card at registration.
+- `b7d314d` (12-15) **a class's card at registration** — Swift + uk/en, no content: a class's button opens its card in the list's
   own message (`reg:class_info:`, drawn by `editScreen`), the description, «Сили на старті:» with the class line, the starter weapon's
   own stats and «🏃 Втеча з бою: N%», every number from the data; «✅ Обрати» is the old `set_class:`, «🔙 Назад» (`reg:class_list`) the
   list again; both at step 3 only. The list keeps its descriptions plus a tap hint. Techniques and the mage's +2 🍖 flee cost left out on
-  the owner's word (quiz + mockups). 778 tests, the digest unmoved. NOT LIVE.
+  the owner's word (quiz + mockups). 778 tests, the digest unmoved. LIVE since the move.
 - `045dcff` (12-14) **the winter estate art and the road's «⏳ Статус»**; `0ae2e69` main merged into the wipe branch.
-- *(next commit, 12-14)* **the winter estate art and the road's «⏳ Статус»** — the six `Assets/registration/*_estate_*.jpg` replaced by the
+- `045dcff` (12-14, the entry as written) **the winter estate art and the road's «⏳ Статус»** — the six `Assets/registration/*_estate_*.jpg` replaced by the
   owner's snowy versions (same scene, 1280 × 698/699); the road card's inline «⏳ Статус» (`trip:status` → a popup with the time left,
   `CapitalController.onTripStatus`, claimed in Main's catch-all), the road's reply keyboard moved onto a line sent above the card
   («👇 Передумали — «↩️ Розвернутись» внизу.», `EphemeralChatState.roadHints`), arrival strips the card's button and deletes the line after
-  its own message; four uk/en keys; `CLAUDE.md`'s two road sentences. 778 tests, the digest unmoved. NOT LIVE.
+  its own message; four uk/en keys; `CLAUDE.md`'s two road sentences. 778 tests, the digest unmoved. LIVE since the move.
 - `7fa286f` → the wipe branch rebased onto it as `d884f5f` (12-14; was `b709cd6`), pushed by the owner with `main`.
 - *(next commit, 12-08)* **the records of the eight defects** — records only (`CLAUDE.md`'s rules — one open question, the prefix Main hands back, the burn's kill,
   `/menu` — the primer and its baseline, `TODO.md`: the closed items, the walk block, the re-read of what was put off, two new 14.12 steps); fill in `ed5616c`, `6e5ad93`.
@@ -1140,6 +1161,14 @@ Moved here from `Prompt.md` on 2026-10-09, word for word: every superseded `--co
 baseline, newest first, with what moved it. The current baseline is kept in `Prompt.md` alone;
 what each restart carried is its `## Deploy —` entry below.
 
+**Production's from the move (2026-12-15 19:58) to 2026-12-16 19:25 (`b8bcecb`, schema v35) — the tree's since 2026-12-08:** `records
+09977a9c3611a7f2` · `tuning d236733cefee79e3` · `spawns 4f775c420e668ab1` · `quests e56ef3bd822d7027` · `king 274b31695b6c84f1`, content
+hash `6999ecde` (COMBINED `e3fece30ec8a379c`). The techniques at 10 / 15 / 20 moved `tuning` and `records`.
+
+**The baseline the Pi ran from 2026-12-02 00:26 to the move (`af37fd4`, schema v34):** `records 28cec7acf497402b` · `tuning
+a32cd943d2618bf1` · `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `0f30ca2b` (COMBINED
+`f4fc76d631332848`).
+
 **The tree's from 2026-12-06, afternoon, to 2026-12-08 (never on the Pi, schema v35):** `records 39872e59b4341056` · `tuning d236733cefee79e3` ·
 `spawns 4f775c420e668ab1` · `quests dbc5fbf1c8f887f3` · `king 274b31695b6c84f1`, content hash `29e2ca2e` (COMBINED `23c71ede789707c6`); `records`
 had moved for `termsVersion` and `opensAt` (before them, at `a8ac404`: `records 18dfbbc7278f28de`, content `bb556f68`, COMBINED `624da75873e4949e`).
@@ -1284,6 +1313,59 @@ innkeeper's unlock rungs) and has not moved since. **The CURRENT baseline is kep
 alone** — `.memory/status.md` quotes it, and `.memory/rebalance.md`'s figures are a Phase-11
 record, not a current reading. A knob is invisible to the digest until it is hashed — add the
 line in the same commit that adds the knob (auto-memory `feedback-digest-names-constants`).
+
+## Session — 2026-12-16 (day one read; the testers paid; the techniques; `main` = the wipe branch) — `dc17dfb` · `820f710`
+
+**Operations on production, each on the owner's word:** the three old balances carried by hand (InokentiyNP 100, Надія 60, Вован 40 —
+the Pi read on the owner's explicit permission; the generic notice swapped for the owner's text «🟡 Повертаємо ваші златники зі старої гри: +N.
+Тепер у вас N 🟡.», picked by quiz); **the testers' reward** — the owner's own table «Хто повідомив» (Telegram names → amounts) matched in
+both databases, four ambiguous matches confirmed by quiz, the WHOLE reward (my level tiers 150 / 100 / 50 were offered and not taken),
+the short text; paid right after the 19:25 restart «as if it came with it» — 11 credited (360 🟡) and told, 5 in the carry-over (100 🟡)
+(auto-memory `project-tester-rewards-2026-12`). The owner's look at zlatnyks in hryvnias: 1 🟡 = 5 ⭐ ≈ 4.5 UAH paid by a player at
+the store price (≈ $0.02 a star, NBU 45.32), ≈ 2.9 UAH to the owner at the $0.013 payout — a secondary source, unverified against
+Telegram's own documentation.
+**Day one read** (`.memory/live-ops.md` → "The move"): the decree #8 wall, decrees done and not reported, 0 Vigor, the four friends'
+flees, the estate-name step, level-1 deaths at km 14; options offered, none answered (`TODO.md` → "After the move"). Found on the way:
+the restart's `Backfilled level-derived stats` line is registration leaving the Vigor ceiling at 100 (not 105) — a pre-existing defect;
+💅Sh1bob1💅's estate «⚡ Удар магією» is a double-tapped combat button taken as a name — `/rename` given to the owner, the fix offered.
+Iron before T3 explained (160 🪙 at the trader, by design), three softenings offered. **The techniques at 10 / 15 / 20** on the owner's
+numbers (`dc17dfb`, measured — `.memory/rebalance.md`). Four ad variants for the gaming channel KIBER UA, read through a fetch of
+its public page (gaming news, memes; ~11.7k), each with an image prompt — in the chat only. **`main` fast-forwarded onto the wipe
+branch** (the owner's ask; pushed by him), the server switched to `main` with no restart.
+
+## Deploy — 2026-12-16 19:25 (`b8bcecb` → `820f710`, the server) — the techniques at 10 / 15 / 20
+
+Content only (no Swift between the two commits, so no build); the server's digest matched the Mac (`230c292b0bc51ccf`) before the
+restart the owner ordered. The log: content hash `92870a3d`, no migration, online; 19 × `403 bot was blocked by the user` and 1 ×
+`400 chat not found` from the restart notice. Right after it, the testers' rewards (the session entry above).
+
+## Session — 2026-12-15, evening (the move; «💛 Донат», «Чат гри», «⚖️ Правила гри») — `d2a5cff` · `a607b0a` · `3a735c4`
+
+**The move, the owner's way** (auto-memory `project-hetzner-server`): at 19:58 the server's `.env` pointed at the empty `ArtaniaDB`
+(the owner: «базу можеш змінювати вже зараз») and the bot restarted on it — no dump, no restore, «Всі гравці будуть новими» (the 62 old
+ids not copied, the three balances to be credited later); the same token (Revoke put off, «я зараз не буду робити пункт 2»); the Pi's
+bot stopped 20:00:49 on the owner's word. A `/news` text for the old bot drafted and redrafted (in the chat).
+**Built the same afternoon, before the move** (each quizzed, reviewed, committed on the owner's word, deployed at `b8bcecb`): the
+support button renamed «💛 Донат» with the invitations on their own screen «👥 Запросити друзів» (the owner's name pick and his own layout);
+«Чат гри» under the square every time it shows and on the guide's report page (both the owner's picks), the guide without link
+previews; «⚖️ Правила гри» under the guide's menu to the owner's telegra.ph page. A clean-up script once regenerated every spec block
+whole and was reverted at once (a marker quotes PART of a command's output) — only the gates table's four rows were refreshed by hand.
+
+## Deploy — 2026-12-15 19:58 (the Pi's `af37fd4` → the server's `b8bcecb`) — THE MOVE, on a fresh database
+
+The server's test bot had run `b8bcecb` on `artania_test` since 19:06 (built in 3 min, the digest matching the Mac). The switch: one
+`.env` line (`DB_NAME=ArtaniaDB`, empty, 0 tables), `pm2 restart ROI`: 104 migrations, `WipeForRebalance` and `WipeForTheMove` both found
+nothing; 36 tables, 4 seed `allowed_users`, `users_nickname_key_unique` present, the event's, the stars' and the referrals' tables
+created. First read at 20:16: 8 accounts, 7 registered, 23 forest fights, one road picture refused («Connection reset») and sent as text.
+The Pi: `pm2 stop ROI && pm2 save` at 20:00:49, its other apps already saved as stopped.
+
+## Session — 2026-12-15, day (the test plan; the test database wiped twice) — no commit
+
+**The ask:** «напиши мені інструкцію, за допомогою якої ми перевіремо останні зміни» — a round-by-round walk plan for the server's test
+bot (in the chat; the rounds' items are the Walk list's). Then «Почисти тестову базу» twice: `WipeForTheMove`'s marker deleted from
+`artania_test`'s `_fluent_migrations` and the test bot restarted (the owner's word each time), the wipe ran again as it would at the move;
+«Мур» (1269829617) removed from `allowed_users` so she could come back as an invited friend (the first time she wrote before the link).
+A `/news` text for the testers drafted.
 
 ## Session — 2026-12-14 (Hetzner; the walk begins; winter estate art; «⏳ Статус») — `045dcff`
 

@@ -1,5 +1,7 @@
 # The wagon — hired in the capital (2026-11-08)
 
+**LIVE since the 2026-11-10 23:05 restart.**
+
 **Status: DECIDED and BUILT 2026-11-08 (committed, not deployed).** The owner signed the draft off («Так»)
 the same day. §2 holds the owner's decisions from the session's quizzes; §3 is what the sign-off
 approved; §3.7 is what the build decided on its own. Amended the same evening on the test bot (§2.9,

@@ -6,10 +6,15 @@
 //
 //  The wipe before the Christmas event, on the move to `@artania_gamebot`
 //  (Mon 14.12 at 20:00 Kyiv — `referrals.json` → `opensAt` is that moment; the
-//  owner, 2026-12-06). **It lives on a commit of its own, deployed only for
-//  that restart** (the owner's pick over a `.env` switch): like every
-//  migration it runs at the first boot of a build that holds it, against
-//  whatever database that boot reaches.
+//  owner, 2026-12-06). It lived on a branch of its own until the move (the
+//  owner's pick over a `.env` switch): like every migration it runs at the
+//  first boot of a build that holds it, against whatever database that boot
+//  reaches. **The move came 2026-12-15 19:58 onto a FRESH database** (a Hetzner
+//  server), so there it found nothing to wipe and the three old balances were
+//  carried by hand. **On `main` since 2026-12-16**: recorded in production and
+//  in `artania_test`, a no-op on an empty database — and a WIPE of any
+//  populated database that lacks it. Never point a build at the Pi's
+//  `ArtaniaDB`, the old game's only copy.
 //
 //  ONE transaction, in this order:
 //    1. every player's unspent zlatnyks — hand-credited or bought — into

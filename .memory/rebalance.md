@@ -2687,3 +2687,16 @@ warrior / archer / mage:
 
 The 11-16 probe's 7.0 / 15.0% (three down) was a different setup. The owner kept the riposte as the weaker side's chance (a
 challenge must be accepted); a level window on challenges was offered and not picked. Do not re-raise without new evidence.
+
+## The techniques at 10 / 15 / 20 — 2026-12-16 (the owner's numbers, built `dc17dfb`, live since the 19:25 restart)
+
+The defensive technique moved from level 11 to 15 and the Super from 14 to 20 (`tuning/combat.json` → `techniques` →
+`requiredLevel`); the second uses stay 17 / 20 / 21, so the Super's second use now comes one level after it opens — not asked,
+left, offered. No decree moved (#27–28 ask for the Training Ground and the first technique, still 10).
+- `simulate --strict`: 0 broken bands, the 15 standing warnings; the pace to 40 unchanged (109.9 / 105.1 / 99.3 days) — the pace
+  table prices the estate, not the kit.
+- `simulate --levels 15,19`, before → after, what the kit saves of an ELITE fight (rounds / HP lost): warrior −20% / −24% → −10% / −11%,
+  archer −16% / −12% → −9% / −3%, mage −18% / −22% → −11% / −13%. At 21 and 40 nothing changed (every technique open there), so the
+  technique rework's ~20% now holds from level 20 and not from 14.
+- Rebuild: copy `tuning/combat.json` aside, run `swift run -c release roi-content simulate --levels 15,19` on each version, diff the
+  "what techniques are worth" section.

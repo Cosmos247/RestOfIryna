@@ -22,6 +22,17 @@ newcomer at level 6; 6 newcomers at estate T2+; 3 accounts at 0 Vigor.
 
 ## Crediting zlatnyks (the owner, by hand — live since the 2026-10-11 13:21 restart)
 
+**Since the move (2026-12-15) the database is on the Hetzner server, 127.0.0.1 only** — DBeaver needs an SSH tunnel to it (not set
+up yet). What Claude ran instead, on the owner's word each time: one SQL statement through `ssh artania@95.217.16.79`, the password
+read from the server's `.env` inside the ssh command (`set -a; . ./.env; set +a; PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U
+"$DB_USER" -d ArtaniaDB -f -`, the SQL on stdin), never printed. **A credit with a reason** (the old game's balance, a tester's
+reward) raises `zlatnyks` AND `zlatnyks_announced` by the same amount in one transaction, guarded by the balance read just before
+(`… WHERE telegram_id = … AND zlatnyks = <read> AND zlatnyks_announced = <read>`), so the watchman's generic notice does not go;
+then the bot itself sends the owner's text — `curl …/bot$TELEGRAM_BOT_TOKEN/sendMessage --data-urlencode chat_id=… --data-urlencode
+text=…` from the server, the token never printed. A player who never opened the bot cannot be written to first: his amount goes into
+`zlatnyk_carryover` and arrives at the end of his registration with the generic notice. What was paid that way:
+auto-memory `project-tester-rewards-2026-12`.
+
 The owner works in **DBeaver** (not Postico). After a migration DBeaver's grid can call the new columns «read-only:
 No corresponding table column» (10-11, after the 13:21 restart) — most likely its navigator still
 holds the table as an earlier session read it. A refresh and a reconnect did not clear it that day;
@@ -117,7 +128,7 @@ Do not delete your message before ✅: the copies are made from it (nobody reach
 The log line is `[NEWS] <developer> sent message <id>: S of N delivered, F not`.
 Try it on the test bot first (`roi_test` has its own players).
 
-## Zlatnyks for Telegram Stars — refunds and missed payments (built 2026-12-04, `80b257e`, NOT live)
+## Zlatnyks for Telegram Stars — refunds and missed payments (built 2026-12-04, `80b257e`, LIVE since the 2026-12-15 move)
 
 From a developer account, no restart (`content/spec/spec-stars.md`):
 - **Every purchase** reaches the developers as a silent «⭐ Покупка: <нік> (<telegram id>) — 🟡 100 за ⭐ 500 · `<номер>`». The
@@ -135,18 +146,41 @@ From a developer account, no restart (`content/spec/spec-stars.md`):
 - The log prefix is `[STARS]`. The ledger is `star_payments` (keyed by `telegram_id`, never wiped); the carry-over is
   `zlatnyk_carryover`.
 
-## The invite-a-friend programme — opening it (built 2026-12-05, `4d8dc47`, NOT live)
+## The invite-a-friend programme — opening it (built 2026-12-05, `4d8dc47`, LIVE since the 2026-12-15 move)
 
 - It opens at `content/data/referrals.json` → `opensAt` (ISO 8601 with its offset). **Set it to the wipe's exact moment** and
   `/reload`: an account that first writes to the bot before `opensAt` is never counted, and one invited before the wipe would lose
-  its invitation with the wiped game. **Set 2026-12-06 to 14.12 20:00** (the move; `4485a5a`) — no `/reload` needed, it ships with the deploy.
+  its invitation with the wiped game. **Set 2026-12-06 to 14.12 20:00** (the move; `4485a5a`). The move came 15.12 19:58 on a FRESH database
+  that kept no `allowed_users`, so every old player counted as new there (accepted by the owner). Day one: 11 referrals, Teren five of them.
 - The link shows only while invitations can count — `opensAt` passed AND `ROI_OPEN_ACCESS` on; with the door shut a friend's link is
   refused at the gate like any stranger.
 - The log prefix is `[REFERRAL]`; the tables are `referral_codes` (never wiped), `referrals`, `referral_rewards` (one row per side
   per milestone; `claimed_at` set by «🎁 Забрати»).
 
-## The move to `@artania_gamebot` and the wipe — Mon 14.12 at 20:00 Kyiv (decided 2026-12-06, the owner does it)
+## The move to `@artania_gamebot` and the wipe — done 2026-12-15 19:58, on a Hetzner server
 
+**What happened** (the plan below was for the Pi on 14.12; the owner moved the date and the host — auto-memory
+`project-hetzner-server`): production went to a Hetzner Cloud server on a **FRESH** `ArtaniaDB` — no dump of the Pi was restored
+(the owner's pick at the last hour). The first boot ran all 104 migrations; `WipeForTheMove` found nothing to wipe. The Pi's bot
+stopped 20:00:49 (`pm2 stop ROI && pm2 save`, its other pm2 apps already saved as stopped), its `ArtaniaDB` untouched — **the old
+game's only copy, never dumped**: copy it off the Pi when there is time, and never boot a build of `main` against it
+(`WipeForTheMove` would wipe it). The same token (no Revoke). Consequences: every old player starts as new (the referral rule
+included); the three hand-credited balances (Inokentiy 100, Надійка 60, Володимир 40) were carried by hand on 12-16.
+
+**Day one (2026-12-16 16:35, read-only):** 56 accounts, 42 registered; levels 1–6; 2,698 forest fights (2,173 wins, 501 flees, 24
+deaths); 11 referrals. Where they stall, and the SQL that showed it (a per-player card: `users` joined to `king_progress`,
+`fight_log` counts and last outcome, quests, plots, bag and warehouse units, `exploration_state`/`travel_state`, and the latest
+`updated_at`/`created_at` of them all as «last active» — `users` has no `updated_at`):
+- **decree #8 «Ліс годує»** (15 🪵 + 15 🪨 + 5 🟫 on the WAREHOUSE) holds 9 players of level 4–6, most short of pebbles, with 2–17
+  silver to buy them — the materials went into the estate's T2;
+- **decrees #1–2 done but never reported** at the palace — 7 players (reach-km is a state read of `deepest_km`);
+- **0 Vigor** for 14 of 42, 12 of them playing on; four friends (Soloway, Vega, Ursa, Mavka) fled ~370 fights, most in one round from
+  the viper at km 1–5 — walking for the finds, skipping fights;
+- **registration**: 3 stood at the estate-name step for hours (Gimmi since 08:13);
+- deaths mostly to the 🦅 eagle at km 3–6; two level-1 newcomers walked to km 14 and died to the moose on their first walk.
+The options offered (none built): `TODO.md` → Open → "After the move".
+
+**The old plan's traps, still true for the next wipe:**
 One deploy carries everything past `af37fd4` plus the wipe; the steps and their reasons are `TODO.md` → Open → the triage's
 "Before and on 14.12" block, and `Prompt.md` → Next action W. What goes wrong if a step is skipped:
 - **No backup before the restart** loses the old game for good: `WipeForTheMove.revert` is a no-op. With the bot stopped
@@ -171,6 +205,12 @@ One deploy carries everything past `af37fd4` plus the wipe; the steps and their 
   then the TABLES — `users` empty, `zlatnyk_carryover` holding those sums, `users_nickname_key_unique` present.
 
 ## Is the bot alive?
+
+**Since the move: the Hetzner server** (`ssh artania@95.217.16.79`; pm2 `ROI`, logs `~/.pm2/logs/ROI-out.log` / `ROI-error.log`). The
+same checks hold — `getWebhookInfo`'s `pending_update_count` (curl from the server with the token read inside the command) and
+`ss -tnp | grep RestOfIryna` for its `:443` sockets. At every boot the restart notice draws one `400 chat not found` per roster
+account that never opened the bot and one `403 bot was blocked by the user` per player who blocked it (19 at the 2026-12-16 19:25
+restart) — not faults. No `[WATCHDOG]` line on the server so far. The Pi notes below are the old host's.
 
 - **The freeze signature:** `getWebhookInfo` → `pending_update_count` rising AND
   `ss -tnp | grep RestOfIryna` showing no `:443` socket, while pm2 says `online`. That is a stuck
@@ -225,9 +265,10 @@ One deploy carries everything past `af37fd4` plus the wipe; the steps and their 
 
 ## What are the players doing — the activity snapshot
 
-How to run it: write the SQL to a file in the scratchpad, `scp` it to `/tmp` on the Pi, then
-`sudo -n -u postgres psql -p 5433 -d ArtaniaDB -f - < /tmp/file.sql` (the postgres user cannot read
-`/home/rpi5`, so feed it on stdin). Read-only; the bot log itself records almost nothing a
+How to run it **since the move**: the SQL in a scratchpad file, fed on stdin to `psql` through `ssh artania@95.217.16.79` with the
+password read from the server's `.env` inside the command ("Crediting zlatnyks" above). **The old game on the Pi**: `scp` it to `/tmp`
+on the Pi, then `sudo -n -u postgres psql -p 5433 -d ArtaniaDB -f - < /tmp/file.sql` (the postgres user cannot read
+`/home/rpi5`, so feed it on stdin; a read of the Pi needs the owner's explicit word — the classifier refuses it otherwise). Read-only; the bot log itself records almost nothing a
 player does — only `[ACCESS]`, `[ROUTE]`, `[SCREEN]` and errors.
 
 The questions that paid off on the first evening:
@@ -376,7 +417,7 @@ Every answer was read off the code and data, not recalled. Re-check the source a
 | Paid twice for one tap — two dishes, two tinctures, two rounds of dice, two ingots *(2026-12-05)* | A double tap: the game ran both taps. Until the next deploy the Master's armour, a tavern dish, a tincture, a dice / darts roll, a craft or smelt (single and «×5»), the weapon's and the bag's upgrades can each run twice — every one delivers what it charged for. From the deploy after 12-05 the second tap only redraws the screen. Ready reply: «Схоже, кнопку натиснули двічі, і гра виконала обидва натискання — ви отримали дві речі за дві оплати. Наступне оновлення гри це виправить: друге швидке натискання нічого не спише.» | `CraftMath.covered`, `runRound`, `TODO.md` walk 12-05 night |
 | When the next tarot card comes | At the later of the drawn card's 6 hours and the next 12:00 Kyiv: drawn at 22:00 → 12:00; at 11:00 → 17:00, then the following noon. So once a game day, never two cards at once. Since 2026-10-09 01:30; a flat 24 h before | `User.fortuneAvailableAt` |
 | Cancelling a tarot card *(live since 2026-10-11 13:21 — built 2026-10-10)* | «🕯 Відчарувати» on the fortune screen ends a running DURATION card for 30 🪙, after a question; the free card still comes at its own time. Only then «🔮 Друга карта» for 20 🪙, once, and it cannot be dispelled. A one-shot (Закохані, Колесо, Вежа, Суд, Світ) cannot be dispelled and opens no second card; nor does a card that ran out by itself. Ready reply: «У ворожки тепер можна відчарувати карту за 30 срібників — дія закінчиться одразу. Після цього можна витягнути другу карту за 20, але її вже не можна буде відчарувати. Разові карти відчарувати не можна.» | `FortuneStage`, `FortuneService.dispel` / `drawSecond`, `fortune.json` |
-| «Is there a help / a guide?» *(built 2026-12-06, NOT live until the 14.12 deploy)* | `/help`, or ⚙️ Налаштування → «📖 Довідник»: sections and topics with the game's own numbers. Before the deploy `/help` prints the template's text. For a question a page answers, name the page. Ready reply after the deploy: «У грі є довідник: надішліть /help або відкрийте ⚙️ Налаштування → 📖 Довідник.» | `HelpScreen`, `HelpPages`, `content/spec/spec-help.md` |
+| «Is there a help / a guide?» *(built 2026-12-06, live since the 2026-12-15 move)* | `/help`, or ⚙️ Налаштування → «📖 Довідник»: sections and topics with the game's own numbers. Before the deploy `/help` prints the template's text. For a question a page answers, name the page. Ready reply after the deploy: «У грі є довідник: надішліть /help або відкрийте ⚙️ Налаштування → 📖 Довідник.» | `HelpScreen`, `HelpPages`, `content/spec/spec-help.md` |
 | The buttons under the input field vanished *(the fix live since 2026-10-23 22:46, built 2026-10-21)* | `/menu` (or `/buttons`) re-sends them; `/start` too (in the forest and in a fight it redraws that screen, with its buttons). Before that restart a training exit or the «🔢 Спершу оберіть дію…» hint could take them with the next banner, and a word typed at the estate or in the bag redrew the screen without them; now a word there gives them back. Ask whether the ⊞ icon sits in the input field: present = hidden (tap it), absent = removed. Ready reply: «Якщо зникли кнопки внизу — надішліть /menu, вони повернуться. Дві причини, через які вони пропадали, ми вже виправили.» | `GlobalCommandsController.handleButtons`, `postStatusBanner`, `EstateController.unmatched`, `InventoryController.unmatched` |
 | Hunger | 5% of max HP per step that begins at 0 Vigor, ATK and DEF −25%. Until 2026-10-09 01:30 the step that spent the last Vigor was charged too (the defect, fixed). The forest edge now says so | `ExplorationService.rollStep`, `ExplorationController.modePrompt` |
 | How the 🏕 Expedition walks *(live since 2026-10-13 18:54 — built 2026-10-12)* | There and back in the chosen time: half the 3-minute strides out, half home, the last one the manor door, so 30 min / 1 h / 1 h 30 turn at 5 / 10 / 15 km (the button says so). It used to walk only deeper (5/11/17 km) and be home at once. He turns early below half his HP, or when his Vigor only covers the road home (2 a km) and nothing is left to eat; then he is home sooner, and the minutes of the day are NOT given back. The 🌲 depth record counts only the km he walked back from. Ready reply: «Тепер намісник іде в експедицію туди й назад: половину часу вглиб, половину додому. На кнопці видно, як глибоко він зайде: 30 хв — 5 км, 1 год — 10 км, 1 год 30 хв — 15 км. Поранений нижче половини ОЗ або без Снаги на дорогу він повертає раніше.» | `PassiveRoute`, `PassiveExpeditionService.runLive`, `tuning/time.json` → `unitsPerStep`, `tuning/exploration.json` → `passive.retreatBelowHpPercent` |

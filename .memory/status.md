@@ -21,85 +21,101 @@ numbers below. Current state:
 | 6 | Item stat budget, rarity ladder, sets with a second `recomputeBonuses` pass, gear HP, enchant as % of the item's own budget *(the armour's ladder since 2026-10-06)*; the 7 shipped items and 3 ladders regenerated |
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
-**2026-12-15, night — the techniques at 10 / 15 / 20** (`tuning/combat.json` only; NOT committed yet; the digest's `tuning` moves):
+**2026-12-15 19:58 — THE MOVE: production is `@artania_gamebot` on a Hetzner server, on a FRESH `ArtaniaDB`** (auto-memory
+`project-hetzner-server`). Everything committed since `af37fd4` went live at once — the Christmas event (opens 18.12 12:00), the stars,
+the referrals, the name rules and the nickname index, the guide, the old-buttons fixes, the eight defects, the owner's walk changes, and
+the 12-14/15 changes below — at build `b8bcecb`; the first boot ran all 104 migrations, `WipeForTheMove` found nothing to wipe. No dump
+of the Pi was restored (the owner's pick that evening): every old player starts as new, the 62 old ids were not copied into
+`allowed_users`, and the three old zlatnyk balances (200 🟡) were credited by hand on 12-16 with a message of their own. The Pi's bot
+stopped 20:00:49, its database untouched. The same token (no Revoke yet). On 12-16: the testers' rewards (460 🟡, the owner's table —
+auto-memory `project-tester-rewards-2026-12`), `wipe-2026-12-14` fast-forwarded into `main` (`820f710`, pushed), the server on `main`.
+
+**2026-12-15 — a class's card at registration** (`b7d314d`, LIVE since the move): a class's button opens its card in the same message —
+the description, «Сили на старті:», the starter weapon's stats, «🏃 Втеча з бою: N%» — with «✅ Обрати» / «🔙 Назад», step 3 only.
+
+**2026-12-14 — winter estate art at registration and the road's «⏳ Статус»** (`045dcff`, LIVE since the move): the six registration
+estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
+the card, arrival strips the button and deletes the line.
+
+**2026-12-16 — the techniques at 10 / 15 / 20** (`tuning/combat.json` only; `dc17dfb`, LIVE since the 2026-12-16 19:25 restart; the digest's `tuning` and `records` moved):
 the defensive technique from level 11 to 15, the Super from 14 to 20, the owner's numbers; second uses kept at 17 / 20 / 21. No decree
 moves (#27–28 ask for the first technique, still 10). `simulate --strict` clean (0 broken bands, the 15 standing warnings), the
 pace to 40 unchanged (109.9 / 105.1 / 99.3); at levels 15–19 the kit saves 9–11% of an elite fight's rounds, not 16–20%.
 
-**2026-12-15, evening, later — «⚖️ Правила гри»** (Swift + uk/en; NOT committed yet, the digest unmoved): a link button under
+**2026-12-15, evening, later — «⚖️ Правила гри»** (Swift + uk/en; `3a735c4`, LIVE since the move, the digest unmoved): a link button under
 the guide's menu to the owner's telegra.ph page (`rules.url` = `https://telegra.ph/PRAVYLA-SVITU-ARTANIYA-12-06`, in the same evening); no button while the key is empty. 780 tests.
 
-**2026-12-15, evening — «Чат гри»** (Swift + uk/en; NOT committed yet, no migration, the digest unmoved): the capital's square
+**2026-12-15, evening — «Чат гри»** (Swift + uk/en; `a607b0a`, LIVE since the move, no migration, the digest unmoved): the capital's square
 ends with «Чат гри», a link to `chat.url`, every time it is drawn (the owner's pick over arrival-only); the guide's «report» page
 links «чат гри» to the same key, and the guide goes with no link preview (`editScreen(linkPreview:)`); `HelpTests` lets an https
 link through and pins the address (never the placeholder). 779 tests.
 
-**2026-12-15 — «💛 Донат» and «👥 Запросити друзів»** (Swift + uk/en; NOT committed yet, no migration, the digest unmoved): the
+**2026-12-15 — «💛 Донат» and «👥 Запросити друзів»** (Swift + uk/en; `d2a5cff`, LIVE since the move, no migration, the digest unmoved): the
 support button is «💛 Донат» («💛 Donate») and shows the zlatnyks, the lore line, the contact and the packs only; the invite-a-friend
 block is a screen of its own behind «👥 Запросити друзів» (`ReferralScreen.send`/`redraw`, «👥 Запрошення друзів зараз не діє.» with
 nothing to show); Settings reads [📖 Довідник] [💛 Донат] / [👥 Запросити друзів] [🌐 Мова] / [🔙 Назад] (the owner's layout); the
 Chancellery's way there names both buttons by their keys; the guide's friends topic points to the new button. 778 tests.
 
-**2026-12-08 — the eight known defects** (Swift + uk/en + `quests.json`; `6e5ad93`, NOT deployed, no migration): an unknown `arena:` tap no longer loops;
+**2026-12-08 — the eight known defects** (Swift + uk/en + `quests.json`; `6e5ad93`, LIVE since the 2026-12-15 move, no migration): an unknown `arena:` tap no longer loops;
 a mage whose fire outlives him wins on 1 HP; «Постачання шкур» and «Мисливські припаси» from level 3; one open question a player and a «❌ Скасувати» that
 takes its own; `/menu` gives back the keyboard of the player's real state on every screen; a trade invite closes with its outcome and a trade can
 be answered and continued from any screen in town; the Master's enchant list shows the wear. 778 tests; the digest moved `records` and `quests`.
 
-**2026-12-06, night — the player's guide** (Swift + uk/en; `79fe411`, NOT deployed, the digest unmoved): `/help` and «⚙️ → 📖 Довідник» open twelve
+**2026-12-06, night — the player's guide** (Swift + uk/en; `79fe411`, LIVE since the 2026-12-15 move, the digest unmoved): `/help` and «⚙️ → 📖 Довідник» open twelve
 sections and 42 topics in one message, every number from the live content (`content/spec/spec-help.md`). `/settings` typed on any screen opens a working Settings (a fight, a live duel and the registration
 keep the player). 777 tests.
 
 **2026-12-06, night — the event's eight pictures** (Swift + uk/en + `Assets/events/christmas_2026/`; `e25e785`,
-NOT deployed): the cub's four stages on its card, the find, the deer, the deer's bow (the photo swaps in place), the farewell
+LIVE since the 2026-12-15 move): the cub's four stages on its card, the find, the deer, the deer's bow (the photo swaps in place), the farewell
 in which the deer takes the wolf (`EventArtSlot`; with no file a scene is text). The cub's first stage is little, not blind; six cub
 lines re-worded. The 14.12 steps gained a full `pg_dump` with the bot stopped. 763 tests.
 
-**2026-12-06, evening — the move to `@artania_gamebot` with the wipe, Mon 14.12 at 20:00** (NOT deployed; the owner deploys on
+**2026-12-06, evening — the move to `@artania_gamebot` with the wipe, planned for Mon 14.12 at 20:00** (it came 15.12 19:58, on a Hetzner server; the owner deploys on
 the day): the stars' terms v2 (30 days' notice and no refund if the game closes, point 3 naming that exception, 18+ only),
 `opensAt` = 14.12 20:00, `ROI_MOVED_TO` for the old bot (`4485a5a`, `4e5312e`); `WipeForTheMove` on the branch `wipe-2026-12-14`
 (`b709cd6`), rehearsed with the deploy's eight migrations; the event named «Зимові знамення». «Новачки» left as they are (the
 90-minute 🏕 run, the Vigor prices, decree #15). 763 tests.
 
-**2026-12-06, afternoon — unique nicknames held by the database** (Swift + `AddNicknameKey`; `38fdea0`, NOT deployed, rehearsed later that day):
+**2026-12-06, afternoon — unique nicknames held by the database** (Swift + `AddNicknameKey`; `38fdea0`, LIVE since the 2026-12-15 move, rehearsed later that day):
 `users.nickname_key` under a UNIQUE index, filled oldest first; a same-instant second registration of a name is refused as taken.
 763 tests.
 
-**2026-12-06, late morning — old chat buttons before the wipe** (Swift only; `a0dc205`, NOT deployed): registration's buttons
+**2026-12-06, late morning — old chat buttons before the wipe** (Swift only; `a0dc205`, LIVE since the 2026-12-15 move): registration's buttons
 act only at their own step; an unclaimed old button loses its buttons instead of spinning (`removeStaleButtons`); the workshop and
 kitchen cards ask their room's tier (`RecipeCategory.roomTier`); the plot build / step, the class change, a job's drop and the
 decree's «report anyway» name what their question showed. 762 tests.
 
-**2026-12-06, morning — the name rules** (`spec-names.md`; Swift + uk/en; `714cb02`, NOT deployed):
+**2026-12-06, morning — the name rules** (`spec-names.md`; Swift + uk/en; `714cb02`, LIVE since the 2026-12-15 move):
 joiners and diacritics, an emoji at each end, unique nicknames (`NameService`), guild names under the same rule, `/rename`; the
 word filter declined. 762 tests.
 
 **2026-12-06 — the owner's changes from the first test-bot walk** (Swift + uk/en + `events.json` + `tuning/exploration.json` +
-`AddDeerFirstWalk`; `a8ac404`, NOT deployed): the carol at the host's window (30 s each way, the manor's card, «🎶 Заколядувати»), the deer
+`AddDeerFirstWalk`; `a8ac404`, LIVE since the 2026-12-15 move): the carol at the host's window (30 s each way, the manor's card, «🎶 Заколядувати»), the deer
 without a fight and never on the day's first walk (then 1 in 10), winter's meetings at 1 of 100, Settings on the capital's square
 and back to it, no place buttons on the road; Settings forwards every unknown tap to Main. 757 tests.
 
-**2026-12-05, late night, later still — «Баланс»** (content only; `49cb899`, NOT deployed; the digest's
+**2026-12-05, late night, later still — «Баланс»** (content only; `49cb899`, LIVE since the 2026-12-15 move; the digest's
 `records` moved): the staff's t3 asks 1 🧱; the forest pie heals 10 (the one exception to "HP = a quarter of the price"); the arena
 riposte's level gap left as is (measured, `.memory/rebalance.md`).
 
-**2026-12-05, late night, later — «Перше враження»** (Swift + uk/en; `5d2fae3`, NOT deployed): the fortune
+**2026-12-05, late night, later — «Перше враження»** (Swift + uk/en; `5d2fae3`, LIVE since the 2026-12-15 move): the fortune
 screen no longer offers «🔮 Тягнути карту» over a drawn card; the archer's defence is «Тінь лісу» on every line; five uk lines
 declined by count. The name refusal and `/help` wait on the owner.
 
 **2026-12-05, late night — a double tap pays once; a refused picture goes as text** (Swift + the tarot's pictures; no content, no
-migration, the digest unmoved; committed as `4e700dd`, NOT deployed). Every known paid yes names what its question showed
+migration, the digest unmoved; committed as `4e700dd`, LIVE since the 2026-12-15 move). Every known paid yes names what its question showed
 — the Master's armour and the tavern's dish the balance, a craft / smelt / tincture `CraftMath.covered`, the weapon and the bag the
 tier, a tavern roll the round count (only the newest result replays) — closing the 11-09 audit's list. `sendCachedPhoto` sends the
 text alone when a picture does not go (anything but a 403); the 22 tarot cards are 1280-px JPEGs. 756 tests.
 
 **2026-12-05 — the invite-a-friend programme** (Swift + `referrals.json` + uk/en + `CreateReferrals`; schema stays v35;
-committed 2026-12-05 as `4d8dc47`, NOT deployed; `content/spec/spec-referrals.md`, signed off). Both sides are owed 200 / 500 / 1,000 🪙 +
+committed 2026-12-05 as `4d8dc47`, LIVE since the 2026-12-15 move; `content/spec/spec-referrals.md`, signed off). Both sides are owed 200 / 500 / 1,000 🪙 +
 food when a brand-new account invited by link reaches 5 / 10 / 20; «🎁 Забрати» on «💛 Допомога грі» (its own «👥 Запросити друзів» since 12-15) and under the milestone
 notices (`ReferralScreen`); the watchman records milestones (`ReferralService.sweep`); opens at `opensAt` (a placeholder until the
 wipe's moment is known). 753 tests; 24 scenarios on a scratch Postgres. The claim pays milestone by milestone while the bag takes the food (the audit).
 
 **2026-12-04 — zlatnyks for Telegram Stars** (Swift + `treasury.json` → `stars` + uk/en + `CreateStarPayments`, `AddStarsTermsVersion`;
-schema stays v35; committed 2026-12-04 as `80b257e`, NOT deployed; `content/spec/spec-stars.md`, signed off). «⚙️ → 💛 Допомога грі» («💛 Донат» since 12-15) sells 20 / 50 /
+schema stays v35; committed 2026-12-04 as `80b257e`, LIVE since the 2026-12-15 move; `content/spec/spec-stars.md`, signed off). «⚙️ → 💛 Допомога грі» («💛 Донат» since 12-15) sells 20 / 50 /
 100 / 200 🟡 at 5 ⭐ each (`StarShopScreen`), the terms accepted once before the first purchase, an `XTR` invoice; `StarShopService`
 answers the pre-checkout (a dispatcher handler of its own), credits a `successful_payment` taken ahead of the gate in ONE transaction
 (`star_payments`, UNIQUE `charge_id`), and refunds by `/refund` only while the purchase's zlatnyks are all on the balance. `/terms`,
@@ -893,7 +909,7 @@ the game finally keeps a record: `fight_log`, one row per finished forest fight.
 migrations, `records` / `tuning` / `king` moved). It was a plot type that cost a production
 slot and nothing else; now 🏠 Дім lists it from estate T4 and it is built and raised for
 silver + materials (`training_ground.json`: 150 / 400 / 800 🪙), each level teaching one
-technique at its own player-level floor (10 / 11 / 14 — the first moved from 8 with the T4
+technique at its own player-level floor (10 / 11 / 14, since 2026-12-16 10 / 15 / 20 — the first moved from 8 with the T4
 gate; `simulate --strict` reads byte-identical either way). The five live ground-plots are
 deleted, freeing their slots; techniques already learned stay, the building is bought anew,
 and building it catches its level up to what the player knows. «Наука бою» asks to build it

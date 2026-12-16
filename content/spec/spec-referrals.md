@@ -1,5 +1,8 @@
 # Invite a friend — the referral programme (2026-12-05)
 
+**LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database). The screen is «⚙️ → 👥 Запросити друзів» since 2026-12-15 (§4.6). The fresh database kept no
+`allowed_users`, so every old player counted as new there — accepted by the owner.
+
 **Status: DECIDED by quiz 2026-12-05, signed off by the owner («Так») and BUILT the same day, audited and committed as `4d8dc47` (§7 holds what
 the build and the audit decided).** The code says `referral`;
 the player reads «👥 Запросити друзів» on «⚙️ → 💛 Допомога грі». It is for the players who come AFTER the wipe, so it

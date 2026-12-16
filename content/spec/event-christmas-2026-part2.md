@@ -1,5 +1,7 @@
 # Content spec — «Зимові знамення» (the 2026 Christmas event; «Три знаки зими» until 2026-12-06), part 2: the carolers, the wondrous deer, the finale
 
+**LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database); part 2 opens Thu 24.12 17:00 — never walked in Telegram before it.
+
 **Status: BUILT 2026-12-03 with part 1, audited and committed 2026-12-04 (§4.11–16: what the audit fixed), not walked, not
 deployed — 729 tests, `validate --strict` clean, the digest's `records` moved alone. Written 2026-12-03 from the owner's quiz
 decisions (2026-11-29 → 12-03) and the copy the owner agreed (К1–К19,

@@ -1,5 +1,8 @@
 # Zlatnyks for Telegram Stars (2026-12-04)
 
+**LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database); the shop is «⚙️ → 💛 Донат» since 2026-12-15 (§4.2). No test payment was ever made, so none needed
+a refund before it.
+
 **Status: DECIDED by quiz 2026-12-04, signed off by the owner («Так на специфікацію») and BUILT the same night
 (audited and committed 2026-12-04 as `80b257e`; §6 holds what the build decided).** The code says `stars`; the player reads
 «💛 Допомога грі» and ⭐. It joins content schema v35 under the same number (no binary reading v35 is deployed yet),

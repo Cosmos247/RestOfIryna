@@ -5,8 +5,9 @@
 **Rest Of Iryna (ROI)** is a massively-multiplayer medieval text RPG for Telegram, built in Swift. Players explore a wilderness plagued by rabies, build up an estate of production plots, battle beasts, band together in guilds and duel in the capital's arena. (The estate is an abstract slot-indexed plot list: **never propose the 30×30 spatial grid or territorial warfare again** — both are closed; `GDD.md` §11 is SUPERSEDED.)
 
 - **Language:** Swift 6.2 (strict concurrency, `ExistentialAny`)
-- **Platform:** developed on macOS 14+, **deployed on Linux/aarch64** (a Raspberry Pi 5 under pm2). Telegram Bot, long polling
-- **Database:** PostgreSQL 15 via Fluent ORM (the Pi's native cluster, port 5433)
+- **Platform:** developed on macOS 14+, **deployed on Linux/x86_64** — a Hetzner Cloud server (Ubuntu 24.04, pm2 `ROI`) since the
+  move of 2026-12-15; the Raspberry Pi 5 ran it before and keeps the old game's database. Telegram Bot, long polling
+- **Database:** PostgreSQL 16 via Fluent ORM (the server's, 127.0.0.1:5432, `ArtaniaDB`); the Pi's PG15 on 5433 holds the old game
 - **Target:** 1,000-3,000 concurrent players
 
 ## Key Documents
@@ -152,7 +153,8 @@ cannot drift from the generator it feeds. `opening` ROLLS rather than solves, so
 **A spec quotes generated tables inside `<!-- generated: … -->` markers, and the marker
 records the COMPLETE command including flags** — a block produced with extra flags under a
 bare marker cannot be reproduced. **After any content edit, re-run the command in the marker
-and refresh those blocks.** It protects tables, not the prose beside them. See auto-memory
+and refresh those blocks** — a block is usually an EXCERPT of the output: replace the rows that moved, never paste the whole
+output (auto-memory `feedback-generated-blocks-are-excerpts`). It protects tables, not the prose beside them. See auto-memory
 `feedback-content-spec-before-authoring`,
 `feedback-printed-numbers-protect-tables-not-prose`.
 
@@ -174,7 +176,7 @@ routing**, so a refused stranger never gets a `User` row. `allowed_users` is in
 `WipeForRebalance.preserved` — a wipe resets the game, not the guest list — and
 `developerUsers` stays hardcoded and allowed before the table is read: the brake against
 locking yourself out of your own bot. **The door can be opened**:
-`ROI_OPEN_ACCESS=1` in the Pi's `.env` and a restart, and the gate ADDS every unlisted
+`ROI_OPEN_ACCESS=1` in the server's `.env` and a restart, and the gate ADDS every unlisted
 account to `allowed_users` (source `open`) instead of refusing it. Open or shut is a `.env`
 line, never a code edit, and closing it again takes nobody out — the row is what keeps a
 player in. Auto-memory `invite-only-access`.
@@ -332,9 +334,10 @@ player's last tap, and `saveAndCache` installs that copy as the session — sile
 (Fluent writes only changed fields, verified 2026-10-11: the danger is the stale VALUES.)
 
 **The zlatnyk balance is deliberately NOT a field of `User`.** The owner credits
-`users.zlatnyks` by hand in DBeaver, and a cached copy would show a stale number and let a spend
+`users.zlatnyks` by hand (DBeaver, or one SQL statement on the server), and a cached copy would show a stale number and let a spend
 write it back. Read it through `ZlatnykService`; spend it in ONE statement that takes from
-`zlatnyks` and `zlatnyks_announced` alike. Auto-memory `project-premium-currency-zlatnyk`.
+`zlatnyks` and `zlatnyks_announced` alike. **A credit with a reason the player should know** (carried from the old game, a tester's
+reward) raises both columns together and is told in its own message from the bot — the watchman's generic «Вам нараховано» names no reason. Auto-memory `project-premium-currency-zlatnyk`.
 
 **The Chancellery sells for zlatnyks** (the palace, «🟡 Канцелярія»; the code says `treasury` — not the guild's
 «🪙 Скарбниця», `guild.treasury.*`; `treasury.json`, where the entries and prices are data and a
@@ -349,9 +352,11 @@ is the one writer: the pre-checkout is a dispatcher handler of its own (the catc
 and no callback, and an unanswered one fails the payment in 10 s), and `successful_payment` is taken ahead of the gate
 and of routing. **A wipe never takes real money**: `star_payments` and `zlatnyk_carryover` are keyed by Telegram
 account and in `WipeForRebalance.preserved`; a wipe copies the unspent balance into the carry-over before its truncate, in
-the same transaction — so a wipe is that MIGRATION (`WipeForTheMove`, on the branch `wipe-2026-12-14` until the 14.12 deploy),
-never a truncate by hand in DBeaver, **and preceded by a full `pg_dump` of the database** with the bot stopped, kept on the Pi
-and copied off it (the wipe has no undo; `.memory/live-ops.md` → "The move"). **The stars' history belongs to the BOT, not the database**: before a token moves to
+the same transaction — so a wipe is that MIGRATION (`WipeForTheMove`), never a truncate by hand in DBeaver, **and preceded by a full
+`pg_dump` of the database** with the bot stopped, kept on the host and copied off it (the wipe has no undo; `.memory/live-ops.md` →
+"The move"). **`WipeForTheMove` is on `main` since 2026-12-16**: recorded in production and in `artania_test`, a no-op on an empty
+database — and a WIPE of any populated one that lacks it, so **never point a build of `main` at the Pi's `ArtaniaDB`**, the old game's
+only copy. (The move itself started production on a FRESH database, so the three old balances were carried by hand.) **The stars' history belongs to the BOT, not the database**: before a token moves to
 another database, refund every test payment, or that boot's reconcile credits them there. A credit moves `zlatnyks_announced` with the balance (the receipt is the announcement); `/refund` only while
 the purchase's zlatnyks are all on the balance. **The SDK confirms an update before its handler runs**, so a payment a
 restart cut off is credited by `StarShopService.reconcile` (a minute after boot, or `/reconcile`) — never credit a missed
@@ -363,7 +368,8 @@ watchman detects a milestone with ONE `INSERT … ON CONFLICT DO NOTHING RETURNI
 key is the marker. Both sides collect by «🎁 Забрати» — never written into a bag by itself, refused on any walk, and paid
 milestone by milestone while the bag takes the food, never all-or-nothing.
 `referral_codes` is never wiped. **`opensAt` must be the wipe's exact moment** (14.12 20:00 for the move): an account that
-first writes before it is never counted. Auto-memory `project-referral-programme`.
+first writes before it is never counted. The move's FRESH database kept no `allowed_users`, so every old player counted as new
+there — the owner's acceptance (2026-12-15). Auto-memory `project-referral-programme`.
 
 Full reasoning: `.memory/game-core.md` §Rest and the road, `.memory/session-auth.md`;
 auto-memory `project-rest-notification-watchman`, `project-full-hp-notice-gap`,
@@ -1025,7 +1031,7 @@ Required in `.env` (see `.env.example`):
 Optional:
 - `ROI_OPEN_ACCESS` — `1`/`true`/`yes`/`on` opens the door (see Access above); read at boot.
 - `ROI_MOVED_TO` — the new bot's username: the closed door answers «Гра переїхала: @…» instead of asking for an invite or
-  refusing an old one (the old bot after the 14.12 move, run as the owner's test bot), and it keeps the door SHUT even with
+  refusing an old one (the old bot after the move, once it runs as the owner's test bot — not set up yet), and it keeps the door SHUT even with
   `ROI_OPEN_ACCESS` set; read at boot.
 - `ROI_PROJECT_PATH` — a real environment variable, not `.env` (the `.env` is found through it).
 
@@ -1062,24 +1068,25 @@ Optional:
 ### Running the bot — ASK FIRST
 
 - **Never start, restart or stop the bot without explicit permission.** This covers
-  `pm2 start / restart / stop / delete` on the Pi and killing a local run: a restart chosen by the
+  `pm2 start / restart / stop / delete` on the server (and on the Pi) and killing a local run: a restart chosen by the
   assistant lands unseen changes in a game other people may be playing, with nobody watching.
 - **Do the work up to the last step, then hand over the command.** Edit, build,
   `roi-content validate --strict`, `swift test`, `simulate`, the digest, copy files
   where that was asked for — then stop and say plainly that the change is **not live**
   until the user runs it:
-  - `pm2 restart ROI` (on the Pi), or
+  - `pm2 restart ROI` (on the server, `ssh artania@95.217.16.79`), or
   - `/reload` in Telegram when only `content/data` changed — tuning tables included,
     since the catalogs are computed `var`s over the snapshot.
 - **Builds are exempt** — they disturb nobody. But a build is only ever half the job,
   and saying so is part of the handover.
-- **The Mac runs only the TEST bot** (`@artania_gamebot`, its own token and database `roi_test`);
-  the production token lives in the Pi's `.env` alone. **On 14.12 the tokens swap** (the owner's move): `@artania_gamebot`
-  becomes production on the Pi and the old bot's token becomes the Mac's test bot, with `ROI_MOVED_TO` in its `.env` —
-  wipe `roi_test` before the old token first boots on it (the other bot's message ids). **Advised for that day, the owner's step: a
-  NEW token for `@artania_gamebot`** (Revoke in @BotFather; the bot, its chats and its stars stay) — the old one was typed into a chat. He
-  pastes it into the Pi's `.env` himself: never ask for a token in the chat, never print one. **The test bot is under the same rule — ask before
-  starting, restarting or stopping it.** Auto-memory `project-test-bot`, `never-start-the-bot` (the `debugserver` trap).
+- **Production is `@artania_gamebot` on the Hetzner server since 2026-12-15 19:58** (`ArtaniaDB`, the same token as before — no
+  Revoke yet); the Pi's bot is stopped and saved stopped. **The Mac's `.env` still holds THAT token: never start a bot on the Mac**
+  until it holds another one — it would take production's updates. The planned test bot is the OLD bot's token on the Mac with
+  `roi_test` and `ROI_MOVED_TO` (not set up; `WipeForTheMove` wipes `roi_test` at its first boot, as wanted). **A NEW token for
+  `@artania_gamebot` stays advised** (Revoke in @BotFather; the bot, its chats and its stars stay — the token was typed into a chat):
+  the owner pastes it into the server's `.env` himself; never ask for a token in the chat, never print one. **The test bot is under
+  the same rule — ask before starting, restarting or stopping it.** Auto-memory `project-test-bot`, `project-hetzner-server`,
+  `never-start-the-bot` (the `debugserver` trap).
 - **The bot restarts itself when its poll loop dies, and that is the one automatic
   restart.** `PollWatchdog` exits the process when no `getUpdates` has COMPLETED for 120 s,
   and pm2 starts the same build again — it deploys nothing. **It measures on `ContinuousClock`,
@@ -1097,7 +1104,7 @@ Optional:
 - **A migration that rewrites rows runs its body in `database.transaction`.** Fluent records a
   migration only after `prepare` returns and wraps nothing in a transaction, so a throw halfway
   leaves it half-applied AND unrecorded, and the next boot applies it again — and a shift or a
-  re-seat is not idempotent. Rehearse a deploy's migrations off the Pi before the restart
+  re-seat is not idempotent. Rehearse a deploy's migrations off the production host before the restart
   (auto-memory `reference-deploy-rehearsal`). **A content check inside a data migration asks only
   when there are rows to rewrite**: a fresh database runs every migration at its first boot, and a
   later content edit must not stop it (the review of 2026-11-15).

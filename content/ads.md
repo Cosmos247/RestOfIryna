@@ -2,14 +2,18 @@
 
 Written on the owner's asks of 2026-12-05 for advertising the game in other people's channels and chats. Every fact was checked
 against the code and the data on that day, and the in-game names are the game's own (шинок «Королівська печатка», Ристалище, the
-leagues Новак → Чемпіон, the dishes). Replace `@…` with the bot's link. Each post is under 1,024 characters unless noted, so it fits
+leagues Новак → Чемпіон, the dishes). Replace `@…` with `@artania_gamebot` (the game's bot since the 2026-12-15 move). Each post is under 1,024 characters unless noted, so it fits
 under a picture.
 
 **Lines that date:**
 - the winter paragraph (channel variant 2; chat post 4 «Узимку…» and «попереду — зимові свята») — true until 1.03 and the holidays;
 - chat post 7's «Срібло… не купується» — true while only zlatnyks are sold for stars;
-- the referral programme (`spec-referrals.md`) and the stars are not mentioned yet;
-- after the wipe, a line «новий старт для всіх» can be added once its date is fixed.
+- the referral programme (`spec-referrals.md`, «⚙️ → 👥 Запросити друзів») and the stars («⚙️ → 💛 Донат») are not mentioned yet;
+- the wipe came with the move on 2026-12-15: a line «15 грудня гра стартувала з нуля» can be added while it is fresh.
+
+**Not saved here:** four variants for the gaming channel KIBER UA (t.me/Kiber_ua, 2026-12-16 — a fresh start in the channel's news
+format, «поки качається патч», the Ристалище, a meme «ще один крок») with an image prompt each were given in the chat; the owner
+did not ask to keep them (the session transcript of 2026-12-15/16 holds them).
 
 **Rejected by the owner:** two short descriptions (the first answer) and ten short chat posts («Це занадто короткі варіанти»). The
 owner asked for posts that interest future players with different interests and of different ages — auto-memory

@@ -1,5 +1,7 @@
 # The player's guide — `/help` (2026-12-06)
 
+**LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database); §2.3–4 (2026-12-15) the chat's link and «⚖️ Правила гри» with it.
+
 **Status: BUILT 2026-12-06 (`79fe411`), NOT live, never walked in Telegram** — it ships with the 14.12 deploy (Swift + uk/en; no content, no
 migration, the digest unmoved). The code says `help`; the player reads «📖 Довідник».
 

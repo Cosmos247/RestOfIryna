@@ -83,7 +83,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 778 tests (2026-12-08); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 780 tests (2026-12-16); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -126,11 +126,11 @@ RestOfIryna/
 │   │   ├── CombatController.swift        # Phase 4.1 + 4.2 turn-based PvE duel — Attack/Defend/Flee + [🪄 Techniques] submenu (Special Atk / Special Def / Super) with per-fight budget; registration rabid-dog tutorial fight
 │   │   ├── EstateController+Wagon.swift  # 2026-11-08 — the wagon in the yard, reached from the warehouse: its list and cards load from and unload to the warehouse; the warehouse cap holds
 │   │   ├── EstateController.swift        # The estate: Root → House (Workshop · Kitchen · upgrades) / plots, warehouse, per-level artwork. **2026-09-17**: claiming a slot is a two-step now — `estate:plot:type:` draws the picked type's card and asks, `estate:plot:build:` is the only writer (nothing in the code can undo a claim), and every «what it costs / what you have» line on its screens renders through `RequirementLine`
-│   │   ├── CapitalController.swift       # Phase 6.0–6.5 — travel-gated hub, split across two streets since 2026-09-20 (👑 Замкова: Базар / Ристалище / Гільдії / Палац · 🏘 Поділ: Крамар / Майстер / Шинок / Ворожка · the square holds only the two roads); Trader (buy/sell + ✏️ N) + Tavern (food + dice/darts) + Fortune Teller + Master (armor buy/repair/enchant) + Market/Базар (player-to-player listings + 🤝 Trade); 1 stub left (Arena)
+│   │   ├── CapitalController.swift       # Phase 6.0–6.5 — travel-gated hub, split across two streets since 2026-09-20 (👑 Замкова: Базар / Ристалище / Гільдії / Палац · 🏘 Поділ: Крамар / Майстер / Шинок / Ворожка · the square holds only the two roads); Trader (buy/sell + ✏️ N) + Tavern (food + dice/darts) + Fortune Teller + Master (armor buy/repair/enchant) + Market/Базар (player-to-player listings + 🤝 Trade); 1 stub left (Arena); since 2026-12-15 the square ends with «Чат гри», a link to `chat.url`
 │   │   ├── CapitalController+Treasury.swift # 2026-10-11 — the palace's «🟡 Канцелярія» (code: `treasury`): the Chancellery, the class change card, the «now → after» preview and the purchase, each a caption edit of the palace photo; screens built by pure functions a rehearsal reads
 │   │   ├── StarShopScreen.swift # 2026-12-04 — «⚙️ → 💛 Донат» («💛 Допомога грі» until 2026-12-15): zlatnyks for Telegram Stars — the balance, the packs, the owner's contact; the terms with «✅ Погоджуюсь» before the first purchase; the `XTR` invoice (`spec-stars.md`)
 │   │   ├── ReferralScreen.swift # 2026-12-05 — «⚙️ → 👥 Запросити друзів», its own screen since 2026-12-15 (a block on the support screen before): the link, the friends, «🎁 Забрати», «📤 Поділитися» (`spec-referrals.md`)
-│   │   ├── HelpScreen.swift # 2026-12-06 — the player's guide: `/help` and «⚙️ → 📖 Довідник», sections and topics in one message
+│   │   ├── HelpScreen.swift # 2026-12-06 — the player's guide: `/help` and «⚙️ → 📖 Довідник», sections and topics in one message; since 2026-12-15 «⚖️ Правила гри» under the menu (a link to `rules.url`) and no link preview on any page
 │   │   ├── CapitalController+Flask.swift # 2026-10-30 — a holiday's reveal in the palace (Велесова ніч): the story and the scribe under the palace card until the flask is taken; «🩸 Взяти флягу» (`event:flask:<event>`, claimed in `MainController`) makes the empty `event_blood` row that lets a walk through the manor's gate
 │   │   ├── CapitalController+Rewards.swift # 2026-11-01 — a holiday's prizes in the palace after the close: the King's words, the place and «💰» under the palace card, «🎁 Отримати нагороду» (`event:reward:`, claimed in `MainController`)
 │   │   ├── CapitalController+Stable.swift # 2026-11-08 — the stable on Поділ (`content/spec/spec-wagon.md`, `spec-horse.md`): the Rysak «🐴 Рисак» and the wagon «🫏 Віз» hired for 1 год / 3 год / 1 день / 7 днів, a column each, each asked first; the answer names its length and price
@@ -232,7 +232,7 @@ RestOfIryna/
 │   │   ├── AddFightLogEstateLevel.swift # 2026-10-03 — nullable `estate_level` on `fight_log`: the estate tier a fight was rolled at, the input of the creature's strength
 │   │   ├── CreateKingProgress.swift  # 2026-09-21 — `king_progress`, unique on `user_id`: "one open decree" as a database guarantee, the way `quest_progress` guarantees one job per NPC per day. No backfill on purpose
 │   │   ├── AddNicknameKey.swift # 2026-12-06 — `users.nickname_key` under a UNIQUE index, filled oldest first (a younger namesake from before the rule gets none): the database keeps two registrations in the same instant from taking one name
-│   │   ├── (WipeForTheMove.swift) # 2026-12-06 — on the branch `wipe-2026-12-14` ONLY, deployed with the move to `@artania_gamebot` on 14.12: the zlatnyks into the carry-over, the truncate, every other table required empty — one transaction
+│   │   ├── WipeForTheMove.swift # 2026-12-06 — the zlatnyks into the carry-over, the truncate, every other table required empty — one transaction. Ran at the move (2026-12-15, a fresh database: nothing to wipe); on `main` since 2026-12-16 — a no-op where recorded or empty, a WIPE of any populated database that lacks it (never the Pi's `ArtaniaDB`)
 │   │   ├── AddWalkCounters.swift     # 2026-09-12 — `deepest_km` + `total_km_walked`, the first cumulative counters the game stores, plus four leaderboard indexes via raw SQL. Nothing to backfill: a depth record only ever lived in `exploration_state`, which is deleted when the expedition ends
 │   │   ├── AddCombatFleeFails.swift # 2026-09-15 — `combat_flee_fails` on `exploration_state`: failed escape attempts of the CURRENT fight, so the attempt after `flee.maxFailures` is granted without a roll
 │   │   ├── AddWarehouseGearState.swift # 2026-09-15 — `tier` / `durability` / `max_durability` / `enchant_level` on `warehouse`, the four columns `inventory` has carried since Phase 6.5. Without them a deposit→withdraw round-trip handed back a factory-fresh piece: a free repair that also undid the max shave, and a silently burned enchant
@@ -506,35 +506,36 @@ Two gotchas worth knowing before you go hunting:
   process survives `kill -9` while the debugger traces it, so kill `debugserver`
   first. Check with `pgrep -fl RestOfIryna` before starting a new run.
 
-### Deployment — the bot runs on a Raspberry Pi
+### Deployment — the bot runs on a Hetzner server
 
-Production is a **Raspberry Pi 5** (`rpi5@192.168.0.203`) running the bot under **pm2**
-as the app `ROI`, alongside two unrelated bots. Postgres 15 is native on the Pi at port
-**5433**, so no tunnel is needed there — the tunnel is only for the dev Mac, which reaches
-the test bot's `roi_test` on the same cluster, never `ArtaniaDB`.
+Production is a **Hetzner Cloud server** (`artania@95.217.16.79`, Helsinki, x86_64, Ubuntu 24.04) since the move of
+**2026-12-15 19:58**, running `@artania_gamebot` under **pm2** as the app `ROI` (`~/ecosystem.config.js`, boot unit
+`pm2-artania`). Postgres 16 listens on 127.0.0.1:5432 only: `ArtaniaDB` is production, `artania_test` the walk's database
+(unused since the move). Swift 6.2 sits in `/opt` on the PATH of a non-interactive ssh. Until the move the game ran on a
+**Raspberry Pi 5** (`rpi5@192.168.0.203`, Postgres 15 on 5433): its bot is stopped and saved stopped, and its `ArtaniaDB` is
+the old game's only copy.
 
 ```bash
-# on the Pi
+# on the server
 cd ~/RestOfIryna && git pull --ff-only
-export PATH="$HOME/.swiftenv/shims:$HOME/.swiftenv/bin:$PATH"   # Swift 6.2
-setsid nohup swift build > /tmp/roi-build.log 2>&1 &            # detached: SSH hangup kills a foreground build
-pm2 restart ROI && pm2 save                                     # save = survives a reboot
+setsid -f sh -c "swift build --product RestOfIryna > ~/build.log 2>&1"   # detached; incremental 40–180 s, a full one ~13 min
+ROI_PROJECT_PATH=/home/artania/RestOfIryna ./.build/debug/RestOfIryna --content-digest   # must match the Mac
+pm2 restart ROI                                                       # only on the owner's word
 ```
 
-Three things that are easy to get wrong:
+Things that are easy to get wrong:
 
-- **Build debug, not release.** pm2's `ROI` app already points at
-  `.build/debug/RestOfIryna`, so nothing needs reconfiguring, and debug reuses the
-  existing artifacts — 81 seconds against tens of minutes, whose slowest step would be
-  whole-module optimisation of the app target.
-- **The Mac runs only the test bot.** Since 2026-10-31 its `.env` holds the test bot's
-  token (`@artania_gamebot`) and its own database `roi_test` on the Pi's cluster, so a Mac
-  run never competes with the Pi for the production token, nor touches `ArtaniaDB`.
-  Check a change there first — but it is not a Linux build (next point).
-- **A green Mac build proves nothing about the Pi.** Swift 6 strict concurrency rejects
+- **Build debug, not release.** pm2's `ROI` app points at `.build/debug/RestOfIryna`. A change to `content/data` alone
+  needs no build at all: `/reload` in Telegram, or a restart.
+- **`Package.resolved` is not in git.** The server's is a copy of the Pi's (swift-telegram-sdk 4.6.0); never let it
+  resolve fresh — the SDK is not upgraded without the burst test.
+- **The Mac's `.env` holds production's token** — the same `@artania_gamebot` token the server uses. Never start a bot on
+  the Mac until its `.env` holds another one (the plan: the old bot's token, `roi_test`, `ROI_MOVED_TO`).
+- **A green Mac build proves nothing about Linux.** Swift 6 strict concurrency rejects
   references to Glibc's mutable globals that Darwin imports as computed properties —
   `fflush(stdout)` compiled on macOS and failed every Linux build for three months.
-  Compile on the Pi before calling a change done.
+  Compile on the server before calling a change done.
+- **Never build `main` against the Pi's `ArtaniaDB`:** `WipeForTheMove` would wipe the old game at that boot.
 
 Verify from the log: `Content loaded: … hash …` (the hash says which bundle is really
 live), `Bot identified as @…` (getMe worked, so `/link` can build invite links), and
@@ -668,7 +669,7 @@ Phases 3–11 are closed: the data migration, the tuning tables, the new combat 
 item budget, hot reload, the balance simulator that measures all of it, the Vigor rework
 that made the estate load-bearing, the five content specifications
 ([`content/spec/`](./content/spec/), all approved), the bestiary level re-spread they
-called for, the full wipe, invite-only access and the Pi deployment. Every number in a
+called for, the full wipe, invite-only access and the deployment (a Raspberry Pi until 2026-12-15, a Hetzner server since). Every number in a
 spec is emitted by `roi-content spec`, never typed, so a specification cannot drift from
 the generator it feeds.
 
@@ -686,7 +687,8 @@ tick as one number. The pattern worth knowing: each was a place where the code w
 and could not say so, or where a number was shown in a unit it was not measured in.
 
 **The game is in a public test since 2026-10-07** — the bot's door is open to anyone who writes
-to it (`ROI_OPEN_ACCESS`); the Pi runs `af37fd4` since the 2026-12-02 00:26 restart (the deployed commit is kept in
+to it (`ROI_OPEN_ACCESS`). **Since 2026-12-15 19:58 it is `@artania_gamebot` on a Hetzner server, on a fresh database** — the move
+and the wipe in one, everyone from level 1; `820f710` runs since the 2026-12-16 19:25 restart (the deployed commit is kept in
 [Prompt.md](./Prompt.md)). Everything below is live:
 - since the 2026-09-28 restart: the bestiary's first tier and a roster re-solved against the gear
   players actually carry; mob XP halved on what the live database showed, loose silver on the
@@ -902,11 +904,11 @@ card, `266d28e`, went with it):
   words; a hunter's fire names the next band's beast and roasts up to two raw meat; a stranger's sled stuck in a drift pays silver for a
   hand (🍖 2), his pocket empty one help in three; each at most once a walk, on the active walk only.
 
-**Committed, waiting for the Christmas event's deploy** (`8346e28`, `uk.json` only): the winter texts quote speech in «…», not „…“ — no
-longer a restart on its own, since `28603e4` on top brings content schema v35, which the Pi's v34 binary refuses at boot.
+**Live since the move (2026-12-15 19:58)** — everything below, content schema v35 and eight migrations on a fresh database:
+- the winter texts quote speech in «…», not „…“ (`8346e28`).
 
-**Built, NOT live** (`28603e4`, 2026-12-03, audited and committed 2026-12-04; content schema v35 with the binary and three migrations — a Pi build and a restart; part 1
-must ship before Fri 18.12 12:00, part 2 before Thu 24.12 17:00):
+Opening by its dates (`28603e4`, 2026-12-03, audited and committed 2026-12-04; part 1 opens Fri 18.12 12:00, part 2 Thu 24.12 17:00 —
+never walked in Telegram):
 - **the Christmas event «Зимові знамення»** (named 2026-12-06; `content/spec/event-christmas-2026.md` + `-part2.md`), 18.12 12:00 → 6.01
   12:00 — a holiday without a manor:
   - **the wolf cub**: found on km 1–5 of an active walk and taken home; it grows through four stages on its own schedule, waits in
@@ -922,8 +924,7 @@ must ship before Fri 18.12 12:00, part 2 before Thu 24.12 17:00):
   - **pictures** (§10, all eight the owner's, 2026-12-06): the cub's four stages, the find, the deer, its bow, and the farewell in which
     the deer takes the wolf — each with its text as the caption; optional files in `Assets/events/christmas_2026/`.
 
-**Built, NOT live — for the wipe and the move to `@artania_gamebot` on Mon 14.12 at 20:00 Kyiv** (one deploy, done by the owner;
-the old bot then becomes his test bot):
+Shipped with the move itself:
 - **zlatnyks for Telegram Stars** (`80b257e`, 2026-12-04, `content/spec/spec-stars.md`; two migrations, content schema v35):
   «⚙️ → 💛 Донат» sells 20 / 50 / 100 / 200 🟡 at 5 ⭐ each, the terms accepted once before the first purchase, `/terms` and
   `/paysupport` for players, `/refund` and `/reconcile` for the developer; a payment confirmed but never credited (a restart in
@@ -933,7 +934,7 @@ the old bot then becomes his test bot):
 - **the invite-a-friend programme** (`4d8dc47`, 2026-12-05, `content/spec/spec-referrals.md`; one migration): a link per account on
   the same screen; when a brand-new account invited by it reaches level 5, 10 and 20, both sides are owed 200 / 500 / 1,000 🪙 and
   food, collected by «🎁 Забрати» milestone by milestone as the bag takes it; opens at `referrals.json` → `opensAt` — the wipe's
-  moment, 14.12 at 20:00.
+  moment, 14.12 at 20:00. The move's fresh database kept no list of old accounts, so every old player counted as new (accepted).
 - **eight known defects** (`6e5ad93`, 2026-12-08; Swift + uk/en + `quests.json`, no migration): one open question a player and a «❌ Скасувати» that takes its
   own; `/menu` gives back the keyboard of the player's real state on every screen; a trade invite closes with its outcome, and a trade can be answered
   and continued from any screen in town; a mage whose fire outlives him wins on 1 HP; the hides and raw-meat jobs open at level 3; the Master's
@@ -962,8 +963,17 @@ the old bot then becomes his test bot):
   estate tier; the plot build and step, the class change, a job's drop and the decree's «report anyway» name what their question
   showed — the buttons a wipe leaves in every chat act on the new character only as a fresh screen would.
 - **the move's parts** (`4485a5a`, `4e5312e`, 2026-12-06): the terms above, `opensAt`, and `ROI_MOVED_TO` for the old bot.
-- **the wipe itself** (`WipeForTheMove`, `b709cd6`, on the branch `wipe-2026-12-14`, never on `main` before the deploy): every
-  player's unspent zlatnyks into the carry-over, then every player table emptied, one transaction; rehearsed on a scratch Postgres.
+- **the wipe itself** (`WipeForTheMove`, `d884f5f`): every player's unspent zlatnyks into the carry-over, then every player table emptied,
+  one transaction; rehearsed on a scratch Postgres. Production started on a fresh database instead, so it found nothing, and the three
+  old balances were carried by hand; on `main` since 2026-12-16.
+- **winter estate art at registration and the road's «⏳ Статус»** (`045dcff`, 2026-12-14): a popup with the time left under the road card.
+- **a class's card at registration** (`b7d314d`, 2026-12-15): the starting stats, the weapon and the flee chance, from the data.
+- **«💛 Донат» and «👥 Запросити друзів»** (`d2a5cff`, 2026-12-15): the support screen sells only; the invitations on a screen of their own;
+  Settings reads [📖 Довідник] [💛 Донат] / [👥 Запросити друзів] [🌐 Мова].
+- **«Чат гри»** (`a607b0a`, 2026-12-15): a link to the game's chat under the capital's square and on the guide's «report» page.
+- **«⚖️ Правила гри»** (`3a735c4`, 2026-12-15): a link button under the guide's menu to the owner's telegra.ph rules.
+
+**Live since 2026-12-16 19:25** (`dc17dfb`, content only): the techniques open at levels 10 / 15 / 20 (were 10 / 11 / 14).
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed
