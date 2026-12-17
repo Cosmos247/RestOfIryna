@@ -10,9 +10,10 @@
 //  «🪙 Скарбниця», `guild.treasury.*`)
 //  under the decree card. It opens in the palace's own bubble — every screen is
 //  a caption edit of the palace photo, far under Telegram's 1,024 — and leads
-//  back to it. The first version sells one thing, the class change
-//  (`ClassChangeService`), on the owner's pick; the list and the prices are
-//  `treasury.json`.
+//  back to it. The first version sold one thing, the class change
+//  (`ClassChangeService`), on the owner's pick; the rename charters joined it
+//  on 2026-12-16 (`CapitalController+Renames.swift`). The list and the prices
+//  are `treasury.json`.
 //
 //  The screens, each from the owner's approved sample:
 //  - the Treasury: the balance, where zlatnyks come from, one button per entry;
@@ -55,6 +56,12 @@ extension CapitalController {
                                              messageId: messageId, isPhoto: isPhoto, context: context)
             return
         }
+        // The rename charters' seal (2026-12-16) answers its own tap, as the
+        // class change's does: a refusal is the modal.
+        if verb == "rename_ok" {
+            try await ctrl.handleRenameSeal(data, query: query, messageId: messageId, isPhoto: isPhoto, context: context)
+            return
+        }
         if verb == "class_ok", parts.count >= 3 {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             try await ctrl.editToTreasuryItem(itemId: parts[2], messageId: messageId, isPhoto: isPhoto, context: context)
@@ -69,6 +76,18 @@ extension CapitalController {
         case "class" where parts.count == 4:
             try await ctrl.editToClassPreview(itemId: parts[2], to: parts[3], messageId: messageId,
                                               isPhoto: isPhoto, context: context)
+        // The rename charters (2026-12-16, `spec-chancellery.md`): the card's
+        // «✏️ Вписати …» asks; the preview's «✏️ Інше …» draws the card back
+        // first, so no seal is left under a question; «❌ Скасувати» under the
+        // question takes that bubble, and the card stays as it is.
+        case "rename_ask" where parts.count == 3:
+            try await ctrl.openRenameQuestion(itemId: parts[2], redrawCard: false, screenMessageId: messageId,
+                                              isPhoto: isPhoto, context: context)
+        case "rename_again" where parts.count == 3:
+            try await ctrl.openRenameQuestion(itemId: parts[2], redrawCard: true, screenMessageId: messageId,
+                                              isPhoto: isPhoto, context: context)
+        case "rename_cancel":
+            await cancelQuestion(messageId: messageId, context: context)
         default:
             try await ctrl.editToTreasury(messageId: messageId, isPhoto: isPhoto, context: context)
         }
@@ -112,6 +131,8 @@ extension CapitalController {
         switch kind {
         case .classChange:
             try await editToClassChoice(item: item, messageId: messageId, isPhoto: isPhoto, context: context)
+        case .nameChange, .estateNameChange:
+            try await editToRenameCard(item: item, messageId: messageId, isPhoto: isPhoto, context: context)
         }
     }
 
@@ -269,7 +290,7 @@ extension CapitalController {
 
     // MARK: - Drawing
 
-    private func editTreasuryScreen(_ text: String, rows: [[TGInlineKeyboardButton]], messageId: Int, isPhoto: Bool,
+    func editTreasuryScreen(_ text: String, rows: [[TGInlineKeyboardButton]], messageId: Int, isPhoto: Bool,
                                     context: Context) async {
         await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: isPhoto,
                          text: text, replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: rows), bot: context.bot)

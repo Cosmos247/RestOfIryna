@@ -350,6 +350,59 @@ public actor EphemeralChatState {
         pendingGuildInputs.removeValue(forKey: telegramId)
     }
 
+    // MARK: - The Chancellery's rename charters (2026-12-16, `spec-chancellery.md`)
+    //
+    // «✏️ Вписати нове ім'я» asks for typed text in a message of its own and
+    // stashes the question; the next text on the capital's router is read as
+    // the name. Once a name is accepted the question closes and the name waits
+    // for the seal in `heldNames` — not a question any more, so another one
+    // asked meanwhile does not take it. A restart forgets both: the seal then
+    // finds no held name and draws the card again, nothing paid.
+
+    public struct PendingRenameQuestion: Sendable {
+        /// The `treasury.json` entry asked about.
+        public let itemId: String
+        public let promptMessageId: Int
+        /// The palace bubble the Chancellery is drawn in, and whether it is a
+        /// photo — recorded at the tap, because the name arrives as a plain
+        /// message later.
+        public let screenMessageId: Int
+        public let screenIsPhoto: Bool
+    }
+
+    /// A name accepted and shown on the preview, waiting for the seal.
+    public struct HeldRename: Sendable, Equatable {
+        public let itemId: String
+        public let name: String
+    }
+
+    private var pendingRenameQuestions: [Int64: PendingRenameQuestion] = [:]
+    private var heldNames: [Int64: HeldRename] = [:]
+
+    public func setPendingRenameQuestion(telegramId: Int64, question: PendingRenameQuestion) {
+        pendingRenameQuestions[telegramId] = question
+    }
+
+    public func peekPendingRenameQuestion(telegramId: Int64) -> PendingRenameQuestion? {
+        pendingRenameQuestions[telegramId]
+    }
+
+    public func takePendingRenameQuestion(telegramId: Int64) -> PendingRenameQuestion? {
+        pendingRenameQuestions.removeValue(forKey: telegramId)
+    }
+
+    public func holdRename(telegramId: Int64, _ held: HeldRename) {
+        heldNames[telegramId] = held
+    }
+
+    public func heldRename(telegramId: Int64) -> HeldRename? {
+        heldNames[telegramId]
+    }
+
+    public func dropHeldRename(telegramId: Int64) {
+        heldNames[telegramId] = nil
+    }
+
     // MARK: - One open question (2026-12-08)
     //
     // Each question above waits for typed text in a record of its own, and
@@ -367,7 +420,8 @@ public actor EphemeralChatState {
             pendingTraderTransfers.removeValue(forKey: telegramId)?.promptMessageId,
             pendingMarketListings.removeValue(forKey: telegramId)?.promptMessageId,
             pendingTradeInputs.removeValue(forKey: telegramId)?.promptMessageId,
-            pendingGuildInputs.removeValue(forKey: telegramId)?.promptMessageId
+            pendingGuildInputs.removeValue(forKey: telegramId)?.promptMessageId,
+            pendingRenameQuestions.removeValue(forKey: telegramId)?.promptMessageId
         ].compactMap { $0 }
     }
 
@@ -380,5 +434,6 @@ public actor EphemeralChatState {
         if pendingMarketListings[telegramId]?.promptMessageId == messageId { pendingMarketListings[telegramId] = nil }
         if pendingTradeInputs[telegramId]?.promptMessageId == messageId { pendingTradeInputs[telegramId] = nil }
         if pendingGuildInputs[telegramId]?.promptMessageId == messageId { pendingGuildInputs[telegramId] = nil }
+        if pendingRenameQuestions[telegramId]?.promptMessageId == messageId { pendingRenameQuestions[telegramId] = nil }
     }
 }

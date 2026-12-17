@@ -50,7 +50,9 @@ final class TreasuryTests: XCTestCase {
 
     func testShippedTreasuryIsClean() throws {
         let s = try shipped()
-        XCTAssertEqual(s.treasury?.items.map(\.kind), [TreasuryKind.classChange.rawValue])
+        // The class change (2026-10-11), then the rename charters (2026-12-16,
+        // `spec-chancellery.md`), in the order the Chancellery lists them.
+        XCTAssertEqual(s.treasury?.items.map(\.kind), [TreasuryKind.classChange, .nameChange, .estateNameChange].map(\.rawValue))
         XCTAssertEqual(try rules(s.treasury?.items ?? []), [])
     }
 

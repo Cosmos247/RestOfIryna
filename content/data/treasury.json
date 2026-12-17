@@ -4,6 +4,16 @@
       "id" : "class_change",
       "kind" : "class_change",
       "price" : 100
+    },
+    {
+      "id" : "name_change",
+      "kind" : "name_change",
+      "price" : 50
+    },
+    {
+      "id" : "estate_name_change",
+      "kind" : "estate_name_change",
+      "price" : 30
     }
   ],
   "stars" : {

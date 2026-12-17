@@ -300,10 +300,12 @@ final class HelpTests: XCTestCase {
         XCTAssertEqual(Set(bundle.recipeUnlocks.map(\.npc)), ["tavern"])
     }
 
-    /// «Зараз за златники там можна змінити клас … Срібло, їжу чи спорядження за
-    /// них не продають.»
-    func testZlatnyksBuyTheClassChangeAlone() throws {
-        XCTAssertEqual(try XCTUnwrap(bundle().treasury).items.map(\.kind), [TreasuryKind.classChange.rawValue])
+    /// «За златники там можна змінити клас … Там само можна змінити ім'я … і назву
+    /// маєтку … Срібло, їжу чи спорядження за них не продають.» (the rename
+    /// charters joined on 2026-12-16, `spec-chancellery.md`).
+    func testZlatnyksBuyTheClassAndTheTwoNamesAlone() throws {
+        XCTAssertEqual(try XCTUnwrap(bundle().treasury).items.map(\.kind),
+                       [TreasuryKind.classChange, .nameChange, .estateNameChange].map(\.rawValue))
     }
 
     /// «Кровна жага … дії коштують більше снаги», the other two do not; what each

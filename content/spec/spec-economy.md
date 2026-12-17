@@ -726,6 +726,8 @@ and never a reward. Its one sink is the palace's Chancellery («Канцеляр
 table's «Treasury»). On 2026-10-11 the owner chose to sell
 the class change and nothing else. A new name, a new estate name and the upgrades were offered
 and not taken. The weapon is reforged at its tier and wear, and there is no limit but the price.
+**2026-12-16: the two rename charters joined it** — «📜 Грамота про зміну імені» and «📜 Грамота про зміну
+назви маєтку» (`spec-chancellery.md`); their 50 and 30 are PLACEHOLDERS until the owner names the prices.
 
 <!-- generated: roi-content spec economy -->
 **The Treasury** — what zlatnyks buy, in the order it lists them
@@ -733,6 +735,8 @@ and not taken. The weapon is reforged at its tier and wear, and there is no limi
 | entry | kind | zlatnyks |
 |---|---|---|
 | `class_change` | `class_change` | 100 |
+| `name_change` | `name_change` | 50 |
+| `estate_name_change` | `estate_name_change` | 30 |
 <!-- /generated -->
 
 ---

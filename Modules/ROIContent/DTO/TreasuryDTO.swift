@@ -120,4 +120,20 @@ public enum TreasuryKind: String, CaseIterable, Sendable {
     /// Rewrites the player's class: the class weapon is reforged at its tier
     /// and wear, and the stat line is recomputed (`ClassChangeService`).
     case classChange = "class_change"
+    /// Rewrites the player's nickname (2026-12-16, `spec-chancellery.md`): the
+    /// name typed, read by `CharterRename`, unique by `PlayerNameRules`'s key
+    /// (`RenameService`).
+    case nameChange = "name_change"
+    /// Rewrites the estate's name (2026-12-16, `spec-chancellery.md`); estate
+    /// names may repeat.
+    case estateNameChange = "estate_name_change"
+
+    /// The name a rename charter rewrites; nil for any other kind.
+    public var renames: CharterRename.Target? {
+        switch self {
+        case .classChange:      return nil
+        case .nameChange:       return .nickname
+        case .estateNameChange: return .estateName
+        }
+    }
 }

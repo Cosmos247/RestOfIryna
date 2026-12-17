@@ -213,6 +213,11 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         // The carols' search by nick (2026-12-03).
         if try await handleCarolSearchInput(context: context) { return true }
 
+        // A rename charter's question (2026-12-16, `spec-chancellery.md`): the
+        // text typed is the new name. A reply-keyboard label is not an answer
+        // and falls through.
+        if try await handleRenameAnswer(context: context) { return true }
+
         // Trader bulk-N prompt — incoming text is the quantity the
         // player typed in response to "Скільки X?". Consume here so we
         // don't fall through to the welcome render.

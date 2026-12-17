@@ -441,6 +441,11 @@ public struct HelpBook {
         }
         v["classChange"] = content.treasuryItems
             .first { $0.kind == TreasuryKind.classChange.rawValue }.map { "\($0.price)" }
+        // The rename charters (2026-12-16, `spec-chancellery.md`).
+        v["nameChange"] = content.treasuryItems
+            .first { $0.kind == TreasuryKind.nameChange.rawValue }.map { "\($0.price)" }
+        v["estateNameChange"] = content.treasuryItems
+            .first { $0.kind == TreasuryKind.estateNameChange.rawValue }.map { "\($0.price)" }
         v["lastDecree"] = content.kingDecrees.map(\.level).max().map(String.init)
     }
 

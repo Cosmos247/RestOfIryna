@@ -129,6 +129,10 @@ The new name meets §2 and, for a nickname, §4; a nickname two players hold tod
 The player — every member, for a guild — is told «✏️ Канцелярія Короля переписала ваше ім'я: тепер ви — «…».» (the estate's and
 the guild's in kind; the owner's pick, "in the spirit of the game"). A cached session is renamed in place. Logged as `[RENAME]`.
 
+**Since 2026-12-16 a player renames themselves** — the nickname and the estate's name — in the Chancellery, for zlatnyks
+(«📜 Грамота про зміну імені», «📜 Грамота про зміну назви маєтку»; `spec-chancellery.md`), under the same rule (§2) and, for a
+nickname, the same uniqueness (§4). `/rename` stays the owner's: free, for a name to correct, and the guild's only way.
+
 ## 6. The copy (the owner's picks, 2026-12-06)
 
 - the character refusal, one text for the nickname, the estate and the guild: «❌ Можна: латинські й українські літери, цифри,
