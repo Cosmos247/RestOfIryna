@@ -158,3 +158,5 @@ the wagon at its later 3 minutes. Each column carries its road time and an hour'
   віз, який йде швидше»). Not designed. If it crosses in under 2 minutes it needs its own rule, because
   `stable.wagon_faster_than_road` refuses any wagon faster than the road.
 - **Working names.** The English "Trotter", and «Стайня» from the wagon's spec.
+- **Built since:** the zlatnyk wagon is the Brychka (`spec-brychka.md`, 2026-12-17), and a zlatnyk horse as fast as it, the
+  Skakun (`spec-skakun.md`, the same day) — a mark on this horse's own clock.

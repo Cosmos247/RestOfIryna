@@ -25,32 +25,39 @@ public struct StableFileDTO: Codable, Sendable, Equatable {
     /// The Brychka (2026-12-17, `content/spec/spec-brychka.md`): the same
     /// wagon, hired for zlatnyks in the Chancellery and faster than anything
     /// silver buys. Optional, so an older bundle still decodes and offers none.
-    public let brychka: BrychkaDTO?
+    public let brychka: ZlatnykHireDTO?
+    /// The Skakun (2026-12-17, `content/spec/spec-skakun.md`): the Rysak's
+    /// row, hired for zlatnyks in the Chancellery — as fast as the Brychka,
+    /// cheaper, and carrying nothing. Optional, like the Brychka.
+    public let skakun: ZlatnykHireDTO?
 
-    public init(horse: HorseDTO, wagon: WagonDTO, brychka: BrychkaDTO? = nil) {
+    public init(horse: HorseDTO, wagon: WagonDTO, brychka: ZlatnykHireDTO? = nil, skakun: ZlatnykHireDTO? = nil) {
         self.horse = horse
         self.wagon = wagon
         self.brychka = brychka
+        self.skakun = skakun
     }
 }
 
-/// The Brychka (`spec-brychka.md`): its crossing and its lengths, priced in
-/// zlatnyks. Places it has none of its own — it IS the wagon, cargo and all.
-public struct BrychkaDTO: Codable, Sendable, Equatable {
-    /// A crossing between the estate and the capital while it rides along, in
-    /// game seconds — shorter than the Rysak's (the owner: «швидше за все»).
+/// A hire sold for zlatnyks in the Chancellery — the Brychka
+/// (`spec-brychka.md`) and the Skakun (`spec-skakun.md`): its crossing and its
+/// lengths. Places it has none of its own: the Brychka IS the wagon, cargo and
+/// all, and the Skakun carries nothing.
+public struct ZlatnykHireDTO: Codable, Sendable, Equatable {
+    /// A crossing between the estate and the capital while it runs, in game
+    /// seconds — the Brychka's while it rides along, the Skakun's alone.
     public let travelSeconds: Int
     /// The lengths, shortest first.
-    public let lengths: [BrychkaLengthDTO]
+    public let lengths: [ZlatnykHireLengthDTO]
 
-    public init(travelSeconds: Int, lengths: [BrychkaLengthDTO]) {
+    public init(travelSeconds: Int, lengths: [ZlatnykHireLengthDTO]) {
         self.travelSeconds = travelSeconds
         self.lengths = lengths
     }
 }
 
-/// One Brychka length, paid in the Chancellery.
-public struct BrychkaLengthDTO: Codable, Sendable, Equatable {
+/// One length of a zlatnyk hire, paid in the Chancellery.
+public struct ZlatnykHireLengthDTO: Codable, Sendable, Equatable {
     /// Game minutes, authored at time scale 1 and divided by it where used.
     public let minutes: Int
     /// What this length costs, in zlatnyks.

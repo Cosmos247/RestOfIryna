@@ -78,7 +78,9 @@ public final class GameContent: Sendable {
     /// hand-built fixture; the bot then offers no horse.
     public let horse: HorseDTO?
     /// The Brychka (`stable.json` → `brychka`, 2026-12-17). Nil: none offered.
-    public let brychka: BrychkaDTO?
+    public let brychka: ZlatnykHireDTO?
+    /// The Skakun (`stable.json` → `skakun`, 2026-12-17). Nil: none offered.
+    public let skakun: ZlatnykHireDTO?
     /// The holidays, in file order (`events.json`).
     public let events: [EventDTO]
     public let tuning: TuningBundleDTO?
@@ -125,6 +127,7 @@ public final class GameContent: Sendable {
         self.wagon = bundle.stable?.wagon
         self.horse = bundle.stable?.horse
         self.brychka = bundle.stable?.brychka
+        self.skakun = bundle.stable?.skakun
         self.events = bundle.events?.events ?? []
         self.tuning = bundle.tuning
     }

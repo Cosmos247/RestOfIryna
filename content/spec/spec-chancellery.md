@@ -119,6 +119,8 @@ prices**. For scale: 1 🟡 ≈ 4.5 UAH to a player; the packs are 20 / 50 / 100
   holiday decoration, the zlatnyk wagon (the owner's of 2026-11-09, `spec-horse.md` §7), an own Rysak — «потім оновимо список і
   вирішимо».
 - The zlatnyk wagon became the Brychka (2026-12-17): its own spec, `spec-brychka.md` — signed off and built, priced by its lengths.
+- The own Rysak became the Skakun (2026-12-17, the owner: «коня, який також бігає за хвилину, але коштує дешевше ніж бричка»): its
+  own spec, `spec-skakun.md` — a hire of 1 / 7 / 30 days, not a horse for good; signed off and built, priced by its lengths.
 - Not offered, and why (the shelf of 2026-10-11, `.memory/rebalance.md`): Vigor, food, XP, passive minutes, the arena, a tarot card,
   repairs, the bag's / estate's / warehouse's rungs, the gender, buying back a bag after a death.
 

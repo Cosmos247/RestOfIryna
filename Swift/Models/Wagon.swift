@@ -48,7 +48,7 @@ final public class Wagon: Model, @unchecked Sendable {
 
     /// Until when the wagon is the Brychka (2026-12-17, `spec-brychka.md`
     /// §3.1): a mark on the one clock, never past `endsAt`. Written only by a
-    /// Brychka hire (`WagonMath.brychkaHire`); nil for a wagon never so hired.
+    /// Brychka hire (`WagonMath.fastHire`); nil for a wagon never so hired.
     @OptionalField(key: "fast_until")
     public var fastUntil: Date?
 

@@ -18,6 +18,10 @@
     {
       "id" : "brychka",
       "kind" : "brychka"
+    },
+    {
+      "id" : "skakun",
+      "kind" : "skakun"
     }
   ],
   "stars" : {

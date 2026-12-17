@@ -21,15 +21,17 @@ final class BrychkaTests: XCTestCase {
 
     private func shipped() throws -> ContentBundle { try ContentLoader.load(from: Self.contentRoot) }
 
-    /// The shipped bundle with only the stable and the Chancellery swapped.
-    private func bundle(brychka: BrychkaDTO?, items: [TreasuryItemDTO]? = nil) throws -> ContentBundle {
+    /// The shipped bundle with only the stable and the Chancellery swapped. The
+    /// Skakun (2026-12-17) is left out of both: its rules read the Brychka's
+    /// numbers, and `SkakunTests` measures them.
+    private func bundle(brychka: ZlatnykHireDTO?, items: [TreasuryItemDTO]? = nil) throws -> ContentBundle {
         let s = try shipped()
         let stable = try XCTUnwrap(s.stable)
         return ContentBundle(
             manifest: s.manifest, items: s.items, enemies: s.enemies, recipes: s.recipes,
             starterRecipeIds: s.starterRecipeIds, weaponLadders: s.weaponLadders,
             bags: s.bags, estateUpgrades: s.estateUpgrades, plots: s.plots,
-            treasury: TreasuryFileDTO(items: items ?? (s.treasury?.items ?? [])),
+            treasury: TreasuryFileDTO(items: (items ?? (s.treasury?.items ?? [])).filter { $0.kind != "skakun" }),
             stable: StableFileDTO(horse: stable.horse, wagon: stable.wagon, brychka: brychka),
             tuning: s.tuning, contentHash: "test")
     }
@@ -40,8 +42,8 @@ final class BrychkaTests: XCTestCase {
     }
 
     private let day = 1440
-    private func lengths(_ prices: [(Int, Int)]) -> [BrychkaLengthDTO] {
-        prices.map { BrychkaLengthDTO(minutes: $0.0, zlatnyks: $0.1) }
+    private func lengths(_ prices: [(Int, Int)]) -> [ZlatnykHireLengthDTO] {
+        prices.map { ZlatnykHireLengthDTO(minutes: $0.0, zlatnyks: $0.1) }
     }
 
     // MARK: - The road
@@ -65,9 +67,9 @@ final class BrychkaTests: XCTestCase {
         let d0 = Date(timeIntervalSince1970: 1_800_000_000)
         func day(_ n: Double) -> Date { d0.addingTimeInterval(n * 86_400) }
         // Silver until day 3, a 7-day Brychka bought on day 1 → fast until 8, the wagon until 10.
-        let hired = WagonMath.brychkaHire(wagonEnd: day(3), fastUntil: nil, now: day(1), adding: 7 * 86_400)
+        let hired = WagonMath.fastHire(clockEnd: day(3), fastUntil: nil, now: day(1), adding: 7 * 86_400)
         XCTAssertEqual(hired.fastUntil, day(8))
-        XCTAssertEqual(hired.wagonEnd, day(10))
+        XCTAssertEqual(hired.clockEnd, day(10))
         // A 1-day silver hire bought during a Brychka that ends on day 7 → a plain wagon on day 7–8.
         XCTAssertEqual(WagonMath.end(after: day(7), now: day(2), adding: 86_400), day(8))
     }
@@ -75,18 +77,18 @@ final class BrychkaTests: XCTestCase {
     func testABrychkaOnNoWagonOrARunOutOneStartsNowAndAnotherAddsToItsEnd() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let week: TimeInterval = 7 * 86_400
-        let fresh = WagonMath.brychkaHire(wagonEnd: nil, fastUntil: nil, now: now, adding: week)
+        let fresh = WagonMath.fastHire(clockEnd: nil, fastUntil: nil, now: now, adding: week)
         XCTAssertEqual(fresh.fastUntil, now.addingTimeInterval(week))
-        XCTAssertEqual(fresh.wagonEnd, fresh.fastUntil)
-        let ranOut = WagonMath.brychkaHire(wagonEnd: now.addingTimeInterval(-60), fastUntil: now.addingTimeInterval(-60),
-                                           now: now, adding: week)
+        XCTAssertEqual(fresh.clockEnd, fresh.fastUntil)
+        let ranOut = WagonMath.fastHire(clockEnd: now.addingTimeInterval(-60), fastUntil: now.addingTimeInterval(-60),
+                                        now: now, adding: week)
         XCTAssertEqual(ranOut.fastUntil, now.addingTimeInterval(week))
-        XCTAssertEqual(ranOut.wagonEnd, now.addingTimeInterval(week))
+        XCTAssertEqual(ranOut.clockEnd, now.addingTimeInterval(week))
         // A second Brychka while the first runs: both grow by its length; the
         // wagon never ends before the Brychka.
-        let more = WagonMath.brychkaHire(wagonEnd: fresh.wagonEnd, fastUntil: fresh.fastUntil, now: now, adding: week)
+        let more = WagonMath.fastHire(clockEnd: fresh.clockEnd, fastUntil: fresh.fastUntil, now: now, adding: week)
         XCTAssertEqual(more.fastUntil, now.addingTimeInterval(2 * week))
-        XCTAssertGreaterThanOrEqual(more.wagonEnd, more.fastUntil)
+        XCTAssertGreaterThanOrEqual(more.clockEnd, more.fastUntil)
     }
 
     // MARK: - The data
@@ -104,7 +106,7 @@ final class BrychkaTests: XCTestCase {
         let s = try shipped()
         let horse = try XCTUnwrap(s.stable?.horse.travelSeconds)
         for seconds in [horse, horse + 30, 0] {
-            XCTAssertEqual(rules(try bundle(brychka: BrychkaDTO(travelSeconds: seconds,
+            XCTAssertEqual(rules(try bundle(brychka: ZlatnykHireDTO(travelSeconds: seconds,
                                                                  lengths: lengths([(day, 10), (7 * day, 50)])))),
                            ["stable.brychka_not_fastest"], "\(seconds) s")
         }
@@ -112,7 +114,7 @@ final class BrychkaTests: XCTestCase {
 
     func testTheBrychkasLengthsFollowTheStablesRules() throws {
         func refused(_ prices: [(Int, Int)]) throws -> [String] {
-            rules(try bundle(brychka: BrychkaDTO(travelSeconds: 60, lengths: lengths(prices))))
+            rules(try bundle(brychka: ZlatnykHireDTO(travelSeconds: 60, lengths: lengths(prices))))
         }
         XCTAssertEqual(try refused([]), ["stable.brychka_no_lengths"])
         XCTAssertEqual(try refused([(day, 0)]), ["stable.brychka_length_not_positive"])

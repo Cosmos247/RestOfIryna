@@ -193,7 +193,7 @@ public enum WagonService {
     // MARK: - The Brychka (2026-12-17, `spec-brychka.md`)
 
     public enum BrychkaResult: Sendable {
-        case hired(fastUntil: Date, wagonEnd: Date, length: BrychkaLengthDTO, balanceLeft: Int)
+        case hired(fastUntil: Date, wagonEnd: Date, length: ZlatnykHireLengthDTO, balanceLeft: Int)
         case notEnough(have: Int, need: Int)
         case unknownLength
         /// Asked away from the capital, or on the road — a Chancellery button left in chat.
@@ -205,7 +205,7 @@ public enum WagonService {
 
     /// Hire the Brychka for the length at `lengthIndex`, in ONE transaction:
     /// the zlatnyks (`ZlatnykService.spend`), the wagon row — created if there
-    /// is none, its clock and its mark grown by `WagonMath.brychkaHire` — and
+    /// is none, its clock and its mark grown by `WagonMath.fastHire` — and
     /// the purchase log. `seenStamp` is what the question saw of the mark
     /// (`WagonMath.hireStamp` on `fastUntil`), so a second tap spends nothing.
     /// A wagon whose hire ran out starts again beside the player; a running one
@@ -223,17 +223,17 @@ public enum WagonService {
         let outcome = try await db.transaction { tx -> (fast: Date, end: Date, left: Int)? in
             guard let left = try await ZlatnykService.spend(length.zlatnyks, from: userId, on: tx) else { return nil }
             let wagon = try await wagon(for: userId, on: tx) ?? Wagon(userID: userId, endsAt: now)
-            let hired = WagonMath.brychkaHire(wagonEnd: wagon.id == nil ? nil : wagon.endsAt, fastUntil: wagon.fastUntil,
-                                              now: now, adding: seconds)
+            let hired = WagonMath.fastHire(clockEnd: wagon.id == nil ? nil : wagon.endsAt, fastUntil: wagon.fastUntil,
+                                           now: now, adding: seconds)
             if !wagon.isRunning(at: now) { wagon.leftHome = false }
-            wagon.endsAt = hired.wagonEnd
+            wagon.endsAt = hired.clockEnd
             wagon.fastUntil = hired.fastUntil
             try await wagon.save(on: tx)
             try await ZlatnykPurchase(userId: userId, telegramId: user.telegramId, nickname: user.nickname,
                                       itemId: item.id, price: length.zlatnyks,
-                                      detail: "\(length.minutes) min → fast until \(hired.fastUntil), wagon until \(hired.wagonEnd)",
+                                      detail: "\(length.minutes) min → fast until \(hired.fastUntil), wagon until \(hired.clockEnd)",
                                       balanceAfter: left).save(on: tx)
-            return (hired.fastUntil, hired.wagonEnd, left)
+            return (hired.fastUntil, hired.clockEnd, left)
         }
         guard let outcome else {
             let have = (try? await ZlatnykService.balance(of: userId, on: db)) ?? 0

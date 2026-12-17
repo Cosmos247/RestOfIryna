@@ -97,7 +97,11 @@ final class DomainContent: Sendable {
     /// The Brychka (`stable.json` → `brychka`, 2026-12-17): its crossing in
     /// game seconds and its lengths in zlatnyks. Nil / empty: none offered.
     let brychkaTravelSeconds: Int?
-    let brychkaLengths: [BrychkaLengthDTO]
+    let brychkaLengths: [ZlatnykHireLengthDTO]
+    /// The Skakun (`stable.json` → `skakun`, 2026-12-17): its crossing in game
+    /// seconds and its lengths in zlatnyks. Nil / empty: none offered.
+    let skakunTravelSeconds: Int?
+    let skakunLengths: [ZlatnykHireLengthDTO]
     /// The holidays, their creatures solved at every level (`events.json`).
     let events: [GameEvent]
 
@@ -305,6 +309,8 @@ final class DomainContent: Sendable {
         self.horseLengths = content.horse?.lengths ?? []
         self.brychkaTravelSeconds = content.brychka?.travelSeconds
         self.brychkaLengths = content.brychka?.lengths ?? []
+        self.skakunTravelSeconds = content.skakun?.travelSeconds
+        self.skakunLengths = content.skakun?.lengths ?? []
         self.events = try content.events.map {
             try GameEvent(dto: $0, archetypes: content.enemyArchetypes, tuning: tuning, budget: budget,
                           rarities: content.rarities)

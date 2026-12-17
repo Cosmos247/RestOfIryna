@@ -301,12 +301,13 @@ final class HelpTests: XCTestCase {
     }
 
     /// «За златники там можна змінити клас … Там само можна змінити ім'я … і назву
-    /// маєтку … А ще там наймають бричку … Срібло, їжу чи спорядження за них не
-    /// продають.» (the rename charters joined on 2026-12-16, `spec-chancellery.md`;
-    /// the Brychka on 2026-12-17, `spec-brychka.md`).
-    func testZlatnyksBuyTheClassTheTwoNamesAndTheBrychkaAlone() throws {
+    /// маєтку … А ще там наймають бричку … Або скакуна … Срібло, їжу чи
+    /// спорядження за них не продають.» (the rename charters joined on 2026-12-16,
+    /// `spec-chancellery.md`; the Brychka on 2026-12-17, `spec-brychka.md`; the
+    /// Skakun the same day, `spec-skakun.md`).
+    func testZlatnyksBuyTheClassTheTwoNamesTheBrychkaAndTheSkakunAlone() throws {
         XCTAssertEqual(try XCTUnwrap(bundle().treasury).items.map(\.kind),
-                       [TreasuryKind.classChange, .nameChange, .estateNameChange, .brychka].map(\.rawValue))
+                       [TreasuryKind.classChange, .nameChange, .estateNameChange, .brychka, .skakun].map(\.rawValue))
     }
 
     /// «Кровна жага … дії коштують більше снаги», the other two do not; what each

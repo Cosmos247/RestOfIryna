@@ -3154,9 +3154,11 @@ public enum ContentValidator {
                          "a hire is priced by its lengths in stable.json — the entry's own price \(item.price) would be a second one",
                          id: item.id)
                 }
-                if bundle.stable?.brychka == nil {
+                // Each hire is priced by its own block (the Skakun since 2026-12-17).
+                let priced = item.kind == TreasuryKind.skakun.rawValue ? bundle.stable?.skakun : bundle.stable?.brychka
+                if priced == nil {
                     fail(path + ".kind", "treasury.hire_without_lengths",
-                         "\"\(item.kind)\" sells a hire nothing prices — stable.json has no brychka", id: item.id)
+                         "\"\(item.kind)\" sells a hire nothing prices — stable.json has no \(item.kind)", id: item.id)
                 }
             } else if item.price < 1 {
                 fail(path + ".price", "treasury.price_not_positive", "price is \(item.price) — a free entry is a gift, not a sale",
@@ -3349,6 +3351,31 @@ public enum ContentValidator {
                      "a crossing with the Brychka takes \(brychka.travelSeconds) s and on the Rysak \(horse.travelSeconds) s — it must be the fastest way, and at least 1 s")
             }
             checkPriced(brychka.lengths.map { (minutes: $0.minutes, price: $0.zlatnyks) }, offer: "brychka", unit: "zlatnyks")
+        }
+        // The Skakun (2026-12-17, `spec-skakun.md` §4): faster than the Rysak,
+        // never faster than the Brychka — riding alone must not beat the fast
+        // wagon that carries the cargo too; equal is the owner's «також бігає
+        // за хвилину» — and cheaper than the Brychka at every length both sell
+        // (the owner's «дешевше ніж бричка»), so no price edit can quietly
+        // break it. Its lengths under the same rules, priced in zlatnyks.
+        if let skakun = bundle.stable?.skakun {
+            if skakun.travelSeconds < 1 || skakun.travelSeconds >= horse.travelSeconds {
+                fail("skakun.travelSeconds", "stable.skakun_not_faster_than_rysak",
+                     "a crossing on the Skakun takes \(skakun.travelSeconds) s and on the Rysak \(horse.travelSeconds) s — it must be faster, and at least 1 s")
+            }
+            if let brychka = bundle.stable?.brychka {
+                if skakun.travelSeconds < brychka.travelSeconds {
+                    fail("skakun.travelSeconds", "stable.skakun_faster_than_brychka",
+                         "a crossing on the Skakun takes \(skakun.travelSeconds) s and with the Brychka \(brychka.travelSeconds) s — riding alone would beat the wagon that carries the cargo")
+                }
+                for (index, length) in skakun.lengths.enumerated() {
+                    guard let same = brychka.lengths.first(where: { $0.minutes == length.minutes }),
+                          length.zlatnyks >= same.zlatnyks else { continue }
+                    fail("skakun.lengths[\(index)]", "stable.skakun_not_cheaper_than_brychka",
+                         "\(length.minutes) min on the Skakun for \(length.zlatnyks) zlatnyks, the Brychka for \(same.zlatnyks) — the Skakun must cost less")
+                }
+            }
+            checkPriced(skakun.lengths.map { (minutes: $0.minutes, price: $0.zlatnyks) }, offer: "skakun", unit: "zlatnyks")
         }
         return issues
     }

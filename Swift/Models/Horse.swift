@@ -7,7 +7,9 @@
 //  The Rysak a player hired at the stable («🐴 Рисак»,
 //  `content/spec/spec-horse.md`): one row a player who has ever hired one. A
 //  hire only changes how long a road takes, so the row is its end and the end
-//  the watchman has already announced.
+//  the watchman has already announced. Since 2026-12-17 the Skakun («🏇
+//  Скакун», `content/spec/spec-skakun.md`) is a mark on the same clock: the
+//  part of it that runs at the Skakun's pace, always first.
 //
 
 import Fluent
@@ -31,6 +33,12 @@ final public class Horse: Model, @unchecked Sendable {
     @OptionalField(key: "announced_end")
     public var announcedEnd: Date?
 
+    /// Until when the horse is the Skakun (2026-12-17, `spec-skakun.md` §3.2):
+    /// a mark on the one clock, never past `endsAt`. Written only by a Skakun
+    /// hire (`WagonMath.fastHire`); nil for a horse never so hired.
+    @OptionalField(key: "fast_until")
+    public var fastUntil: Date?
+
     @Timestamp(key: "created_at", on: .create)
     public var createdAt: Date?
 
@@ -43,10 +51,16 @@ final public class Horse: Model, @unchecked Sendable {
         self.$user.id = userID
         self.endsAt = endsAt
         self.announcedEnd = nil
+        self.fastUntil = nil
     }
 
     /// True while the hire runs: a trip set out now rides it.
     public func isRunning(at now: Date = Date()) -> Bool {
         endsAt > now
+    }
+
+    /// True while its Skakun part runs: the crossing is the Skakun's.
+    public func isFast(at now: Date = Date()) -> Bool {
+        (fastUntil ?? .distantPast) > now
     }
 }

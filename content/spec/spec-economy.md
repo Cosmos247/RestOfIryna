@@ -728,6 +728,8 @@ the class change and nothing else. A new name, a new estate name and the upgrade
 and not taken. The weapon is reforged at its tier and wear, and there is no limit but the price.
 **2026-12-16: the two rename charters joined it** — «📜 Грамота про зміну імені» and «📜 Грамота про зміну
 назви маєтку» (`spec-chancellery.md`); their 50 and 30 are PLACEHOLDERS until the owner names the prices.
+**2026-12-17: two hires joined it**, priced by their lengths in `stable.json` — «🫏 Бричка» (`spec-brychka.md`) and «🏇 Скакун»
+(`spec-skakun.md`), both at PLACEHOLDER prices too.
 
 <!-- generated: roi-content spec economy -->
 **The Treasury** — what zlatnyks buy, in the order it lists them
@@ -738,6 +740,7 @@ and not taken. The weapon is reforged at its tier and wear, and there is no limi
 | `name_change` | `name_change` | 50 |
 | `estate_name_change` | `estate_name_change` | 30 |
 | `brychka` | `brychka` | by length |
+| `skakun` | `skakun` | by length |
 <!-- /generated -->
 
 ---

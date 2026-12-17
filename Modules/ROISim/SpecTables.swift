@@ -610,6 +610,27 @@ public enum SpecTables {
         if let road = content.tuning?.time.gameTime.travelMinutes { crossing += " (\(road * 60) s without it)" }
         if let wagon = content.wagon { crossing += "; with the wagon it stays \(wagon.travelMinutes * 60) s" }
         out.append(crossing + ".")
+        // The Skakun (2026-12-17, `spec-skakun.md`): the same horse, hired for
+        // zlatnyks, each length beside the Brychka's of the same length — the
+        // owner's «дешевше ніж бричка», which the validator holds.
+        if let skakun = content.skakun {
+            out.append("")
+            out.append("**The Skakun** — the same horse, hired for zlatnyks in the Chancellery")
+            out.append("")
+            out.append("| length | minutes | zlatnyks | per day | the Brychka |")
+            out.append("|---|---|---|---|---|")
+            for length in skakun.lengths {
+                let brychka = content.brychka?.lengths.first { $0.minutes == length.minutes }.map { "\($0.zlatnyks)" } ?? "—"
+                out.append(String(format: "| %@ | %d | %d | %.2f | %@ |", lengthLabel(length.minutes), length.minutes,
+                                  length.zlatnyks, Double(length.zlatnyks) / (Double(length.minutes) / 1440), brychka))
+            }
+            out.append("")
+            var line = "A crossing on the Skakun: **\(skakun.travelSeconds) s**"
+            if let brychka = content.brychka { line += " (the Brychka \(brychka.travelSeconds) s" }
+            line += content.brychka == nil ? " (the Rysak \(horse.travelSeconds) s)" : ", the Rysak \(horse.travelSeconds) s)"
+            if let wagon = content.wagon { line += "; with the wagon it stays \(wagon.travelMinutes * 60) s" }
+            out.append(line + ".")
+        }
         return out.joined(separator: "\n")
     }
 
@@ -632,6 +653,11 @@ public enum SpecTables {
         for length in content.brychka?.lengths ?? [] {
             out.append("")
             out.append("`brychka` \(lengthLabel(length.minutes)) (\(length.zlatnyks) 🟡) costs **\(shop.stars(for: length.zlatnyks)) ⭐**.")
+        }
+        // The Skakun (2026-12-17): each length, in stars.
+        for length in content.skakun?.lengths ?? [] {
+            out.append("")
+            out.append("`skakun` \(lengthLabel(length.minutes)) (\(length.zlatnyks) 🟡) costs **\(shop.stars(for: length.zlatnyks)) ⭐**.")
         }
         return out.joined(separator: "\n")
     }

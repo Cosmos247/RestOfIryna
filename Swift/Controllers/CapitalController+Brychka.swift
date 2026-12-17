@@ -90,25 +90,30 @@ extension CapitalController {
         }
         let balance = (try? await ZlatnykService.balance(of: context.session.requireID(), on: context.db)) ?? 0
         let wagon = try await WagonService.status(for: context.session, on: context.db)
+        let horse = try await HorseService.status(for: context.session, on: context.db)
         let screen = brychkaQuestion(index: index, length: length, fastUntil: wagon?.fastUntil, balance: balance,
-                                     lingo: context.lingo, locale: context.session.locale)
+                                     skakunLeft: horse?.fastSecondsLeft(), lingo: context.lingo, locale: context.session.locale)
         await editTreasuryScreen(screen.text, rows: screen.rows, messageId: messageId, isPhoto: isPhoto, context: context)
     }
 
     /// «🫏 Найняти бричку на 7 днів за 50 златників?» — «ще на» while it runs —
-    /// and the price as the zlatnyks' `RequirementLine`.
-    func brychkaQuestion(index: Int, length: BrychkaLengthDTO, fastUntil: Date?, balance: Int, lingo: Lingo, locale: String,
+    /// and the price as the zlatnyks' `RequirementLine`. While the Skakun runs a
+    /// line says it is not needed beside the Brychka (2026-12-17,
+    /// `spec-skakun.md` §3.5) — nothing is refused.
+    func brychkaQuestion(index: Int, length: ZlatnykHireLengthDTO, fastUntil: Date?, balance: Int, skakunLeft: Int? = nil,
+                         lingo: Lingo, locale: String,
                          now: Date = Date()) -> (text: String, rows: [[TGInlineKeyboardButton]]) {
         let label = WagonDisplay.lengthLabel(minutes: length.minutes, lingo: lingo, locale: locale)
         let seen = WagonMath.hireStamp(end: fastUntil, now: now)
         let question = lingo.localize(seen != 0 ? "brychka.question_more" : "brychka.question", count: length.zlatnyks,
                                       locale: locale, interpolations: ["length": label, "price": "\(length.zlatnyks)"])
-        let text = [
-            "\(WagonDisplay.icon) \(question)",
+        let text = ([
+            "\(WagonDisplay.icon) \(question)"
+        ] + hireWarning("brychka.warn.skakun", left: skakunLeft, lingo: lingo, locale: locale) + [
             "",
             RequirementLine.render(label: "🟡 " + lingo.localize("treasury.zlatnyks_label", locale: locale),
                                    have: balance, need: length.zlatnyks)
-        ].joined(separator: "\n")
+        ]).joined(separator: "\n")
         let rows = [[
             TGInlineKeyboardButton(text: lingo.localize("stable.hire.confirm", locale: locale),
                                    callbackData: "treasury:brychka_ok:\(index):\(length.zlatnyks):\(seen)"),

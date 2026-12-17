@@ -210,7 +210,10 @@ public enum RestNotificationService {
     private static func announceEndedHorses(db: any Database, bot: TGBot, lingo: Lingo, now: Date) async {
         guard let ended = try? await HorseService.announceEnded(on: db, now: now) else { return }
         for done in ended {
-            await push("\(HorseDisplay.icon) " + lingo.localize("horse.ended.notice", locale: done.locale),
+            // A hire that ended as the Skakun names it (`spec-skakun.md` §3.7).
+            await push(done.skakun
+                       ? "\(HorseDisplay.skakunIcon) " + lingo.localize("skakun.ended.notice", locale: done.locale)
+                       : "\(HorseDisplay.icon) " + lingo.localize("horse.ended.notice", locale: done.locale),
                        toChat: done.telegramId, bot: bot)
         }
     }

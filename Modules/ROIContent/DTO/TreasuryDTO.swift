@@ -104,7 +104,7 @@ public struct TreasuryItemDTO: Codable, Sendable, Equatable {
     public let id: String
     /// A `TreasuryKind` raw value — what buying it does.
     public let kind: String
-    /// In zlatnyks. A hire (`TreasuryKind.isHire`, the Brychka) carries none
+    /// In zlatnyks. A hire (`TreasuryKind.isHire`: the Brychka, the Skakun) carries none
     /// in the file — its lengths do (`stable.json`), so the list and the card
     /// cannot disagree — and reads 0 here; the validator holds both sides.
     public let price: Int
@@ -141,14 +141,17 @@ public enum TreasuryKind: String, CaseIterable, Sendable {
     /// Hires the Brychka (2026-12-17, `spec-brychka.md`): the wagon, faster,
     /// for a length bought in zlatnyks. Its prices are its lengths'.
     case brychka = "brychka"
+    /// Hires the Skakun (2026-12-17, `spec-skakun.md`): the Rysak's row, as
+    /// fast as the Brychka and carrying nothing. Its prices are its lengths'.
+    case skakun = "skakun"
 
     /// A hire is priced by its lengths, not by the entry.
-    public var isHire: Bool { self == .brychka }
+    public var isHire: Bool { self == .brychka || self == .skakun }
 
     /// The name a rename charter rewrites; nil for any other kind.
     public var renames: CharterRename.Target? {
         switch self {
-        case .classChange, .brychka: return nil
+        case .classChange, .brychka, .skakun: return nil
         case .nameChange:            return .nickname
         case .estateNameChange:      return .estateName
         }

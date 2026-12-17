@@ -67,6 +67,11 @@ extension CapitalController {
             try await ctrl.handleBrychkaHire(data, query: query, messageId: messageId, isPhoto: isPhoto, context: context)
             return
         }
+        // The Skakun's hire (2026-12-17, `spec-skakun.md`), the same way.
+        if verb == "skakun_ok" {
+            try await ctrl.handleSkakunHire(data, query: query, messageId: messageId, isPhoto: isPhoto, context: context)
+            return
+        }
         if verb == "class_ok", parts.count >= 3 {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             try await ctrl.editToTreasuryItem(itemId: parts[2], messageId: messageId, isPhoto: isPhoto, context: context)
@@ -100,6 +105,13 @@ extension CapitalController {
             } else {
                 try await ctrl.editToBrychkaCard(messageId: messageId, isPhoto: isPhoto, context: context)
             }
+        // The Skakun's lengths (2026-12-17, `spec-skakun.md`): each asks first.
+        case "skakun_len" where parts.count == 3:
+            if let index = Int(parts[2]) {
+                try await ctrl.editToSkakunQuestion(index: index, messageId: messageId, isPhoto: isPhoto, context: context)
+            } else {
+                try await ctrl.editToSkakunCard(messageId: messageId, isPhoto: isPhoto, context: context)
+            }
         default:
             try await ctrl.editToTreasury(messageId: messageId, isPhoto: isPhoto, context: context)
         }
@@ -124,12 +136,15 @@ extension CapitalController {
             + lingo.localize("treasury.how_to_get", locale: locale, interpolations: [
                 "settings": lingo.localize("commands.settings", locale: locale),
                 "support": lingo.localize("commands.support", locale: locale)])
-        // A hire is listed from its cheapest length — «🫏 Бричка · від 🟡 10» —
-        // and not at all while nothing prices it (2026-12-17).
+        // A hire is listed from its cheapest length — «🫏 Бричка · від 🟡 10»,
+        // «🏇 Скакун · від 🟡 5» — and not at all while nothing prices it (2026-12-17).
         var rows: [[TGInlineKeyboardButton]] = TreasuryCatalog.items.compactMap { item in
             let price: String
-            if TreasuryKind(rawValue: item.kind)?.isHire == true {
-                guard BrychkaCatalog.offered, let cheapest = BrychkaCatalog.cheapest else { return nil }
+            if let kind = TreasuryKind(rawValue: item.kind), kind.isHire {
+                let offered = kind == .skakun ? SkakunCatalog.offered : BrychkaCatalog.offered
+                guard offered, let cheapest = kind == .skakun ? SkakunCatalog.cheapest : BrychkaCatalog.cheapest else {
+                    return nil
+                }
                 price = lingo.localize("treasury.price_from", locale: locale, interpolations: ["price": "🟡 \(cheapest)"])
             } else {
                 price = "🟡 \(item.price)"
@@ -156,6 +171,8 @@ extension CapitalController {
             try await editToRenameCard(item: item, messageId: messageId, isPhoto: isPhoto, context: context)
         case .brychka:
             try await editToBrychkaCard(messageId: messageId, isPhoto: isPhoto, context: context)
+        case .skakun:
+            try await editToSkakunCard(messageId: messageId, isPhoto: isPhoto, context: context)
         }
     }
 

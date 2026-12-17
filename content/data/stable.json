@@ -37,6 +37,23 @@
     ],
     "travelSeconds" : 90
   },
+  "skakun" : {
+    "lengths" : [
+      {
+        "minutes" : 1440,
+        "zlatnyks" : 5
+      },
+      {
+        "minutes" : 10080,
+        "zlatnyks" : 30
+      },
+      {
+        "minutes" : 43200,
+        "zlatnyks" : 90
+      }
+    ],
+    "travelSeconds" : 60
+  },
   "wagon" : {
     "capacity" : 200,
     "lengths" : [

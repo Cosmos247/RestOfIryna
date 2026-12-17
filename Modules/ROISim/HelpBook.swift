@@ -445,6 +445,11 @@ public struct HelpBook {
             v["brychkaRoad"] = gameTime(Double(brychka.travelSeconds))
             v["brychkaFrom"] = brychka.lengths.map(\.zlatnyks).min().map(String.init)
         }
+        // The Skakun (2026-12-17, `spec-skakun.md`), the same way.
+        if let skakun = content.skakun {
+            v["skakunRoad"] = gameTime(Double(skakun.travelSeconds))
+            v["skakunFrom"] = skakun.lengths.map(\.zlatnyks).min().map(String.init)
+        }
         v["classChange"] = content.treasuryItems
             .first { $0.kind == TreasuryKind.classChange.rawValue }.map { "\($0.price)" }
         // The rename charters (2026-12-16, `spec-chancellery.md`).

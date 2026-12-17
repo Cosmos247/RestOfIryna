@@ -538,8 +538,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// The line under every road card for what the player hired: «🫏 Позаду
     /// торохтить віз: 150/200.» while the wagon rides with them (2026-11-08,
     /// `spec-wagon.md` §4), otherwise «🐴 Рисак ще 2год 58хв.» while its hire runs
-    /// (2026-11-09, `spec-horse.md` §3.4) — behind a wagon it speeds nothing, so
-    /// it is not named. Empty otherwise, so such a trip reads as it always did.
+    /// (2026-11-09, `spec-horse.md` §3.4) — «🏇 Скакун ще …» while the Skakun's
+    /// part does (2026-12-17) — behind a wagon it speeds nothing, so it is not
+    /// named. Empty otherwise, so such a trip reads as it always did.
     static func hiredRoadLine(context: Context) async throws -> String {
         hiredRoadLine(wagon: try await WagonService.status(for: context.session, on: context.db),
                       horse: try await HorseService.status(for: context.session, on: context.db),
@@ -556,8 +557,12 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                                                                                 "cap": "\(wagon.capacity)"])
         }
         guard let horse else { return "" }
-        return "\n\(HorseDisplay.icon) " + lingo.localize("travel.horse_left", locale: locale, interpolations: [
-            "time": Countdown.format(horse.secondsLeft(now: now), lingo: lingo, locale: locale)
+        // The Skakun names itself while its part runs (2026-12-17, `spec-skakun.md` §3.6).
+        let fast = horse.isFast(now: now)
+        return "\n\(HorseDisplay.icon(for: horse, now: now)) " + lingo.localize(fast ? "travel.skakun_left" : "travel.horse_left",
+                                                                                locale: locale, interpolations: [
+            "time": Countdown.format(fast ? horse.fastSecondsLeft(now: now) : horse.secondsLeft(now: now),
+                                     lingo: lingo, locale: locale)
         ])
     }
 

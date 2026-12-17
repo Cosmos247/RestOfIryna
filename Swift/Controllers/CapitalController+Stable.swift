@@ -88,8 +88,8 @@ extension CapitalController {
     /// `onRoadCallback` asks the state again.
     func askTheRoad(wagon: WagonService.Status, context: Context) async throws {
         await dismissPendingPicker(context: context)
-        let horseRuns = try await HorseService.status(for: context.session, on: context.db) != nil
-        let screen = roadQuestion(wagon: wagon, horseRuns: horseRuns, lingo: context.lingo, locale: context.session.locale)
+        let horse = try await HorseService.status(for: context.session, on: context.db)
+        let screen = roadQuestion(wagon: wagon, horse: horse, lingo: context.lingo, locale: context.session.locale)
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(context.session.telegramId),
             text: screen.text,
@@ -101,12 +101,14 @@ extension CapitalController {
 
     /// The question's text and buttons — no database, so a rehearsal reads the
     /// screen exactly as a player will. Both times are printed from the data,
-    /// «Верхи» the ride this player would get: the Rysak's while its hire runs.
-    func roadQuestion(wagon: WagonService.Status, horseRuns: Bool, lingo: Lingo, locale: String,
+    /// «Верхи» the ride this player would get: the Rysak's while its hire runs,
+    /// the Skakun's while its part does (2026-12-17, `spec-skakun.md` §3.3).
+    func roadQuestion(wagon: WagonService.Status, horse hire: HorseService.Status?, lingo: Lingo, locale: String,
                       now: Date = Date()) -> (text: String, rows: [[TGInlineKeyboardButton]]) {
         let road = TravelService.travelSeconds
+        let rides = HorseService.rides(hire, now: now)
         let horse = Countdown.format(Int(WagonMath.crossing(road: road, wagon: WagonCatalog.travelSeconds, ridesAlong: false,
-                                                            horse: horseRuns ? HorseCatalog.travelSeconds : nil)),
+                                                            horse: rides.horse, skakun: rides.skakun)),
                                      lingo: lingo, locale: locale)
         let cart = Countdown.format(Int(WagonMath.crossing(road: road, wagon: WagonCatalog.travelSeconds, ridesAlong: true)),
                                     lingo: lingo, locale: locale)
@@ -179,7 +181,11 @@ extension CapitalController {
                 "base": base
             ])
         ]
-        if let horse {
+        // While the Skakun's part runs the line says so, and what follows it
+        // (2026-12-17, `spec-skakun.md` §3.6).
+        if let skakun = HorseDisplay.skakunYours(horse, lingo: lingo, locale: locale, now: now) {
+            lines.append(HorseDisplay.skakunIcon + " " + skakun)
+        } else if let horse {
             lines.append(HorseDisplay.icon + " " + lingo.localize("stable.horse.yours", locale: locale, interpolations: [
                 "time": Countdown.format(horse.secondsLeft(now: now), lingo: lingo, locale: locale)
             ]))
@@ -314,7 +320,8 @@ extension CapitalController {
         let status = try await HorseService.status(for: context.session, on: context.db)
         let wagon = try await WagonService.status(for: context.session, on: context.db)
         let screen = horseQuestion(index: index, length: length, runningEnd: status?.endsAt, silver: context.session.silver,
-                                   brychkaLeft: wagon?.fastSecondsLeft(), lingo: context.lingo, locale: context.session.locale)
+                                   brychkaLeft: wagon?.fastSecondsLeft(), skakunLeft: status?.fastSecondsLeft(),
+                                   lingo: context.lingo, locale: context.session.locale)
         await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: isPhoto,
                          text: screen.text, replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: screen.rows), bot: context.bot)
     }
@@ -322,9 +329,10 @@ extension CapitalController {
     /// «🐴 Найняти рисака на 3 год за 100 срібників?», the terms, and the price
     /// as the silver line every spending question ends with. While the Brychka
     /// runs a line warns that the road is already faster with it (2026-12-17,
-    /// `spec-brychka.md` §3.5) — nothing is refused.
+    /// `spec-brychka.md` §3.5), and while the Skakun runs, that this hire
+    /// starts after it (`spec-skakun.md` §3.5) — nothing is refused.
     func horseQuestion(index: Int, length: WagonLengthDTO, runningEnd: Date?, silver: Int, brychkaLeft: Int? = nil,
-                       lingo: Lingo, locale: String,
+                       skakunLeft: Int? = nil, lingo: Lingo, locale: String,
                        now: Date = Date()) -> (text: String, rows: [[TGInlineKeyboardButton]]) {
         let label = WagonDisplay.lengthLabel(minutes: length.minutes, lingo: lingo, locale: locale)
         let seen = WagonMath.hireStamp(end: runningEnd, now: now)
@@ -337,7 +345,8 @@ extension CapitalController {
                 "road": Countdown.format(Int(HorseCatalog.travelSeconds), lingo: lingo, locale: locale),
                 "base": Countdown.format(Int(TravelService.travelSeconds), lingo: lingo, locale: locale)
             ])
-        ] + brychkaWarning("stable.warn.brychka_horse", left: brychkaLeft, lingo: lingo, locale: locale) + [
+        ] + brychkaWarning("stable.warn.brychka_horse", left: brychkaLeft, lingo: lingo, locale: locale)
+          + hireWarning("stable.warn.skakun_horse", left: skakunLeft, lingo: lingo, locale: locale) + [
             "",
             RequirementLine.silver(have: silver, need: length.silver, lingo: lingo, locale: locale)
         ]).joined(separator: "\n")
@@ -349,13 +358,23 @@ extension CapitalController {
         return (text, rows)
     }
 
-    /// The stable's warning while the Brychka runs: none when it does not.
-    /// `road` is the Brychka's crossing, printed from the data.
-    private func brychkaWarning(_ key: String, left: Int?, lingo: Lingo, locale: String) -> [String] {
+    /// The warning while the Brychka runs: none when it does not. `road` is
+    /// the Brychka's crossing, printed from the data. The Chancellery's Skakun
+    /// asks it too (2026-12-17, `spec-skakun.md` §3.5).
+    func brychkaWarning(_ key: String, left: Int?, lingo: Lingo, locale: String) -> [String] {
         guard let left, left > 0, let road = BrychkaCatalog.travelSeconds else { return [] }
         return [lingo.localize(key, locale: locale, interpolations: [
             "time": Countdown.format(left, lingo: lingo, locale: locale),
             "road": Countdown.format(Int(road), lingo: lingo, locale: locale)
+        ])]
+    }
+
+    /// A warning that names only the time another hire has left — the Skakun's
+    /// (2026-12-17, `spec-skakun.md` §3.5): none while it does not run.
+    func hireWarning(_ key: String, left: Int?, lingo: Lingo, locale: String) -> [String] {
+        guard let left, left > 0 else { return [] }
+        return [lingo.localize(key, locale: locale, interpolations: [
+            "time": Countdown.format(left, lingo: lingo, locale: locale)
         ])]
     }
 

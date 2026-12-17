@@ -181,6 +181,9 @@ enum ContentDigest {
         // The Brychka (2026-12-17): its crossing and every length's price in zlatnyks.
         digest.combine("brychka road \(Catalogs.current.brychkaTravelSeconds.map(String.init) ?? "none")")
         for length in BrychkaCatalog.lengths { digest.combine("brychka \(length.minutes)m@\(length.zlatnyks)z") }
+        // The Skakun (2026-12-17): its crossing and every length's price in zlatnyks.
+        digest.combine("skakun road \(Catalogs.current.skakunTravelSeconds.map(String.init) ?? "none")")
+        for length in SkakunCatalog.lengths { digest.combine("skakun \(length.minutes)m@\(length.zlatnyks)z") }
         // The holidays (2026-10-29): when each runs, where its manor stands and
         // what fights in it at what price. The lines the creatures fight are
         // derived from the tuning and replayed in that half.

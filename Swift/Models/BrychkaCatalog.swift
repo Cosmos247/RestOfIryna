@@ -25,15 +25,15 @@ public enum BrychkaCatalog {
     }
 
     /// The lengths the Chancellery offers, shortest first.
-    public static var lengths: [BrychkaLengthDTO] { Catalogs.current.brychkaLengths }
+    public static var lengths: [ZlatnykHireLengthDTO] { Catalogs.current.brychkaLengths }
 
     /// The length behind a button. Nil for an index a reload removed.
-    public static func length(at index: Int) -> BrychkaLengthDTO? {
+    public static func length(at index: Int) -> ZlatnykHireLengthDTO? {
         lengths.indices.contains(index) ? lengths[index] : nil
     }
 
     /// Wall-clock seconds a length lasts — game minutes, divided by `time.scale`.
-    public static func seconds(of length: BrychkaLengthDTO) -> TimeInterval {
+    public static func seconds(of length: ZlatnykHireLengthDTO) -> TimeInterval {
         Double(length.minutes) * 60.0 / Catalogs.current.timeScale
     }
 
