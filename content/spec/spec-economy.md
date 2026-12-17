@@ -737,6 +737,7 @@ and not taken. The weapon is reforged at its tier and wear, and there is no limi
 | `class_change` | `class_change` | 100 |
 | `name_change` | `name_change` | 50 |
 | `estate_name_change` | `estate_name_change` | 30 |
+| `brychka` | `brychka` | by length |
 <!-- /generated -->
 
 ---

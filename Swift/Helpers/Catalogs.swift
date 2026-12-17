@@ -94,6 +94,10 @@ final class DomainContent: Sendable {
     /// the file offers no length, so no horse can be hired.
     let horseTravelSeconds: Int
     let horseLengths: [WagonLengthDTO]
+    /// The Brychka (`stable.json` → `brychka`, 2026-12-17): its crossing in
+    /// game seconds and its lengths in zlatnyks. Nil / empty: none offered.
+    let brychkaTravelSeconds: Int?
+    let brychkaLengths: [BrychkaLengthDTO]
     /// The holidays, their creatures solved at every level (`events.json`).
     let events: [GameEvent]
 
@@ -299,6 +303,8 @@ final class DomainContent: Sendable {
         self.wagonLengths = content.wagon?.lengths ?? []
         self.horseTravelSeconds = content.horse?.travelSeconds ?? (content.tuning?.time.gameTime.travelMinutes ?? 0) * 60
         self.horseLengths = content.horse?.lengths ?? []
+        self.brychkaTravelSeconds = content.brychka?.travelSeconds
+        self.brychkaLengths = content.brychka?.lengths ?? []
         self.events = try content.events.map {
             try GameEvent(dto: $0, archetypes: content.enemyArchetypes, tuning: tuning, budget: budget,
                           rarities: content.rarities)

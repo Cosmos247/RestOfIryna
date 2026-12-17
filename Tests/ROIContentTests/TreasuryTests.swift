@@ -34,6 +34,9 @@ final class TreasuryTests: XCTestCase {
             starterRecipeIds: s.starterRecipeIds, weaponLadders: s.weaponLadders,
             bags: s.bags, estateUpgrades: s.estateUpgrades, plots: s.plots,
             treasury: TreasuryFileDTO(items: items),
+            // The stable prices the Brychka's hire (2026-12-17): a Chancellery
+            // without it would refuse the shipped hire entry.
+            stable: s.stable,
             tuning: s.tuning, contentHash: "test")
     }
 
@@ -52,7 +55,8 @@ final class TreasuryTests: XCTestCase {
         let s = try shipped()
         // The class change (2026-10-11), then the rename charters (2026-12-16,
         // `spec-chancellery.md`), in the order the Chancellery lists them.
-        XCTAssertEqual(s.treasury?.items.map(\.kind), [TreasuryKind.classChange, .nameChange, .estateNameChange].map(\.rawValue))
+        XCTAssertEqual(s.treasury?.items.map(\.kind),
+                       [TreasuryKind.classChange, .nameChange, .estateNameChange, .brychka].map(\.rawValue))
         XCTAssertEqual(try rules(s.treasury?.items ?? []), [])
     }
 

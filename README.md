@@ -127,6 +127,8 @@ RestOfIryna/
 │   │   ├── EstateController+Wagon.swift  # 2026-11-08 — the wagon in the yard, reached from the warehouse: its list and cards load from and unload to the warehouse; the warehouse cap holds
 │   │   ├── EstateController.swift        # The estate: Root → House (Workshop · Kitchen · upgrades) / plots, warehouse, per-level artwork. **2026-09-17**: claiming a slot is a two-step now — `estate:plot:type:` draws the picked type's card and asks, `estate:plot:build:` is the only writer (nothing in the code can undo a claim), and every «what it costs / what you have» line on its screens renders through `RequirementLine`
 │   │   ├── CapitalController.swift       # Phase 6.0–6.5 — travel-gated hub, split across two streets since 2026-09-20 (👑 Замкова: Базар / Ристалище / Гільдії / Палац · 🏘 Поділ: Крамар / Майстер / Шинок / Ворожка · the square holds only the two roads); Trader (buy/sell + ✏️ N) + Tavern (food + dice/darts) + Fortune Teller + Master (armor buy/repair/enchant) + Market/Базар (player-to-player listings + 🤝 Trade); 1 stub left (Arena); since 2026-12-15 the square ends with «Чат гри», a link to `chat.url`
+│   │   ├── CapitalController+Brychka.swift # 2026-12-17 — the Brychka in the Chancellery: the card, the length's question and the hire (`spec-brychka.md`)
+│   │   ├── CapitalController+Renames.swift # 2026-12-16 — the Chancellery's rename charters: the card, the typed name's question, the preview and the seal (`spec-chancellery.md`)
 │   │   ├── CapitalController+Treasury.swift # 2026-10-11 — the palace's «🟡 Канцелярія» (code: `treasury`): the Chancellery, the class change card, the «now → after» preview and the purchase, each a caption edit of the palace photo; screens built by pure functions a rehearsal reads
 │   │   ├── StarShopScreen.swift # 2026-12-04 — «⚙️ → 💛 Донат» («💛 Допомога грі» until 2026-12-15): zlatnyks for Telegram Stars — the balance, the packs, the owner's contact; the terms with «✅ Погоджуюсь» before the first purchase; the `XTR` invoice (`spec-stars.md`)
 │   │   ├── ReferralScreen.swift # 2026-12-05 — «⚙️ → 👥 Запросити друзів», its own screen since 2026-12-15 (a block on the support screen before): the link, the friends, «🎁 Забрати», «📤 Поділитися» (`spec-referrals.md`)
@@ -312,6 +314,7 @@ RestOfIryna/
 │   │   ├── ZlatnykService.swift # 2026-10-11 — the zlatnyk balance, read from the database on every screen and deliberately NOT a field of `User`: the owner credits it by hand in DBeaver, and the session cache would show a stale number. `balance(of:on:)` (the profile), `unannounced(on:)` + `markAnnounced(_:on:)` (the watchman: the marker moves BY the difference read). `spend` is ONE statement taking from both columns, run inside the purchase's transaction
 │   │   ├── StarShopService.swift # 2026-12-04 — every write to money bought for stars: the pre-checkout answer, the credit (ledger + balance in one transaction, a duplicate delivery credits nothing), the `/refund`, the reconciliation with Telegram's star transactions (after boot, `/reconcile`), the wipe's carry-over claimed at registration or by the watchman (`spec-stars.md`)
 │   │   ├── ReferralService.swift # 2026-12-05 — the invite-a-friend programme: codes kept by every wipe, the invitation at first contact, milestones by the watchman, the claim (`spec-referrals.md`)
+│   │   ├── RenameService.swift # 2026-12-16 — the rename charters' write: ONE transaction — the name asked again, a nickname's uniqueness, the spend, the row, the log
 │   │   ├── ClassChangeService.swift # 2026-10-11 — the Treasury's class change: `apply` (the one transformation: class, stat line, the weapon reforged at its tier and wear, bonuses), `preview` (that, on a stand-in) and `perform` (ONE transaction: class asked, spend, rows, notes, log; refused in an arena duel)
 │   │   ├── ManorService.swift # 2026-10-29 — a holiday manor's rules: the entrance, the refusals, the step deeper, the blood a kill pours, the close
 │   │   ├── EventRewardService.swift # 2026-11-01 — a holiday's prizes (`events.json` → `rewards`): what a flask is owed at its place, and the claim in ONE transaction (marker, zlatnyks with their announced marker, the bag, the silver)
@@ -513,7 +516,7 @@ Production is a **Hetzner Cloud server** (`artania@95.217.16.79`, Helsinki, x86_
 `pm2-artania`). Postgres 16 listens on 127.0.0.1:5432 only: `ArtaniaDB` is production, `artania_test` the walk's database
 (unused since the move). Swift 6.2 sits in `/opt` on the PATH of a non-interactive ssh. Until the move the game ran on a
 **Raspberry Pi 5** (`rpi5@192.168.0.203`, Postgres 15 on 5433): its bot is stopped and saved stopped, and its `ArtaniaDB` is
-the old game's only copy.
+the old game (dumped to the Mac's `~/RestOfIryna-backups/` on 2026-12-16).
 
 ```bash
 # on the server

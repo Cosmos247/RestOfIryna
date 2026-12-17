@@ -62,6 +62,11 @@ extension CapitalController {
             try await ctrl.handleRenameSeal(data, query: query, messageId: messageId, isPhoto: isPhoto, context: context)
             return
         }
+        // The Brychka's hire (2026-12-17) answers its own tap, as the stable's does.
+        if verb == "brychka_ok" {
+            try await ctrl.handleBrychkaHire(data, query: query, messageId: messageId, isPhoto: isPhoto, context: context)
+            return
+        }
         if verb == "class_ok", parts.count >= 3 {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             try await ctrl.editToTreasuryItem(itemId: parts[2], messageId: messageId, isPhoto: isPhoto, context: context)
@@ -88,6 +93,13 @@ extension CapitalController {
                                               isPhoto: isPhoto, context: context)
         case "rename_cancel":
             await cancelQuestion(messageId: messageId, context: context)
+        // The Brychka's lengths (2026-12-17, `spec-brychka.md`): each asks first.
+        case "brychka_len" where parts.count == 3:
+            if let index = Int(parts[2]) {
+                try await ctrl.editToBrychkaQuestion(index: index, messageId: messageId, isPhoto: isPhoto, context: context)
+            } else {
+                try await ctrl.editToBrychkaCard(messageId: messageId, isPhoto: isPhoto, context: context)
+            }
         default:
             try await ctrl.editToTreasury(messageId: messageId, isPhoto: isPhoto, context: context)
         }
@@ -112,9 +124,18 @@ extension CapitalController {
             + lingo.localize("treasury.how_to_get", locale: locale, interpolations: [
                 "settings": lingo.localize("commands.settings", locale: locale),
                 "support": lingo.localize("commands.support", locale: locale)])
-        var rows: [[TGInlineKeyboardButton]] = TreasuryCatalog.items.map { item in
-            [TGInlineKeyboardButton(text: lingo.localize(TreasuryCatalog.nameKey(item), locale: locale) + " · 🟡 \(item.price)",
-                                    callbackData: "treasury:item:\(item.id)")]
+        // A hire is listed from its cheapest length — «🫏 Бричка · від 🟡 10» —
+        // and not at all while nothing prices it (2026-12-17).
+        var rows: [[TGInlineKeyboardButton]] = TreasuryCatalog.items.compactMap { item in
+            let price: String
+            if TreasuryKind(rawValue: item.kind)?.isHire == true {
+                guard BrychkaCatalog.offered, let cheapest = BrychkaCatalog.cheapest else { return nil }
+                price = lingo.localize("treasury.price_from", locale: locale, interpolations: ["price": "🟡 \(cheapest)"])
+            } else {
+                price = "🟡 \(item.price)"
+            }
+            return [TGInlineKeyboardButton(text: lingo.localize(TreasuryCatalog.nameKey(item), locale: locale) + " · " + price,
+                                           callbackData: "treasury:item:\(item.id)")]
         }
         rows.append([TGInlineKeyboardButton(text: lingo.localize("treasury.button.back_to_palace", locale: locale),
                                             callbackData: "treasury:back")])
@@ -133,6 +154,8 @@ extension CapitalController {
             try await editToClassChoice(item: item, messageId: messageId, isPhoto: isPhoto, context: context)
         case .nameChange, .estateNameChange:
             try await editToRenameCard(item: item, messageId: messageId, isPhoto: isPhoto, context: context)
+        case .brychka:
+            try await editToBrychkaCard(messageId: messageId, isPhoto: isPhoto, context: context)
         }
     }
 

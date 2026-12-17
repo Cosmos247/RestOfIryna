@@ -163,7 +163,7 @@ From a developer account, no restart (`content/spec/spec-stars.md`):
 `project-hetzner-server`): production went to a Hetzner Cloud server on a **FRESH** `ArtaniaDB` — no dump of the Pi was restored
 (the owner's pick at the last hour). The first boot ran all 104 migrations; `WipeForTheMove` found nothing to wipe. The Pi's bot
 stopped 20:00:49 (`pm2 stop ROI && pm2 save`, its other pm2 apps already saved as stopped), its `ArtaniaDB` untouched — **the old
-game's only copy, never dumped**: copy it off the Pi when there is time, and never boot a build of `main` against it
+game, dumped 2026-12-16 20:03** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (2026-12-16 20:03, `pg_dump -Fc`, 2.1 MB, 26 tables with data, sha256 `d77d16c9…`; the same file on the Pi) — and never boot a build of `main` against it
 (`WipeForTheMove` would wipe it). The same token (no Revoke). Consequences: every old player starts as new (the referral rule
 included); the three hand-credited balances (Inokentiy 100, Надійка 60, Володимир 40) were carried by hand on 12-16.
 

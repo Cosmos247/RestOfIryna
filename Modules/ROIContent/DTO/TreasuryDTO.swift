@@ -104,13 +104,24 @@ public struct TreasuryItemDTO: Codable, Sendable, Equatable {
     public let id: String
     /// A `TreasuryKind` raw value — what buying it does.
     public let kind: String
-    /// In zlatnyks.
+    /// In zlatnyks. A hire (`TreasuryKind.isHire`, the Brychka) carries none
+    /// in the file — its lengths do (`stable.json`), so the list and the card
+    /// cannot disagree — and reads 0 here; the validator holds both sides.
     public let price: Int
 
     public init(id: String, kind: String, price: Int) {
         self.id = id
         self.kind = kind
         self.price = price
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, kind, price }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        kind = try c.decode(String.self, forKey: .kind)
+        price = try c.decodeIfPresent(Int.self, forKey: .price) ?? 0
     }
 }
 
@@ -127,13 +138,19 @@ public enum TreasuryKind: String, CaseIterable, Sendable {
     /// Rewrites the estate's name (2026-12-16, `spec-chancellery.md`); estate
     /// names may repeat.
     case estateNameChange = "estate_name_change"
+    /// Hires the Brychka (2026-12-17, `spec-brychka.md`): the wagon, faster,
+    /// for a length bought in zlatnyks. Its prices are its lengths'.
+    case brychka = "brychka"
+
+    /// A hire is priced by its lengths, not by the entry.
+    public var isHire: Bool { self == .brychka }
 
     /// The name a rename charter rewrites; nil for any other kind.
     public var renames: CharterRename.Target? {
         switch self {
-        case .classChange:      return nil
-        case .nameChange:       return .nickname
-        case .estateNameChange: return .estateName
+        case .classChange, .brychka: return nil
+        case .nameChange:            return .nickname
+        case .estateNameChange:      return .estateName
         }
     }
 }

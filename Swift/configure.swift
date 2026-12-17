@@ -376,6 +376,8 @@ public func configure(logger: Logger) async throws {
     // step began and when the reminder went; the accounts standing in
     // registration take their creation as the step's start.
     migrations.add(AddRegistrationNudge())
+    // The Brychka (2026-12-17, `spec-brychka.md`): the wagon's «fast until» mark.
+    migrations.add(AddWagonFastUntil())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

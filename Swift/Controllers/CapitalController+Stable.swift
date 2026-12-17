@@ -190,10 +190,17 @@ extension CapitalController {
             "base": base
         ]))
         if let running {
-            lines.append(WagonDisplay.icon + " " + lingo.localize("stable.wagon.yours", locale: locale, interpolations: [
-                "time": Countdown.format(running.secondsLeft(now: now), lingo: lingo, locale: locale),
-                "used": "\(running.used)", "cap": "\(running.capacity)"
-            ]))
+            // While its Brychka part runs the line says so, and what follows it
+            // (2026-12-17, `spec-brychka.md` §3.4).
+            if let brychka = WagonDisplay.brychkaYours(running, lingo: lingo, locale: locale, now: now) {
+                lines.append(WagonDisplay.icon + " " + brychka + " · " + lingo.localize("brychka.load", locale: locale,
+                    interpolations: ["used": "\(running.used)", "cap": "\(running.capacity)"]))
+            } else {
+                lines.append(WagonDisplay.icon + " " + lingo.localize("stable.wagon.yours", locale: locale, interpolations: [
+                    "time": Countdown.format(running.secondsLeft(now: now), lingo: lingo, locale: locale),
+                    "used": "\(running.used)", "cap": "\(running.capacity)"
+                ]))
+            }
         }
         // A column per offer (the owner, 2026-11-09): the Rysak's on the left,
         // the wagon's on the right, each row one length.
@@ -263,29 +270,34 @@ extension CapitalController {
         }
         let status = try await WagonService.status(for: context.session, on: context.db)
         let screen = stableQuestion(index: index, length: length, runningEnd: status?.endsAt,
-                                    silver: context.session.silver, lingo: context.lingo, locale: context.session.locale)
+                                    silver: context.session.silver, brychkaLeft: status?.fastSecondsLeft(),
+                                    lingo: context.lingo, locale: context.session.locale)
         await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: isPhoto,
                          text: screen.text, replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: screen.rows), bot: context.bot)
     }
 
     /// «🫏 Найняти віз на 1 день за 670 срібників?», the terms, and the price as
-    /// the silver line every spending question ends with.
-    func stableQuestion(index: Int, length: WagonLengthDTO, runningEnd: Date?, silver: Int, lingo: Lingo, locale: String,
+    /// the silver line every spending question ends with. While the Brychka
+    /// runs (`brychkaLeft` > 0) a line warns that this hire starts after it
+    /// (2026-12-17, `spec-brychka.md` §3.5) — nothing is refused.
+    func stableQuestion(index: Int, length: WagonLengthDTO, runningEnd: Date?, silver: Int, brychkaLeft: Int? = nil,
+                        lingo: Lingo, locale: String,
                         now: Date = Date()) -> (text: String, rows: [[TGInlineKeyboardButton]]) {
         let label = WagonDisplay.lengthLabel(minutes: length.minutes, lingo: lingo, locale: locale)
         let seen = WagonMath.hireStamp(end: runningEnd, now: now)
         let question = lingo.localize(seen != 0 ? "stable.hire.question_more" : "stable.hire.question",
                                       count: length.silver, locale: locale,
                                       interpolations: ["length": label, "price": "\(length.silver)"])
-        let text = [
+        let text = ([
             "\(WagonDisplay.icon) \(question)",
             lingo.localize("stable.hire.terms", locale: locale, interpolations: [
                 "road": Countdown.format(Int(WagonCatalog.travelSeconds), lingo: lingo, locale: locale),
                 "base": Countdown.format(Int(TravelService.travelSeconds), lingo: lingo, locale: locale)
-            ]),
+            ])
+        ] + brychkaWarning("stable.warn.brychka_wagon", left: brychkaLeft, lingo: lingo, locale: locale) + [
             "",
             RequirementLine.silver(have: silver, need: length.silver, lingo: lingo, locale: locale)
-        ].joined(separator: "\n")
+        ]).joined(separator: "\n")
         let rows = [[
             TGInlineKeyboardButton(text: lingo.localize("stable.hire.confirm", locale: locale),
                                    callbackData: "stable:ok:\(index):\(length.silver):\(seen)"),
@@ -300,36 +312,51 @@ extension CapitalController {
             return
         }
         let status = try await HorseService.status(for: context.session, on: context.db)
+        let wagon = try await WagonService.status(for: context.session, on: context.db)
         let screen = horseQuestion(index: index, length: length, runningEnd: status?.endsAt, silver: context.session.silver,
-                                   lingo: context.lingo, locale: context.session.locale)
+                                   brychkaLeft: wagon?.fastSecondsLeft(), lingo: context.lingo, locale: context.session.locale)
         await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: isPhoto,
                          text: screen.text, replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: screen.rows), bot: context.bot)
     }
 
     /// «🐴 Найняти рисака на 3 год за 100 срібників?», the terms, and the price
-    /// as the silver line every spending question ends with.
-    func horseQuestion(index: Int, length: WagonLengthDTO, runningEnd: Date?, silver: Int, lingo: Lingo, locale: String,
+    /// as the silver line every spending question ends with. While the Brychka
+    /// runs a line warns that the road is already faster with it (2026-12-17,
+    /// `spec-brychka.md` §3.5) — nothing is refused.
+    func horseQuestion(index: Int, length: WagonLengthDTO, runningEnd: Date?, silver: Int, brychkaLeft: Int? = nil,
+                       lingo: Lingo, locale: String,
                        now: Date = Date()) -> (text: String, rows: [[TGInlineKeyboardButton]]) {
         let label = WagonDisplay.lengthLabel(minutes: length.minutes, lingo: lingo, locale: locale)
         let seen = WagonMath.hireStamp(end: runningEnd, now: now)
         let question = lingo.localize(seen != 0 ? "stable.horse.question_more" : "stable.horse.question",
                                       count: length.silver, locale: locale,
                                       interpolations: ["length": label, "price": "\(length.silver)"])
-        let text = [
+        let text = ([
             "\(HorseDisplay.icon) \(question)",
             lingo.localize("stable.horse.terms", locale: locale, interpolations: [
                 "road": Countdown.format(Int(HorseCatalog.travelSeconds), lingo: lingo, locale: locale),
                 "base": Countdown.format(Int(TravelService.travelSeconds), lingo: lingo, locale: locale)
-            ]),
+            ])
+        ] + brychkaWarning("stable.warn.brychka_horse", left: brychkaLeft, lingo: lingo, locale: locale) + [
             "",
             RequirementLine.silver(have: silver, need: length.silver, lingo: lingo, locale: locale)
-        ].joined(separator: "\n")
+        ]).joined(separator: "\n")
         let rows = [[
             TGInlineKeyboardButton(text: lingo.localize("stable.hire.confirm", locale: locale),
                                    callbackData: "stable:horse_ok:\(index):\(length.silver):\(seen)"),
             TGInlineKeyboardButton(text: lingo.localize("stable.hire.cancel", locale: locale), callbackData: "stable:open")
         ]]
         return (text, rows)
+    }
+
+    /// The stable's warning while the Brychka runs: none when it does not.
+    /// `road` is the Brychka's crossing, printed from the data.
+    private func brychkaWarning(_ key: String, left: Int?, lingo: Lingo, locale: String) -> [String] {
+        guard let left, left > 0, let road = BrychkaCatalog.travelSeconds else { return [] }
+        return [lingo.localize(key, locale: locale, interpolations: [
+            "time": Countdown.format(left, lingo: lingo, locale: locale),
+            "road": Countdown.format(Int(road), lingo: lingo, locale: locale)
+        ])]
     }
 
     // MARK: - The hire

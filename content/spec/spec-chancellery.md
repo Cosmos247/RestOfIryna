@@ -118,6 +118,7 @@ prices**. For scale: 1 🟡 ≈ 4.5 UAH to a player; the packs are 20 / 50 / 100
 - The other six of the 2026-12-16 list — the supporter's mark beside the nickname, the recipe notebook at 6, the gift charter, a
   holiday decoration, the zlatnyk wagon (the owner's of 2026-11-09, `spec-horse.md` §7), an own Rysak — «потім оновимо список і
   вирішимо».
+- The zlatnyk wagon became the Brychka (2026-12-17): its own spec, `spec-brychka.md` — signed off and built, priced by its lengths.
 - Not offered, and why (the shelf of 2026-10-11, `.memory/rebalance.md`): Vigor, food, XP, passive minutes, the arena, a tarot card,
   repairs, the bag's / estate's / warehouse's rungs, the gender, buying back a bag after a death.
 

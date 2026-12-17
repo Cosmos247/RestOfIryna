@@ -1,4 +1,21 @@
 {
+  "brychka" : {
+    "lengths" : [
+      {
+        "minutes" : 1440,
+        "zlatnyks" : 10
+      },
+      {
+        "minutes" : 10080,
+        "zlatnyks" : 50
+      },
+      {
+        "minutes" : 43200,
+        "zlatnyks" : 150
+      }
+    ],
+    "travelSeconds" : 60
+  },
   "horse" : {
     "lengths" : [
       {

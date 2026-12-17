@@ -43,8 +43,11 @@ public enum TravelService {
         let wagon = try await WagonService.wagon(for: userId, on: db)
         let ridesAlong = wagon.map { WagonMath.ridesAlong(running: $0.isRunning(at: now), leftHome: $0.leftHome) } ?? false
         let horseRuns = try await HorseService.status(for: user, on: db, now: now) != nil
+        // The Brychka (2026-12-17, `spec-brychka.md` §3.3): its own crossing
+        // while its part of the clock runs and the wagon rides along.
+        let brychka = wagon?.isFast(at: now) == true ? BrychkaCatalog.travelSeconds : nil
         return WagonMath.crossing(road: travelSeconds, wagon: WagonCatalog.travelSeconds, ridesAlong: ridesAlong,
-                                  horse: horseRuns ? HorseCatalog.travelSeconds : nil)
+                                  horse: horseRuns ? HorseCatalog.travelSeconds : nil, brychka: brychka)
     }
 
     // MARK: - Start

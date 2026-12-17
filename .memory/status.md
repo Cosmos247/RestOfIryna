@@ -519,11 +519,23 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
+**2026-12-17 — the Brychka** (committed at placeholder prices, NOT live; `content/spec/spec-brychka.md`, signed off the same night): the wagon
+hired for zlatnyks in the Chancellery — 1 / 7 / 30 days at PLACEHOLDER 10 / 50 / 150 🟡 — crossing 1:00, the same 200 places and
+cargo; one wagon clock with a `fast_until` mark (`AddWagonFastUntil`), the fast part first; the door asks nothing; the stable warns;
+the guide names it. `records` → `225c08254917f8b0` (with the charters); 803 tests. Nothing deploys before the owner's prices.
+
 **2026-12-16 — the registration funnel** (BUILT, NOT committed, NOT live; auto-memory `project-registration-funnel`): after the read
 (30 of 86 accounts stuck — name 11, class 6, the dog 7 with 5 mid-fight, estate 4) — a «✏️ напишіть … у відповідь» line on steps 2 and 6,
 «✅ <Telegram first name>» on step 2 when it passes the rule and is free, «add a word or a digit» when a name is taken, ONE reminder per account after an hour with «▶️ Продовжити» (`AddRegistrationNudge`: `registration_step_at`,
 `registration_nudged_at`; the accounts standing in registration take their creation as the step's start), `[REG]` log lines. Digest:
 `tuning` → `12178050ae0f1e6a`; 787 tests.
+
+**2026-12-16 — the rename charters in the Chancellery** (committed as `7efd29e` on 12-17, NOT live; `content/spec/spec-chancellery.md`):
+«📜 Грамота про зміну імені» and «📜 Грамота про зміну назви маєтку» after the class change — card → a typed name (registration's
+rule, a nickname unique) → ««old» → «new»» → «✅ Скріпити печаткою», ONE transaction (`RenameService`). Only the price limits them, the
+old nickname is free at once, nothing free; the guild's rename later. A taken name is answered with registration's own line
+(`Registration.takenLine`). **The prices 50 / 30 are placeholders** — nothing deploys before
+the owner names them. `records` → `c97ef17c43f6ebaf`, content hash `ee374425`; 788 tests.
 
 **2026-10-11 — the premium currency, the zlatnyk («златник» 🟡)** (`1f4b442`, deployed 2026-10-11 13:21 — Swift, a migration
 and strings; the digest unmoved). Named 2026-10-10. The balance is `users.zlatnyks` (`AddZlatnyks`, with

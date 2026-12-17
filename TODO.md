@@ -2038,6 +2038,8 @@ Full plan: `~/.claude/plans/roi-session-primer-eventual-wirth.md`
       - the header of the screen that sells or spends them: `🟡 Ваші златники: 25`, as the Trader
         prints silver;
       - any price in zlatnyks: `RequirementLine`, `✅ 🟡 Златники  (25/10)`.
+- [x] **The rename charters** (2026-12-16, built, NOT live): «📜 Грамота про зміну імені», «📜 Грамота про зміну назви маєтку» —
+      `content/spec/spec-chancellery.md`; the prices the owner's.
 - [ ] Premium cosmetics system
 - [ ] Convenience items (slot expansions, speed-ups)
 
@@ -2261,7 +2263,21 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
-**Added 2026-12-16 — the registration funnel (NOT committed, NOT live; Swift + uk/en + `tuning/time.json`, one migration
+**Added 2026-12-17 — the Brychka (committed at placeholder prices, NOT live; Swift + uk/en + `stable.json` + `treasury.json`, one migration
+`AddWagonFastUntil` — rehearse it off production; `spec-brychka.md`). Before the deploy: the owner's three prices in place of 10 / 50 / 150:**
+- [ ] 🟡 Канцелярія lists «🫏 Бричка · від 🟡 N» under the charters; its card: the «подорожня», «🟡 Ваші златники: N», «🫏 1 день · 🟡 N» …
+- [ ] A length → «🫏 Найняти бричку на … за N златників?» with `✅/❌ 🟡 Златники (have/N)`; «✅ Найняти» → «✅ Бричку найнято на … · 🟡 −N,
+      залишилось M.» and the card again with «Бричка ваша ще …»; short → «Не вистачає златників: have/N»; a double tap pays once.
+- [ ] With a silver wagon already running: the card says «Бричка ваша ще …, далі віз ще …»; the plain time is not lost.
+- [ ] The estate's door asks nothing; the road takes 1хв both ways (the road card); the warehouse, the bag and the profile read
+      «🫏 Бричка: N/200 · ще …».
+- [ ] The stable: «🫏 Бричка ваша ще …, далі віз ще … · на возі …»; the Rysak's question warns «— з нею дорога й так 1хв.», the wagon's
+      «— цей найм почнеться після неї.»
+- [ ] When the Brychka ends with nothing after it: «🫏 Оренда брички скінчилась.» and the carter's delivery; with a plain part after it:
+      no notice, the next trip 3хв and the door asks again.
+- [ ] `/help` → «🟡 Златники», the palace and the stable name the Brychka.
+
+**Added 2026-12-16 — the registration funnel (`d20d0f4`, LIVE since the 2026-12-16 23:24 restart; Swift + uk/en + `tuning/time.json`, one migration
 `AddRegistrationNudge` — rehearse it off production before the restart; auto-memory `project-registration-funnel`):**
 - [ ] A new account: after the gender, the welcome ends «✏️ Напишіть ім'я у відповідь — від 2 до 20 символів.» with «✅ <your Telegram
       first name>» under it; the tap registers that name exactly as typing it would. A profile name another player holds → no button,
@@ -2274,6 +2290,27 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] The log: `[REG] <id> step a → b` on every move, `[REG] <id> name refused (…): «…»` on every refusal.
 - [ ] `/start` on any registration step (and Telegram's «Start») → that step again, nothing reset; mid-dog-fight → the dog again at full
       HP. A restart sends nothing to an account in registration (no «бот перезапущено», no «/start» button).
+
+**Added 2026-12-16 — the rename charters in the Chancellery (committed as `7efd29e` at placeholder prices, NOT live; Swift + uk/en + `treasury.json`, no migration, schema
+v35 stays; `spec-chancellery.md`). Before the deploy: the owner's two prices in place of the placeholders 50 / 30:**
+- [ ] 🟡 Канцелярія lists «📜 Грамота про зміну імені · 🟡 N» and «📜 Грамота про зміну назви маєтку · 🟡 N» under the class change.
+- [ ] The name's card: the title, «Писар перепише ваше ім'я…», «Зараз: <nick>», `✅ 🟡 Златники (have/N)` (❌ when short),
+      [✏️ Вписати нове ім'я] [⬅️ До канцелярії].
+- [ ] [✏️ Вписати нове ім'я] → a message «✏️ Напишіть нове ім'я (2–20 символів).» with [❌ Скасувати]; «❌ Скасувати» takes it, the card stays.
+- [ ] Type a double space / a «<» / one letter → the question edits itself with registration's line and waits; type your own nick →
+      «❌ Це ваше теперішнє ім'я…»; another player's nick in another case → «❌ Це ім'я вже зайняте…».
+- [ ] Tap «🏰 Маєток» on a stale estate keyboard while the question is open → not taken as a name; the question still waits.
+- [ ] A good name → the question goes, the palace bubble reads «📜 «old» → «new»», the price and «Повернути старе ім'я можна лише ще
+      однією грамотою, якщо його ніхто не візьме.», [✅ Скріпити печаткою] [✏️ Інше ім'я].
+- [ ] Seal → «✅ Тепер ви — «new». 🟡 −N, залишилось M.», the Chancellery redrawn; the profile, the leaderboards and the arena name you
+      anew; a second account can take the OLD nick at once. One row in `zlatnyk_purchases` («old → new», the old nick as the buyer).
+- [ ] A double tap on the seal pays once; the old preview's seal after the rename buys nothing; short of zlatnyks → the modal
+      «Не вистачає златників: have/N», and after a top-up the same seal works.
+- [ ] «✏️ Інше ім'я» → the card is drawn back and a new question asked.
+- [ ] A taken name in the rename question, and as the seal's modal → registration's «❌ Ім'я «…» уже зайняте. Додайте … «… 7».»
+- [ ] The estate's charter: «✏️ Напишіть нову назву маєтку (2–30 символів).», a name another player's estate has passes, no «повернути»
+      line; the estate screen reads «🏰 Маєток «new»».
+- [ ] `/help` → «🟡 Златники» names both charters and their prices; the palace page «…клас, ім'я чи назву маєтку».
 
 **Added 2026-12-14 — the winter estate art and the road's «⏳ Статус» (LIVE since the 2026-12-15 move; Swift + uk/en + `Assets/registration/`, no migration,
 the digest unmoved):**
@@ -3976,7 +4013,7 @@ unrelated commit on purpose.
   as the token swap wanted); the Mac's `.env` holds production's token until then — never start a bot on the Mac before that.
 - **Revoke `@artania_gamebot`'s token** (it was typed into a chat; the owner pastes the new one into the server's `.env`) and look at the
   bot's name in @BotFather («Артанія (тест)» on 10-31).
-- **Copy the Pi's `ArtaniaDB` off the Pi** (`pg_dump -Fc`, the bot is stopped): the old game's only copy, never dumped.
+- [x] **Copy the Pi's `ArtaniaDB` off the Pi** — DONE 2026-12-16 20:03 on the owner's word: `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (2026-12-16 20:03, `pg_dump -Fc`, 2.1 MB, 26 tables with data, sha256 `d77d16c9…`; the same file on the Pi).
 - **Decree #8 «Ліс годує» is the wall of day one** (9 of 42 at level 4–6; 15 🪵 + 15 🪨 + 5 🟫 on the warehouse, most short of pebbles
   with 2–17 silver): lower it (e.g. 10 / 10 / 3), or count the bag as well as the warehouse. Offered 12-16, not answered.
 - **Decrees #1–2 done and never reported** (7 players): merge them (open since 12-08), or let the ready notice name the palace.
@@ -3995,6 +4032,10 @@ unrelated commit on purpose.
   The rename to «⛩️Tokyo⛩️» is the owner's `/rename estate Sh1bob1 | ⛩️Tokyo⛩️` (whether it was typed is not recorded).
 - **Newcomers walking deep at level 1** (two died to the moose at km 14 on their first walk): a warning at the forest edge, offered.
 - **The Super's second use at 21**, one level after it opens since 12-16 — not asked, offered.
+- **The Brychka's three prices** (`spec-brychka.md` §6): built 12-17 at placeholders 10 / 50 / 150 🟡 for 1 / 7 / 30 days
+  (`stable.json` → `brychka`); nothing deploys before the owner names them.
+- **The rename charters' two prices** (`spec-chancellery.md` §6): built 12-16 at placeholders 50 / 30 (`treasury.json`); nothing deploys
+  before the owner names them. Then «оновимо список і вирішимо» — the other six options of 12-16 (§7).
 - **Five testers' rewards wait in the carry-over** (Dmytro, Піно, Віталій Дабика, CatImperator, Likeman, 20 🟡 each): the bot cannot
   write to them first — a word in the game's chat.
 - **The branch `wipe-2026-12-14`** can go from GitHub (merged into `main`).

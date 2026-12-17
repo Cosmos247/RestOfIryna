@@ -46,6 +46,12 @@ final public class Wagon: Model, @unchecked Sendable {
     @Field(key: "left_home")
     public var leftHome: Bool
 
+    /// Until when the wagon is the Brychka (2026-12-17, `spec-brychka.md`
+    /// §3.1): a mark on the one clock, never past `endsAt`. Written only by a
+    /// Brychka hire (`WagonMath.brychkaHire`); nil for a wagon never so hired.
+    @OptionalField(key: "fast_until")
+    public var fastUntil: Date?
+
     @Timestamp(key: "created_at", on: .create)
     public var createdAt: Date?
 
@@ -59,11 +65,17 @@ final public class Wagon: Model, @unchecked Sendable {
         self.endsAt = endsAt
         self.settledEnd = nil
         self.leftHome = false
+        self.fastUntil = nil
     }
 
     /// True while the hire runs: the wagon takes cargo and may ride along.
     public func isRunning(at now: Date = Date()) -> Bool {
         endsAt > now
+    }
+
+    /// True while its Brychka part runs: the crossing is the Brychka's.
+    public func isFast(at now: Date = Date()) -> Bool {
+        (fastUntil ?? .distantPast) > now
     }
 }
 

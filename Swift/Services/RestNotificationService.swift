@@ -185,7 +185,9 @@ public enum RestNotificationService {
     private static func settleWagons(db: any Database, bot: TGBot, lingo: Lingo, now: Date) async {
         if let settled = try? await WagonService.settleEnded(on: db, now: now) {
             for done in settled {
-                var lines = ["\(WagonDisplay.icon) " + lingo.localize("wagon.ended.notice", locale: done.locale)]
+                // A hire that ended as the Brychka names it (`spec-brychka.md` §3.6).
+                var lines = ["\(WagonDisplay.icon) " + lingo.localize(done.brychka ? "brychka.ended.notice" : "wagon.ended.notice",
+                                                                    locale: done.locale)]
                 if done.moved > 0 {
                     lines.append(lingo.localize("wagon.ended.delivered", count: done.moved, locale: done.locale,
                                                 interpolations: ["count": "\(done.moved)"]))

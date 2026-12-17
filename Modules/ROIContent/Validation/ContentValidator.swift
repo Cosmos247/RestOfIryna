@@ -3146,7 +3146,19 @@ public enum ContentValidator {
                      "no handler for kind \"\(item.kind)\" (known: \(TreasuryKind.allCases.map(\.rawValue).joined(separator: ", ")))",
                      id: item.id)
             }
-            if item.price < 1 {
+            // A hire is priced by its lengths (2026-12-17): it carries no price
+            // of its own, and it needs the lengths that price it.
+            if TreasuryKind(rawValue: item.kind)?.isHire == true {
+                if item.price != 0 {
+                    fail(path + ".price", "treasury.hire_has_price",
+                         "a hire is priced by its lengths in stable.json — the entry's own price \(item.price) would be a second one",
+                         id: item.id)
+                }
+                if bundle.stable?.brychka == nil {
+                    fail(path + ".kind", "treasury.hire_without_lengths",
+                         "\"\(item.kind)\" sells a hire nothing prices — stable.json has no brychka", id: item.id)
+                }
+            } else if item.price < 1 {
                 fail(path + ".price", "treasury.price_not_positive", "price is \(item.price) — a free entry is a gift, not a sale",
                      id: item.id)
             }
@@ -3292,37 +3304,52 @@ public enum ContentValidator {
         // One set of rules for every offer's lengths, the owner's rule for the
         // wagon applied to the Rysak by the same lines.
         func checkLengths(_ lengths: [WagonLengthDTO], offer: String) {
+            checkPriced(lengths.map { (minutes: $0.minutes, price: $0.silver) }, offer: offer, unit: "silver")
+        }
+        // The same rules for a length priced in anything — the Brychka's are in
+        // zlatnyks (2026-12-17): the rule names stay the wagon's shape.
+        func checkPriced(_ lengths: [(minutes: Int, price: Int)], offer: String, unit: String) {
             if lengths.isEmpty {
                 fail("\(offer).lengths", "stable.\(offer)_no_lengths", "the stable has no length to hire the \(offer) for")
             }
             for (index, length) in lengths.enumerated() {
                 let path = "\(offer).lengths[\(index)]"
-                if length.minutes < 1 || length.silver < 1 {
+                if length.minutes < 1 || length.price < 1 {
                     fail(path, "stable.\(offer)_length_not_positive",
-                         "\(length.minutes) min for \(length.silver) silver — both must be at least 1")
+                         "\(length.minutes) min for \(length.price) \(unit) — both must be at least 1")
                     continue
                 }
                 guard index > 0 else { continue }
                 let shorter = lengths[index - 1]
-                guard shorter.minutes >= 1, shorter.silver >= 1 else { continue }
+                guard shorter.minutes >= 1, shorter.price >= 1 else { continue }
                 if length.minutes <= shorter.minutes {
                     fail(path, "stable.\(offer)_length_not_longer",
                          "\(length.minutes) min after \(shorter.minutes) — the lengths go shortest first")
                 } else {
-                    if length.silver <= shorter.silver {
+                    if length.price <= shorter.price {
                         fail(path, "stable.\(offer)_longer_not_pricier",
-                             "\(length.minutes) min for \(length.silver) after \(shorter.minutes) min for \(shorter.silver) — nobody would hire the shorter one")
+                             "\(length.minutes) min for \(length.price) after \(shorter.minutes) min for \(shorter.price) — nobody would hire the shorter one")
                     }
-                    // silver/minutes strictly falling: s_i / m_i < s_(i-1) / m_(i-1).
-                    if length.silver * shorter.minutes >= shorter.silver * length.minutes {
+                    // price/minutes strictly falling: p_i / m_i < p_(i-1) / m_(i-1).
+                    if length.price * shorter.minutes >= shorter.price * length.minutes {
                         fail(path, "stable.\(offer)_longer_not_cheaper_per_minute",
-                             "\(length.minutes) min for \(length.silver) is not cheaper per minute than \(shorter.minutes) min for \(shorter.silver)")
+                             "\(length.minutes) min for \(length.price) is not cheaper per minute than \(shorter.minutes) min for \(shorter.price)")
                     }
                 }
             }
         }
         checkLengths(wagon.lengths, offer: "wagon")
         checkLengths(horse.lengths, offer: "horse")
+        // The Brychka (2026-12-17, `spec-brychka.md`): the owner's «швидше за
+        // все» — a crossing shorter than the Rysak's, which is shorter than the
+        // road's — and its lengths under the same rules, priced in zlatnyks.
+        if let brychka = bundle.stable?.brychka {
+            if brychka.travelSeconds < 1 || brychka.travelSeconds >= horse.travelSeconds {
+                fail("brychka.travelSeconds", "stable.brychka_not_fastest",
+                     "a crossing with the Brychka takes \(brychka.travelSeconds) s and on the Rysak \(horse.travelSeconds) s — it must be the fastest way, and at least 1 s")
+            }
+            checkPriced(brychka.lengths.map { (minutes: $0.minutes, price: $0.zlatnyks) }, offer: "brychka", unit: "zlatnyks")
+        }
         return issues
     }
 

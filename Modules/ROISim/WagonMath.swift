@@ -28,16 +28,32 @@ public enum WagonMath {
         running && !leftHome
     }
 
-    /// A crossing, the one reading of it. The wagon sets the pace when it rides
-    /// along, never shorter than the road's own (§2.9), hired horse or not (the
-    /// owner, 2026-11-09). Otherwise `horse` — the Rysak's crossing while its hire
-    /// runs, nil without one (`spec-horse.md` §3.2), never longer than the road.
-    /// Otherwise the road is the road.
+    /// A crossing, the one reading of it, in this order (`spec-brychka.md` §3.3):
+    /// - the wagon rides along AND its Brychka part runs → `brychka`, its own
+    ///   crossing, faster than anything silver buys (2026-12-17);
+    /// - the wagon rides along → its pace, never shorter than the road's own
+    ///   (§2.9), hired horse or not (the owner, 2026-11-09);
+    /// - the Rysak's crossing while its hire runs (`spec-horse.md` §3.2), never
+    ///   longer than the road;
+    /// - otherwise the road is the road.
     public static func crossing(road: TimeInterval, wagon: TimeInterval, ridesAlong: Bool,
-                                horse: TimeInterval? = nil) -> TimeInterval {
+                                horse: TimeInterval? = nil, brychka: TimeInterval? = nil) -> TimeInterval {
+        if ridesAlong, let brychka { return Swift.min(road, brychka) }
         if ridesAlong { return Swift.max(road, wagon) }
         if let horse { return Swift.min(road, horse) }
         return road
+    }
+
+    /// A Brychka hire of `seconds` (`spec-brychka.md` §3.1): the wagon keeps ONE
+    /// clock, and the Brychka is a mark on it. The length goes onto the clock
+    /// AND onto the mark, each from where it stands — a running one grows, one
+    /// that ran out starts from now — so the fast part always runs first and
+    /// the wagon never ends before the Brychka. No paid hour is lost: silver
+    /// until day 3 and a 7-day Brychka on day 1 make fast until day 8 and a
+    /// wagon until day 10. `wagonEnd` is nil for a wagon never hired.
+    public static func brychkaHire(wagonEnd: Date?, fastUntil: Date?, now: Date,
+                                   adding seconds: TimeInterval) -> (wagonEnd: Date, fastUntil: Date) {
+        (end(after: wagonEnd, now: now, adding: seconds), end(after: fastUntil, now: now, adding: seconds))
     }
 
     /// What a stable question saw of the hire it asks about: when the running

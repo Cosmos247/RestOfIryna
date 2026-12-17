@@ -345,7 +345,9 @@ reward) raises both columns together and is told in its own message from the bot
 in `ClassChangeService.perform`: the class asked first, then the spend, the weapon reforged at its
 tier and wear, the pinned notes, the row and the purchase log. The confirm screen runs the same
 `apply` on a stand-in. **Never preview by mutating the session's `User`** — the watchman may save it
-mid-preview.
+mid-preview. The rename charters (2026-12-16, `spec-chancellery.md`; every charter is «Грамота про зміну …»): the typed name is read by
+`CharterRename.read`, waits for the seal in `heldRename` (the seal stamps both names), and `RenameService.perform` writes it in ONE
+transaction — the UNIQUE index still the judge of a nickname.
 
 **Zlatnyks are sold for Telegram Stars on «⚙️ → 💛 Донат»** (`spec-stars.md`; «💛 Допомога грі» until 12-15, when the invitations moved to «👥 Запросити друзів»). `StarShopService`
 is the one writer: the pre-checkout is a dispatcher handler of its own (the catch-all drops an update with no message
@@ -355,8 +357,8 @@ account and in `WipeForRebalance.preserved`; a wipe copies the unspent balance i
 the same transaction — so a wipe is that MIGRATION (`WipeForTheMove`), never a truncate by hand in DBeaver, **and preceded by a full
 `pg_dump` of the database** with the bot stopped, kept on the host and copied off it (the wipe has no undo; `.memory/live-ops.md` →
 "The move"). **`WipeForTheMove` is on `main` since 2026-12-16**: recorded in production and in `artania_test`, a no-op on an empty
-database — and a WIPE of any populated one that lacks it, so **never point a build of `main` at the Pi's `ArtaniaDB`**, the old game's
-only copy. (The move itself started production on a FRESH database, so the three old balances were carried by hand.) **The stars' history belongs to the BOT, not the database**: before a token moves to
+database — and a WIPE of any populated one that lacks it, so **never point a build of `main` at the Pi's `ArtaniaDB`**, the old game
+(dumped to the Mac's `~/RestOfIryna-backups/` on 2026-12-16). (The move itself started production on a FRESH database, so the three old balances were carried by hand.) **The stars' history belongs to the BOT, not the database**: before a token moves to
 another database, refund every test payment, or that boot's reconcile credits them there. A credit moves `zlatnyks_announced` with the balance (the receipt is the announcement); `/refund` only while
 the purchase's zlatnyks are all on the balance. **The SDK confirms an update before its handler runs**, so a payment a
 restart cut off is credited by `StarShopService.reconcile` (a minute after boot, or `/reconcile`) — never credit a missed
@@ -635,6 +637,9 @@ alone. Auto-memory `project-wagon-rental`.
 else the Rysak's, else the road's — **and the Rysak never speeds the wagon up** (a faster wagon would be a
 separate zlatnyk one). Alone it asks nothing at the door. **A hire's yes carries what its question saw**
 (`WagonMath.hireStamp`), so a double tap on «Найняти» pays once, the wagon's as well. Auto-memory `project-horse-rental`.
+**The Brychka («🫏 Бричка», `spec-brychka.md`) is the same wagon hired for zlatnyks in the Chancellery**: ONE wagon clock (`ends_at`)
+with a `fast_until` mark — a Brychka hire grows both (`WagonMath.brychkaHire`), so its fast part runs first and no paid hour is lost;
+while it runs the crossing is its own (first in `WagonMath.crossing`) and the door asks nothing.
 
 **The fortune teller brews** (`spec-tinctures.md`; `recipes.json`, category `tincture`, each with a `silverFee`). **A tincture is not a craft**: `isCraftable` is false, so
 `CraftingService.craft` refuses it and `TinctureService.brew` is its one funnel (bag alone, `CraftMath`, one transaction). A heal or

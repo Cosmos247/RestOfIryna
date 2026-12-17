@@ -78,11 +78,25 @@ public enum WagonService {
         public let capacity: Int
         /// The player rode off without it (§2.11).
         public let leftHome: Bool
+        /// Until when it is the Brychka (`spec-brychka.md` §3.1); nil if never.
+        public var fastUntil: Date? = nil
 
         /// The wagon is with the player, wherever that is.
         public var ridesAlong: Bool { WagonMath.ridesAlong(running: running, leftHome: leftHome) }
         public var free: Int { max(0, capacity - used) }
         public func secondsLeft(now: Date = Date()) -> Int { max(0, Int(endsAt.timeIntervalSince(now).rounded())) }
+        /// Its Brychka part runs now.
+        public func isFast(now: Date = Date()) -> Bool { (fastUntil ?? .distantPast) > now }
+        /// The Brychka part left, 0 when none runs.
+        public func fastSecondsLeft(now: Date = Date()) -> Int {
+            guard let fastUntil, fastUntil > now else { return 0 }
+            return max(0, Int(fastUntil.timeIntervalSince(now).rounded()))
+        }
+        /// The plain wagon after the Brychka part, 0 when nothing follows it.
+        public func plainSecondsAfterFast(now: Date = Date()) -> Int {
+            guard let fastUntil, fastUntil > now else { return 0 }
+            return max(0, Int(endsAt.timeIntervalSince(fastUntil).rounded()))
+        }
     }
 
     public static func status(for user: User, on db: any Database, now: Date = Date()) async throws -> Status? {
@@ -91,7 +105,7 @@ public enum WagonService {
         let running = wagon.isRunning(at: now)
         guard running || used > 0 else { return nil }
         return Status(endsAt: wagon.endsAt, running: running, used: used, capacity: WagonCatalog.capacity,
-                      leftHome: wagon.leftHome)
+                      leftHome: wagon.leftHome, fastUntil: wagon.fastUntil)
     }
 
     /// The wagon is in town with the player: they stand in the capital, not on
@@ -174,6 +188,59 @@ public enum WagonService {
         user.silver = outcome.left
         try await user.saveAndCache(in: db)
         return .hired(endsAt: outcome.end, length: length, silverLeft: outcome.left)
+    }
+
+    // MARK: - The Brychka (2026-12-17, `spec-brychka.md`)
+
+    public enum BrychkaResult: Sendable {
+        case hired(fastUntil: Date, wagonEnd: Date, length: BrychkaLengthDTO, balanceLeft: Int)
+        case notEnough(have: Int, need: Int)
+        case unknownLength
+        /// Asked away from the capital, or on the road — a Chancellery button left in chat.
+        case notInTown
+        /// The mark is no longer the one the question saw: the second of a
+        /// double tap, or a question left in chat. Nothing is spent.
+        case stale
+    }
+
+    /// Hire the Brychka for the length at `lengthIndex`, in ONE transaction:
+    /// the zlatnyks (`ZlatnykService.spend`), the wagon row — created if there
+    /// is none, its clock and its mark grown by `WagonMath.brychkaHire` — and
+    /// the purchase log. `seenStamp` is what the question saw of the mark
+    /// (`WagonMath.hireStamp` on `fastUntil`), so a second tap spends nothing.
+    /// A wagon whose hire ran out starts again beside the player; a running one
+    /// left at home stays there until the next departure from the estate.
+    public static func hireBrychka(lengthIndex: Int, seenStamp: Int, item: TreasuryItemDTO, for user: User,
+                                   on db: any Database, now: Date = Date()) async throws -> BrychkaResult {
+        guard user.location == TravelDestination.capital.rawValue,
+              try await TravelState.current(for: user, on: db) == nil else { return .notInTown }
+        guard let length = BrychkaCatalog.length(at: lengthIndex) else { return .unknownLength }
+        let userId = try user.requireID()
+        guard WagonMath.hireStamp(end: try await wagon(for: userId, on: db)?.fastUntil, now: now) == seenStamp else {
+            return .stale
+        }
+        let seconds = BrychkaCatalog.seconds(of: length)
+        let outcome = try await db.transaction { tx -> (fast: Date, end: Date, left: Int)? in
+            guard let left = try await ZlatnykService.spend(length.zlatnyks, from: userId, on: tx) else { return nil }
+            let wagon = try await wagon(for: userId, on: tx) ?? Wagon(userID: userId, endsAt: now)
+            let hired = WagonMath.brychkaHire(wagonEnd: wagon.id == nil ? nil : wagon.endsAt, fastUntil: wagon.fastUntil,
+                                              now: now, adding: seconds)
+            if !wagon.isRunning(at: now) { wagon.leftHome = false }
+            wagon.endsAt = hired.wagonEnd
+            wagon.fastUntil = hired.fastUntil
+            try await wagon.save(on: tx)
+            try await ZlatnykPurchase(userId: userId, telegramId: user.telegramId, nickname: user.nickname,
+                                      itemId: item.id, price: length.zlatnyks,
+                                      detail: "\(length.minutes) min → fast until \(hired.fastUntil), wagon until \(hired.wagonEnd)",
+                                      balanceAfter: left).save(on: tx)
+            return (hired.fastUntil, hired.wagonEnd, left)
+        }
+        guard let outcome else {
+            let have = (try? await ZlatnykService.balance(of: userId, on: db)) ?? 0
+            return .notEnough(have: have, need: length.zlatnyks)
+        }
+        appState?.logger.info("[TREASURY] brychka \(length.minutes) min by \(user.telegramId), 🟡 \(length.zlatnyks); fast until \(outcome.fast)")
+        return .hired(fastUntil: outcome.fast, wagonEnd: outcome.end, length: length, balanceLeft: outcome.left)
     }
 
     // MARK: - The capital's second store
@@ -374,6 +441,9 @@ public enum WagonService {
         public let locale: String
         public let moved: Int
         public let left: Int
+        /// The hire ended as the Brychka — nothing plain after it — so the
+        /// notice names the Brychka (`spec-brychka.md` §3.6).
+        public var brychka: Bool = false
     }
 
     /// Every hire that has run out and not yet been settled: its cargo goes
@@ -397,7 +467,8 @@ public enum WagonService {
                 return delivered
             }
             guard result.moved >= 0 else { continue }
-            out.append(Settlement(telegramId: user.telegramId, locale: user.locale, moved: result.moved, left: result.left))
+            out.append(Settlement(telegramId: user.telegramId, locale: user.locale, moved: result.moved, left: result.left,
+                                  brychka: (wagon.fastUntil.map { $0 >= wagon.endsAt }) ?? false))
         }
         return out
     }

@@ -380,9 +380,13 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// A running hire makes the door a question (2026-11-08, `spec-wagon.md`
     /// §2.11), empty wagon included: an empty one in town takes what the bag
     /// cannot. Dead players go straight to `beginTrip`, which refuses them.
+    /// While the Brychka runs the door asks nothing (2026-12-17,
+    /// `spec-brychka.md` §3.3): «🐎 Верхи» could only be slower, so the wagon
+    /// comes along — a wagon left at home included.
     private func startTripToCapital(context: Context) async throws {
         if context.session.hp > 0,
-           let wagon = try await WagonService.status(for: context.session, on: context.db), wagon.running {
+           let wagon = try await WagonService.status(for: context.session, on: context.db), wagon.running,
+           wagon.isFast() == false {
             try await askTheRoad(wagon: wagon, context: context)
             return
         }

@@ -11,7 +11,10 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-16)* **the restart notice** — «📟 Артанія прокидається… / Сервер перезапущено.» (the owner's words, after variants
+- *(next commit, 12-17)* **the Brychka** — `spec-brychka.md` signed off and built: `stable.json` → `brychka`, the hire kind in the
+  Chancellery, `AddWagonFastUntil`, `WagonMath.brychkaHire`, `WagonService.hireBrychka`, `CapitalController+Brychka`, the door, the
+  stable's warnings, the guide; PLACEHOLDER prices 10 / 50 / 150; 803 tests; `records` `225c08254917f8b0` with the charters. NOT live.
+- `7242208` (12-16) **the restart notice** — «📟 Артанія прокидається… / Сервер перезапущено.» (the owner's words, after variants
   of his ask: newcomers did not understand why it came); one `bot.restarted` key for everyone, no gendered lookup. NOT live: the next
   restart's own notice is the first to say it.
 - `d20d0f4` (12-16, LIVE since the 23:24 restart) **the registration funnel** — the read (30 of 86 stuck), the owner's picks A / C / D: the «type it» lines, the
@@ -19,6 +22,10 @@ was shown in a unit it was not measured in.
   `[REG]` lines (`User.setRegistrationStep`, `Registration.logRefusal`); `/start` mid-registration shows the step instead of resetting it, and
   a restart sends no notice to an account in registration (a side agent's catch: the notice's «/start» reset the very accounts the reminder
   calls back, and a second pass granted a second class weapon); 787 tests; the digest moved `tuning` (`12178050ae0f1e6a`). NOT live.
+- `7efd29e` (12-17) **the rename charters** — «📜 Грамота про зміну імені» and «📜 Грамота про зміну назви маєтку» in the
+  Chancellery (`spec-chancellery.md`, signed off the same evening): `CharterRename` (ROIContent), `RenameService`,
+  `CapitalController+Renames`, `treasury.json` +2 at PLACEHOLDER prices 50 / 30, uk/en copy, the guide's two pages; 788 tests; the
+  digest moved `records` (`c97ef17c43f6ebaf`) and the content hash (`ee374425`). NOT live; the prices are the owner's.
 - `1510b48` (12-16) **the records of the move** — records only: `CLAUDE.md` (the platform, the database, running the bot, the
   wipe on `main`, the reasoned zlatnyk credit), README (the deployment on Hetzner, what went live), the specs' live status, `TODO.md`
   (the walk headers, the triage closed, "After the move"), `Prompt.md` reoriented, the `.memory` bank; `WipeForTheMove`'s and
@@ -1165,6 +1172,9 @@ Earlier, in the restart of 2026-09-12 19:43 on `aa18f57`:
 
 ## Digest baselines — superseded
 
+- **2026-12-16 19:25 → 23:24** (`820f710`): `records 9606e088480cc7a3` · `tuning e908f31f808ef845` · spawns / quests / king as now,
+  content hash `92870a3d` (COMBINED `230c292b0bc51ccf`).
+
 Moved here from `Prompt.md` on 2026-10-09, word for word: every superseded `--content-digest`
 baseline, newest first, with what moved it. The current baseline is kept in `Prompt.md` alone;
 what each restart carried is its `## Deploy —` entry below.
@@ -1340,12 +1350,46 @@ Iron before T3 explained (160 🪙 at the trader, by design), three softenings o
 numbers (`dc17dfb`, measured — `.memory/rebalance.md`). Four ad variants for the gaming channel KIBER UA, read through a fetch of
 its public page (gaming news, memes; ~11.7k), each with an image prompt — in the chat only. **`main` fast-forwarded onto the wipe
 branch** (the owner's ask; pushed by him), the server switched to `main` with no restart.
+**The old game dumped** (a side agent's reminder, the owner's «Так»): `pg_dump -Fc` of the Pi's `ArtaniaDB` at 20:03, 2.1 MB, 26 tables
+with data, checked with `pg_restore -l` and copied to the Mac's `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` (sha256
+`d77d16c93ce4a9faf4c8ef93aad093df3896a47c93043cc5f9181f1d9247ed0b`, the same on both hosts).
+**Two more testers paid** (the owner: «треба дороздати златники за тестування»): RensomUA (600453893) and Teren (7726047987), 20 🟡 each by
+quiz, one guarded transaction raising both columns, the 16.12 text «🟡 Нагорода за тест гри: +20. Тепер у вас 20 🟡.» from the bot —
+delivered to both (auto-memory `project-tester-rewards-2026-12`).
 **Where newcomers stop** (the owner's ask, a production read): 56 registered, 30 not — gender 2, name 11, class 6, the dog 7 (five
 mid-fight, the dog at 34 / 34 / 17 / 15 / 10 of 34), estate 4; the log keeps no typed text, so the WHY of the name steps is unknown.
 Offered A (a name button + «type it» lines), B (a fight hint), C (one reminder), D (`[REG]` lines); picked A, C, D — with the owner's
 «add a word or a digit» for a taken name (an emoji or a joiner does not change the unique key, said and kept), no ready estate names,
 the reminder once after an hour and to the 30 already stuck. Copy approved («Тексти годяться»), built (auto-memory
 `project-registration-funnel`).
+**The Brychka** (`spec-brychka.md`): two quizzes, the spec written, waiting for the sign-off.
+**290 🪙 to Ірина Чемерис🙃** (1269829617, the owner's word, «без повідомлення»): 2 → 292 at 23:06 in one guarded statement, no message.
+Silver IS a `User` field the session cache holds, so a hand credit is safe only while the player has no live cache entry (5 min from the
+last fetch or save) — her last write was 15:58, her last move 12:21. A credit to an ACTIVE player would be undone by their next silver move.
+**What zlatnyks could buy — eight options** (the owner's ask), each against the game's rules, with the 10-11 shelf's «not sold» list; the
+owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
+free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
+зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-17, night (the Brychka; the charters committed) — `7efd29e` · *(next commit)*
+
+The owner signed `spec-brychka.md` off («Підпис спеку брички») and it was built the same night: the hire kind in the Chancellery,
+`stable.json` → `brychka` at PLACEHOLDER prices, `AddWagonFastUntil`, one wagon clock with the fast part first, the door silent, the
+stable's warnings, the guide. 803 tests, `validate --strict` clean. Its §8 holds what the build decided (the price read as 0 for a
+hire, the schema staying v35). Committed at placeholder prices on the owner's word («Закоміть з тимчасовими цінами»): the charters' code alone as `7efd29e` (795 tests,
+`records c97ef17c43f6ebaf`), then the Brychka with every record since 12-16 (the Pi dump, the registration deploy, the payments). Both wait
+for the owner's prices before a deploy.
+
+## Deploy — 2026-12-16 23:24 (`820f710` → `d20d0f4`, the server) — the registration funnel
+
+The owner pushed `1510b48` + `d20d0f4`; on the server `git pull --ff-only`, a detached debug build (146.8 s), the pre-flight digest equal
+to the Mac's (`records 9606e088480cc7a3` · `tuning 12178050ae0f1e6a` · spawns / quests / king unmoved, content hash `8577221c`, COMBINED
+`5584ceabdc9794c6`). `AddRegistrationNudge`'s SQL rehearsed on `artania_test` inside a rolled-back transaction (the columns added, its one
+unfinished account stamped, nothing left). `pm2 restart ROI` on the owner's word, boot 23:24:14: 105 migrations, `AddRegistrationNudge`
+recorded, the TABLE verified — 30 unfinished accounts, 30 stamped, 30 marked. **The reminders: 13 delivered, 17 answered 403 — seventeen
+of the thirty stuck newcomers had already blocked the bot**; no other error. The restart notice went to registered players only.
+Ірина Чемерис🙃's 290 🪙: her session held the old 2 until she paused; at 23:19:52 (before the restart) she bought «Куртка лісника» for
+300 (292 + a sale) and stands at 0 — the credit worked.
 
 ## Deploy — 2026-12-16 19:25 (`b8bcecb` → `820f710`, the server) — the techniques at 10 / 15 / 20
 

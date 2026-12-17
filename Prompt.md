@@ -28,11 +28,11 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 |---|---|
 | HEAD | `main`: the records commit of 12-16 on top of `820f710` (the wipe branch fast-forwarded into `main`, pushed by the owner). Every hash: the **Commit index** in `.memory/sessions.md` |
 | pushed | `origin/main` is **`820f710`**; the records commit is not pushed. Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
-| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI`, checkout on `main` at `820f710`, binary built at `b8bcecb` (no Swift since). `ArtaniaDB` fresh since 2026-12-15 19:58: 104 migrations, content schema **v35**, hash **`92870a3d`**. Auto-memory `project-hetzner-server` |
-| players | 46 registered by 2026-12-16 17:19 (63 accounts); 11 referrals on day one; no star payment yet; 660 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come) |
-| the Pi | `rpi5@192.168.0.203`: its bot stopped and saved stopped (2026-12-15 20:00:49); its `ArtaniaDB` (PG15, 5433) is the **old game's only copy, never dumped**. Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
+| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI`, checkout and binary on `main` at **`d20d0f4`** (the registration funnel, restarted 2026-12-16 23:24). `ArtaniaDB` fresh since 2026-12-15 19:58: 105 migrations, content schema **v35**, hash **`8577221c`**. Auto-memory `project-hetzner-server` |
+| players | 46 registered by 2026-12-16 17:19 (63 accounts); 11 referrals on day one; no star payment yet; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on the evening of 12-16) |
+| the Pi | `rpi5@192.168.0.203`: its bot stopped and saved stopped (2026-12-15 20:00:49); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (2026-12-16 20:03, `pg_dump -Fc`, 2.1 MB, 26 tables with data, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **none.** The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac. The plan: the old bot's token on the Mac with `roi_test` and `ROI_MOVED_TO` (not set up); `artania_test` on the server is unused (one bot per host: port 8080 is hard-coded) |
-| the tree | **787 tests**, `validate --strict` clean; **the registration funnel committed, NOT live** (auto-memory `project-registration-funnel`; migration `AddRegistrationNudge`): the digest = production's (below) but `tuning` **`12178050ae0f1e6a`**, content hash **`8577221c`** (COMBINED `5584ceabdc9794c6`) |
+| the tree | **803 tests**, `validate --strict` clean; pushed and LIVE: the registration funnel (`d20d0f4`); **committed, NOT pushed**: the restart notice (`7242208`), the rename charters (`7efd29e`) and the Brychka with the records (the commit after it) — the charters and the Brychka at PLACEHOLDER prices (50 / 30 and 10 / 50 / 150 🟡). The digest = production's but `records` **`225c08254917f8b0`**, content hash **`c97bd181`** |
 
 ### Where the last sessions stopped
 
@@ -57,12 +57,17 @@ starting it; the event's times moved to "now" in a working copy of `events.json`
 2026-12-03 and 12-06 blocks), or at least the server's log read right after 12:00 (`error`, `[SCREEN]`, `[PHOTO]`). Part 2 opens
 24.12 17:00; **before 6.01** the finale's 🌟 thresholds and a prize mechanism — the owner's numbers, never propose them.
 
-**0a — The registration funnel** (12-16, auto-memory `project-registration-funnel`): committed, not live; ships with a migration, so
-rehearse it off production first (ask before running its binary), then the owner's push, the server's pull and build, the digest, and
-ASK before `pm2 restart ROI`. The 30 accounts standing in registration get their one reminder within a minute of the restart.
+**0a — The registration funnel** (12-16, auto-memory `project-registration-funnel`): LIVE since the 23:24 restart (`d20d0f4`). Of the 30
+stuck accounts 17 had blocked the bot (403); 13 got the reminder. Watch `[REG]` in the log: where newcomers stop now, and why.
+
+**0c — The Brychka** (12-17, `content/spec/spec-brychka.md`): signed off, built and committed at placeholder prices; a migration
+(`AddWagonFastUntil`). The owner names its three prices, then it ships with the charters.
+
+**0b — The rename charters** (12-16, `content/spec/spec-chancellery.md`): committed as `7efd29e` at placeholder prices. The owner names the two
+prices (the placeholders 50 / 30 must not deploy), then «оновимо список і вирішимо» — the other six options of 12-16 (§7).
 
 **1 — The owner's open questions** — `TODO.md` → Open → "After the move": decree #8 «Ліс годує», decrees #1–2, the estate-name step,
-iron before T3, the two defects, newcomers at km 14, the Super's second use, Revoke + the bot's name, the Pi's dump, the five testers
+iron before T3, the two defects, newcomers at km 14, the Super's second use, Revoke + the bot's name, the five testers
 in the carry-over (a word in the chat), the KIBER UA ads. Build none unasked (auto-memory `feedback-unanswered-means-nothing`).
 
 **2 — Answer the players.** The per-player SQL card and how to run it on the server: `.memory/live-ops.md` → "The move" and "What are
@@ -82,8 +87,9 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 
 ### The baseline and the simulator
 
-**Production since 2026-12-16 19:25 (`820f710`, schema v35) — and the tree:** `records 9606e088480cc7a3` · `tuning e908f31f808ef845` ·
-`spawns 4f775c420e668ab1` · `quests e56ef3bd822d7027` · `king 274b31695b6c84f1`, content hash `92870a3d` (COMBINED `230c292b0bc51ccf`).
+**Production since 2026-12-16 23:24 (`d20d0f4`, schema v35):** `records 9606e088480cc7a3` · `tuning 12178050ae0f1e6a` ·
+`spawns 4f775c420e668ab1` · `quests e56ef3bd822d7027` · `king 274b31695b6c84f1`, content hash `8577221c` (COMBINED `5584ceabdc9794c6`).
+The tree differs only by the uncommitted rename charters (`records c97ef17c43f6ebaf`, content hash `60c4f2a4`).
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).

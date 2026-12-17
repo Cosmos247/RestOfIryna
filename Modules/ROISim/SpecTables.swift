@@ -536,6 +536,25 @@ public enum SpecTables {
         if let road = content.tuning?.time.gameTime.travelMinutes {
             out.append("A crossing with the wagon: **\(wagon.travelMinutes) min** (\(road) min without it).")
         }
+        // The Brychka (2026-12-17, `spec-brychka.md`): the same wagon, hired
+        // for zlatnyks, its crossing against the Rysak's and the road's.
+        if let brychka = content.brychka {
+            out.append("")
+            out.append("**The Brychka** — the same wagon, hired for zlatnyks in the Chancellery")
+            out.append("")
+            out.append("| length | minutes | zlatnyks | per day |")
+            out.append("|---|---|---|---|")
+            for length in brychka.lengths {
+                out.append(String(format: "| %@ | %d | %d | %.2f |", lengthLabel(length.minutes), length.minutes,
+                                  length.zlatnyks, Double(length.zlatnyks) / (Double(length.minutes) / 1440)))
+            }
+            out.append("")
+            var crossing = "A crossing with the Brychka: **\(brychka.travelSeconds) s**"
+            if let horse = content.horse { crossing += " (the Rysak \(horse.travelSeconds) s" }
+            if let road = content.tuning?.time.gameTime.travelMinutes { crossing += ", the road \(road * 60) s" }
+            if let wagon = content.wagon { crossing += ", the plain wagon \(wagon.travelMinutes * 60) s" }
+            out.append(crossing + ").")
+        }
         return out.joined(separator: "\n")
     }
 
@@ -605,9 +624,14 @@ public enum SpecTables {
         }
         out.append("")
         out.append("One zlatnyk: **\(shop.starsPerZlatnyk) ⭐**, in every pack. Terms version \(shop.termsVersion).")
-        for item in content.treasuryItems {
+        for item in content.treasuryItems where TreasuryKind(rawValue: item.kind)?.isHire != true {
             out.append("")
             out.append("`\(item.id)` (\(item.price) 🟡) costs **\(shop.stars(for: item.price)) ⭐**.")
+        }
+        // The Brychka (2026-12-17): each length, in stars.
+        for length in content.brychka?.lengths ?? [] {
+            out.append("")
+            out.append("`brychka` \(lengthLabel(length.minutes)) (\(length.zlatnyks) 🟡) costs **\(shop.stars(for: length.zlatnyks)) ⭐**.")
         }
         return out.joined(separator: "\n")
     }
@@ -1372,7 +1396,9 @@ public enum SpecTables {
         out.append("| entry | kind | zlatnyks |")
         out.append("|---|---|---|")
         for item in content.treasuryItems {
-            out.append("| `\(item.id)` | `\(item.kind)` | \(item.price) |")
+            // A hire is priced by its lengths (`spec wagon` prints them).
+            let price = TreasuryKind(rawValue: item.kind)?.isHire == true ? "by length" : "\(item.price)"
+            out.append("| `\(item.id)` | `\(item.kind)` | \(price) |")
         }
         return out.joined(separator: "\n")
     }

@@ -439,6 +439,12 @@ public struct HelpBook {
             v["horseRoad"] = gameTime(Double(horse.travelSeconds))
             v["horsePrices"] = rows(horse.lengths, draw)
         }
+        // The Brychka (2026-12-17, `spec-brychka.md`): its road and its
+        // cheapest length, as the Chancellery lists it.
+        if let brychka = content.brychka {
+            v["brychkaRoad"] = gameTime(Double(brychka.travelSeconds))
+            v["brychkaFrom"] = brychka.lengths.map(\.zlatnyks).min().map(String.init)
+        }
         v["classChange"] = content.treasuryItems
             .first { $0.kind == TreasuryKind.classChange.rawValue }.map { "\($0.price)" }
         // The rename charters (2026-12-16, `spec-chancellery.md`).
