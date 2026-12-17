@@ -60,7 +60,9 @@ public enum LeaderboardPaging {
     /// above it while the value is unchanged and otherwise takes its own
     /// position on the board, `offset + index + 1`. That is what makes two
     /// 31 km players both 🥇 and the next one 3rd — across a page edge too.
-    public static func ranks(of values: [Int], firstRank: Int, offset: Int) -> [Int] {
+    /// Generic over the board's standing (2026-12-17): an `Int` for every board
+    /// but the level's, which ranks a `LevelStanding`.
+    public static func ranks<V: Equatable>(of values: [V], firstRank: Int, offset: Int) -> [Int] {
         var out: [Int] = []
         out.reserveCapacity(values.count)
         for (index, value) in values.enumerated() {
@@ -73,5 +75,30 @@ public enum LeaderboardPaging {
             }
         }
         return out
+    }
+}
+
+/// Where a player stands on the level board (2026-12-17, the owner: «вище в
+/// рейтингу був той, кому менше досвіду до наступного рівня»): the level, then
+/// the XP within it. `User.xp` is the XP INTO the current level — it restarts at
+/// every level-up — and every player on one level needs the same amount for
+/// the next, so «less left to go» is «more gathered», and the board ranks on it.
+/// A place is shared only by an equal level AND equal XP (the owner's pick):
+/// newcomers on level 1 with 0 XP, and everyone at the cap, where XP is pinned
+/// to 0. The row still prints the level alone (the owner's pick), so two equal
+/// numbers can sit on different places — deliberate, not a defect.
+public struct LevelStanding: Equatable, Sendable {
+    public let level: Int
+    public let xp: Int
+
+    public init(level: Int, xp: Int) {
+        self.level = level
+        self.xp = xp
+    }
+
+    /// Strictly ahead of `other`: a higher level, or the same level with more
+    /// XP gathered — what the database counts for a rank.
+    public func isAhead(of other: LevelStanding) -> Bool {
+        level != other.level ? level > other.level : xp > other.xp
     }
 }

@@ -398,7 +398,9 @@ accuracy; the player reads «Рейтинги». The boards are ALL-TIME, the fi
 only one: a seasonal board is a second READING with its own storage — **never a reset of
 `deepestKm` / `totalKmWalked`** (`ResetDeepestKm` was the one exception, because that column's
 MEANING changed). **One ladder, one implementation:** the Arena's «Найкращі бійці» renders the
-same `LeaderboardService.view(.honor,…)` as the journal's board. «🪙 Багатство» shows other players' places, never
+same `LeaderboardService.view(.honor,…)` as the journal's board. **The level board ranks on the level, then the XP within it**
+(`LevelStanding`, 2026-12-17: «вище той, кому менше досвіду до наступного рівня»); its row prints the level alone, so two equal numbers on
+different places are the owner's pick, not a defect. «🪙 Багатство» shows other players' places, never
 their sums (`showsOthersValues`). Auto-memory `project-leaderboards-will-go-seasonal`.
 
 **A lifetime counter has exactly one writer — and WHEN it writes is half the rule.**

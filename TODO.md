@@ -2263,6 +2263,12 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-17 — the level board ranks on XP (NOT live; Swift only, no migration):**
+- [ ] 📓 → 🏆 Рейтинги → Рівень: two players on one level stand on two places, the one with more XP into the level above; the rows print
+      the level alone («🥇 A — 12», «🥈 B — 12»); two with equal level AND XP share a place, and the next takes its own position.
+- [ ] Page 2 of the board continues the places of page 1 (no «🥇» at the top of page 2); the viewer's own line under the rule has the
+      same place as their row on the board.
+
 **Added 2026-12-17 — the walk's XP (NOT live; Swift + uk/en, no migration — `exploration_state.haul` is JSON and an older haul decodes with 0):**
 - [ ] Win two fights on an active walk and go home: «Принесено:» ends with «📖 +N досвіду», N the sum of the fights' own «+N досвіду» lines
       (a tarot card's multiplier included); a walk that only fought no longer reads «з порожніми руками».

@@ -11,7 +11,10 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-17)* **the walk's XP** — «📖 +340 досвіду» closes the door's «Принесено:» and the death screen adds «📖 +340 досвіду за похід —
+- *(next commit, 12-17)* **the level board ranks on XP** — the level, then the XP within it (`LevelStanding`; the owner: «вище той, кому менше
+  досвіду до наступного рівня»), a place shared only by equal level AND XP, the row still the level alone (his two picks); `ranked` and
+  `LeaderboardPaging.ranks` generic; 823 tests.
+- `7115592` (12-17) **the walk's XP** — «📖 +340 досвіду» closes the door's «Принесено:» and the death screen adds «📖 +340 досвіду за похід —
   смерть його не забирає.» (the owner's two picks); `ExpeditionHaul.xp` fed at both fight wins; 820 tests, validate --strict clean.
 - `3485f9b` (12-17) **the prices** — the owner's quiz: the class change 50 (100 before), the nickname 50, the estate's name 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week (the month dropped); `stable.json` and
   `treasury.json`, `StarShopTests` (250 ⭐), the four specs' §6/§7 and generated blocks; 818 tests, validate --strict clean.
@@ -1390,7 +1393,20 @@ owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
 
-## Session — 2026-12-17, night (the walk's XP) — *(next commit)*
+## Session — 2026-12-17, late night (the level board) — *(next commit)*
+
+**«Зараз рейтинг враховує тільки загальний рівень і ставить кілька гравців на одну позицію … вище в рейтингу був той, кому менше досвіду
+до наступного рівня»** — the board already SORTED by XP within a level but ranked on the level alone (a documented choice: two equal
+numbers on different places looked like a defect). `User.xp` is the XP into the current level, and one level needs one amount, so «less
+left» is «more gathered». One quiz: the row keeps the level alone (picked over «ще N 📖», a percentage and «gathered / needed»); a place
+shared only by equal level and XP (over the earlier registration). `LevelStanding` + its `isAhead`, the database's «strictly ahead» as an
+OR group, `ranked` / `LeaderboardPaging.ranks` generic over the standing; 3 tests (the quiz's example, a page edge, a brute-force check).
+**The check before the commit:** the query on a scratch Postgres 16 through the real `LeaderboardService.view` — 27 registered players over
+three pages (ties of level and XP, a tie on the page edge, the cap at 40) and an unregistered one: every rank equal to the counted one,
+the row the level alone, the viewer's own line off the page right — 58/58; the general set again on the current tree 61/61 (its Skakun
+check now reads the price from the data).
+
+## Session — 2026-12-17, night (the walk's XP) — `7115592`
 
 **«Перед деплоєм додамо ще оновлень. При приході після походу треба додати у таблицю отриманого луту кількість отриманого досвіду. І
 досвід же повинен бути і в разі смерті, як я розумію?»** — yes: a death does not take XP (the guide says so), but the active death screen

@@ -519,7 +519,10 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
-**2026-12-17 — the walk's XP** (NOT committed, NOT live): «📖 +340 досвіду» closes the door's «Принесено:», and the active death screen
+**2026-12-17 — the level board ranks on XP** (NOT committed, NOT live): the level, then the XP within it — two level-12 players take two
+places, the row still prints the level alone (the owner's picks); a place shared only by equal level and XP. 823 tests.
+
+**2026-12-17 — the walk's XP** (committed `7115592`, NOT live): «📖 +340 досвіду» closes the door's «Принесено:», and the active death screen
 adds «📖 +340 досвіду за похід — смерть його не забирає.» — `ExpeditionHaul.xp`, fed at every fight won on the walk. 820 tests.
 
 **2026-12-17 — the prices** (the owner's quiz; committed `3485f9b`, NOT live): the class change 50 (100 before), the nickname 50, the estate's name 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week (the month dropped). `StarShopTests` pins the class change at 250 ⭐.

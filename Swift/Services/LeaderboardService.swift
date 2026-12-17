@@ -25,9 +25,13 @@
 //
 //  RANK — how many players are strictly better on the board's OWN metric, plus
 //  one, so ties share a place: two players on 31 km are both 🥇 and the next is
-//  3rd. The secondary sort only ORDERS the display and never splits a rank —
-//  a board headed «Рівень» that puts two level-24 players at 1st and 2nd shows
-//  the same number twice with nothing on screen to explain the gap.
+//  3rd. The secondary sort only ORDERS the display and never splits a rank.
+//  The level board is the exception since 2026-12-17, on the owner's word: its
+//  metric is the level THEN the XP within it (`LevelStanding` — «вище той, кому
+//  менше досвіду до наступного рівня»), so two level-24 players are 1st and 2nd,
+//  and the row still prints the level alone (his pick over the XP left, a
+//  percentage and «gathered / needed»). Do not "fix" the two equal numbers on
+//  different places back into a shared one.
 //
 //  PAGES (2026-10-17) — a board is read ten rows at a time, and a page's first
 //  rank is COUNTED (strictly better + 1), never its offset + 1, because a tie
@@ -182,8 +186,8 @@ public enum LeaderboardService {
     /// board value. Page 1 starts at the maximum, so its first row is 1st;
     /// any later page asks `better` how many rows beat its first value, because
     /// a tie can straddle the edge (`LeaderboardPaging.ranks` has the rest).
-    private static func ranked<T>(_ page: [T], offset: Int, value: (T) -> Int,
-                                  better: (Int) async throws -> Int) async throws -> [(rank: Int, item: T)] {
+    private static func ranked<T, V: Equatable>(_ page: [T], offset: Int, value: (T) -> V,
+                                                better: (V) async throws -> Int) async throws -> [(rank: Int, item: T)] {
         guard let first = page.first else { return [] }
         let firstRank = offset == 0 ? 1 : try await better(value(first)) + 1
         let ranks = LeaderboardPaging.ranks(of: page.map(value), firstRank: firstRank, offset: offset)
@@ -202,10 +206,19 @@ public enum LeaderboardService {
             .limit(LeaderboardPaging.pageSize)
             .all()
 
-        let better: (Int) async throws -> Int = { level in
-            try await registered(on: db).filter(\.$level > level).count()
+        // Strictly ahead: a higher level, or the same level with more XP in it
+        // (`LevelStanding.isAhead`, the owner's 2026-12-17).
+        let better: (LevelStanding) async throws -> Int = { standing in
+            try await registered(on: db).group(.or) { or in
+                or.filter(\.$level > standing.level)
+                or.group(.and) { same in
+                    same.filter(\.$level == standing.level)
+                    same.filter(\.$xp > standing.xp)
+                }
+            }.count()
         }
-        let rows = try await ranked(page, offset: at.offset, value: \.level, better: better).map {
+        let standing = { (u: User) in LevelStanding(level: u.level, xp: u.xp) }
+        let rows = try await ranked(page, offset: at.offset, value: standing, better: better).map {
             LeaderboardEntry(rank: $0.rank, name: displayName($0.item),
                              value: $0.item.level, isViewer: $0.item.id == user.id)
         }
@@ -216,7 +229,7 @@ public enum LeaderboardService {
         if let listed = rows.first(where: { $0.isViewer }) {
             mine = listed
         } else {
-            mine = LeaderboardEntry(rank: try await better(user.level) + 1, name: displayName(user),
+            mine = LeaderboardEntry(rank: try await better(standing(user)) + 1, name: displayName(user),
                                     value: user.level, isViewer: true)
         }
         return LeaderboardView(rows: rows, viewer: mine, page: at.page, pageCount: at.pageCount)

@@ -104,4 +104,47 @@ final class LeaderboardPagingTests: XCTestCase {
         let naive = LeaderboardPaging.ranks(of: page2, firstRank: 11, offset: 10)
         XCTAssertNotEqual(naive, Array(Self.pagedRanks(Self.liveLevels)[10..<20]))
     }
+
+    // MARK: - The level board's standing (2026-12-17)
+
+    /// «Вище той, кому менше досвіду до наступного рівня»: a higher level
+    /// first, then more XP within the level; equal only when both are.
+    func testAStandingIsAheadOnLevelThenXP() {
+        let a = LevelStanding(level: 12, xp: 30_000), b = LevelStanding(level: 12, xp: 10_000)
+        XCTAssertTrue(a.isAhead(of: b))
+        XCTAssertFalse(b.isAhead(of: a))
+        XCTAssertTrue(LevelStanding(level: 13, xp: 0).isAhead(of: a))       // a level beats any XP
+        XCTAssertFalse(a.isAhead(of: LevelStanding(level: 12, xp: 30_000))) // a tie is not ahead
+    }
+
+    /// The example of the quiz: two level-12 players no longer share a place;
+    /// equal level AND XP still do, and the next takes its own position.
+    func testTwoPlayersOnOneLevelTakeTwoPlaces() {
+        let page = [LevelStanding(level: 12, xp: 30_000), LevelStanding(level: 12, xp: 10_000),
+                    LevelStanding(level: 12, xp: 10_000), LevelStanding(level: 11, xp: 99_999),
+                    LevelStanding(level: 1, xp: 0), LevelStanding(level: 1, xp: 0)]
+        XCTAssertEqual(LeaderboardPaging.ranks(of: page, firstRank: 1, offset: 0), [1, 2, 2, 4, 5, 5])
+    }
+
+    /// Across page edges, every row's paged rank equals the rank counted the
+    /// way the database counts it (strictly ahead, plus one) — on a board of
+    /// 57 seeded standings sorted as the service sorts them.
+    func testPagedStandingRanksMatchTheCountedRank() {
+        var rng = SystemRandomNumberGenerator()
+        for _ in 0..<20 {
+            var board = (0..<57).map { _ in
+                LevelStanding(level: Int.random(in: 1...6, using: &rng), xp: [0, 50, 50, 120, 400].randomElement(using: &rng)!)
+            }
+            board.sort { $0.level != $1.level ? $0.level > $1.level : $0.xp > $1.xp }
+            let counted = board.map { me in board.filter { $0.isAhead(of: me) }.count + 1 }
+            var paged: [Int] = []
+            for page in 1...LeaderboardPaging.pageCount(entries: board.count) {
+                let offset = LeaderboardPaging.offset(ofPage: page)
+                let slice = Array(board[offset..<min(board.count, offset + LeaderboardPaging.pageSize)])
+                let first = offset == 0 ? 1 : board.filter { $0.isAhead(of: slice[0]) }.count + 1
+                paged += LeaderboardPaging.ranks(of: slice, firstRank: first, offset: offset)
+            }
+            XCTAssertEqual(paged, counted)
+        }
+    }
 }
