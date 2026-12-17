@@ -246,11 +246,17 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
     /// than the 3 km decree #1 asks — the boar at km 6–10, the moose at 12–16).
     static let newcomerAdviceMaxLevel = 3
 
-    fileprivate static func modePrompt(for user: User, armor: EquipmentService.ArmorAtRisk, lingo: Lingo) -> String {
+    fileprivate static func modePrompt(for user: User, armor: EquipmentService.ArmorAtRisk, compassKm: Int? = nil,
+                                       lingo: Lingo) -> String {
         let locale = user.locale
         var text = lingo.localize("exploration.mode.prompt", locale: locale)
         if user.level <= newcomerAdviceMaxLevel {
             text += "\n\n🧭 " + lingo.localize("exploration.edge.newcomer", locale: locale)
+        }
+        // The Compass's needle (2026-12-17, `spec-compass.md` §3.3): only with
+        // a Compass in hand and a stash to point at.
+        if let compassKm {
+            text += "\n\n🧭 " + lingo.localize("compass.edge", locale: locale, interpolations: ["km": "\(compassKm)"])
         }
         if VigorService.isStarving(user) {
             // Whole percents: both are 0.05 and 0.25 today, and a sentence that
@@ -330,7 +336,8 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         let lingo = context.lingo
         let locale = context.session.locale
         let armor = try await EquipmentService.armorAtRisk(for: context.session, on: context.db)
-        let prompt = Self.modePrompt(for: context.session, armor: armor, lingo: lingo)
+        let compassKm = try await Self.compassKm(for: context.session, on: context.db)
+        let prompt = Self.modePrompt(for: context.session, armor: armor, compassKm: compassKm, lingo: lingo)
         let inline = Self.modePickerKeyboard(armor, lingo: lingo, locale: locale)
         let params = TGSendMessageParams(
             chatId: .chat(context.session.telegramId),
@@ -403,7 +410,8 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
                                       lingo: Lingo, db: any Database) async throws {
         let locale = session.locale
         let armor = try await EquipmentService.armorAtRisk(for: session, on: db)
-        let prompt = Self.modePrompt(for: session, armor: armor, lingo: lingo)
+        let compassKm = try await Self.compassKm(for: session, on: db)
+        let prompt = Self.modePrompt(for: session, armor: armor, compassKm: compassKm, lingo: lingo)
         let inline = Self.modePickerKeyboard(armor, lingo: lingo, locale: locale)
         await editScreen(
             chatId: chatId,
@@ -517,10 +525,14 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             return true
         }
         if try await guardInCombat(context: context, state: state) { return true }
+        // A step sent before the Compass's find appeared is not a leaving (§3.5).
+        if try await stashStepIsStale(context: context, state: state) { return true }
         // The meeting under the last step is behind now, whatever this step does.
         await closeWinterOffer(context: context, state: state)
         await closeCubOffer(context: context, state: state)
         await closeDeerOffer(context: context, state: state)
+        // Leaving the Compass's km ends its stash (2026-12-17, `spec-compass.md` §3.5).
+        await closeStashOffer(context: context, state: state)
         if state.isInManor {
             try await manorStepForward(context: context, state: state)
             return true
@@ -528,12 +540,14 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
 
         state.moveTo(km: state.stepsDeep + 1)
         let priorVisits = state.visitCount(state.stepsDeep)
+        // The Compass's stash comes first: the player's own things (§3.4).
+        let stashHere = try await stashDue(state: state, context: context)
         // The Christmas deer's km, going deeper (2026-12-03). It goes before the
         // cub: the deer comes once a day on its own km, the cub on any of 1–5.
         // Met without a fight since 2026-12-06 (`.deerMet`), and only on a walk
         // it is out on (`deerOnWalk`).
-        let deerHere = await deerDue(state: state, context: context)
-        let cub = deerHere ? nil : try await cubRoll(state: state, homeward: false, context: context)
+        let deerHere = stashHere ? false : await deerDue(state: state, context: context)
+        let cub = (stashHere || deerHere) ? nil : try await cubRoll(state: state, homeward: false, context: context)
 
         let result = try await ExplorationService.rollStep(
             for: context.session,
@@ -543,6 +557,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             meetings: ForestWinter.available(isWinter: ExplorationService.isWinter(), met: state.winterMet),
             cub: cub,
             deer: deerHere,
+            stash: stashHere,
             on: context.db
         )
         state.recordVisit(state.stepsDeep)
@@ -581,10 +596,13 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             try await manorRefuseStepBack(context: context, state: state)
             return true
         }
+        // A step sent before the Compass's find appeared is not a leaving (§3.5).
+        if try await stashStepIsStale(context: context, state: state) { return true }
         // The meeting under the last step is behind now — the door included.
         await closeWinterOffer(context: context, state: state)
         await closeCubOffer(context: context, state: state)
         await closeDeerOffer(context: context, state: state)
+        await closeStashOffer(context: context, state: state)
 
         if state.stepsDeep <= 1 {
             try await handleHomeReached(context: context, state: state)
@@ -593,8 +611,10 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
 
         state.moveTo(km: state.stepsDeep - 1)
         let priorVisits = state.visitCount(state.stepsDeep)
+        // The Compass's stash, homeward as well as deeper (§3.4).
+        let stashHere = try await stashDue(state: state, context: context)
         // Heading home: the step onto km 1 is the find's last chance (§4.1).
-        let cub = try await cubRoll(state: state, homeward: true, context: context)
+        let cub = stashHere ? nil : try await cubRoll(state: state, homeward: true, context: context)
 
         let result = try await ExplorationService.rollStep(
             for: context.session,
@@ -603,6 +623,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             mode: .active,
             meetings: ForestWinter.available(isWinter: ExplorationService.isWinter(), met: state.winterMet),
             cub: cub,
+            stash: stashHere,
             on: context.db
         )
         state.recordVisit(state.stepsDeep)
@@ -642,7 +663,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             case .encounterWon(_, _, _, _, let drops):
                 // Passive-only today; counted here so the switch is the whole answer.
                 for drop in drops { haul.take(drop.itemId, quantity: drop.taken) }
-            case .nothing, .trip, .encounterStarted, .encounterLost, .campfire, .sled, .cubFound, .deerMet:
+            case .nothing, .trip, .encounterStarted, .encounterLost, .campfire, .sled, .cubFound, .deerMet, .stashFound:
                 // A meeting's roast and pay feed the haul at their own taps
                 // (`ExplorationController+Winter`).
                 break
@@ -730,12 +751,15 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         if case .cubFound = result.outcome { foundCub = true }
         var metDeer = false
         if case .deerMet = result.outcome { metDeer = true }
-        if !foundCub, !metDeer,
+        // The Compass's find is the step's whole event (2026-12-17).
+        var foundStash = false
+        if case .stashFound = result.outcome { foundStash = true }
+        if !foundCub, !metDeer, !foundStash,
            let line = await Self.cubStepLine(context.session, on: context.db, lingo: lingo, locale: locale) {
             narrative += "\n" + line
         }
         // The deer's tracks while it is ahead (2026-12-03), on a walk it is out on.
-        if !foundCub, !metDeer, let tracks = await Self.deerTracksLine(context.session, state: state, on: context.db,
+        if !foundCub, !metDeer, !foundStash, let tracks = await Self.deerTracksLine(context.session, state: state, on: context.db,
                                                                        lingo: lingo, locale: locale) {
             narrative += "\n" + tracks
         }
@@ -747,6 +771,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         try await offerWinterMeeting(context: context, state: state, outcome: result.outcome)
         if foundCub { try await offerCub(context: context, state: state) }
         if metDeer { try await Self.offerDeer(context: context, state: state) }
+        if foundStash { try await offerStash(context: context, state: state) }
     }
 
     // MARK: - Bag
@@ -941,11 +966,16 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         let lingo = context.lingo
         let locale = context.session.locale
 
-        let wipe = try await InventoryEntry.wipeOnDeath(for: context.session, on: context.db)
+        // Where the player fell: the bag lies there for a walk with a Compass
+        // (2026-12-17, `spec-compass.md` §3.1) — never in a holiday's manor,
+        // which has no km of the forest.
+        let walk = try await ExplorationState.current(for: context.session, on: context.db)
+        let km = (manor == nil && walk?.isInManor == false) ? walk?.stepsDeep : nil
+        let wipe = try await InventoryEntry.wipeOnDeath(for: context.session, km: km, on: context.db)
         // The ward kept the bag, so the walk's haul reached home with it (the
         // owner, 2026-11-07): the door's own list, read before the row goes.
         var brought: String?
-        if wipe.warded, let state = try await ExplorationState.current(for: context.session, on: context.db) {
+        if wipe.warded, let state = walk {
             brought = renderBrought(state: state, lingo: lingo, locale: locale)
         }
 
@@ -1139,6 +1169,9 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
 
         case .deerMet:
             return Self.deerMeetLine(lingo: lingo, locale: locale) ?? ""
+
+        case .stashFound:
+            return "🧭 " + lingo.localize("compass.step", locale: locale)
 
         case .encounterWon(let enemy, let rounds, let hpLost, let vigorLost, let loot):
             let enemyName = "\(enemy.icon) " + lingo.localize(enemy.nameKey, locale: locale)
@@ -1426,6 +1459,12 @@ extension ExplorationController {
         // fire and the trader's sled, on the message under the step that met them.
         if data.hasPrefix("explore:fire:") || data.hasPrefix("explore:sled:") {
             try await ctrl.onWinterButton(context: context, query: query, message: message, data: data)
+            return true
+        }
+        // The Compass's stash (2026-12-17, `spec-compass.md` §3.4): the find's
+        // «🎒 Відкрити схованку», the list's lines and «📥 Взяти все».
+        if data.hasPrefix(DeathStashPlan.prefix) {
+            try await ctrl.onStashButton(context: context, query: query, message: message, data: data)
             return true
         }
         // The Christmas event's wolf cub (2026-12-03): «🐾 Забрати додому».

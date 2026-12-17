@@ -1,6 +1,6 @@
 # The Skakun — the zlatnyk horse, as fast as the Brychka and cheaper (2026-12-17)
 
-**Status: DECIDED by quiz 2026-12-17, signed off the same day (the owner: «Підписую, починай») and BUILT, NOT committed, NOT live.** §2 holds
+**Status: DECIDED by quiz 2026-12-17, signed off the same day (the owner: «Підписую, починай») and BUILT, committed as `aa63b39`, NOT live; rehearsed on a scratch Postgres with the Compass (`spec-compass.md` §9).** §2 holds
 the owner's decisions; §3 is how it plays, proposed after the Brychka's own picks (`spec-brychka.md` §3) and approved by the sign-off;
 §6 the copy, a draft the sign-off took; §7 the prices, the owner's and later; §9 what the build decided. The code says `skakun`; the player reads «Скакун». It is the stable's horse of `spec-horse.md` —
 the same row, the same rules of the road and the door — only faster, and hired for zlatnyks.

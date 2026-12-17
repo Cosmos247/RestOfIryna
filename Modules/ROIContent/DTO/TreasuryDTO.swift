@@ -144,6 +144,9 @@ public enum TreasuryKind: String, CaseIterable, Sendable {
     /// Hires the Skakun (2026-12-17, `spec-skakun.md`): the Rysak's row, as
     /// fast as the Brychka and carrying nothing. Its prices are its lengths'.
     case skakun = "skakun"
+    /// Sells one Compass (2026-12-17, `spec-compass.md`): on a walk it finds the
+    /// last death's bag on the km where the player fell. Priced by the entry.
+    case compass = "compass"
 
     /// A hire is priced by its lengths, not by the entry.
     public var isHire: Bool { self == .brychka || self == .skakun }
@@ -151,7 +154,7 @@ public enum TreasuryKind: String, CaseIterable, Sendable {
     /// The name a rename charter rewrites; nil for any other kind.
     public var renames: CharterRename.Target? {
         switch self {
-        case .classChange, .brychka, .skakun: return nil
+        case .classChange, .brychka, .skakun, .compass: return nil
         case .nameChange:            return .nickname
         case .estateNameChange:      return .estateName
         }

@@ -128,6 +128,9 @@ RestOfIryna/
 │   │   ├── EstateController.swift        # The estate: Root → House (Workshop · Kitchen · upgrades) / plots, warehouse, per-level artwork. **2026-09-17**: claiming a slot is a two-step now — `estate:plot:type:` draws the picked type's card and asks, `estate:plot:build:` is the only writer (nothing in the code can undo a claim), and every «what it costs / what you have» line on its screens renders through `RequirementLine`
 │   │   ├── CapitalController.swift       # Phase 6.0–6.5 — travel-gated hub, split across two streets since 2026-09-20 (👑 Замкова: Базар / Ристалище / Гільдії / Палац · 🏘 Поділ: Крамар / Майстер / Шинок / Ворожка · the square holds only the two roads); Trader (buy/sell + ✏️ N) + Tavern (food + dice/darts) + Fortune Teller + Master (armor buy/repair/enchant) + Market/Базар (player-to-player listings + 🤝 Trade); 1 stub left (Arena); since 2026-12-15 the square ends with «Чат гри», a link to `chat.url`
 │   │   ├── CapitalController+Brychka.swift # 2026-12-17 — the Brychka in the Chancellery: the card, the length's question and the hire (`spec-brychka.md`)
+│   │   ├── CapitalController+Skakun.swift # 2026-12-17 — the Skakun in the Chancellery: the card, the length's question and the hire (`spec-skakun.md`)
+│   │   ├── CapitalController+Compass.swift # 2026-12-17 — the Compass in the Chancellery: the card, the question and the purchase (`spec-compass.md`)
+│   │   ├── ExplorationController+Compass.swift # 2026-12-17 — the Compass on the walk: the edge's needle, the find, the stash's list, leaving the km
 │   │   ├── CapitalController+Renames.swift # 2026-12-16 — the Chancellery's rename charters: the card, the typed name's question, the preview and the seal (`spec-chancellery.md`)
 │   │   ├── CapitalController+Treasury.swift # 2026-10-11 — the palace's «🟡 Канцелярія» (code: `treasury`): the Chancellery, the class change card, the «now → after» preview and the purchase, each a caption edit of the palace photo; screens built by pure functions a rehearsal reads
 │   │   ├── StarShopScreen.swift # 2026-12-04 — «⚙️ → 💛 Донат» («💛 Допомога грі» until 2026-12-15): zlatnyks for Telegram Stars — the balance, the packs, the owner's contact; the terms with «✅ Погоджуюсь» before the first purchase; the `XTR` invoice (`spec-stars.md`)
@@ -165,6 +168,8 @@ RestOfIryna/
 │   │   ├── WagonCatalog.swift # 2026-11-08 — façade over `stable.json`'s wagon: its places and its lengths
 │   │   ├── Horse.swift # 2026-11-09 — the hired Rysak (`horses`): when its hire ends and the end already announced
 │   │   ├── HorseCatalog.swift # 2026-11-09 — façade over `stable.json`'s horse: its crossing and its lengths
+│   │   ├── SkakunCatalog.swift # 2026-12-17 — façade over `stable.json`'s Skakun: its crossing and its lengths in zlatnyks
+│   │   ├── DeathStash.swift # 2026-12-17 — the last death's bag on its km and its rows (`spec-compass.md`)
 │   │   ├── TreasuryCatalog.swift # 2026-10-11 — façade over `treasury.json`: what zlatnyks buy, in list order; a `TreasuryKind` is the code that carries an entry out
 │   │   ├── ZlatnykPurchase.swift # 2026-10-11 — one row per Treasury purchase, written in the purchase's own transaction; history, not in `LiveReferenceQuery`
 │   │   ├── EventCatalog.swift # 2026-10-29 — façade over `events.json`: a holiday's phases (the capital's look from `artFrom` / the manor open / over) and its manor creatures, every level's line solved at install

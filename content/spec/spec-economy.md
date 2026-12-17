@@ -729,7 +729,8 @@ and not taken. The weapon is reforged at its tier and wear, and there is no limi
 **2026-12-16: the two rename charters joined it** — «📜 Грамота про зміну імені» and «📜 Грамота про зміну
 назви маєтку» (`spec-chancellery.md`); their 50 and 30 are PLACEHOLDERS until the owner names the prices.
 **2026-12-17: two hires joined it**, priced by their lengths in `stable.json` — «🫏 Бричка» (`spec-brychka.md`) and «🏇 Скакун»
-(`spec-skakun.md`), both at PLACEHOLDER prices too.
+(`spec-skakun.md`), both at PLACEHOLDER prices too. **The same day the Compass** («🧭 Компас», `spec-compass.md`): one-time, it finds
+the last death's bag on its km; its 20 a PLACEHOLDER.
 
 <!-- generated: roi-content spec economy -->
 **The Treasury** — what zlatnyks buy, in the order it lists them
@@ -741,6 +742,7 @@ and not taken. The weapon is reforged at its tier and wear, and there is no limi
 | `estate_name_change` | `estate_name_change` | 30 |
 | `brychka` | `brychka` | by length |
 | `skakun` | `skakun` | by length |
+| `compass` | `compass` | 20 |
 <!-- /generated -->
 
 ---

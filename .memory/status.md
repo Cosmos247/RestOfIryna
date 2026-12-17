@@ -519,6 +519,18 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
+**2026-12-17 — the Compass** (NOT live; rehearsed on a scratch Postgres; `content/spec/spec-compass.md`, two quizzes and the sign-off the
+same evening): every death in the forest lays its bag on its km (`death_stashes`, the last death's only; not a manor's; the ward keeps the
+older), and a one-time «🧭 Компас» from the Chancellery (PLACEHOLDER 20 🟡, `users.compasses`) finds it there — the step is the find, the
+stash opens as a list (take what fits), leaving the km ends the stash and spends the Compass. A 🏕 death leaves a stash, a 🏕 run never
+picks one up; the death screen says nothing; the guide's death page does. `CreateDeathStashes`; `records` → `d58865724552e16d`; 818 tests.
+
+**2026-12-17 — the Skakun** (committed as `aa63b39`, NOT live; `content/spec/spec-skakun.md`, decided by quiz and signed off the same day): the
+Rysak's row hired for zlatnyks in the Chancellery — «🏇 Скакун», 1 / 7 / 30 days at PLACEHOLDER 5 / 30 / 90 🟡 — crossing 1:00 like the
+Brychka, carrying nothing (never the wagon's pace), cheaper than the Brychka at every length (a validator rule); one horse clock with a
+`fast_until` mark (`AddHorseFastUntil`), the fast part first; the stable and the Brychka warn; the guide names it. `records` →
+`4c88a1938a958dbc`; 812 tests. Nothing deploys before the owner's prices.
+
 **2026-12-17 — the Brychka** (committed at placeholder prices, NOT live; `content/spec/spec-brychka.md`, signed off the same night): the wagon
 hired for zlatnyks in the Chancellery — 1 / 7 / 30 days at PLACEHOLDER 10 / 50 / 150 🟡 — crossing 1:00, the same 200 places and
 cargo; one wagon clock with a `fast_until` mark (`AddWagonFastUntil`), the fast part first; the door asks nothing; the stable warns;

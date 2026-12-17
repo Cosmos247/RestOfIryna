@@ -307,7 +307,7 @@ final class HelpTests: XCTestCase {
     /// Skakun the same day, `spec-skakun.md`).
     func testZlatnyksBuyTheClassTheTwoNamesTheBrychkaAndTheSkakunAlone() throws {
         XCTAssertEqual(try XCTUnwrap(bundle().treasury).items.map(\.kind),
-                       [TreasuryKind.classChange, .nameChange, .estateNameChange, .brychka, .skakun].map(\.rawValue))
+                       [TreasuryKind.classChange, .nameChange, .estateNameChange, .brychka, .skakun, .compass].map(\.rawValue))
     }
 
     /// «Кровна жага … дії коштують більше снаги», the other two do not; what each

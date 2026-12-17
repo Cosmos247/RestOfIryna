@@ -258,6 +258,18 @@ final public class ExplorationState: Model, @unchecked Sendable {
     @OptionalField(key: "deer_day")
     public var deerDay: String?
 
+    // MARK: - The Compass's stash (2026-12-17, `spec-compass.md` §3.4)
+
+    /// The find standing open on this walk — the km of the stash and the find's
+    /// message — so the next step can end it (spend the Compass, take what is
+    /// left), a restart in between keeps it, and a tap can tell its own message
+    /// from an older one. Both nil until a Compass finds the stash.
+    @OptionalField(key: "stash_offer_km")
+    public var stashOfferKm: Int?
+
+    @OptionalField(key: "stash_offer_message_id")
+    public var stashOfferMessageId: Int?
+
     @Timestamp(key: "created_at", on: .create)
     public var createdAt: Date?
 
@@ -507,6 +519,12 @@ extension ExplorationState {
     public func clearCubOffer() {
         cubOfferKm = nil
         cubOfferMessageId = nil
+    }
+
+    /// The Compass's find is over: the walk left its km. Caller saves.
+    public func clearStashOffer() {
+        stashOfferKm = nil
+        stashOfferMessageId = nil
     }
 
     /// Step through the manor's gate: depth 0, an empty run. Caller saves.

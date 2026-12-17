@@ -61,6 +61,10 @@ public enum StepOutcome: Sendable {
     /// The Christmas deer on its km (2026-12-06: met without a fight — its km's
     /// beast guarded it before). The choice is a message of its own.
     case deerMet
+    /// The Compass (2026-12-17, `spec-compass.md` §3.4): the step onto the last
+    /// death's km with a Compass in hand IS the find — no fight, no find of its
+    /// own. The stash is a message of its own under the step.
+    case stashFound
     /// Active mode: an enemy is in front of the player and the controller
     /// should hand off to CombatController. The fight isn't resolved yet —
     /// no HP / vigor has been spent on the encounter itself (only the
@@ -237,7 +241,7 @@ public enum ExplorationService {
     /// before every other bucket, like the holiday pumpkin.
     public static func rollStep(for user: User, kmDepth: Int, priorVisits: Int = 0, mode: ExplorationMode = .active,
                                 meetings: Set<WinterMeeting> = [], cub: (dto: EventCubDTO, homeward: Bool)? = nil,
-                                deer: Bool = false, on db: any Database) async throws -> StepResult {
+                                deer: Bool = false, stash: Bool = false, on db: any Database) async throws -> StepResult {
         // Hunger is the state a step BEGINS in, so it is read before the step
         // pays for itself. Read after the drain (until 2026-10-08), the step
         // that spent the last Vigor — paid in full, 2 → 0 — was charged for
@@ -310,6 +314,13 @@ public enum ExplorationService {
             StepResult(outcome: outcome, starvationHpLost: starvationLoss)
         }
 
+        // The Compass's stash (2026-12-17, `spec-compass.md` §3.4): first of
+        // all — the player's own things, paid for — on the active walk only;
+        // the caller decides the km and that a Compass is held. Not on a step
+        // hunger has just ended.
+        if mode == .active, stash, user.hp > 0 {
+            return step(.stashFound)
+        }
         // The wolf cub (2026-12-03): rolled first, on the active walk only, by
         // the one rule (`CubMath.findsCub`) — a step that brings it brings
         // nothing else. Not on a step hunger has just ended.

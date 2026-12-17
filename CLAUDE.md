@@ -587,7 +587,9 @@ implementation both death paths call — `ExplorationController.handleDeath` and
 `PassiveExpeditionService.applyDeath`; worn gear and a bound starter weapon carried in the bag
 survive. **Put the next wipe in that function too**: a rule each caller filters for itself is a
 rule one caller forgets. Сонна настоянка lives there too (`User.sleepWard`: the first death under it takes nothing;
-the door lets it go). Auto-memory `project-death-spares-the-class-weapon`. **The forest edge names
+the door lets it go). **Since 2026-12-17 «takes» means «lays on its km»** (`spec-compass.md`): `wipeOnDeath(for:km:on:)` moves the rows
+into the ONE stash (`death_stashes`, the last death's; nil `km` in a manor) in the delete's transaction, and only a walk with a
+🧭 Компас (`users.compasses`, never a `User` field) hands them back — leaving the km ends the stash and spends the Compass. Auto-memory `project-death-spares-the-class-weapon`. **The forest edge names
 what it would take**: the wipe and the edge's armour block ask one rule, `DeathWipe.takes`
 (via `isTakenByDeath`), and «🛡 Одягнути» fills EMPTY slots only — a spare is listed, never swapped in. Auto-memory `project-armour-warning-at-forest-edge`.
 
@@ -638,8 +640,10 @@ else the Rysak's, else the road's — **and the Rysak never speeds the wagon up*
 separate zlatnyk one). Alone it asks nothing at the door. **A hire's yes carries what its question saw**
 (`WagonMath.hireStamp`), so a double tap on «Найняти» pays once, the wagon's as well. Auto-memory `project-horse-rental`.
 **The Brychka («🫏 Бричка», `spec-brychka.md`) is the same wagon hired for zlatnyks in the Chancellery**: ONE wagon clock (`ends_at`)
-with a `fast_until` mark — a Brychka hire grows both (`WagonMath.brychkaHire`), so its fast part runs first and no paid hour is lost;
-while it runs the crossing is its own (first in `WagonMath.crossing`) and the door asks nothing.
+with a `fast_until` mark — a Brychka hire grows both (`WagonMath.fastHire`), so its fast part runs first and no paid hour is lost;
+while it runs the crossing is its own (first in `WagonMath.crossing`) and the door asks nothing. **The Skakun («🏇 Скакун», `spec-skakun.md`)
+is the Rysak's row with the same mark** (`horses.fast_until`): 1:00 alone, never the wagon's pace, and **cheaper than the Brychka at every
+length** — a validator rule (`stable.skakun_not_cheaper_than_brychka`), never a price relaxed to pass it.
 
 **The fortune teller brews** (`spec-tinctures.md`; `recipes.json`, category `tincture`, each with a `silverFee`). **A tincture is not a craft**: `isCraftable` is false, so
 `CraftingService.craft` refuses it and `TinctureService.brew` is its one funnel (bag alone, `CraftMath`, one transaction). A heal or

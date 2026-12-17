@@ -457,6 +457,9 @@ public struct HelpBook {
             .first { $0.kind == TreasuryKind.nameChange.rawValue }.map { "\($0.price)" }
         v["estateNameChange"] = content.treasuryItems
             .first { $0.kind == TreasuryKind.estateNameChange.rawValue }.map { "\($0.price)" }
+        // The Compass (2026-12-17, `spec-compass.md`).
+        v["compassPrice"] = content.treasuryItems
+            .first { $0.kind == TreasuryKind.compass.rawValue }.map { "\($0.price)" }
         v["lastDecree"] = content.kingDecrees.map(\.level).max().map(String.init)
     }
 

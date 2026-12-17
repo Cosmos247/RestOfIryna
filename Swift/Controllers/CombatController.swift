@@ -663,6 +663,8 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
             try await handBackToExploration(context: context, prefix: line)
             // A flee back onto km 1 must not skip the cub's guaranteed find (§4.1).
             try? await ExplorationController.offerCubAfterFlee(context: context, state: state)
+            // Nor a flee back onto the Compass's km its stash (2026-12-17, `spec-compass.md` §3.4).
+            try? await ExplorationController.offerStashAfterFlee(context: context, state: state)
             return true
         }
 

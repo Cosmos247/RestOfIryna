@@ -22,6 +22,11 @@
     {
       "id" : "skakun",
       "kind" : "skakun"
+    },
+    {
+      "id" : "compass",
+      "kind" : "compass",
+      "price" : 20
     }
   ],
   "stars" : {

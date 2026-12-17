@@ -72,6 +72,11 @@ extension CapitalController {
             try await ctrl.handleSkakunHire(data, query: query, messageId: messageId, isPhoto: isPhoto, context: context)
             return
         }
+        // The Compass's purchase (2026-12-17, `spec-compass.md`), the same way.
+        if verb == "compass_ok" {
+            try await ctrl.handleCompassBuy(data, query: query, messageId: messageId, isPhoto: isPhoto, context: context)
+            return
+        }
         if verb == "class_ok", parts.count >= 3 {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             try await ctrl.editToTreasuryItem(itemId: parts[2], messageId: messageId, isPhoto: isPhoto, context: context)
@@ -105,6 +110,9 @@ extension CapitalController {
             } else {
                 try await ctrl.editToBrychkaCard(messageId: messageId, isPhoto: isPhoto, context: context)
             }
+        // The Compass's question (2026-12-17, `spec-compass.md` §3.2).
+        case "compass_buy":
+            try await ctrl.editToCompassQuestion(messageId: messageId, isPhoto: isPhoto, context: context)
         // The Skakun's lengths (2026-12-17, `spec-skakun.md`): each asks first.
         case "skakun_len" where parts.count == 3:
             if let index = Int(parts[2]) {
@@ -173,6 +181,8 @@ extension CapitalController {
             try await editToBrychkaCard(messageId: messageId, isPhoto: isPhoto, context: context)
         case .skakun:
             try await editToSkakunCard(messageId: messageId, isPhoto: isPhoto, context: context)
+        case .compass:
+            try await editToCompassCard(messageId: messageId, isPhoto: isPhoto, context: context)
         }
     }
 

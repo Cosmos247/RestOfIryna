@@ -65,6 +65,8 @@ struct WipeForRebalance: AsyncMigration {
         "tavern_game_messages",
         "wagons", "wagon_cargo",
         "horses",
+        // The Compass's stash (2026-12-17): the last death's bag, game state.
+        "death_stashes", "death_stash_items",
         // The invite-a-friend programme (2026-12-05): who invited whom and what
         // they are owed is game state; the codes are not (below).
         "referrals", "referral_rewards",

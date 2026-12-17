@@ -11,7 +11,20 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-17)* **the newcomer's edge line and «емодзі не рахуються»** — after the players' digest: «🧭 Поки рівень
+- *(next commit, 12-17)* **the Compass** — `spec-compass.md`, two quizzes (A: the stash always, the Compass at the walk; one-time;
+  everything; a find with a button — «think through a full bag»; spent on leaving the km; a 🏕 death leaves one, a 🏕 run never picks it
+  up; the death screen silent) and the sign-off (the list, the guide's paragraph): `CreateDeathStashes`, `DeathStash`,
+  `DeathStashService` / `CompassService`, `DeathStashPlan` (ROIContent), `wipeOnDeath(for:km:on:)`, `rollStep(stash:)` → `.stashFound`,
+  `ExplorationController+Compass`, `CapitalController+Compass`, the guide; PLACEHOLDER 20 🟡; 818 tests; `records` `d58865724552e16d`,
+  content hash `85e4988a`. NOT live. The audit before the commit: an independent review (nothing serious; a quick «Крок» sent before
+  the find appeared ended the stash — fixed by `stashStepIsStale`; a second «Взяти все» alerted «немає місця» — fixed; «і» missing in
+  the palace page — fixed) and the rehearsal on a scratch Postgres (fresh 61/61, upgrade of a populated database 68/68, two mutants caught).
+- `aa63b39` (12-17) **the Skakun** — `spec-skakun.md` decided by one quiz (the name «Скакун», 🏇, 1 / 7 / 30 days, the
+  Chancellery) and signed off: `stable.json` → `skakun`, `TreasuryKind.skakun`, `AddHorseFastUntil`, `WagonMath.fastHire` (the
+  Brychka's arithmetic, shared) and `crossing(skakun:)`, `HorseService.hireSkakun` / `rides`, `CapitalController+Skakun`, the door's
+  «Верхи», the warnings, the guide; three validator rules (faster than the Rysak, never than the Brychka, cheaper than the Brychka at
+  every length); PLACEHOLDER prices 5 / 30 / 90; 812 tests; `records` `4c88a1938a958dbc`, content hash `410447a4`. NOT live.
+- `2e5971d` (12-17) **the newcomer's edge line and «емодзі не рахуються»** — after the players' digest: «🧭 Поки рівень
   невисокий…» on the forest edge up to level 3; «Занадто коротке» for the nickname and the estate says emoji do not count; 804 tests.
 - `66d352d` (12-17) **the Brychka** — `spec-brychka.md` signed off and built: `stable.json` → `brychka`, the hire kind in the
   Chancellery, `AddWagonFastUntil`, `WagonMath.brychkaHire`, `WagonService.hireBrychka`, `CapitalController+Brychka`, the door, the
@@ -1372,6 +1385,28 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-17, evening (the donation menu reviewed; the Skakun; the Compass) — `aa63b39` · *(next commit)*
+
+**«Покажи, що вже готово для донатного меню і що ми ще можемо зробити»** — answered in the chat from the code and the records: what is
+LIVE («💛 Донат», the packs, /terms, /paysupport, the ledger, the class change), what is committed at placeholder prices (the two charters,
+the Brychka), the 2026-12-16 list of eight (items 4–8 still open), the 10-11 shelf and the never-sell list; six new options (9 the
+Chancellery's goods listed on «💛 Донат», 10 a 💛 mark for any purchase, 11 a monthly Stars subscription — `createInvoiceLink`'s
+`subscription_period` is in the pinned SDK 4.6.0, 12 a server goal as a fraction, 13 10 % of an invited friend's purchase to the
+inviter, 14 a manor skin) and GDD §14's «premium potions, rare food» contradicting the 10-11 decision. None picked.
+**The Skakun** (the owner: «Давай почнемо з коня, який також бігає за хвилину, але коштує дешевше ніж бричка»): one quiz — «Скакун»
+(over Аргамак / Бахмат / Гінець), 🏇 (over 🐴), 1 / 7 / 30 days (over the Rysak's lengths and a horse for good), the Chancellery (over the
+stable and both); the rest proposed after the Brychka's picks; `spec-skakun.md` written and signed off («Підписую, починай»), built the
+same evening (its §9). Not committed: the owner's audit-and-commit is next.
+**The Compass** (the owner's idea: «коли ти з Компасом вирушаєш у похід, він дає можливість знайти свій втрачений лут з останньої смерті,
+на тому ж кілометрі»): the death's present rule, Сонна настоянка and the 10-11 «buy-back» refusal laid out first; two quizzes — A (the
+stash always, the Compass at the walk — picked knowing it is the closest to a buy-back), one-time, everything, a find with a button and
+«одразу продумати, що речі можуть не влізти»; then the fit (unanswered — read as the list from his own «відкривати список»), spent on
+LEAVING the km (his own answer), a 🏕 death leaves a stash and a 🏕 run never picks it up, the death screen silent. `spec-compass.md`
+written and signed off («Так, підписую» — the list and the guide's paragraph), built the same evening (its §9).
+**The audit and the commits** (the owner: «Зроби перевірку того, що зроблено та надай репорт. Якщо все добре, то роби коміт.»): an
+independent reviewer read the diff — three fixes (the quick steps, the double «Взяти все», the guide's «і»), the stash's step hiding the cub
+and the deer for that step kept and reported; on a scratch Postgres 16 (2026-12-17, embedded binaries, a copy of the bot with no token): every migration on an empty database (108, 61 checks); the three unshipped ones (`AddWagonFastUntil`, `AddHorseFastUntil`, `CreateDeathStashes`) undone, five players seeded with horses, wagons, bags and zlatnyks, and applied again (68 checks: the rows untouched, the marks null, 0 Compasses); the scenarios through the real services — the stash on death, the ward, the manor, the replacing, the purchase and its double tap and rollback, the take against a full bag, «Взяти все», the end, the live check, the Skakun's hire, crossing and end notice; two mutants (an unspent Compass, a lost enchant) each caught twice. Committed as two: the Skakun, then the Compass with every record.
 
 ## Session — 2026-12-17, night (the Brychka; the charters committed) — `7efd29e` · *(next commit)*
 

@@ -2263,6 +2263,37 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-17 — the Compass (NOT live; Swift + uk/en + `treasury.json`, one migration `CreateDeathStashes` — rehearsed on a scratch
+Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9). Before the deploy: the owner's price in place of 20:**
+- [ ] 🟡 Канцелярія lists «🧭 Компас · 🟡 N»; its card: the scribe's lines, «🧭 Компасів у вас: N», «🟡 Ваші златники: N», «🧭 Купити · 🟡 N»;
+      the question with `✅/❌ 🟡 Златники (have/N)`; «✅ Купити» → «✅ Компас ваш · 🟡 −N, залишилось M.»; a double tap buys one.
+- [ ] Die in the forest at km N with things in the bag: the death screen as before. Without a Compass the edge says nothing; with one:
+      «🧭 Стрілка компаса тягне до N-го км: там ваші речі.»
+- [ ] Walk to km N (out or home): the step reads «🧭 Стрілка компаса завмерла.», no fight; under it «🧭 Компас тремтить: тут ваші речі.»
+      [🎒 Відкрити схованку] → the list, «вільно в сумці N», each row a button (gear with its wear and +N), «📥 Взяти все, що влізе».
+- [ ] With a nearly full bag: a row takes what fits; «Взяти все» gear first; a full bag → «У сумці немає місця: вільно 0.»; eat or
+      discard and take again; the door's «Принесено:» lists what came back; a piece keeps its wear and enchant.
+- [ ] Step on: «🧭 Компас розсипався. Решту ліс лишив собі.»; the edge no longer names the km; «Компасів у вас» one less.
+- [ ] Several quick «Крок» onto the km: the ones sent before the find appeared get the find's lines again and keep the stash.
+- [ ] A second death before the find replaces the stash; a death with an empty bag keeps it; a death under Сонна keeps it; a 🏕 death
+      leaves one at its km and a 🏕 run walks past it; a flee back onto the km finds it.
+- [ ] `/help` → the death page's paragraph, «🟡 Златники» and the palace name the Compass.
+
+**Added 2026-12-17 — the Skakun (`aa63b39`, NOT live; Swift + uk/en + `stable.json` + `treasury.json`, one migration
+`AddHorseFastUntil` — rehearse it off production; `spec-skakun.md`). Before the deploy: the owner's three prices in place of 5 / 30 / 90:**
+- [ ] 🟡 Канцелярія lists «🏇 Скакун · від 🟡 N» under the Brychka; its card: the «подорожня» (1хв · 2хв · 3хв), «🟡 Ваші златники: N»,
+      «🏇 1 день · 🟡 N» …
+- [ ] A length → «🏇 Найняти скакуна на … за N златників?» with `✅/❌ 🟡 Златники (have/N)`; «✅ Найняти» → «✅ Скакуна найнято на … ·
+      🟡 −N, залишилось M.» and the card again with «Скакун ваш ще …»; short → «Не вистачає златників: have/N»; a double tap pays once.
+- [ ] With a silver Rysak already running: the card and the stable say «Скакун ваш ще …, далі рисак ще …»; the plain time is not lost.
+- [ ] No wagon: the estate's door asks nothing, the road takes 1хв both ways, the road card «🏇 Скакун ще …», the profile «🏇 Скакун: ще …».
+- [ ] With a plain silver wagon: the door asks «🐎 Верхи · 1хв» / «🫏 З возом · 3хв»; with the wagon the road is 3хв.
+- [ ] With the Brychka running: the door asks nothing (1хв with the wagon); the Skakun's question warns «Бричка ваша ще … — з нею дорога
+      й так 1хв.»; the Brychka's question warns «Скакун ваш ще … — поки є бричка, він вам не потрібен.»
+- [ ] The stable: the Rysak's question warns «Скакун ваш ще … — цей найм почнеться після нього.»
+- [ ] When the Skakun ends with nothing after it: «🏇 Оренда скакуна скінчилась.»; with a Rysak part after it: no notice, the next trip 1хв 30сек.
+- [ ] `/help` → «🟡 Златники», the palace and the stable name the Skakun («Найшвидші — бричка й скакун…»).
+
 **Added 2026-12-17 — the Brychka (committed at placeholder prices, NOT live; Swift + uk/en + `stable.json` + `treasury.json`, one migration
 `AddWagonFastUntil` — rehearse it off production; `spec-brychka.md`). Before the deploy: the owner's three prices in place of 10 / 50 / 150:**
 - [ ] 🟡 Канцелярія lists «🫏 Бричка · від 🟡 N» under the charters; its card: the «подорожня», «🟡 Ваші златники: N», «🫏 1 день · 🟡 N» …
@@ -4039,6 +4070,11 @@ unrelated commit on purpose.
 - **The Super's second use at 21**, one level after it opens since 12-16 — not asked, offered.
 - **The Brychka's three prices** (`spec-brychka.md` §6): built 12-17 at placeholders 10 / 50 / 150 🟡 for 1 / 7 / 30 days
   (`stable.json` → `brychka`); nothing deploys before the owner names them.
+- **The Compass's price** (`spec-compass.md` §7): built 12-17 at a placeholder 20 🟡 (`treasury.json`); nothing deploys before the
+  owner names it (its migration and database paths rehearsed on a scratch Postgres 2026-12-17).
+- **The Skakun's three prices** (`spec-skakun.md` §7): built 12-17 at placeholders 5 / 30 / 90 🟡 for 1 / 7 / 30 days
+  (`stable.json` → `skakun`), each below the Brychka's of the same length — the validator refuses any that is not; nothing deploys
+  before the owner names them.
 - **The rename charters' two prices** (`spec-chancellery.md` §6): built 12-16 at placeholders 50 / 30 (`treasury.json`); nothing deploys
   before the owner names them. Then «оновимо список і вирішимо» — the other six options of 12-16 (§7).
 - **Five testers' rewards wait in the carry-over** (Dmytro, Піно, Віталій Дабика, CatImperator, Likeman, 20 🟡 each): the bot cannot

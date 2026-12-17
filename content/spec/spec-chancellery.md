@@ -121,6 +121,8 @@ prices**. For scale: 1 🟡 ≈ 4.5 UAH to a player; the packs are 20 / 50 / 100
 - The zlatnyk wagon became the Brychka (2026-12-17): its own spec, `spec-brychka.md` — signed off and built, priced by its lengths.
 - The own Rysak became the Skakun (2026-12-17, the owner: «коня, який також бігає за хвилину, але коштує дешевше ніж бричка»): its
   own spec, `spec-skakun.md` — a hire of 1 / 7 / 30 days, not a horse for good; signed off and built, priced by its lengths.
+- The Compass (2026-12-17, the owner's own idea, `spec-compass.md`): the last death's bag found again on its km — the closest the
+  shelf has come to the «buying back a bag after a death» listed below; the owner picked it knowing that.
 - Not offered, and why (the shelf of 2026-10-11, `.memory/rebalance.md`): Vigor, food, XP, passive minutes, the arena, a tarot card,
   repairs, the bag's / estate's / warehouse's rungs, the gender, buying back a bag after a death.
 

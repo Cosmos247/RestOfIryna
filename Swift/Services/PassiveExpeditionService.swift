@@ -735,7 +735,7 @@ public enum PassiveExpeditionService {
                 try? await state.save(on: db)
                 var wipe = InventoryEntry.DeathWipeResult(lost: [], warded: false)
                 do {
-                    wipe = try await applyDeath(to: user, on: db)
+                    wipe = try await applyDeath(to: user, km: km, on: db)
                     try await user.saveAndCache(in: db)
                 } catch {
                     appState?.logger.warning("applyDeath threw: \(error)")
@@ -944,7 +944,7 @@ public enum PassiveExpeditionService {
             }
         case .encounterLost:
             run.outcomeCounts["encounter_lost", default: 0] += 1
-        case .encounterStarted, .campfire, .sled, .cubFound, .deerMet:
+        case .encounterStarted, .campfire, .sled, .cubFound, .deerMet, .stashFound:
             // Passive simulation never receives these — `rollStep` emits a
             // fight hand-off and winter's meetings for `mode: .active` only
             // (a meeting asks a question nobody answers in the run). Listed
@@ -964,9 +964,11 @@ public enum PassiveExpeditionService {
     /// On simulated death: wipe the bag (`InventoryEntry.wipeOnDeath` — worn
     /// gear and the bound class weapon survive), respawn at HP = 1, same rules
     /// as active-mode death. Vigor is preserved per design. Returns what the
-    /// wipe took, which the report names.
-    private static func applyDeath(to user: User, on db: any Database) async throws -> InventoryEntry.DeathWipeResult {
-        let wipe = try await InventoryEntry.wipeOnDeath(for: user, on: db)
+    /// wipe took, which the report names. The bag lies on `km`, where he fell
+    /// (2026-12-17, `spec-compass.md` §2.7): an active walk with a Compass
+    /// finds it; a 🏕 run never picks it up.
+    private static func applyDeath(to user: User, km: Int, on db: any Database) async throws -> InventoryEntry.DeathWipeResult {
+        let wipe = try await InventoryEntry.wipeOnDeath(for: user, km: km, on: db)
         user.hp = 1
         return wipe
     }

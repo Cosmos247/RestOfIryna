@@ -69,6 +69,10 @@ public enum LiveReferenceQuery {
         // What is on a hired wagon (2026-11-08) — cargo like the warehouse's.
         live.append(ids("wagon_cargo", "item_id", .item,
                         try await WagonCargoEntry.query(on: db).unique().all(\.$itemId)))
+        // The last death's bag on its km (2026-12-17, `spec-compass.md`): a
+        // Compass hands these rows back to the bag, which must know them.
+        live.append(ids("death_stash_items", "item_id", .item,
+                        try await DeathStashItem.query(on: db).unique().all(\.$itemId)))
         // A recipe the player has learned but the bundle no longer defines
         // leaves a workshop row that renders nothing and crafts nothing.
         live.append(ids("learned_recipes", "recipe_id", .recipe,
