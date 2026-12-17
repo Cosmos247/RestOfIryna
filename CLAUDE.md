@@ -441,9 +441,9 @@ lock a material out of a band again — `ZoneTests` pins it. **The forest yields
 (a find's count is its row's `quantity`), so before the workshop iron is only bought. `spec-bestiary.md` §13, auto-memory `project-forage-without-zones`.
 
 **The manor door names what an active walk brought** (a death under Сонна настоянка prints it too): «Принесено:» — what went into the bag less
-what was eaten of it (`ExpeditionHaul`), then 🪙 silver; what the bag refused is not listed (the passive report
-keeps its own). **A new way for a walk to fill the bag must feed `state.recordHaul`**, or the door undercounts
-it. Auto-memory `project-active-walk-brought`.
+what was eaten of it (`ExpeditionHaul`), then 🪙 silver, then 📖 the walk's XP (since 2026-12-17; the death screen names it too —
+«смерть його не забирає»); what the bag refused is not listed (the passive report keeps its own). **A new way for a walk to fill the
+bag — or to grant XP — must feed `state.recordHaul`** (`gainXP` takes what `grantXP` landed), or the door undercounts it. Auto-memory `project-active-walk-brought`.
 
 ### Holidays (`events.json`)
 

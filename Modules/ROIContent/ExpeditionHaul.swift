@@ -18,6 +18,11 @@
 //  - (2026-11-01) what was thrown away on the walk was not brought home either —
 //    the trail bag's card can discard, on the owner's word, and the door nets it
 //    out by item exactly as it nets out a meal.
+//  - (2026-12-17) the XP the walk earned closes the list — «📖 +340 досвіду»,
+//    the 🏕 report's own line — and the death screen names it too, because a
+//    death does not take it (the owner's two picks). It is what `grantXP`
+//    landed, the tarot card's multiplier included, so it matches the fights'
+//    own «+N досвіду» lines.
 //
 //  Pure Foundation, so the arithmetic is pinned by tests; the expedition row
 //  carries it as JSON (`exploration_state.haul`).
@@ -47,16 +52,21 @@ public struct ExpeditionHaul: Codable, Sendable, Equatable {
     /// Silver found on the steps, and the carter's pay for a hand with his sled.
     public private(set) var silver: Int
 
+    /// The XP the walk earned (2026-12-17): every grant on the walk, as landed.
+    /// Absent from a haul written before it — decoded as none.
+    public private(set) var xp: Int
+
     public init() {
         taken = [:]
         eaten = [:]
         dropped = [:]
         spent = [:]
         silver = 0
+        xp = 0
     }
 
     private enum CodingKeys: String, CodingKey {
-        case taken, eaten, dropped, spent, silver
+        case taken, eaten, dropped, spent, silver, xp
     }
 
     /// A walk begun before 2026-11-01 carries a haul with no `dropped`, and a
@@ -68,6 +78,7 @@ public struct ExpeditionHaul: Codable, Sendable, Equatable {
         dropped = try container.decodeIfPresent([String: Int].self, forKey: .dropped) ?? [:]
         spent = try container.decodeIfPresent([String: Int].self, forKey: .spent) ?? [:]
         silver = try container.decode(Int.self, forKey: .silver)
+        xp = try container.decodeIfPresent(Int.self, forKey: .xp) ?? 0
     }
 
     /// Units of `itemId` that went into the bag. Zero and below are ignored —
@@ -102,6 +113,13 @@ public struct ExpeditionHaul: Codable, Sendable, Equatable {
         silver += amount
     }
 
+    /// XP a grant on the walk landed — `XPGrantResult.xpAwarded`, never the
+    /// kill's base: the card's multiplier is part of what the player earned.
+    public mutating func gainXP(_ amount: Int) {
+        guard amount > 0 else { return }
+        xp += amount
+    }
+
     /// What came home: every item taken, less what was eaten, thrown away or
     /// used up of it, in item-id order — the passive report's order. An item
     /// gone down to nothing is left out.
@@ -113,8 +131,9 @@ public struct ExpeditionHaul: Codable, Sendable, Equatable {
         }
     }
 
-    /// Nothing to name: no item came home and no silver was found.
+    /// Nothing to name: no item came home, no silver was found and no XP
+    /// earned — a walk that only fought is not «з порожніми руками».
     public var isEmptyHanded: Bool {
-        brought.isEmpty && silver == 0
+        brought.isEmpty && silver == 0 && xp == 0
     }
 }

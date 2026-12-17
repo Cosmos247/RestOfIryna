@@ -2263,6 +2263,12 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
+**Added 2026-12-17 — the walk's XP (NOT live; Swift + uk/en, no migration — `exploration_state.haul` is JSON and an older haul decodes with 0):**
+- [ ] Win two fights on an active walk and go home: «Принесено:» ends with «📖 +N досвіду», N the sum of the fights' own «+N досвіду» lines
+      (a tarot card's multiplier included); a walk that only fought no longer reads «з порожніми руками».
+- [ ] Die after a win: under «Ліс забрав…» (or «Сумка була порожня…») «📖 +N досвіду за похід — смерть його не забирає.»; under Сонна
+      настоянка the door's list below names it instead.
+
 **Added 2026-12-17 — the Compass (NOT live; Swift + uk/en + `treasury.json`, one migration `CreateDeathStashes` — rehearsed on a scratch
 Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9). The owner's price (12-17): 20 🟡:**
 - [ ] 🟡 Канцелярія lists «🧭 Компас · 🟡 N»; its card: the scribe's lines, «🧭 Компасів у вас: N», «🟡 Ваші златники: N», «🧭 Купити · 🟡 N»;

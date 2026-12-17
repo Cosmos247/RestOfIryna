@@ -1239,6 +1239,8 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         // training bails at the top of finishVictory).
         let xpResult = context.session.grantXP(
             User.xpFromKill(enemy, playerLevel: context.session.level))
+        // The walk's XP, named at the door and on the death screen (2026-12-17).
+        state.recordHaul { $0.gainXP(xpResult.xpAwarded) }
         // Monsters drop no coin (Phase 8C). Every silver faucet in the game is
         // now a player-facing system with a sink attached — quests, the trader,
         // the tavern, the market, the arena — which is what a corpse full of
@@ -1289,6 +1291,7 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         try? await QuestService.record(.beastKill, for: context.session, on: context.db)
         try? await KingService.record(.beastKill, for: context.session, on: context.db)
         let xpResult = context.session.grantXP(User.xpFromKill(enemy, playerLevel: context.session.level))
+        state.recordHaul { $0.gainXP(xpResult.xpAwarded) }
 
         var parts = headerLines
         if event.isOver(at: Date()) {

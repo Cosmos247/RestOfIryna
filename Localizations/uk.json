@@ -1027,6 +1027,7 @@
   "exploration.death.loss": "Ліс забрав усе, що ви несли:",
   "exploration.death.loss_none": "Сумка була порожня, тож ліс нічого не забрав.",
   "exploration.death.loss_warded": "🌸 Сонна настоянка вберегла сумку: усе, що ви несли, лишилось при вас.",
+  "exploration.death.xp": "<b>+%{xp} досвіду</b> за похід — смерть його не забирає.",
   "exploration.bag.title": "Сумка",
   "exploration.bag.empty": "<i>Нічого їстівного не лишилось.</i>",
   "exploration.bag.back": "🔙 Назад",

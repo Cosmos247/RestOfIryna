@@ -75,6 +75,7 @@ final class ExpeditionHaulTests: XCTestCase {
         haul.eat("food.forest_nuts")
         haul.drop("mat.river_pebble", quantity: 3)
         haul.findSilver(10)
+        haul.gainXP(340)
         let data = try JSONEncoder().encode(haul)
         XCTAssertEqual(try JSONDecoder().decode(ExpeditionHaul.self, from: data), haul)
     }
@@ -110,5 +111,28 @@ final class ExpeditionHaulTests: XCTestCase {
         XCTAssertEqual(pairs(haul), ["food.forest_nuts×1"])
         XCTAssertEqual(haul.silver, 4)
         XCTAssertEqual(haul.dropped, [:])
+    }
+
+    /// The walk's XP (2026-12-17): what each grant landed, summed; nothing for
+    /// a grant of nothing; and a walk that only fought is not empty-handed.
+    func testTheWalksXPIsSummedAndIsNotEmptyHanded() {
+        var haul = ExpeditionHaul()
+        haul.gainXP(40)
+        haul.gainXP(0)
+        haul.gainXP(-5)
+        haul.gainXP(300)
+        XCTAssertEqual(haul.xp, 340)
+        XCTAssertTrue(haul.brought.isEmpty)
+        XCTAssertFalse(haul.isEmptyHanded)
+        XCTAssertTrue(ExpeditionHaul().isEmptyHanded)
+    }
+
+    /// A haul written before the XP existed — a walk in progress across the
+    /// restart that ships it — decodes with none.
+    func testAHaulFromBeforeTheXPStillDecodes() throws {
+        let old = #"{"taken":{},"eaten":{},"dropped":{},"spent":{},"silver":0}"#
+        let haul = try JSONDecoder().decode(ExpeditionHaul.self, from: Data(old.utf8))
+        XCTAssertEqual(haul.xp, 0)
+        XCTAssertTrue(haul.isEmptyHanded)
     }
 }

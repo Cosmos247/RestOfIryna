@@ -921,6 +921,12 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         if haul.silver > 0 {
             lines.append(PassiveExpeditionService.silverFoundLine(haul.silver, lingo: lingo, locale: locale))
         }
+        // The walk's XP closes the list (2026-12-17) — the 🏕 report's own line.
+        // 📖 rides outside the template: Lingo drops a `%{var}` after it.
+        if haul.xp > 0 {
+            lines.append("📖 " + lingo.localize("exploration.passive.report.xp", locale: locale,
+                                               interpolations: ["xp": "\(haul.xp)"]))
+        }
         return lines.joined(separator: "\n")
     }
 
@@ -993,6 +999,12 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         }
         // Сонна настоянка took the place of the list, on any death screen.
         let warded = wipe.warded ? lingo.localize("exploration.death.loss_warded", locale: locale) : nil
+        // The walk's XP stays (2026-12-17, the owner's pick): named under what
+        // the death took. Under the ward the door's list below names it.
+        let xpKept = (walk?.haul?.xp ?? 0) > 0 && !wipe.warded
+            ? "\n📖 " + lingo.localize("exploration.death.xp", locale: locale,
+                                        interpolations: ["xp": "\(walk?.haul?.xp ?? 0)"])
+            : ""
         let deathText: String
         if let manor {
             // A holiday's manor (2026-10-29): the flask is named before the bag,
@@ -1002,18 +1014,18 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             let blood = "🩸 " + lingo.localize(keys.deathBlood, locale: locale, interpolations: [
                 "run": "\(manor.run)", "total": "\(total)"
             ])
-            let loss = warded ?? (lostLines.isEmpty
+            let loss = (warded ?? (lostLines.isEmpty
                 ? lingo.localize(keys.deathLossNone, locale: locale)
-                : lingo.localize(keys.deathLoss, locale: locale) + "\n" + lostLines.joined(separator: "\n"))
+                : lingo.localize(keys.deathLoss, locale: locale) + "\n" + lostLines.joined(separator: "\n"))) + xpKept
             deathText = "💀 " + lingo.localize(keys.death, locale: locale, interpolations: [
                 "cause": causeNarrative,
                 "blood": blood,
                 "loss": loss
             ])
         } else {
-            let loss = warded ?? (lostLines.isEmpty
+            let loss = (warded ?? (lostLines.isEmpty
                 ? lingo.localize("exploration.death.loss_none", locale: locale)
-                : lingo.localize("exploration.death.loss", locale: locale) + "\n" + lostLines.joined(separator: "\n"))
+                : lingo.localize("exploration.death.loss", locale: locale) + "\n" + lostLines.joined(separator: "\n"))) + xpKept
             deathText = "💀 " + lingo.localize("exploration.death", locale: locale, interpolations: [
                 "cause": causeNarrative,
                 "loss": loss

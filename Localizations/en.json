@@ -944,6 +944,7 @@
   "exploration.death.loss": "The forest took everything you carried:",
   "exploration.death.loss_none": "Your bag was empty, so the forest took nothing.",
   "exploration.death.loss_warded": "🌸 The Sleep Tincture saved the bag: everything you carried is still with you.",
+  "exploration.death.xp": "<b>+%{xp} XP</b> from the walk — death does not take it.",
   "exploration.bag.title": "Bag",
   "exploration.bag.empty": "<i>Nothing edible left.</i>",
   "exploration.bag.back": "🔙 Back",
