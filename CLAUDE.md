@@ -591,7 +591,8 @@ survive. **Put the next wipe in that function too**: a rule each caller filters 
 rule one caller forgets. Сонна настоянка lives there too (`User.sleepWard`: the first death under it takes nothing;
 the door lets it go). **Since 2026-12-17 «takes» means «lays on its km»** (`spec-compass.md`): `wipeOnDeath(for:km:on:)` moves the rows
 into the ONE stash (`death_stashes`, the last death's; nil `km` in a manor) in the delete's transaction, and only a walk with a
-🧭 Компас (`users.compasses`, never a `User` field) hands them back — leaving the km ends the stash and spends the Compass. Auto-memory `project-death-spares-the-class-weapon`. **The forest edge names
+🧭 Компас (`users.compasses`, never a `User` field) hands them back — leaving the km after OPENING the stash ends it and spends the Compass
+(`stash_opened`, 2026-12-18); walked past unopened, both stay. Auto-memory `project-death-spares-the-class-weapon`. **The forest edge names
 what it would take**: the wipe and the edge's armour block ask one rule, `DeathWipe.takes`
 (via `isTakenByDeath`), and «🛡 Одягнути» fills EMPTY slots only — a spare is listed, never swapped in. Auto-memory `project-armour-warning-at-forest-edge`.
 

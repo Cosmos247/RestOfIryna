@@ -270,6 +270,12 @@ final public class ExplorationState: Model, @unchecked Sendable {
     @OptionalField(key: "stash_offer_message_id")
     public var stashOfferMessageId: Int?
 
+    /// The player OPENED the stash on this find (2026-12-18, the owner): leaving
+    /// the km spends the Compass only then. Nil or false — they may walk past,
+    /// and the Compass and the stash both stay.
+    @OptionalField(key: "stash_opened")
+    public var stashOpened: Bool?
+
     @Timestamp(key: "created_at", on: .create)
     public var createdAt: Date?
 
@@ -525,6 +531,7 @@ extension ExplorationState {
     public func clearStashOffer() {
         stashOfferKm = nil
         stashOfferMessageId = nil
+        stashOpened = nil
     }
 
     /// Step through the manor's gate: depth 0, an empty run. Caller saves.

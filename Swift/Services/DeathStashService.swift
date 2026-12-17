@@ -127,6 +127,23 @@ public enum DeathStashService {
 
     // MARK: - Leaving the km
 
+    public enum Leaving: Sendable, Equatable {
+        /// The stash was opened: it ended with `left` units in it, and a Compass was spent.
+        case ended(left: Int)
+        /// Walked past unopened: the stash and the Compass both stay.
+        case passed
+        /// No stash was there to end.
+        case nothing
+    }
+
+    /// The walk leaves the find's km (2026-12-18): `end` only for a stash the
+    /// walk opened (`DeathStashPlan.spendsOnLeaving`), nothing at all otherwise.
+    public static func leave(for userId: UUID, opened: Bool?, on db: any Database) async throws -> Leaving {
+        guard DeathStashPlan.spendsOnLeaving(opened: opened) else { return .passed }
+        guard let left = try await end(for: userId, on: db) else { return .nothing }
+        return .ended(left: left)
+    }
+
     /// The walk left the stash's km after the find (§3.5): the stash goes with
     /// what is left in it, and one Compass is spent — ONE transaction. Returns
     /// the units left behind, or nil when there was no stash to end.

@@ -16,7 +16,9 @@
 //    «📥 Взяти все, що влізе», the bag's room; the player may stay, eat,
 //    discard and open it again;
 //  - the next step, either way, ends it (`closeStashOffer`): the stash goes
-//    with what is left in it and one Compass is spent (§3.5).
+//    with what is left in it and one Compass is spent (§3.5) — but only for a
+//    stash the player OPENED (2026-12-18, the owner): walked past unopened,
+//    the Compass and the stash both stay.
 //
 //  Every button asks that the walk still stands on the km, the find is still
 //  open and the tap is on the find's own message — a stale one strips itself.
@@ -70,7 +72,7 @@ extension ExplorationController {
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(context.session.telegramId),
             text: "🧭 " + lingo.localize("compass.find", locale: locale)
-                + "\n⚠️ " + lingo.localize("compass.stash.warning", locale: locale),
+                + "\n⚠️ " + lingo.localize("compass.find.warning", locale: locale),
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(markup)
         ))
@@ -103,32 +105,40 @@ extension ExplorationController {
         let locale = context.session.locale
         try await context.bot.sendMessage(session: context.session,
                                           text: "🧭 " + lingo.localize("compass.find", locale: locale)
-                                              + "\n⚠️ " + lingo.localize("compass.stash.warning", locale: locale),
+                                              + "\n⚠️ " + lingo.localize(state.stashOpened == true ? "compass.stash.warning"
+                                                                                                    : "compass.find.warning",
+                                                                          locale: locale),
                                           parseMode: .html, replyMarkup: nil)
         return true
     }
 
-    /// The walk left the km (§3.5) — every step, a step back, the door: the
-    /// stash goes with what is left, one Compass is spent, and the find's
-    /// message says so without its buttons. Saves the row.
+    /// The walk left the km (§3.5) — every step, a step back, the door. An
+    /// OPENED stash goes with what is left and one Compass is spent; one walked
+    /// past unopened stays, and so does the Compass (2026-12-18). Either way the
+    /// find's message says so without its buttons. Saves the row.
     func closeStashOffer(context: Context, state: ExplorationState) async {
         guard state.stashOfferKm != nil || state.stashOfferMessageId != nil else { return }
         let lingo = context.lingo
         let locale = context.session.locale
-        var left = 0
+        var leaving = DeathStashService.Leaving.nothing
         if let userId = context.session.id {
             do {
-                left = try await DeathStashService.end(for: userId, on: context.db) ?? 0
+                leaving = try await DeathStashService.leave(for: userId, opened: state.stashOpened, on: context.db)
             } catch {
                 appState?.logger.warning("[COMPASS] \(context.session.telegramId) — the stash did not end: \(error)")
             }
         }
         if let messageId = state.stashOfferMessageId {
-            let text = "🧭 " + lingo.localize(left > 0 ? "compass.gone_left" : "compass.gone", locale: locale)
+            let key: String
+            switch leaving {
+            case .passed:               key = "compass.passed"
+            case .ended(let left):      key = left > 0 ? "compass.gone_left" : "compass.gone"
+            case .nothing:              key = "compass.gone"
+            }
             await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: false,
-                             text: text, replyMarkup: nil, bot: context.bot)
+                             text: "🧭 " + lingo.localize(key, locale: locale), replyMarkup: nil, bot: context.bot)
         }
-        appState?.logger.info("[COMPASS] \(context.session.telegramId) left km \(state.stashOfferKm ?? -1), \(left) units behind")
+        appState?.logger.info("[COMPASS] \(context.session.telegramId) left km \(state.stashOfferKm ?? -1): \(leaving)")
         state.clearStashOffer()
         try? await state.save(on: context.db)
     }
@@ -200,6 +210,12 @@ extension ExplorationController {
                     chatId: .chat(message.chat.id), messageId: message.messageId,
                     replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
                 return
+            }
+            // Opening — or taking, which only an opened list offers — commits the
+            // Compass: leaving the km after it spends it (2026-12-18).
+            if state.stashOpened != true {
+                state.stashOpened = true
+                try await state.save(on: context.db)
             }
             switch action {
             case .open:

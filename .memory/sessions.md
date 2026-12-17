@@ -11,6 +11,9 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- *(next commit, 12-18)* **the Compass: walking past** — spent only for an opened stash (`AddStashOpened`, `DeathStashService.leave`); the
+  find's warning, the pass-by line, the card's last sentence; 824 tests. NOT live.
+- `62abd49` / `bd21ac8` (12-17/18) **the Christmas event postponed** — every date a year on as a placeholder; `/reload`ed 12-18 00:05.
 - `351f6fd` (12-17, LIVE since 23:44) **the level board ranks on XP** — the level, then the XP within it (`LevelStanding`; the owner: «вище той, кому менше
   досвіду до наступного рівня»), a place shared only by equal level AND XP, the row still the level alone (his two picks); `ranked` and
   `LeaderboardPaging.ranks` generic; 823 tests.
@@ -1394,6 +1397,17 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-18 (the Compass: walking past) — *(next commit)*
+
+**«А чи має гравець можливість, якщо має компас, але не хоче забирати саме цю схованку, пройти повз?»** — no: the find came by itself and
+the next step spent the Compass, opened or not. One quiz: the Compass is spent only for a stash the player OPENED (over the first thing
+taken, a «🚶 Пройти повз» button, and as it was). `AddStashOpened` (`exploration_state.stash_opened`, nullable), set by «🎒 Відкрити» or
+any take; `DeathStashPlan.spendsOnLeaving`, `DeathStashService.leave`; the find's warning, the pass-by line and the card's last sentence
+(drafted, uk/en). 824 tests.
+**The check before the commit:** on a scratch Postgres 16 — every migration fresh (109, 74/74, the walking-past cases L0–L3 included);
+the production shape (108 recorded, three walks under way, one with an open find) upgraded by `AddStashOpened` alone, in its own batch,
+the walks kept and unopened (17/17); a mutant that always spends the Compass caught seven times.
 
 ## Session — 2026-12-17, near midnight (the Christmas event postponed) — `bd21ac8`, reloaded 12-18 00:05
 

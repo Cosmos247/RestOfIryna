@@ -61,6 +61,16 @@ public enum DeathStashPlan {
         return out
     }
 
+    // MARK: - Leaving the km
+
+    /// Whether leaving the stash's km spends the Compass (2026-12-18, the owner's
+    /// pick over spending on any find, on the first thing taken and on a «pass
+    /// by» button): only when the stash was OPENED. Walked past unopened, the
+    /// Compass and the stash both stay — the stash for a later walk.
+    public static func spendsOnLeaving(opened: Bool?) -> Bool {
+        opened == true
+    }
+
     // MARK: - The buttons
 
     /// What a button of the find asks for.

@@ -383,6 +383,8 @@ public func configure(logger: Logger) async throws {
     // The Compass (2026-12-17, `spec-compass.md`): the last death's stash, the
     // Compass count, and the find on the walk's row.
     migrations.add(CreateDeathStashes())
+    // The Compass is spent only for a stash the walk opened (2026-12-18).
+    migrations.add(AddStashOpened())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

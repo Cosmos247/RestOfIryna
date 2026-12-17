@@ -26,6 +26,10 @@ silver. Shown to the owner before the first quiz; he picked the variant closest 
    take everything must be thought through from the start** — the player does not walk out with an empty bag.
 5. **The Compass is spent when the player LEAVES the stash's km** (the owner's own answer): «він може знаходитись на ньому довго, кілька
    разів навіть відкривати список. Але як тільки він йде, все, схованка зникає, як і компас». What was not taken is gone.
+   **Amended 2026-12-18** (the owner, asked «чи може гравець з компасом пройти повз?»): **only a stash the player OPENED** — walked past
+   unopened, the Compass and the stash both stay, the stash for a later walk (picked over spending on the first thing taken, over a
+   «🚶 Пройти повз» button and over leaving it as it was). `exploration_state.stash_opened` (`AddStashOpened`), set by «🎒 Відкрити
+   схованку» or any take; `DeathStashPlan.spendsOnLeaving`, `DeathStashService.leave`.
 6. **A full bag: the stash opens as a LIST** — read from §2.5's «відкривати список» (the quiz's own question went unanswered) and
    confirmed by the sign-off; picked over «take what fits» behind one button and over all or nothing.
 7. **A death on a 🏕 passive run leaves a stash too, and a passive run never picks one up** — picked over picking up and over no stash.
@@ -81,7 +85,11 @@ silver. Shown to the owner before the first quiz; he picked the variant closest 
 
 - **The next step, either way, ends it** (§2.5): the stash is deleted with whatever is left in it, the Compass is spent, the list's
   message loses its buttons and reads «🧭 Компас розсипався. Решту ліс лишив собі.» (only if something was left; «🧭 Компас розсипався.»
-  if not). Then the step plays as usual.
+  if not). Then the step plays as usual. **Since 2026-12-18 only for a stash the player opened**: walked past unopened, the find's message
+  reads «🧭 Ви пройшли повз схованку: компас лишився з вами, а речі чекають на тому ж місці.», and stepping back onto the km on the same
+  walk finds it again. The find's own warning says both: «⚠️ Відкриєте схованку — компас послужить: щойно потім підете звідси, він
+  розсиплеться. Не відкриєте — він лишиться з вами, а речі чекатимуть далі.»; the card ends «Служить він один раз: відкриєте схованку — і
+  щойно підете з того місця, він розсиплеться.»
 - **A restart between the find and the step** keeps it: the find's km and message id live on the walk's row.
 - **A Compass is never spent without the find**: a walk that dies, turns home short of the km or never reaches it keeps it.
 

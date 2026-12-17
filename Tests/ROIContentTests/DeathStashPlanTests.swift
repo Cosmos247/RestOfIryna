@@ -52,6 +52,16 @@ final class DeathStashPlanTests: XCTestCase {
         XCTAssertTrue(DeathStashPlan.takeAll([line("x", "food.meat", 0)], free: 5).isEmpty)
     }
 
+    // MARK: - Leaving the km (2026-12-18)
+
+    /// The Compass is spent only for a stash the walk opened; walked past
+    /// unopened — nil on a walk from before the column, or false — it stays.
+    func testOnlyAnOpenedStashSpendsTheCompass() {
+        XCTAssertTrue(DeathStashPlan.spendsOnLeaving(opened: true))
+        XCTAssertFalse(DeathStashPlan.spendsOnLeaving(opened: false))
+        XCTAssertFalse(DeathStashPlan.spendsOnLeaving(opened: nil))
+    }
+
     // MARK: - The buttons
 
     func testEveryButtonReadsBackAndFitsTelegram() {

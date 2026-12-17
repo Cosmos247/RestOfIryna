@@ -2289,7 +2289,9 @@ Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9).
       [🎒 Відкрити схованку] → the list, «вільно в сумці N», each row a button (gear with its wear and +N), «📥 Взяти все, що влізе».
 - [ ] With a nearly full bag: a row takes what fits; «Взяти все» gear first; a full bag → «У сумці немає місця: вільно 0.»; eat or
       discard and take again; the door's «Принесено:» lists what came back; a piece keeps its wear and enchant.
-- [ ] Step on: «🧭 Компас розсипався. Решту ліс лишив собі.»; the edge no longer names the km; «Компасів у вас» one less.
+- [ ] Step on after opening: «🧭 Компас розсипався. Решту ліс лишив собі.»; the edge no longer names the km; «Компасів у вас» one less.
+- [ ] (2026-12-18) Step on WITHOUT opening: «🧭 Ви пройшли повз схованку: компас лишився з вами…»; the edge still names the km, the count
+      unchanged; stepping back onto the km finds it again.
 - [ ] Several quick «Крок» onto the km: the ones sent before the find appeared get the find's lines again and keep the stash.
 - [ ] A second death before the find replaces the stash; a death with an empty bag keeps it; a death under Сонна keeps it; a 🏕 death
       leaves one at its km and a 🏕 run walks past it; a flee back onto the km finds it.
