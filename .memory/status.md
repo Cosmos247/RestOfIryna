@@ -519,27 +519,27 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
-**2026-12-17 — the level board ranks on XP** (NOT committed, NOT live): the level, then the XP within it — two level-12 players take two
+**2026-12-17 — the level board ranks on XP** (`351f6fd`, LIVE since the 2026-12-17 23:44 restart): the level, then the XP within it — two level-12 players take two
 places, the row still prints the level alone (the owner's picks); a place shared only by equal level and XP. 823 tests.
 
-**2026-12-17 — the walk's XP** (committed `7115592`, NOT live): «📖 +340 досвіду» closes the door's «Принесено:», and the active death screen
+**2026-12-17 — the walk's XP** (`7115592`, LIVE since the 2026-12-17 23:44 restart): «📖 +340 досвіду» closes the door's «Принесено:», and the active death screen
 adds «📖 +340 досвіду за похід — смерть його не забирає.» — `ExpeditionHaul.xp`, fed at every fight won on the walk. 820 tests.
 
-**2026-12-17 — the prices** (the owner's quiz; committed `3485f9b`, NOT live): the class change 50 (100 before), the nickname 50, the estate's name 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week (the month dropped). `StarShopTests` pins the class change at 250 ⭐.
+**2026-12-17 — the prices** (the owner's quiz; `3485f9b`, LIVE since the 2026-12-17 23:44 restart): the class change 50 (100 before), the nickname 50, the estate's name 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week (the month dropped). `StarShopTests` pins the class change at 250 ⭐.
 
-**2026-12-17 — the Compass** (NOT live; rehearsed on a scratch Postgres; `content/spec/spec-compass.md`, two quizzes and the sign-off the
+**2026-12-17 — the Compass** (`c3bc99f`, LIVE since the 2026-12-17 23:44 restart; rehearsed on a scratch Postgres; `content/spec/spec-compass.md`, two quizzes and the sign-off the
 same evening): every death in the forest lays its bag on its km (`death_stashes`, the last death's only; not a manor's; the ward keeps the
 older), and a one-time «🧭 Компас» from the Chancellery (20 🟡 — the owner's price, 12-17; `users.compasses`) finds it there — the step is the find, the
 stash opens as a list (take what fits), leaving the km ends the stash and spends the Compass. A 🏕 death leaves a stash, a 🏕 run never
 picks one up; the death screen says nothing; the guide's death page does. `CreateDeathStashes`; `records` → `d58865724552e16d`; 818 tests.
 
-**2026-12-17 — the Skakun** (committed as `aa63b39`, NOT live; `content/spec/spec-skakun.md`, decided by quiz and signed off the same day): the
+**2026-12-17 — the Skakun** (`aa63b39`, LIVE since the 2026-12-17 23:44 restart; `content/spec/spec-skakun.md`, decided by quiz and signed off the same day): the
 Rysak's row hired for zlatnyks in the Chancellery — «🏇 Скакун», a day / a week at 20 / 100 🟡 (the owner's, 12-17; the month dropped) — crossing 1:00 like the
 Brychka, carrying nothing (never the wagon's pace), cheaper than the Brychka at every length (a validator rule); one horse clock with a
 `fast_until` mark (`AddHorseFastUntil`), the fast part first; the stable and the Brychka warn; the guide names it. `records` →
 `4c88a1938a958dbc`; 812 tests. Priced 12-17 (above).
 
-**2026-12-17 — the Brychka** (committed at placeholder prices, NOT live; `content/spec/spec-brychka.md`, signed off the same night): the wagon
+**2026-12-17 — the Brychka** (`66d352d`, LIVE since the 2026-12-17 23:44 restart; `content/spec/spec-brychka.md`, signed off the same night): the wagon
 hired for zlatnyks in the Chancellery — a day / a week at 30 / 150 🟡 (the owner's, 12-17; the month dropped) — crossing 1:00, the same 200 places and
 cargo; one wagon clock with a `fast_until` mark (`AddWagonFastUntil`), the fast part first; the door asks nothing; the stable warns;
 the guide names it. `records` → `225c08254917f8b0` (with the charters); 803 tests. Priced 12-17 (above).
@@ -550,7 +550,7 @@ the guide names it. `records` → `225c08254917f8b0` (with the charters); 803 te
 `registration_nudged_at`; the accounts standing in registration take their creation as the step's start), `[REG]` log lines. Digest:
 `tuning` → `12178050ae0f1e6a`; 787 tests.
 
-**2026-12-16 — the rename charters in the Chancellery** (committed as `7efd29e` on 12-17, NOT live; `content/spec/spec-chancellery.md`):
+**2026-12-16 — the rename charters in the Chancellery** (`7efd29e`, LIVE since the 2026-12-17 23:44 restart; `content/spec/spec-chancellery.md`):
 «📜 Грамота про зміну імені» and «📜 Грамота про зміну назви маєтку» after the class change — card → a typed name (registration's
 rule, a nickname unique) → ««old» → «new»» → «✅ Скріпити печаткою», ONE transaction (`RenameService`). Only the price limits them, the
 old nickname is free at once, nothing free; the guild's rename later. A taken name is answered with registration's own line

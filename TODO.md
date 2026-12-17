@@ -2263,19 +2263,23 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
-**Added 2026-12-17 — the level board ranks on XP (NOT live; Swift only, no migration):**
+**2026-12-17 23:5x — the Christmas event POSTPONED** (the owner): every date a year on as a placeholder (`events.json`, opens
+2027-12-18); waiting for the owner's dates — then set all of them (part 1, part 2's «Святвечір» on 24.12, the farewell), refresh
+`spec events --event christmas_2026` in both specs, and `/reload`.
+
+**Added 2026-12-17 — the level board ranks on XP (LIVE since the 23:44 restart, unwalked; Swift only, no migration):**
 - [ ] 📓 → 🏆 Рейтинги → Рівень: two players on one level stand on two places, the one with more XP into the level above; the rows print
       the level alone («🥇 A — 12», «🥈 B — 12»); two with equal level AND XP share a place, and the next takes its own position.
 - [ ] Page 2 of the board continues the places of page 1 (no «🥇» at the top of page 2); the viewer's own line under the rule has the
       same place as their row on the board.
 
-**Added 2026-12-17 — the walk's XP (NOT live; Swift + uk/en, no migration — `exploration_state.haul` is JSON and an older haul decodes with 0):**
+**Added 2026-12-17 — the walk's XP (LIVE since the 23:44 restart, unwalked; Swift + uk/en, no migration — `exploration_state.haul` is JSON and an older haul decodes with 0):**
 - [ ] Win two fights on an active walk and go home: «Принесено:» ends with «📖 +N досвіду», N the sum of the fights' own «+N досвіду» lines
       (a tarot card's multiplier included); a walk that only fought no longer reads «з порожніми руками».
 - [ ] Die after a win: under «Ліс забрав…» (or «Сумка була порожня…») «📖 +N досвіду за похід — смерть його не забирає.»; under Сонна
       настоянка the door's list below names it instead.
 
-**Added 2026-12-17 — the Compass (NOT live; Swift + uk/en + `treasury.json`, one migration `CreateDeathStashes` — rehearsed on a scratch
+**Added 2026-12-17 — the Compass (LIVE since the 23:44 restart, unwalked; Swift + uk/en + `treasury.json`, one migration `CreateDeathStashes` — rehearsed on a scratch
 Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9). The owner's price (12-17): 20 🟡:**
 - [ ] 🟡 Канцелярія lists «🧭 Компас · 🟡 N»; its card: the scribe's lines, «🧭 Компасів у вас: N», «🟡 Ваші златники: N», «🧭 Купити · 🟡 N»;
       the question with `✅/❌ 🟡 Златники (have/N)`; «✅ Купити» → «✅ Компас ваш · 🟡 −N, залишилось M.»; a double tap buys one.
@@ -2291,7 +2295,7 @@ Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9).
       leaves one at its km and a 🏕 run walks past it; a flee back onto the km finds it.
 - [ ] `/help` → the death page's paragraph, «🟡 Златники» and the palace name the Compass.
 
-**Added 2026-12-17 — the Skakun (`aa63b39`, NOT live; Swift + uk/en + `stable.json` + `treasury.json`, one migration
+**Added 2026-12-17 — the Skakun (`aa63b39`, LIVE since the 23:44 restart, unwalked; Swift + uk/en + `stable.json` + `treasury.json`, one migration
 `AddHorseFastUntil` — rehearse it off production; `spec-skakun.md`). The owner's prices (12-17): 20 / 100 🟡 for a day / a week, no month:**
 - [ ] 🟡 Канцелярія lists «🏇 Скакун · від 🟡 N» under the Brychka; its card: the «подорожня» (1хв · 2хв · 3хв), «🟡 Ваші златники: N»,
       «🏇 1 день · 🟡 N» …
@@ -2306,7 +2310,7 @@ Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9).
 - [ ] When the Skakun ends with nothing after it: «🏇 Оренда скакуна скінчилась.»; with a Rysak part after it: no notice, the next trip 1хв 30сек.
 - [ ] `/help` → «🟡 Златники», the palace and the stable name the Skakun («Найшвидші — бричка й скакун…»).
 
-**Added 2026-12-17 — the Brychka (committed at placeholder prices, NOT live; Swift + uk/en + `stable.json` + `treasury.json`, one migration
+**Added 2026-12-17 — the Brychka (committed at placeholder prices, LIVE since the 23:44 restart, unwalked; Swift + uk/en + `stable.json` + `treasury.json`, one migration
 `AddWagonFastUntil` — rehearse it off production; `spec-brychka.md`). The owner's prices (12-17): 30 / 150 🟡 for a day / a week, no month:**
 - [ ] 🟡 Канцелярія lists «🫏 Бричка · від 🟡 N» under the charters; its card: the «подорожня», «🟡 Ваші златники: N», «🫏 1 день · 🟡 N» …
 - [ ] A length → «🫏 Найняти бричку на … за N златників?» with `✅/❌ 🟡 Златники (have/N)`; «✅ Найняти» → «✅ Бричку найнято на … · 🟡 −N,
@@ -2334,7 +2338,7 @@ Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9).
 - [ ] `/start` on any registration step (and Telegram's «Start») → that step again, nothing reset; mid-dog-fight → the dog again at full
       HP. A restart sends nothing to an account in registration (no «бот перезапущено», no «/start» button).
 
-**Added 2026-12-16 — the rename charters in the Chancellery (committed as `7efd29e` at placeholder prices, NOT live; Swift + uk/en + `treasury.json`, no migration, schema
+**Added 2026-12-16 — the rename charters in the Chancellery (`7efd29e`, LIVE since the 2026-12-17 23:44 restart, priced 50 / 50, NOT live; Swift + uk/en + `treasury.json`, no migration, schema
 v35 stays; `spec-chancellery.md`). The owner's prices (12-17): 50 / 50 🟡:**
 - [ ] 🟡 Канцелярія lists «📜 Грамота про зміну імені · 🟡 N» and «📜 Грамота про зміну назви маєтку · 🟡 N» under the class change.
 - [ ] The name's card: the title, «Писар перепише ваше ім'я…», «Зараз: <nick>», `✅ 🟡 Златники (have/N)` (❌ when short),

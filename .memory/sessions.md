@@ -11,7 +11,7 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-17)* **the level board ranks on XP** — the level, then the XP within it (`LevelStanding`; the owner: «вище той, кому менше
+- `351f6fd` (12-17, LIVE since 23:44) **the level board ranks on XP** — the level, then the XP within it (`LevelStanding`; the owner: «вище той, кому менше
   досвіду до наступного рівня»), a place shared only by equal level AND XP, the row still the level alone (his two picks); `ranked` and
   `LeaderboardPaging.ranks` generic; 823 tests.
 - `7115592` (12-17) **the walk's XP** — «📖 +340 досвіду» closes the door's «Принесено:» and the death screen adds «📖 +340 досвіду за похід —
@@ -1194,6 +1194,8 @@ Earlier, in the restart of 2026-09-12 19:43 on `aa18f57`:
 
 ## Digest baselines — superseded
 
+- **2026-12-16 23:24 → 2026-12-17 23:44** (`d20d0f4`): `records 9606e088480cc7a3` · `tuning 12178050ae0f1e6a` · spawns / quests / king as now,
+  content hash `8577221c` (COMBINED `5584ceabdc9794c6`).
 - **2026-12-16 19:25 → 23:24** (`820f710`): `records 9606e088480cc7a3` · `tuning e908f31f808ef845` · spawns / quests / king as now,
   content hash `92870a3d` (COMBINED `230c292b0bc51ccf`).
 
@@ -1393,7 +1395,28 @@ owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
 
-## Session — 2026-12-17, late night (the level board) — *(next commit)*
+## Session — 2026-12-17, near midnight (the Christmas event postponed) — *(next commit)*
+
+**«Відміняємо старт івенту на завтра, дату та час я напишу пізніше. Чи задеплоєний старт івенту на сервер?»** — yes: the server's
+`events.json` is the Mac's (same sha1), live since the move; untouched, the event would open by itself at 12:00 — the ❄️ notice to everyone,
+the cub on km 1–5, part 2 on 24.12 17:00. Every date of `christmas_2026` (prelude, opening, close, the carols', the deer's, the three
+notices' at / until) moved one year on as a placeholder, the relative schedule kept, so the validator holds; `EventCubTests`' pinned
+dates moved with it and its short-window case reads the opening now (three days after it, whatever it is). `spec events` refreshed (four
+lines). To reach the server: the owner's push, `git pull` there, then `/reload` (content only — no restart, no second restart notice).
+
+## Deploy — 2026-12-17 23:44 (`d20d0f4` → `351f6fd`, the server) — the donation menu, the Compass, the walk's XP, the level board
+
+The owner pushed the nine commits (`7242208` … `351f6fd`) and asked for the deploy and the restart («Запушив, задеплой і перезапусти бота»).
+On the server `git pull --ff-only`, a detached debug build (218.0 s), the pre-flight digest equal to the Mac's (`records 91c2a6b6b2efde19` ·
+tuning / spawns / quests / king unmoved, content hash `33af8af7`, COMBINED `f302dce1a8d267a4`). Before: 105 migrations, 116 users, 0 horses,
+0 wagons, 18 walks under way. `pm2 restart ROI` at 23:44:47: `AddWagonFastUntil`, `AddHorseFastUntil`, `CreateDeathStashes` in batch 3
+(three, not the «four» said before the push — the charters and the restart notice have none); the TABLES verified — 108 migrations, the two
+`fast_until`, `users.compasses` NOT NULL default 0 with its CHECK, `exploration_state.stash_offer_*`, `death_stashes` (4 columns, unique
+user, FK) and `death_stash_items` (8); 116 users at 0 Compasses, the 18 walks kept, 0 stashes. The log: 15 × 403 and 1 × 400 from the
+restart notice (blocked accounts), nothing else; `[STARS] boot reconciliation: 0`; online. The players' update list for `/news` was written
+in the chat before the deploy (the winter list's format).
+
+## Session — 2026-12-17, late night (the level board) — `351f6fd`
 
 **«Зараз рейтинг враховує тільки загальний рівень і ставить кілька гравців на одну позицію … вище в рейтингу був той, кому менше досвіду
 до наступного рівня»** — the board already SORTED by XP within a level but ranked on the level alone (a documented choice: two equal

@@ -75,8 +75,8 @@ final class EventCubTests: XCTestCase {
     func testShippedCubIsTheSignedOffOne() throws {
         let event = try christmas()
         XCTAssertFalse(event.hasManor)
-        XCTAssertEqual(event.opensAt, "2026-12-18T12:00:00+02:00")
-        XCTAssertEqual(event.endsAt, "2027-01-06T12:00:00+02:00")
+        XCTAssertEqual(event.opensAt, "2027-12-18T12:00:00+02:00")   // postponed 2026-12-17: a placeholder a year on
+        XCTAssertEqual(event.endsAt, "2028-01-06T12:00:00+02:00")
         let cub = try XCTUnwrap(event.cub)
         XCTAssertEqual(cub.itemId, "food.raw_meat")
         XCTAssertEqual([cub.minKm, cub.maxKm], [1, 5])
@@ -93,7 +93,7 @@ final class EventCubTests: XCTestCase {
     func testShippedCarolsAndDeerAreTheDecidedOnes() throws {
         let event = try christmas()
         let carols = try XCTUnwrap(event.carols)
-        XCTAssertEqual(carols.startsAt, "2026-12-24T17:00:00+02:00")
+        XCTAssertEqual(carols.startsAt, "2027-12-24T17:00:00+02:00")
         XCTAssertEqual(carols.bowlInputs.map(\.itemId), ["food.forest_nuts", "food.forest_berries"])
         XCTAssertEqual(carols.bowlInputs.map(\.count), [3, 3])
         XCTAssertEqual([carols.bowlPortions, carols.windowDailyCarols, carols.carolerDailyCarols], [3, 3, 3])
@@ -101,7 +101,7 @@ final class EventCubTests: XCTestCase {
         XCTAssertEqual([carols.carolerLight, carols.hostLight], [1, 1])
         XCTAssertEqual(carols.roadSeconds, 30, "the owner, 2026-12-06: 30 s each way")
         let deer = try XCTUnwrap(event.deer)
-        XCTAssertEqual(deer.startsAt, "2026-12-24T17:00:00+02:00")
+        XCTAssertEqual(deer.startsAt, "2027-12-24T17:00:00+02:00")
         XCTAssertEqual([deer.minKm, deer.minTopKm, deer.farBeyond, deer.bowLight, deer.antlerPrice], [2, 5, 5, 5, 100])
         XCTAssertEqual(deer.trackChance, 0.25)
         XCTAssertEqual(deer.walkChance, 0.1, "the owner, 2026-12-06: one walk in ten, never the day's first")
@@ -222,7 +222,7 @@ final class EventCubTests: XCTestCase {
         let window = try XCTUnwrap(GameDayIndex.window(opens: try XCTUnwrap(EventClock.date(event.opensAt)),
                                                        ends: try XCTUnwrap(EventClock.date(event.endsAt)),
                                                        rolloverHour: 12, timeZoneId: "Europe/Kyiv"))
-        XCTAssertEqual(window.first, "2026-12-18")
+        XCTAssertEqual(window.first, "2027-12-18")
         XCTAssertEqual(window.days, 19)
         XCTAssertEqual(GameDayIndex.days(from: "2026-12-18", to: "2027-01-05"), 18)
         XCTAssertEqual(GameDayIndex.label("2026-12-18", plus: 17), "4.01")
@@ -318,7 +318,11 @@ final class EventCubTests: XCTestCase {
         XCTAssertTrue(try failing(cub(block, stageStarts: [0, 9, 17])).contains("event.cub_stage_starts"))
         XCTAssertTrue(try failing(cub(block, stageStarts: [2, 9, 19])).contains("event.cub_stage_starts"),
                       "the young wolf after the last day")
-        XCTAssertTrue(try failing(block, endsAt: "2026-12-21T12:00:00+02:00").contains("event.cub_window_short"))
+        // Three days after the opening, whatever the opening is (it moved on 2026-12-17).
+        let formatter = ISO8601DateFormatter()
+        formatter.timeZone = TimeZone(identifier: "Europe/Kyiv")
+        let short = formatter.string(from: try XCTUnwrap(EventClock.date(base.opensAt)).addingTimeInterval(3 * 86_400))
+        XCTAssertTrue(try failing(block, endsAt: short).contains("event.cub_window_short"), short)
         XCTAssertEqual(try failing(block), [])
     }
 

@@ -26,13 +26,13 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 
 | | |
 |---|---|
-| HEAD | `main`: the records commit of 12-16 on top of `820f710` (the wipe branch fast-forwarded into `main`, pushed by the owner). Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is **`820f710`**; the records commit is not pushed. Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
-| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI`, checkout and binary on `main` at **`d20d0f4`** (the registration funnel, restarted 2026-12-16 23:24). `ArtaniaDB` fresh since 2026-12-15 19:58: 105 migrations, content schema **v35**, hash **`8577221c`**. Auto-memory `project-hetzner-server` |
+| HEAD | `main` at **`351f6fd`** plus the records of the 2026-12-17 23:44 deploy (uncommitted until the owner's word). Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is **`351f6fd`** (pushed by the owner 2026-12-17). Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
+| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI`, checkout and binary on `main` at **`351f6fd`** (restarted 2026-12-17 23:44 on the owner's word). `ArtaniaDB` fresh since 2026-12-15 19:58: **108 migrations**, content schema **v35**, hash **`33af8af7`**. Auto-memory `project-hetzner-server` |
 | players | 46 registered by 2026-12-16 17:19 (63 accounts); 11 referrals on day one; no star payment yet; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on the evening of 12-16) |
 | the Pi | `rpi5@192.168.0.203`: its bot stopped and saved stopped (2026-12-15 20:00:49); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (2026-12-16 20:03, `pg_dump -Fc`, 2.1 MB, 26 tables with data, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **none.** The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac. The plan: the old bot's token on the Mac with `roi_test` and `ROI_MOVED_TO` (not set up); `artania_test` on the server is unused (one bot per host: port 8080 is hard-coded) |
-| the tree | **823 tests**, `validate --strict` clean; pushed and LIVE: the registration funnel (`d20d0f4`); **committed, NOT pushed**: the restart notice (`7242208`), the rename charters (`7efd29e`), the Brychka with the records (`66d352d`), the newcomer's edge line (`2e5971d`), the Skakun (`aa63b39`), the Compass (`c3bc99f`; both rehearsed on a scratch Postgres) and the owner's prices (`3485f9b`: the class change 50, the charters 50 / 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week); the walk's XP at the door and on the death screen (`7115592`); **NOT committed**: the level board ranking on XP within a level. The digest = production's but `records` **`91c2a6b6b2efde19`**, content hash **`33af8af7`** |
+| the tree | **823 tests**, `validate --strict` clean; **everything LIVE** since the 2026-12-17 23:44 restart: the restart notice, the rename charters, the Brychka, the newcomer's edge line, the Skakun, the Compass, the owner's prices (the class change 50, the charters 50 / 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week), the walk's XP, the level board on XP. The digest = production's |
 
 ### Where the last sessions stopped
 
@@ -51,7 +51,9 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 
 ### Next action
 
-**00 — The Christmas event opens Fri 18.12 12:00 and nobody has walked it.** The owner decides how: a test bot first (the old bot's
+**00 — The Christmas event is POSTPONED** (the owner, 2026-12-17 23:5x: «Відміняємо старт івенту на завтра, дату та час я напишу пізніше»):
+every date in `events.json` moved a year on as a placeholder (opens 2027-12-18) — the owner names the real dates, then all are set anew
+(part 2's «Святвечір» is tied to 24.12, the farewell to 6.01). Nobody has walked it yet. The owner decides how: a test bot first (the old bot's
 token on the Mac with `roi_test` and `ROI_MOVED_TO=artania_gamebot` — `WipeForTheMove` wipes `roi_test` at its first boot; ASK before
 starting it; the event's times moved to "now" in a working copy of `events.json` only, never committed; `TODO.md` → Walk list, the
 2026-12-03 and 12-06 blocks), or at least the server's log read right after 12:00 (`error`, `[SCREEN]`, `[PHOTO]`). Part 2 opens
@@ -91,9 +93,10 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 
 ### The baseline and the simulator
 
-**Production since 2026-12-16 23:24 (`d20d0f4`, schema v35):** `records 9606e088480cc7a3` · `tuning 12178050ae0f1e6a` ·
-`spawns 4f775c420e668ab1` · `quests e56ef3bd822d7027` · `king 274b31695b6c84f1`, content hash `8577221c` (COMBINED `5584ceabdc9794c6`).
-The tree differs only by the uncommitted rename charters (`records c97ef17c43f6ebaf`, content hash `60c4f2a4`).
+**Production since 2026-12-17 23:44 (`351f6fd`, schema v35):** `records 91c2a6b6b2efde19` · `tuning 12178050ae0f1e6a` ·
+`spawns 4f775c420e668ab1` · `quests e56ef3bd822d7027` · `king 274b31695b6c84f1`, content hash `33af8af7` (COMBINED `f302dce1a8d267a4`).
+The tree differs by the postponed event's dates alone: `records b0a05777eeb31ea1`, COMBINED `25ba698442f4dc3c` — production takes them by
+`git pull` + `/reload` (content only, no restart).
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).

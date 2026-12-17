@@ -1,6 +1,8 @@
 # Content spec — «Зимові знамення» (the 2026 Christmas event; «Три знаки зими» until 2026-12-06), part 1: the wolf cub and the holiday's frame
 
-**LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database); part 1 opens Fri 18.12 12:00 — never walked in Telegram before it.
+**LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database); part 1 was to open Fri 18.12 12:00 — never walked in Telegram before it.
+
+**POSTPONED 2026-12-17 23:5x on the owner's word** («Відміняємо старт івенту на завтра, дату та час я напишу пізніше»): every date of the event moved one year on as a PLACEHOLDER (opens 2027-12-18 12:00, part 2 2027-12-24 17:00, closes 2028-01-06 12:00) so nothing starts; the owner names the real dates later, and every date is set anew then — part 2's «Святвечір» copy and the 6.01 farewell are tied to the calendar.
 
 **Status: SIGNED OFF («Так на специфікацію», 2026-12-03), §7's own decisions and the young wolf's new lines (В15–В17)
 included. BUILT the same day with part 2, audited and committed 2026-12-04 (the fixes: part 2 §4.11–16): schema v35, 729 tests, `validate --strict` clean, the
@@ -168,9 +170,9 @@ Printed by `roi-content spec events --event christmas_2026` from the shipped dat
 schedule. Days are game days (12:00 Kyiv); a stage starts at 12:00 of its day.
 
 <!-- generated: swift run roi-content spec events --event christmas_2026 -->
-**christmas_2026** — opens 2026-12-18T12:00:00+02:00 · closes 2027-01-06T12:00:00+02:00 · no manor
+**christmas_2026** — opens 2027-12-18T12:00:00+02:00 · closes 2028-01-06T12:00:00+02:00 · no manor
 
-**The cub** — found on km 1–5 of an active walk, 13% a step, guaranteed on the step that lands on km 1 heading home. A walk to km 5 or deeper meets it going out in 50% of walks. A line under a step: 20%. The holiday's game days: 19, from 2026-12-18.
+**The cub** — found on km 1–5 of an active walk, 13% a step, guaranteed on the step that lands on km 1 heading home. A walk to km 5 or deeper meets it going out in 50% of walks. A line under a step: 20%. The holiday's game days: 19, from 2027-12-18.
 
 | found | days left | stage on finding | puppy | teen | young wolf |
 |---|---|---|---|---|---|
@@ -196,9 +198,9 @@ schedule. Days are game days (12:00 Kyiv); a stage starts at 12:00 of its day.
 
 **Care** — a feeding takes `food.raw_meat`: blind 1 · pup 2 · teen 3 · wolf 3; a feeding and a stroke a game day, 1 🤍 each. Found on day 0 and cared for daily: 38 🤍 for 46 of `food.raw_meat`.
 
-**The carols** — from 2026-12-24T17:00:00+02:00. A window: 3× `food.forest_nuts` + 3× `food.forest_berries` → 3 × `food.kutia`; it takes 3 carols a game day, a caroler makes 3. The road takes 30 s each way, on any mount. A carol lifts a plot 2 h of its production above capacity and pays 1 🌟 to the host at once, 1 🌟 + 1 kutia to the caroler on the host's answer or at 12:00.
+**The carols** — from 2027-12-24T17:00:00+02:00. A window: 3× `food.forest_nuts` + 3× `food.forest_berries` → 3 × `food.kutia`; it takes 3 carols a game day, a caroler makes 3. The road takes 30 s each way, on any mount. A carol lifts a plot 2 h of its production above capacity and pays 1 🌟 to the host at once, 1 🌟 + 1 kutia to the caroler on the host's answer or at 12:00.
 
-**The deer** — from 2026-12-24T17:00:00+02:00. Met without a fight, never on the game day's first active walk, then on 10% of walks. A day's km: 2 … max(5, the deepest km banked). Tracks, on the walks it is out on, under 25% of steps while it is ahead: far beyond 5 km, near 2–5, close at 1. A bow: 5 🌟. A shot: `mat.golden_antler`, which the stranger of the winter sled buys for 100 🪙.
+**The deer** — from 2027-12-24T17:00:00+02:00. Met without a fight, never on the game day's first active walk, then on 10% of walks. A day's km: 2 … max(5, the deepest km banked). Tracks, on the walks it is out on, under 25% of steps while it is ahead: far beyond 5 km, near 2–5, close at 1. A bow: 5 🌟. A shot: `mat.golden_antler`, which the stranger of the winter sled buys for 100 🪙.
 <!-- /generated -->
 
 **The find, coming back** — with the guarantee on km 1 heading home, a walk to km 5 or deeper meets the cub on the way
