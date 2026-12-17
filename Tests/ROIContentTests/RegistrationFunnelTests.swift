@@ -112,4 +112,21 @@ final class RegistrationFunnelTests: XCTestCase {
             XCTAssertTrue(strings["registration.nickname.type_hint"]?.contains("%{max}") == true, locale)
         }
     }
+
+    /// «😻» as a name used to read «мінімум 2 символи» — two were typed. The
+    /// line now says what counts (2026-12-17, the owner's pick), for the
+    /// nickname and the estate alike; and the forest edge's newcomer line exists.
+    func testTheTooShortLineSaysEmojiDoNotCount() throws {
+        for locale in ["uk", "en"] {
+            let strings = try table(locale)
+            for key in ["registration.nickname.too_short", "registration.estate.too_short"] {
+                let line = try XCTUnwrap(strings[key], "\(locale): \(key)")
+                XCTAssertTrue(line.contains(locale == "uk" ? "емодзі" : "emoji"), "\(locale): \(key)")
+            }
+            XCTAssertNotNil(strings["exploration.edge.newcomer"], locale)
+        }
+        // Why the line is right: an emoji-only name has no core.
+        XCTAssertEqual(PlayerNameRules.violation(of: "😻", length: PlayerNameRules.estateNameLength), .tooShort)
+        XCTAssertEqual(PlayerNameRules.violation(of: "😼🙀", length: PlayerNameRules.estateNameLength), .tooShort)
+    }
 }

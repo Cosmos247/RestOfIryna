@@ -241,9 +241,17 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
     /// cannot drift from what it describes.
     ///
     /// Then the armour a death would take, when there is any (`armorBlock`).
+    /// The newcomer's line shows up to this level (2026-12-17, the owner's pick
+    /// after the players' read: fifteen first deaths at levels 1–2 came deeper
+    /// than the 3 km decree #1 asks — the boar at km 6–10, the moose at 12–16).
+    static let newcomerAdviceMaxLevel = 3
+
     fileprivate static func modePrompt(for user: User, armor: EquipmentService.ArmorAtRisk, lingo: Lingo) -> String {
         let locale = user.locale
         var text = lingo.localize("exploration.mode.prompt", locale: locale)
+        if user.level <= newcomerAdviceMaxLevel {
+            text += "\n\n🧭 " + lingo.localize("exploration.edge.newcomer", locale: locale)
+        }
         if VigorService.isStarving(user) {
             // Whole percents: both are 0.05 and 0.25 today, and a sentence that
             // quotes "7.5%" is a retune nobody has asked for yet.

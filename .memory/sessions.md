@@ -11,7 +11,9 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-17)* **the Brychka** — `spec-brychka.md` signed off and built: `stable.json` → `brychka`, the hire kind in the
+- *(next commit, 12-17)* **the newcomer's edge line and «емодзі не рахуються»** — after the players' digest: «🧭 Поки рівень
+  невисокий…» on the forest edge up to level 3; «Занадто коротке» for the nickname and the estate says emoji do not count; 804 tests.
+- `66d352d` (12-17) **the Brychka** — `spec-brychka.md` signed off and built: `stable.json` → `brychka`, the hire kind in the
   Chancellery, `AddWagonFastUntil`, `WagonMath.brychkaHire`, `WagonService.hireBrychka`, `CapitalController+Brychka`, the door, the
   stable's warnings, the guide; PLACEHOLDER prices 10 / 50 / 150; 803 tests; `records` `225c08254917f8b0` with the charters. NOT live.
 - `7242208` (12-16) **the restart notice** — «📟 Артанія прокидається… / Сервер перезапущено.» (the owner's words, after variants

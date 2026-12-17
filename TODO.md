@@ -4031,6 +4031,11 @@ unrelated commit on purpose.
   the dog fight's attack arrives at step 6 after the first one won. Offered: refuse any game button's label at that step and ask again.
   The rename to «⛩️Tokyo⛩️» is the owner's `/rename estate Sh1bob1 | ⛩️Tokyo⛩️` (whether it was typed is not recorded).
 - **Newcomers walking deep at level 1** (two died to the moose at km 14 on their first walk): a warning at the forest edge, offered.
+  **Built 2026-12-17** (the players' read: fifteen first deaths at levels 1–2 deeper than decree #1's 3 km — the boar at 6–10 km 11
+  times, the moose at 12–16 km 3): «🧭 Поки рівень невисокий, тримайтеся перших кількох кілометрів…» on the forest edge up to level 3
+  (`ExplorationController.newcomerAdviceMaxLevel`) — the owner's pick over a warning on the step and a decree-#1 hint. With it «Занадто
+  коротке» for the nickname and the estate now says «…2 літери чи цифри; емодзі не рахуються» (one player stopped at step 6 after «😻»,
+  «😼🙀»; a separate emoji-only refusal and emoji-only estate names were offered and not taken). NOT committed.
 - **The Super's second use at 21**, one level after it opens since 12-16 — not asked, offered.
 - **The Brychka's three prices** (`spec-brychka.md` §6): built 12-17 at placeholders 10 / 50 / 150 🟡 for 1 / 7 / 30 days
   (`stable.json` → `brychka`); nothing deploys before the owner names them.
