@@ -26,9 +26,9 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 
 | | |
 |---|---|
-| HEAD | `main` at **`351f6fd`** plus the records of the 2026-12-17 23:44 deploy (uncommitted until the owner's word). Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is **`351f6fd`** (pushed by the owner 2026-12-17). Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
-| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI`, checkout and binary on `main` at **`351f6fd`** (restarted 2026-12-17 23:44 on the owner's word). `ArtaniaDB` fresh since 2026-12-15 19:58: **108 migrations**, content schema **v35**, hash **`33af8af7`**. Auto-memory `project-hetzner-server` |
+| HEAD | `main` at **`bd21ac8`** (the Christmas event postponed, with the 23:44 deploy's records) plus the reload's records. Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is **`bd21ac8`** (pushed by the owner 2026-12-18). Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
+| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI`, binary built at **`351f6fd`** (restarted 2026-12-17 23:44), checkout at **`bd21ac8`** with its content `/reload`ed 2026-12-18 00:05 (the Christmas event postponed). `ArtaniaDB` fresh since 2026-12-15 19:58: **108 migrations**, content schema **v35**, hash **`f35d77e2`**. Auto-memory `project-hetzner-server` |
 | players | 46 registered by 2026-12-16 17:19 (63 accounts); 11 referrals on day one; no star payment yet; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on the evening of 12-16) |
 | the Pi | `rpi5@192.168.0.203`: its bot stopped and saved stopped (2026-12-15 20:00:49); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (2026-12-16 20:03, `pg_dump -Fc`, 2.1 MB, 26 tables with data, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **none.** The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac. The plan: the old bot's token on the Mac with `roi_test` and `ROI_MOVED_TO` (not set up); `artania_test` on the server is unused (one bot per host: port 8080 is hard-coded) |
@@ -93,10 +93,9 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 
 ### The baseline and the simulator
 
-**Production since 2026-12-17 23:44 (`351f6fd`, schema v35):** `records 91c2a6b6b2efde19` · `tuning 12178050ae0f1e6a` ·
-`spawns 4f775c420e668ab1` · `quests e56ef3bd822d7027` · `king 274b31695b6c84f1`, content hash `33af8af7` (COMBINED `f302dce1a8d267a4`).
-The tree differs by the postponed event's dates alone: `records b0a05777eeb31ea1`, COMBINED `25ba698442f4dc3c` — production takes them by
-`git pull` + `/reload` (content only, no restart).
+**Production since 2026-12-18 00:05 (`bd21ac8` content by `/reload` over the `351f6fd` binary, schema v35):** `records b0a05777eeb31ea1` ·
+`tuning 12178050ae0f1e6a` · `spawns 4f775c420e668ab1` · `quests e56ef3bd822d7027` · `king 274b31695b6c84f1`, content hash `f35d77e2`
+(COMBINED `25ba698442f4dc3c`). The tree equals it.
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).

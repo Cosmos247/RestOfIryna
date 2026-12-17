@@ -1395,7 +1395,7 @@ owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
 
-## Session — 2026-12-17, near midnight (the Christmas event postponed) — *(next commit)*
+## Session — 2026-12-17, near midnight (the Christmas event postponed) — `bd21ac8`, reloaded 12-18 00:05
 
 **«Відміняємо старт івенту на завтра, дату та час я напишу пізніше. Чи задеплоєний старт івенту на сервер?»** — yes: the server's
 `events.json` is the Mac's (same sha1), live since the move; untouched, the event would open by itself at 12:00 — the ❄️ notice to everyone,
@@ -1403,6 +1403,9 @@ the cub on km 1–5, part 2 on 24.12 17:00. Every date of `christmas_2026` (prel
 notices' at / until) moved one year on as a placeholder, the relative schedule kept, so the validator holds; `EventCubTests`' pinned
 dates moved with it and its short-window case reads the opening now (three days after it, whatever it is). `spec events` refreshed (four
 lines). To reach the server: the owner's push, `git pull` there, then `/reload` (content only — no restart, no second restart notice).
+**Reached it 2026-12-18 00:05:35:** the owner pushed `bd21ac8`; on the server `git pull --ff-only`, `events.json` sha1 equal to the Mac's,
+the pre-flight digest `records b0a05777eeb31ea1` / COMBINED `25ba698442f4dc3c` equal; the owner's `/reload` → «Content reloaded … hash
+`f35d77e2`», the same line in the log, no error after it, no restart.
 
 ## Deploy — 2026-12-17 23:44 (`d20d0f4` → `351f6fd`, the server) — the donation menu, the Compass, the walk's XP, the level board
 
