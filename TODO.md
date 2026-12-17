@@ -2264,7 +2264,7 @@ blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages,
 barrier) went live at the 2026-10-17 17:40 restart.
 
 **Added 2026-12-17 — the Compass (NOT live; Swift + uk/en + `treasury.json`, one migration `CreateDeathStashes` — rehearsed on a scratch
-Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9). Before the deploy: the owner's price in place of 20:**
+Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9). The owner's price (12-17): 20 🟡:**
 - [ ] 🟡 Канцелярія lists «🧭 Компас · 🟡 N»; its card: the scribe's lines, «🧭 Компасів у вас: N», «🟡 Ваші златники: N», «🧭 Купити · 🟡 N»;
       the question with `✅/❌ 🟡 Златники (have/N)`; «✅ Купити» → «✅ Компас ваш · 🟡 −N, залишилось M.»; a double tap buys one.
 - [ ] Die in the forest at km N with things in the bag: the death screen as before. Without a Compass the edge says nothing; with one:
@@ -2280,7 +2280,7 @@ Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9).
 - [ ] `/help` → the death page's paragraph, «🟡 Златники» and the palace name the Compass.
 
 **Added 2026-12-17 — the Skakun (`aa63b39`, NOT live; Swift + uk/en + `stable.json` + `treasury.json`, one migration
-`AddHorseFastUntil` — rehearse it off production; `spec-skakun.md`). Before the deploy: the owner's three prices in place of 5 / 30 / 90:**
+`AddHorseFastUntil` — rehearse it off production; `spec-skakun.md`). The owner's prices (12-17): 20 / 100 🟡 for a day / a week, no month:**
 - [ ] 🟡 Канцелярія lists «🏇 Скакун · від 🟡 N» under the Brychka; its card: the «подорожня» (1хв · 2хв · 3хв), «🟡 Ваші златники: N»,
       «🏇 1 день · 🟡 N» …
 - [ ] A length → «🏇 Найняти скакуна на … за N златників?» with `✅/❌ 🟡 Златники (have/N)`; «✅ Найняти» → «✅ Скакуна найнято на … ·
@@ -2295,7 +2295,7 @@ Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9).
 - [ ] `/help` → «🟡 Златники», the palace and the stable name the Skakun («Найшвидші — бричка й скакун…»).
 
 **Added 2026-12-17 — the Brychka (committed at placeholder prices, NOT live; Swift + uk/en + `stable.json` + `treasury.json`, one migration
-`AddWagonFastUntil` — rehearse it off production; `spec-brychka.md`). Before the deploy: the owner's three prices in place of 10 / 50 / 150:**
+`AddWagonFastUntil` — rehearse it off production; `spec-brychka.md`). The owner's prices (12-17): 30 / 150 🟡 for a day / a week, no month:**
 - [ ] 🟡 Канцелярія lists «🫏 Бричка · від 🟡 N» under the charters; its card: the «подорожня», «🟡 Ваші златники: N», «🫏 1 день · 🟡 N» …
 - [ ] A length → «🫏 Найняти бричку на … за N златників?» with `✅/❌ 🟡 Златники (have/N)`; «✅ Найняти» → «✅ Бричку найнято на … · 🟡 −N,
       залишилось M.» and the card again with «Бричка ваша ще …»; short → «Не вистачає златників: have/N»; a double tap pays once.
@@ -2323,7 +2323,7 @@ Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9).
       HP. A restart sends nothing to an account in registration (no «бот перезапущено», no «/start» button).
 
 **Added 2026-12-16 — the rename charters in the Chancellery (committed as `7efd29e` at placeholder prices, NOT live; Swift + uk/en + `treasury.json`, no migration, schema
-v35 stays; `spec-chancellery.md`). Before the deploy: the owner's two prices in place of the placeholders 50 / 30:**
+v35 stays; `spec-chancellery.md`). The owner's prices (12-17): 50 / 50 🟡:**
 - [ ] 🟡 Канцелярія lists «📜 Грамота про зміну імені · 🟡 N» and «📜 Грамота про зміну назви маєтку · 🟡 N» under the class change.
 - [ ] The name's card: the title, «Писар перепише ваше ім'я…», «Зараз: <nick>», `✅ 🟡 Златники (have/N)` (❌ when short),
       [✏️ Вписати нове ім'я] [⬅️ До канцелярії].
@@ -4068,15 +4068,10 @@ unrelated commit on purpose.
   коротке» for the nickname and the estate now says «…2 літери чи цифри; емодзі не рахуються» (one player stopped at step 6 after «😻»,
   «😼🙀»; a separate emoji-only refusal and emoji-only estate names were offered and not taken). NOT committed.
 - **The Super's second use at 21**, one level after it opens since 12-16 — not asked, offered.
-- **The Brychka's three prices** (`spec-brychka.md` §6): built 12-17 at placeholders 10 / 50 / 150 🟡 for 1 / 7 / 30 days
-  (`stable.json` → `brychka`); nothing deploys before the owner names them.
-- **The Compass's price** (`spec-compass.md` §7): built 12-17 at a placeholder 20 🟡 (`treasury.json`); nothing deploys before the
-  owner names it (its migration and database paths rehearsed on a scratch Postgres 2026-12-17).
-- **The Skakun's three prices** (`spec-skakun.md` §7): built 12-17 at placeholders 5 / 30 / 90 🟡 for 1 / 7 / 30 days
-  (`stable.json` → `skakun`), each below the Brychka's of the same length — the validator refuses any that is not; nothing deploys
-  before the owner names them.
-- **The rename charters' two prices** (`spec-chancellery.md` §6): built 12-16 at placeholders 50 / 30 (`treasury.json`); nothing deploys
-  before the owner names them. Then «оновимо список і вирішимо» — the other six options of 12-16 (§7).
+- **Done 2026-12-17 — the donation menu's prices** (one quiz): the class change 50 (100 before), the nickname 50, the estate's name 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week (the month dropped). The rest of
+  the 12-16 list («оновимо список і вирішимо», `spec-chancellery.md` §7) and the six new options of 12-17 wait for the owner's pick.
+- **The class change at 100 before 12-17**: anyone who bought it at 100 paid twice the new price — a read of `zlatnyk_purchases` on the
+  server was offered, not answered.
 - **Five testers' rewards wait in the carry-over** (Dmytro, Піно, Віталій Дабика, CatImperator, Likeman, 20 🟡 each): the bot cannot
   write to them first — a word in the game's chat.
 - **The branch `wipe-2026-12-14`** can go from GitHub (merged into `main`).

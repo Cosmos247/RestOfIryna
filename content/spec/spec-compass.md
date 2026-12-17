@@ -128,9 +128,8 @@ Compass (§3.3).
 
 ## 7. The price — the owner's
 
-Not decided. The build carries a PLACEHOLDER in `treasury.json`, and **nothing deploys before the owner names it**, with the Brychka's,
-the Skakun's and the charters'. For scale: 1 🟡 ≈ 4.5 UAH to a player; the packs are 20 / 50 / 100 / 200 🟡; Сонна настоянка, the
-silver way to keep a bag, is 40 🪙 with a сон-трава and a horn.
+**Decided 2026-12-17 (the owner's quiz): 20 🟡** (≈ 90 UAH to a player — exactly the smallest pack), the placeholder kept. For
+scale: Сонна настоянка, the silver way to keep a bag, is 40 🪙 with a сон-трава and a horn.
 
 ## 8. Not in this spec
 
@@ -140,7 +139,7 @@ silver way to keep a bag, is 40 🪙 with a сон-трава and a horn.
 
 ## 9. As built (2026-12-17)
 
-- **The data.** `treasury.json` → `{"id": "compass", "kind": "compass", "price": 20}` — the price a PLACEHOLDER; `TreasuryKind.compass`
+- **The data.** `treasury.json` → `{"id": "compass", "kind": "compass", "price": 20}` — the owner's price since 2026-12-17; `TreasuryKind.compass`
   (priced by the entry, not a hire). The schema stays v35.
 - **The tables** (`CreateDeathStashes`, one transaction, no row rewritten): `death_stashes` (one a player: `km`), `death_stash_items`
   (item id, count, tier, durability, max, enchant — the `GearState`), `users.compasses` (`>= 0`, not a `User` field),

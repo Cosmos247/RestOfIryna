@@ -100,7 +100,7 @@ it (`project-premium-currency-zlatnyk`). They buy one thing, the class change in
 
 One zlatnyk: **5 ⭐**, in every pack. Terms version 2.
 
-`class_change` (100 🟡) costs **500 ⭐**.
+`class_change` (50 🟡) costs **250 ⭐**.
 <!-- /generated -->
 
 ### 4.2 The screen «💛 Допомога грі» («💛 Донат» since 2026-12-15)

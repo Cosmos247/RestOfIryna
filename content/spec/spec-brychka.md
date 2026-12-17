@@ -1,7 +1,8 @@
 # The Brychka — the zlatnyk wagon that rides faster (2026-12-16)
 
-**Status: signed off 2026-12-17 (the owner: «Підпис спеку брички») and BUILT the same night, committed at PLACEHOLDER prices (the owner: «Закоміть з тимчасовими цінами»), NOT live.** §2 holds the owner's decisions from the 2026-12-16 quizzes; §3 is how it plays,
-proposed — the sign-off approves it (§3.1's one clock and §3.6's silence already picked by the second quiz); §5 the copy, a draft; §6 the prices, the owner's and later. The code says `brychka`; the player
+**Status: signed off 2026-12-17 (the owner: «Підпис спеку брички») and BUILT the same night, committed at PLACEHOLDER prices (the owner: «Закоміть з тимчасовими цінами»), priced by the owner the same evening — 30 / 150 🟡 for a day /
+a week, the month dropped (§2.4, §6) — NOT live.** §2 holds the owner's decisions from the 2026-12-16 quizzes; §3 is how it plays,
+proposed — the sign-off approves it (§3.1's one clock and §3.6's silence already picked by the second quiz); §5 the copy, a draft; §6 the prices, the owner's. The code says `brychka`; the player
 reads «Бричка». It is the wagon of `spec-wagon.md` — the same row, the same cargo, every rule of the town and the home — only faster.
 
 ## 1. What was asked
@@ -16,7 +17,8 @@ owner, 2026-12-16, after the rename charters (`spec-chancellery.md`): «Прод
 2. **A crossing with it takes 1:00** — faster than anything silver buys (the road 2:00, the Rysak 1:30, the wagon 3:00); picked over
    1:30 and 2:00. To its holder the Rysak gives nothing — accepted with the pick.
 3. **200 places, the wagon's own** — zlatnyks buy time, not what a trip can carry; 300 was offered and not taken.
-4. **Lengths 1 / 7 / 30 days**; the prices later (§6).
+4. **Lengths: a day and a week** — 1 / 7 / 30 days until 2026-12-17, when the owner dropped the month («треба прибрати можливість
+   придбання на місяць. Тільки день та тиждень»); the prices §6.
 5. **Sold in the Chancellery** — picked over the stable and over both.
 6. **The name «Бричка»**, picked from Бричка / Швидкий віз / Тарантас / Ридван.
 7. **The icon 🫏, the wagon's own** — it is the same wagon. (The quiz printed 🫨 by my typo; the option read «як у воза».)
@@ -85,7 +87,7 @@ owner, 2026-12-16, after the rename charters (`spec-chancellery.md`): «Прод
 
 ## 4. What the build touches
 
-- `stable.json` → `brychka`: `travelSeconds` 60 and `lengths` `[{minutes, zlatnyks}]` for 1 / 7 / 30 days (prices §6). The road's
+- `stable.json` → `brychka`: `travelSeconds` 60 and `lengths` `[{minutes, zlatnyks}]` for a day and a week (prices §6). The road's
   numbers live together, as the Rysak's and the wagon's do. The digest hashes them; the content schema moves to v36.
 - `treasury.json` → an entry `{"id": "brychka", "kind": "brychka"}` with NO price of its own — its lengths carry them, so the list
   and the card cannot disagree. `TreasuryKind.brychka`; `price` becomes optional, required for every other kind.
@@ -114,19 +116,19 @@ owner, 2026-12-16, after the rename charters (`spec-chancellery.md`): «Прод
 
 | length | minutes | zlatnyks | per day |
 |---|---|---|---|
-| 1 d | 1440 | 10 | 10.00 |
-| 7 d | 10080 | 50 | 7.14 |
-| 30 d | 43200 | 150 | 5.00 |
+| 1 d | 1440 | 30 | 30.00 |
+| 7 d | 10080 | 150 | 21.43 |
 
 A crossing with the Brychka: **60 s** (the Rysak 90 s, the road 120 s, the plain wagon 180 s).
 <!-- /generated -->
 
-(The zlatnyks above are PLACEHOLDERS — §6.)
+(The owner's prices, 2026-12-17 — §6.)
 
 ## 6. Prices — the owner's
 
-Not decided (§2.4). The build carries placeholders, and **nothing deploys before the owner names the three prices**. For scale: the
-silver wagon is 670 🪙 a day and 2,160 🪙 a week; 1 🟡 ≈ 4.5 UAH to a player; the packs are 20 / 50 / 100 / 200 🟡.
+**Decided 2026-12-17 (the owner's quiz): 30 🟡 a day, 150 🟡 a week** (≈ 135 / 675 UAH to a player), the month dropped the same day.
+The placeholders before were 10 / 50 / 150 for 1 / 7 / 30 days. For scale: the silver wagon is 670 🪙 a day and 2,160 🪙 a week; the
+Skakun, which carries nothing, is 20 / 100 (`spec-skakun.md` §7).
 
 ## 7. Not in this spec
 
@@ -135,7 +137,7 @@ silver wagon is 670 🪙 a day and 2,160 🪙 a week; 1 🟡 ≈ 4.5 UAH to a pl
 
 ## 8. As built (2026-12-17)
 
-- **The data.** `stable.json` → `brychka` {`travelSeconds` 60, `lengths` 1 / 7 / 30 days at PLACEHOLDER 10 / 50 / 150 🟡};
+- **The data.** `stable.json` → `brychka` {`travelSeconds` 60, `lengths` 1 / 7 / 30 days at PLACEHOLDER 10 / 50 / 150 🟡 — since the owner's prices of 2026-12-17 a day and a week at 30 / 150};
   `treasury.json` → `{"id": "brychka", "kind": "brychka"}`. Both new fields are optional, so **the schema stays v35** (§4 said v36 —
   only a required field forces a bump, `ContentSchema`). The entry's `price` was NOT made optional — twenty readers of the class
   change and the charters ask it — it is absent from the file and reads 0, and the validator holds both sides:

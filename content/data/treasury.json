@@ -3,7 +3,7 @@
     {
       "id" : "class_change",
       "kind" : "class_change",
-      "price" : 100
+      "price" : 50
     },
     {
       "id" : "name_change",
@@ -13,7 +13,7 @@
     {
       "id" : "estate_name_change",
       "kind" : "estate_name_change",
-      "price" : 30
+      "price" : 50
     },
     {
       "id" : "brychka",

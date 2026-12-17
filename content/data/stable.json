@@ -3,14 +3,10 @@
     "lengths" : [
       {
         "minutes" : 1440,
-        "zlatnyks" : 10
+        "zlatnyks" : 30
       },
       {
         "minutes" : 10080,
-        "zlatnyks" : 50
-      },
-      {
-        "minutes" : 43200,
         "zlatnyks" : 150
       }
     ],
@@ -41,15 +37,11 @@
     "lengths" : [
       {
         "minutes" : 1440,
-        "zlatnyks" : 5
+        "zlatnyks" : 20
       },
       {
         "minutes" : 10080,
-        "zlatnyks" : 30
-      },
-      {
-        "minutes" : 43200,
-        "zlatnyks" : 90
+        "zlatnyks" : 100
       }
     ],
     "travelSeconds" : 60

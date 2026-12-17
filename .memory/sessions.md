@@ -11,7 +11,9 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-17)* **the Compass** — `spec-compass.md`, two quizzes (A: the stash always, the Compass at the walk; one-time;
+- *(next commit, 12-17)* **the prices** — the owner's quiz: the class change 50 (100 before), the nickname 50, the estate's name 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week (the month dropped); `stable.json` and
+  `treasury.json`, `StarShopTests` (250 ⭐), the four specs' §6/§7 and generated blocks; 818 tests, validate --strict clean.
+- `c3bc99f` (12-17) **the Compass** — `spec-compass.md`, two quizzes (A: the stash always, the Compass at the walk; one-time;
   everything; a find with a button — «think through a full bag»; spent on leaving the km; a 🏕 death leaves one, a 🏕 run never picks it
   up; the death screen silent) and the sign-off (the list, the guide's paragraph): `CreateDeathStashes`, `DeathStash`,
   `DeathStashService` / `CompassService`, `DeathStashPlan` (ROIContent), `wipeOnDeath(for:km:on:)`, `rollStep(stash:)` → `.stashFound`,
@@ -1385,6 +1387,14 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-17, late evening (the donation menu's prices) — *(next commit)*
+
+**«Покажи мені вартість кожного елементу в меню … і я оберу ціну»**: the shelf shown with UAH (1 🟡 ≈ 4.5) and the packs; one quiz —
+the nickname 50, the estate's name 50, the Compass 20, and the LIVE class change lowered 100 → 50 (a read of who bought it at 100 was
+offered, not answered). Interrupted before the Brychka's question: «Для брички та скакуна треба прибрати можливість придбання на місяць.
+Тільки день та тиждень.» Then the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week. The month dropped from `stable.json`; the
+two shipped-length tests and `StarShopTests` (500 → 250 ⭐) moved with it. 818 tests, validate --strict clean.
 
 ## Session — 2026-12-17, evening (the donation menu reviewed; the Skakun; the Compass) — `aa63b39` · *(next commit)*
 

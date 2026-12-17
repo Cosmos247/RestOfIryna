@@ -734,7 +734,7 @@ the armour repair halved (`repairCostFraction` 0.25: the Forester set from zero 
   a `users` column outside the cached `User`. The watchman tells the player once per credit, and the
   profile shows «🟡 N златників» under silver while there are any.
 - The palace's **«🟡 Канцелярія»** (the code's `treasury`), which sells one thing: the class change
-  for 100 🟡, offered as «📜 Грамота про зміну класу». The class weapon is reforged at its tier and wear, and the techniques carry over. It
+  for 50 🟡 (100 until 2026-12-17), offered as «📜 Грамота про зміну класу». The class weapon is reforged at its tier and wear, and the techniques carry over. It
   runs in one transaction, with a purchase log.
 - The profile's silver now declines («7262 срібники»).
 - A level-up no longer takes the armour's HP.

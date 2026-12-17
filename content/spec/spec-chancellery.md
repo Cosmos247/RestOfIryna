@@ -1,6 +1,6 @@
 # The Chancellery's charters — the renames (2026-12-16)
 
-**Status: signed off and BUILT 2026-12-16 (the owner: «Так, пиши»), committed 2026-12-17 at PLACEHOLDER prices (the owner: «Закоміть з тимчасовими цінами»), NOT live.** The mechanics (§1) and the copy (§5)
+**Status: signed off and BUILT 2026-12-16 (the owner: «Так, пиши»), committed 2026-12-17 at PLACEHOLDER prices (the owner: «Закоміть з тимчасовими цінами»), priced by the owner the same evening — 50 / 50 🟡 (§6) — NOT live.** The mechanics (§1) and the copy (§5)
 are the owner's quizzes of 2026-12-16; §8 is what the build decided; the prices (§6) are the owner's and come after the mechanics («Давай спочатку зробимо механіку, потім будемо
 вирішувати по вартості»). The Chancellery itself — the zlatnyk, `treasury.json`, the class change — is `spec-economy.md` §7b and
 auto-memory `project-premium-currency-zlatnyk`; the name rules this spec reuses are `spec-names.md`.
@@ -24,9 +24,9 @@ auto-memory `project-premium-currency-zlatnyk`; the name rules this spec reuses 
 
 | id | kind | zlatnyks |
 |---|---|---|
-| `class_change` | `class_change` | 100 |
-| `name_change` | `name_change` | the owner's (§6) |
-| `estate_name_change` | `estate_name_change` | the owner's (§6) |
+| `class_change` | `class_change` | 50 (100 until 2026-12-17) |
+| `name_change` | `name_change` | 50 (§6) |
+| `estate_name_change` | `estate_name_change` | 50 (§6) |
 
 Each kind is a `TreasuryKind` case of its own; the validator's treasury rules stand as they are (a known kind, a price above 0, the
 entry's name key in both locales).
@@ -112,6 +112,9 @@ Every name typed by a player goes through `TelegramHTML.escaped` before an HTML 
 Not decided (§1). The build carries a placeholder in `treasury.json`, and **nothing is deployed until the owner names the two
 prices**. For scale: 1 🟡 ≈ 4.5 UAH to a player; the packs are 20 / 50 / 100 / 200; the class change is 100.
 
+**Decided 2026-12-17 (the owner's quiz): 50 🟡 the nickname, 50 🟡 the estate's name** — and the class change lowered to 50 the same
+day (`spec-economy.md` §7b).
+
 ## 7. Not in this spec
 
 - The guild's rename (§1.6).
@@ -120,7 +123,7 @@ prices**. For scale: 1 🟡 ≈ 4.5 UAH to a player; the packs are 20 / 50 / 100
   вирішимо».
 - The zlatnyk wagon became the Brychka (2026-12-17): its own spec, `spec-brychka.md` — signed off and built, priced by its lengths.
 - The own Rysak became the Skakun (2026-12-17, the owner: «коня, який також бігає за хвилину, але коштує дешевше ніж бричка»): its
-  own spec, `spec-skakun.md` — a hire of 1 / 7 / 30 days, not a horse for good; signed off and built, priced by its lengths.
+  own spec, `spec-skakun.md` — a hire of a day or a week (the month dropped 12-17), not a horse for good; signed off and built, priced by its lengths.
 - The Compass (2026-12-17, the owner's own idea, `spec-compass.md`): the last death's bag found again on its km — the closest the
   shelf has come to the «buying back a bag after a death» listed below; the owner picked it knowing that.
 - Not offered, and why (the shelf of 2026-10-11, `.memory/rebalance.md`): Vigor, food, XP, passive minutes, the arena, a tarot card,
@@ -144,7 +147,8 @@ prices**. For scale: 1 🟡 ≈ 4.5 UAH to a player; the packs are 20 / 50 / 100
 - **Decided in the build, not asked:** the «same name» lines carry «❌» like registration's refusals they stand beside (§5 П6); the
   guide's line «Старе ім'я одразу стає вільним, і його може взяти інший гравець.» (`help.zlatnyks.body`, and the palace page names
   «ім'я чи назву маєтку»); the English copy; the preview has no «⬅️» — «✏️ Інше …» draws the card, which has one.
-- **Placeholder prices 50 / 30** in `treasury.json`, so the validator and the tests run on real numbers. NOT for production.
+- **Placeholder prices 50 / 30** in `treasury.json`, so the validator and the tests run on real numbers — replaced by the owner's 50 / 50
+  on 2026-12-17 (§6).
 - **Measured** (the uk copy rendered from `uk.json`, UTF-16): the cards 208 / 220 of 1,024, the previews 180 / 113, the longest
   question with a refusal 211; the modals 36 («зайняте») and 28 («Не вистачає…») of 200.
 - **The digest**: `records` `9606e088480cc7a3` → `c97ef17c43f6ebaf`, the content hash `92870a3d` → `ee374425`; tuning, spawns, quests

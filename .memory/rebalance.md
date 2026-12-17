@@ -991,7 +991,8 @@ gold for the Crown. Turned down, with their reasons, in auto-memory `project-pre
   note follows the weapon id;
 - an arena fighter is a snapshot taken at the duel's start, so the change is refused mid-duel;
 - travel is refused during any expedition, so the palace cannot be reached from one;
-- no limit on how often, only the price — **100 🟡**, the owner's pick of 50 / 100 / 200. The rate of
+- no limit on how often, only the price — **100 🟡**, the owner's pick of 50 / 100 / 200; **50 🟡 since the owner's prices of
+  2026-12-17**. The rate of
   a zlatnyk against money is the owner's and is not recorded here.
 
 **Measured** — Володимир, the L17 archer, read off the Pi on 2026-10-11. His base line at L17:

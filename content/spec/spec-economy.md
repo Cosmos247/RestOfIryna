@@ -727,19 +727,21 @@ table's «Treasury»). On 2026-10-11 the owner chose to sell
 the class change and nothing else. A new name, a new estate name and the upgrades were offered
 and not taken. The weapon is reforged at its tier and wear, and there is no limit but the price.
 **2026-12-16: the two rename charters joined it** — «📜 Грамота про зміну імені» and «📜 Грамота про зміну
-назви маєтку» (`spec-chancellery.md`); their 50 and 30 are PLACEHOLDERS until the owner names the prices.
+назви маєтку» (`spec-chancellery.md`), at placeholders 50 and 30 until the owner's prices below.
 **2026-12-17: two hires joined it**, priced by their lengths in `stable.json` — «🫏 Бричка» (`spec-brychka.md`) and «🏇 Скакун»
-(`spec-skakun.md`), both at PLACEHOLDER prices too. **The same day the Compass** («🧭 Компас», `spec-compass.md`): one-time, it finds
-the last death's bag on its km; its 20 a PLACEHOLDER.
+(`spec-skakun.md`), at placeholder prices at first. **The same day the Compass** («🧭 Компас», `spec-compass.md`): one-time, it finds
+the last death's bag on its km.
+**2026-12-17, the owner's prices** (one quiz): the class change **50** (100 before), the nickname 50, the estate's name 50, the
+Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week — the month dropped from both.
 
 <!-- generated: roi-content spec economy -->
 **The Treasury** — what zlatnyks buy, in the order it lists them
 
 | entry | kind | zlatnyks |
 |---|---|---|
-| `class_change` | `class_change` | 100 |
+| `class_change` | `class_change` | 50 |
 | `name_change` | `name_change` | 50 |
-| `estate_name_change` | `estate_name_change` | 30 |
+| `estate_name_change` | `estate_name_change` | 50 |
 | `brychka` | `brychka` | by length |
 | `skakun` | `skakun` | by length |
 | `compass` | `compass` | 20 |

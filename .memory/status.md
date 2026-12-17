@@ -519,22 +519,24 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
+**2026-12-17 — the prices** (the owner's quiz; NOT committed, NOT live): the class change 50 (100 before), the nickname 50, the estate's name 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week (the month dropped). `StarShopTests` pins the class change at 250 ⭐.
+
 **2026-12-17 — the Compass** (NOT live; rehearsed on a scratch Postgres; `content/spec/spec-compass.md`, two quizzes and the sign-off the
 same evening): every death in the forest lays its bag on its km (`death_stashes`, the last death's only; not a manor's; the ward keeps the
-older), and a one-time «🧭 Компас» from the Chancellery (PLACEHOLDER 20 🟡, `users.compasses`) finds it there — the step is the find, the
+older), and a one-time «🧭 Компас» from the Chancellery (20 🟡 — the owner's price, 12-17; `users.compasses`) finds it there — the step is the find, the
 stash opens as a list (take what fits), leaving the km ends the stash and spends the Compass. A 🏕 death leaves a stash, a 🏕 run never
 picks one up; the death screen says nothing; the guide's death page does. `CreateDeathStashes`; `records` → `d58865724552e16d`; 818 tests.
 
 **2026-12-17 — the Skakun** (committed as `aa63b39`, NOT live; `content/spec/spec-skakun.md`, decided by quiz and signed off the same day): the
-Rysak's row hired for zlatnyks in the Chancellery — «🏇 Скакун», 1 / 7 / 30 days at PLACEHOLDER 5 / 30 / 90 🟡 — crossing 1:00 like the
+Rysak's row hired for zlatnyks in the Chancellery — «🏇 Скакун», a day / a week at 20 / 100 🟡 (the owner's, 12-17; the month dropped) — crossing 1:00 like the
 Brychka, carrying nothing (never the wagon's pace), cheaper than the Brychka at every length (a validator rule); one horse clock with a
 `fast_until` mark (`AddHorseFastUntil`), the fast part first; the stable and the Brychka warn; the guide names it. `records` →
-`4c88a1938a958dbc`; 812 tests. Nothing deploys before the owner's prices.
+`4c88a1938a958dbc`; 812 tests. Priced 12-17 (above).
 
 **2026-12-17 — the Brychka** (committed at placeholder prices, NOT live; `content/spec/spec-brychka.md`, signed off the same night): the wagon
-hired for zlatnyks in the Chancellery — 1 / 7 / 30 days at PLACEHOLDER 10 / 50 / 150 🟡 — crossing 1:00, the same 200 places and
+hired for zlatnyks in the Chancellery — a day / a week at 30 / 150 🟡 (the owner's, 12-17; the month dropped) — crossing 1:00, the same 200 places and
 cargo; one wagon clock with a `fast_until` mark (`AddWagonFastUntil`), the fast part first; the door asks nothing; the stable warns;
-the guide names it. `records` → `225c08254917f8b0` (with the charters); 803 tests. Nothing deploys before the owner's prices.
+the guide names it. `records` → `225c08254917f8b0` (with the charters); 803 tests. Priced 12-17 (above).
 
 **2026-12-16 — the registration funnel** (BUILT, NOT committed, NOT live; auto-memory `project-registration-funnel`): after the read
 (30 of 86 accounts stuck — name 11, class 6, the dog 7 with 5 mid-fight, estate 4) — a «✏️ напишіть … у відповідь» line on steps 2 and 6,
@@ -546,8 +548,8 @@ the guide names it. `records` → `225c08254917f8b0` (with the charters); 803 te
 «📜 Грамота про зміну імені» and «📜 Грамота про зміну назви маєтку» after the class change — card → a typed name (registration's
 rule, a nickname unique) → ««old» → «new»» → «✅ Скріпити печаткою», ONE transaction (`RenameService`). Only the price limits them, the
 old nickname is free at once, nothing free; the guild's rename later. A taken name is answered with registration's own line
-(`Registration.takenLine`). **The prices 50 / 30 are placeholders** — nothing deploys before
-the owner names them. `records` → `c97ef17c43f6ebaf`, content hash `ee374425`; 788 tests.
+(`Registration.takenLine`). The placeholders 50 / 30 became the owner's
+**50 / 50** on 12-17 (above). `records` → `c97ef17c43f6ebaf`, content hash `ee374425`; 788 tests.
 
 **2026-10-11 — the premium currency, the zlatnyk («златник» 🟡)** (`1f4b442`, deployed 2026-10-11 13:21 — Swift, a migration
 and strings; the digest unmoved). Named 2026-10-10. The balance is `users.zlatnyks` (`AddZlatnyks`, with

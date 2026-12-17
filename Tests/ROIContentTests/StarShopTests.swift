@@ -57,12 +57,13 @@ final class StarShopTests: XCTestCase {
         XCTAssertEqual(try rules(stars), [])
     }
 
-    /// The class change, the one thing zlatnyks buy, costs 500 ⭐ through them.
-    func testClassChangeCostsFiveHundredStars() throws {
+    /// The class change costs 250 ⭐ through zlatnyks: 50 🟡 since the owner's
+    /// prices of 2026-12-17 (100 🟡, 500 ⭐, before).
+    func testClassChangeCostsTwoHundredFiftyStars() throws {
         let s = try shipped()
         let stars = try XCTUnwrap(s.treasury?.stars)
         let classChange = try XCTUnwrap(s.treasury?.items.first { $0.kind == TreasuryKind.classChange.rawValue })
-        XCTAssertEqual(stars.stars(for: classChange.price), 500)
+        XCTAssertEqual(stars.stars(for: classChange.price), 250)
     }
 
     // MARK: - Every rule, failing on purpose

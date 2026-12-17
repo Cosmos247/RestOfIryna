@@ -94,7 +94,7 @@ final class SkakunTests: XCTestCase {
         XCTAssertEqual(rules(s), [])
         XCTAssertEqual(skakun.travelSeconds, brychka.travelSeconds)             // «також бігає за хвилину»
         XCTAssertLessThan(skakun.travelSeconds, try XCTUnwrap(s.stable?.horse.travelSeconds))
-        XCTAssertEqual(skakun.lengths.map(\.minutes), [day, 7 * day, 30 * day])  // the owner's 1 / 7 / 30 days
+        XCTAssertEqual(skakun.lengths.map(\.minutes), [day, 7 * day])  // the owner's day and week (the month dropped 12-17)
         for length in skakun.lengths {                                         // «дешевше ніж бричка»
             let same = try XCTUnwrap(brychka.lengths.first { $0.minutes == length.minutes })
             XCTAssertLessThan(length.zlatnyks, same.zlatnyks, "\(length.minutes) min")

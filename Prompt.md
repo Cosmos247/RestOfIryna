@@ -19,7 +19,7 @@ relays players' questions into the session: answer from the code and data with a
 
 Standing context: the zlatnyk («златник» 🟡) is credited by hand — one SQL statement on the server now, a reasoned credit with
 its own message (`CLAUDE.md` → the zlatnyk rule; auto-memory `project-tester-rewards-2026-12` lists what was paid) — and spent in
-the palace's Chancellery (the class change, 100 🟡); class sets are parked (`.memory/class-sets-concept.md`); the armour's enchant
+the palace's Chancellery (the class change, 50 🟡 since the owner's prices of 12-17 — 100 before); class sets are parked (`.memory/class-sets-concept.md`); the armour's enchant
 ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (auto-memory `project-post-rebalance-package`).
 
 ### Where things stand right now (read 2026-12-16 ~19:40 — read it off the machine before acting on it)
@@ -32,7 +32,7 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 | players | 46 registered by 2026-12-16 17:19 (63 accounts); 11 referrals on day one; no star payment yet; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on the evening of 12-16) |
 | the Pi | `rpi5@192.168.0.203`: its bot stopped and saved stopped (2026-12-15 20:00:49); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (2026-12-16 20:03, `pg_dump -Fc`, 2.1 MB, 26 tables with data, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **none.** The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac. The plan: the old bot's token on the Mac with `roi_test` and `ROI_MOVED_TO` (not set up); `artania_test` on the server is unused (one bot per host: port 8080 is hard-coded) |
-| the tree | **818 tests**, `validate --strict` clean; pushed and LIVE: the registration funnel (`d20d0f4`); **committed, NOT pushed**: the restart notice (`7242208`), the rename charters (`7efd29e`), the Brychka with the records (`66d352d`) the newcomer's edge line (`2e5971d`), the Skakun (`aa63b39`) and the Compass (the commit after it; both rehearsed on a scratch Postgres) — the charters, the Brychka, the Skakun and the Compass at PLACEHOLDER prices (50 / 30, 10 / 50 / 150, 5 / 30 / 90 and 20 🟡). The digest = production's but `records` **`d58865724552e16d`**, content hash **`85e4988a`** |
+| the tree | **818 tests**, `validate --strict` clean; pushed and LIVE: the registration funnel (`d20d0f4`); **committed, NOT pushed**: the restart notice (`7242208`), the rename charters (`7efd29e`), the Brychka with the records (`66d352d`) the newcomer's edge line (`2e5971d`), the Skakun (`aa63b39`) and the Compass (the commit after it; both rehearsed on a scratch Postgres) — and, NOT committed, the owner's prices of 12-17 (the class change 50, the charters 50 / 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week). The digest = production's but `records` **`91c2a6b6b2efde19`**, content hash **`33af8af7`** |
 
 ### Where the last sessions stopped
 
@@ -60,15 +60,15 @@ starting it; the event's times moved to "now" in a working copy of `events.json`
 **0a — The registration funnel** (12-16, auto-memory `project-registration-funnel`): LIVE since the 23:24 restart (`d20d0f4`). Of the 30
 stuck accounts 17 had blocked the bot (403); 13 got the reminder. Watch `[REG]` in the log: where newcomers stop now, and why.
 
-**0c — The Brychka and the Skakun** (12-17, `content/spec/spec-brychka.md`, `spec-skakun.md`): both signed off and built at placeholder
-prices, the Brychka committed, the Skakun not yet; a migration each (`AddWagonFastUntil`, `AddHorseFastUntil`). The owner names their
-prices (the Skakun's below the Brychka's at every length — a validator rule), then they ship with the charters. The rest of the donation
+**0c — The donation menu's prices are named** (12-17, one quiz): the class change 50 (100 before), the nickname 50, the estate's name 50, the Compass 20, the Brychka 30 / 150 and the Skakun 20 / 100 for a day / a week (the month dropped). Built, NOT
+committed (the commit after `c3bc99f`). Everything since `820f710` now waits only for the owner's push and a deploy: the restart notice,
+the charters, the Brychka, the Skakun, the Compass — four migrations, all rehearsed on a scratch Postgres (`spec-compass.md` §9). The rest of the donation
 menu — the 12-16 list's items 4–7 and the six new options of 12-17 — waits for the owner's pick (`.memory/sessions.md`, the 12-17 evening entry).
 **The Compass** (12-17, `spec-compass.md`): signed off, built and committed at a placeholder 20 🟡; `CreateDeathStashes`, the
 Skakun's and the Brychka's migrations and the stash's database paths rehearsed on a scratch Postgres 2026-12-17 (§9).
 
-**0b — The rename charters** (12-16, `content/spec/spec-chancellery.md`): committed as `7efd29e` at placeholder prices. The owner names the two
-prices (the placeholders 50 / 30 must not deploy), then «оновимо список і вирішимо» — the other six options of 12-16 (§7).
+**0b — The rename charters** (12-16, `content/spec/spec-chancellery.md`): committed as `7efd29e`, priced 50 / 50 on 12-17. Then «оновимо
+список і вирішимо» — the other options of 12-16 (§7).
 
 **1 — The owner's open questions** — `TODO.md` → Open → "After the move": decree #8 «Ліс годує», decrees #1–2, the estate-name step,
 iron before T3, the two defects, newcomers at km 14, the Super's second use, Revoke + the bot's name, the five testers

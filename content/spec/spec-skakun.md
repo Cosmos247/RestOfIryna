@@ -15,7 +15,8 @@ The owner, 2026-12-17, after the review of the donation menu (the 2026-12-16 lis
 1. **A horse for zlatnyks that crosses in 1:00**, as the Brychka does, and **costs less than the Brychka** (the ask itself).
 2. **The name «Скакун»**, picked from Аргамак / Скакун / Бахмат / Гінець.
 3. **The icon 🏇**, picked over the Rysak's 🐴 (the Brychka kept the wagon's 🫏; the Skakun does not keep the Rysak's).
-4. **Lengths 1 / 7 / 30 days**, the Brychka's — picked over the Rysak's 1 h / 3 h / 1 d / 7 d and over a horse owned for good.
+4. **Lengths 1 / 7 / 30 days**, the Brychka's — picked over the Rysak's 1 h / 3 h / 1 d / 7 d and over a horse owned for good. **The
+   month dropped 2026-12-17** with the Brychka's (the owner: «Тільки день та тиждень»): a day and a week.
 5. **Sold in the Chancellery**, beside the Brychka — picked over the stable and over both.
 
 ## 3. How it plays (proposed — the sign-off approves this)
@@ -117,14 +118,13 @@ It never carries anything, never speeds the wagon, never enters the forest (a wa
 
 | length | minutes | zlatnyks | per day | the Brychka |
 |---|---|---|---|---|
-| 1 d | 1440 | 5 | 5.00 | 10 |
-| 7 d | 10080 | 30 | 4.29 | 50 |
-| 30 d | 43200 | 90 | 3.00 | 150 |
+| 1 d | 1440 | 20 | 20.00 | 30 |
+| 7 d | 10080 | 100 | 14.29 | 150 |
 
 A crossing on the Skakun: **60 s** (the Brychka 60 s, the Rysak 90 s); with the wagon it stays 180 s.
 <!-- /generated -->
 
-(The zlatnyks above are PLACEHOLDERS, the Brychka's column too — §7.)
+(The owner's prices, 2026-12-17 — §7.)
 
 ## 6. The copy — a DRAFT
 
@@ -141,9 +141,8 @@ Every time and price is printed from the data, never typed.
 
 ## 7. Prices — the owner's
 
-Not decided. The build carries PLACEHOLDERS below the Brychka's placeholders (10 / 50 / 150 🟡), so the validator and the tests run on
-real numbers, and **nothing deploys before the owner names them** — together with the Brychka's three and the charters' two. For
-scale: the silver Rysak is 340 🪙 a day and 1,080 🪙 a week; 1 🟡 ≈ 4.5 UAH to a player; the packs are 20 / 50 / 100 / 200 🟡.
+**Decided 2026-12-17 (the owner's quiz): 20 🟡 a day, 100 🟡 a week** (≈ 90 / 450 UAH to a player), below the Brychka's 30 / 150 at
+both lengths, as the validator demands; the month dropped the same day. The placeholders before were 5 / 30 / 90 for 1 / 7 / 30 days.
 
 ## 8. Not in this spec
 
@@ -153,7 +152,7 @@ scale: the silver Rysak is 340 🪙 a day and 1,080 🪙 a week; 1 🟡 ≈ 4.5 
 ## 9. As built (2026-12-17)
 
 - **The data.** `stable.json` → `skakun` {`travelSeconds` 60, `lengths` 1 / 7 / 30 days at PLACEHOLDER 5 / 30 / 90 🟡}, below the
-  Brychka's placeholders 10 / 50 / 150; `treasury.json` → `{"id": "skakun", "kind": "skakun"}`, no price. The field is optional, so
+  Brychka's placeholders 10 / 50 / 150 — since the owner's prices of 2026-12-17 a day and a week at 20 / 100; `treasury.json` → `{"id": "skakun", "kind": "skakun"}`, no price. The field is optional, so
   **the schema stays v35**. The Brychka's `BrychkaDTO` / `BrychkaLengthDTO` became the shared `ZlatnykHireDTO` /
   `ZlatnykHireLengthDTO` — both hires read one shape.
 - **The rules** (§4): `stable.skakun_not_faster_than_rysak`, `stable.skakun_faster_than_brychka`,

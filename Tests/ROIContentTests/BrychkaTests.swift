@@ -98,7 +98,7 @@ final class BrychkaTests: XCTestCase {
         let brychka = try XCTUnwrap(s.stable?.brychka)
         XCTAssertEqual(rules(s), [])
         XCTAssertLessThan(brychka.travelSeconds, try XCTUnwrap(s.stable?.horse.travelSeconds))
-        XCTAssertEqual(brychka.lengths.map(\.minutes), [day, 7 * day, 30 * day])   // the owner's 1 / 7 / 30 days
+        XCTAssertEqual(brychka.lengths.map(\.minutes), [day, 7 * day])   // the owner's day and week (the month dropped 12-17)
         XCTAssertEqual(s.treasury?.items.first { $0.kind == "brychka" }?.price, 0)  // its lengths price it
     }
 
