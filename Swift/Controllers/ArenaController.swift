@@ -281,7 +281,7 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
                 // carries the buttons, and every path that closes this challenge
                 // has to strip them. Discarding it is why an answered invite
                 // stayed tappable forever.
-                if let sent = try? await context.bot.sendMessage(params: TGSendMessageParams(chatId: .chat(opponentTg), text: text, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb))) {
+                if let sent = try? await context.bot.sendMessage(params: TGSendMessageParams(chatId: .chat(opponentTg), text: widenedForButtons(text, .inlineKeyboardMarkup(kb)), parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb))) {
                     await ArenaStore.shared.attachInvite(pc.id, messageId: sent.messageId)
                 }
                 await postStatusBanner("✅ \(lingo.localize("arena.challenge.sent", locale: locale, interpolations: ["nick": opponent.nickname ?? "—"]))", context: context)
@@ -702,7 +702,7 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
 
     private static func send(_ text: String, to tg: Int64, keyboard: TGReplyMarkup, bot: TGBot) async {
         _ = try? await bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(tg), text: text, parseMode: .html, replyMarkup: keyboard
+            chatId: .chat(tg), text: widenedForButtons(text, keyboard), parseMode: .html, replyMarkup: keyboard
         ))
     }
 
@@ -871,7 +871,7 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
         let locale = pc.challenger.locale
         _ = try? await bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(pc.challenger.telegramId),
-            text: "⌛ " + lingo.localize("arena.invite.expired_push", locale: locale, interpolations: ["nick": pc.opponentNickname]),
+            text: widenedForButtons("⌛ " + lingo.localize("arena.invite.expired_push", locale: locale, interpolations: ["nick": pc.opponentNickname]), hubKeyboard(locale: locale, lingo: lingo)),
             parseMode: .html,
             replyMarkup: hubKeyboard(locale: locale, lingo: lingo)
         ))

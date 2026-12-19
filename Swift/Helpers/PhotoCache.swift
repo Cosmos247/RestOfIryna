@@ -103,9 +103,11 @@ public func sendCachedPhoto(
     let chatId = TGChatId.chat(user.telegramId)
 
     func sendAsText() async throws -> Int {
+        // As text, the screen is as wide as its words: carried out to its
+        // buttons (`ScreenWidth`) — the Market, with no picture yet, goes this way.
         try await bot.sendMessage(params: TGSendMessageParams(
             chatId: chatId,
-            text: caption,
+            text: widenedForButtons(caption, replyMarkup),
             parseMode: parseMode,
             replyMarkup: replyMarkup
         )).messageId

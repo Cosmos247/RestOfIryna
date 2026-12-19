@@ -238,7 +238,7 @@ public class TGControllerBase: @unchecked Sendable {
 
         let params = TGSendMessageParams(
             chatId: chatId,
-            text: text,
+            text: widenedForButtons(text, replyMarkup),
             parseMode: .html,
             replyMarkup: replyMarkup
         )

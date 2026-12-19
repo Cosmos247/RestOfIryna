@@ -356,7 +356,7 @@ public enum TravelService {
             let kb = Controllers.mainController.generateControllerKB(session: user, lingo: lingo)
             _ = try await bot.sendMessage(params: TGSendMessageParams(
                 chatId: .chat(user.telegramId),
-                text: text,
+                text: widenedForButtons(text, kb),
                 parseMode: .html,
                 replyMarkup: kb
             ))

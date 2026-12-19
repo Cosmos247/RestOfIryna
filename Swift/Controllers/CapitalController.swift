@@ -609,7 +609,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             "button": Commands.turnBack.button(for: context.session, lingo).text
         ])
         let hintMessage = try await context.bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(telegramId), text: hint, parseMode: .html, replyMarkup: keyboard
+            chatId: .chat(telegramId), text: widenedForButtons(hint, keyboard), parseMode: .html, replyMarkup: keyboard
         ))
         let sent = try await sendCachedPhoto(
             assetPath: roadAssetPath,
@@ -2664,7 +2664,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
 
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(context.session.telegramId),
-            text: promptText,
+            text: widenedForButtons(promptText, .inlineKeyboardMarkup(kb)),
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(kb)
         ))
@@ -3333,7 +3333,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         ]])
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(context.session.telegramId),
-            text: promptText,
+            text: widenedForButtons(promptText, .inlineKeyboardMarkup(kb)),
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(kb)
         ))
@@ -3752,7 +3752,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             TGInlineKeyboardButton(text: decline, callbackData: "trade:decline:\(session.id.uuidString)")
         ]])
         let sent = try? await context.bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(session.b.telegramId), text: text, parseMode: .html,
+            chatId: .chat(session.b.telegramId), text: widenedForButtons(text, .inlineKeyboardMarkup(kb)), parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(kb)
         ))
         // Kept so the bubble can be closed: thrown away, its buttons outlived
@@ -3894,7 +3894,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             TGInlineKeyboardButton(text: cancel, callbackData: "trade:promptcancel")
         ]])
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(context.session.telegramId), text: promptText, parseMode: .html,
+            chatId: .chat(context.session.telegramId), text: widenedForButtons(promptText, .inlineKeyboardMarkup(kb)), parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(kb)
         ))
         await Self.closeOpenQuestions(context: context)
@@ -4975,7 +4975,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         ]])
         let resultMsg = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: chatId,
-            text: resultText,
+            text: widenedForButtons(resultText, .inlineKeyboardMarkup(resultKeyboard)),
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(resultKeyboard)
         ))

@@ -108,7 +108,7 @@ extension MainController {
             rows.append([TGInlineKeyboardButton(text: lingo.localize("estate.back_home", locale: locale),
                                                 callbackData: "crl:x:\(parts[2])")])
             try await context.bot.sendMessage(params: TGSendMessageParams(
-                chatId: .chat(host.telegramId), text: "🎁 " + lingo.localize(keys.giftPick, locale: locale),
+                chatId: .chat(host.telegramId), text: widenedForButtons("🎁 " + lingo.localize(keys.giftPick, locale: locale), .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: rows))),
                 parseMode: .html, replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: rows))))
 
         case "x":

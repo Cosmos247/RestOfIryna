@@ -341,7 +341,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         let inline = Self.modePickerKeyboard(armor, lingo: lingo, locale: locale)
         let params = TGSendMessageParams(
             chatId: .chat(context.session.telegramId),
-            text: prompt,
+            text: widenedForButtons(prompt, .inlineKeyboardMarkup(inline)),
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(inline)
         )

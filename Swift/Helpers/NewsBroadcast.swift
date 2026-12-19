@@ -125,7 +125,7 @@ actor NewsBroadcast {
             let text = "📣 " + lingo.localize("news.prompt", count: count, locale: locale,
                                              interpolations: ["count": "\(count)"])
             let sent = try await bot.sendMessage(params: TGSendMessageParams(
-                chatId: .chat(chatId), text: text, parseMode: .html,
+                chatId: .chat(chatId), text: widenedForButtons(text, .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[cancelButton(lingo, locale)]]))), parseMode: .html,
                 replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[cancelButton(lingo, locale)]]))
             ))
             await shared.set(.awaitingMessage(promptMessageId: sent.messageId, since: Date()), for: entity.id)
@@ -160,7 +160,7 @@ actor NewsBroadcast {
                                               callbackData: "news:send:\(token)")
             _ = try await bot.sendMessage(params: TGSendMessageParams(
                 chatId: .chat(chatId),
-                text: lingo.localize("news.confirm", count: count, locale: locale, interpolations: ["count": "\(count)"]),
+                text: widenedForButtons(lingo.localize("news.confirm", count: count, locale: locale, interpolations: ["count": "\(count)"]), .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[send, cancelButton(lingo, locale)]]))),
                 parseMode: .html,
                 replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[send, cancelButton(lingo, locale)]]))
             ))

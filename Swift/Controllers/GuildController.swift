@@ -190,7 +190,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         let cancel = lingo.localize("guild.found.cancel", locale: locale)
         let kb = TGInlineKeyboardMarkup(inlineKeyboard: [[TGInlineKeyboardButton(text: cancel, callbackData: "guild:cancelfound")]])
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(context.session.telegramId), text: prompt, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
+            chatId: .chat(context.session.telegramId), text: widenedForButtons(prompt, .inlineKeyboardMarkup(kb)), parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
         ))
         await Self.closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingGuildInput(
@@ -360,7 +360,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         let cancel = lingo.localize("guild.found.cancel", locale: locale)
         let kb = TGInlineKeyboardMarkup(inlineKeyboard: [[TGInlineKeyboardButton(text: cancel, callbackData: "guild:cancelfound")]])
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(context.session.telegramId), text: prompt, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
+            chatId: .chat(context.session.telegramId), text: widenedForButtons(prompt, .inlineKeyboardMarkup(kb)), parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
         ))
         await Self.closeOpenQuestions(context: context)
         await EphemeralChatState.shared.setPendingGuildInput(
@@ -598,7 +598,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         let cancel = context.lingo.localize("guild.found.cancel", locale: context.session.locale)
         let kb = TGInlineKeyboardMarkup(inlineKeyboard: [[TGInlineKeyboardButton(text: cancel, callbackData: "guild:cancelfound")]])
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(context.session.telegramId), text: prompt, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
+            chatId: .chat(context.session.telegramId), text: widenedForButtons(prompt, .inlineKeyboardMarkup(kb)), parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
         ))
         let kind: EphemeralChatState.PendingGuildInput.Kind = deposit ? .vaultDeposit(itemId: itemId) : .vaultWithdraw(itemId: itemId)
         await Self.closeOpenQuestions(context: context)
@@ -741,7 +741,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         let cancel = lingo.localize("guild.found.cancel", locale: locale)
         let kb = TGInlineKeyboardMarkup(inlineKeyboard: [[TGInlineKeyboardButton(text: cancel, callbackData: "guild:cancelfound")]])
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(context.session.telegramId), text: prompt, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
+            chatId: .chat(context.session.telegramId), text: widenedForButtons(prompt, .inlineKeyboardMarkup(kb)), parseMode: .html, replyMarkup: .inlineKeyboardMarkup(kb)
         ))
         let kind: EphemeralChatState.PendingGuildInput.Kind = deposit ? .treasuryDeposit : .treasuryWithdraw
         await Self.closeOpenQuestions(context: context)

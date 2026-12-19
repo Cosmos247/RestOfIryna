@@ -116,7 +116,7 @@ extension CapitalController {
         let locale = context.session.locale
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(telegramId),
-            text: renamePromptText(target, lingo: context.lingo, locale: locale),
+            text: widenedForButtons(renamePromptText(target, lingo: context.lingo, locale: locale), .inlineKeyboardMarkup(renamePromptKeyboard(lingo: context.lingo, locale: locale))),
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(renamePromptKeyboard(lingo: context.lingo, locale: locale))
         ))

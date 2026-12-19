@@ -327,7 +327,9 @@ extension EstateController {
         let cancelLabel = "❌ " + lingo.localize("estate.warehouse.withdraw_n.cancel_button", locale: locale)
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(message.chat.id),
-            text: prompt,
+            text: widenedForButtons(prompt, .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[
+                TGInlineKeyboardButton(text: cancelLabel, callbackData: "estate:wh:cancelN")
+            ]]))),
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[
                 TGInlineKeyboardButton(text: cancelLabel, callbackData: "estate:wh:cancelN")

@@ -70,7 +70,7 @@ public class Context {
             assertionFailure("respondAsync() used when update.message is nil")
             return
         }
-        let params = TGSendMessageParams(chatId: .chat(chatId), text: text, parseMode: parseMode,
+        let params = TGSendMessageParams(chatId: .chat(chatId), text: widenedForButtons(text, replyMarkup), parseMode: parseMode,
                               disableNotification: disableNotification, replyMarkup: replyMarkup)
         try await bot.sendMessage(params: params)
     }
@@ -100,7 +100,9 @@ extension TGBot {
     /// a photo path here would be a cache-bypassing loophole.
     func sendMessage(session: User, text: String, disableNotification: Bool? = nil, parseMode: TGParseMode? = nil, replyMarkup: TGReplyMarkup? = nil) async throws {
         let chatId = TGChatId.chat(session.telegramId)
-        let params = TGSendMessageParams(chatId: chatId, text: text, parseMode: parseMode, disableNotification: disableNotification, replyMarkup: replyMarkup)
+        // Carried out to its inline buttons' width (`ScreenWidth`, 2026-12-19).
+        let params = TGSendMessageParams(chatId: chatId, text: widenedForButtons(text, replyMarkup), parseMode: parseMode,
+                                         disableNotification: disableNotification, replyMarkup: replyMarkup)
         try await self.sendMessage(params: params)
     }
 }

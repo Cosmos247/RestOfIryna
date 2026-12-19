@@ -826,7 +826,7 @@ public func configure(logger: Logger) async throws {
             markup = startKB
         }
 
-        let params = TGSendMessageParams(chatId: chatId, text: text, parseMode: .html, disableNotification: true, replyMarkup: markup)
+        let params = TGSendMessageParams(chatId: chatId, text: widenedForButtons(text, markup), parseMode: .html, disableNotification: true, replyMarkup: markup)
         _ = try? await appState.bot.sendMessage(params: params)
     }
 

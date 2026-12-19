@@ -92,7 +92,7 @@ extension CapitalController {
         let screen = roadQuestion(wagon: wagon, horse: horse, lingo: context.lingo, locale: context.session.locale)
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(context.session.telegramId),
-            text: screen.text,
+            text: widenedForButtons(screen.text, .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: screen.rows))),
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: screen.rows))
         ))

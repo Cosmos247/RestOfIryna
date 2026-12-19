@@ -255,7 +255,7 @@ enum ReferralService {
         let markup = pending.isEmpty ? nil : TGInlineKeyboardMarkup(inlineKeyboard: [[
             ReferralScreen.claimButton(pending, origin: .notice, lingo: lingo, locale: locale)]])
         _ = try? await bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(recipient), text: text, parseMode: .html, replyMarkup: markup.map { .inlineKeyboardMarkup($0) }))
+            chatId: .chat(recipient), text: widenedForButtons(text, markup.map { .inlineKeyboardMarkup($0) }), parseMode: .html, replyMarkup: markup.map { .inlineKeyboardMarkup($0) }))
     }
 
     // MARK: - The claim

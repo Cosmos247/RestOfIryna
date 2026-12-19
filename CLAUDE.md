@@ -843,6 +843,11 @@ recipes, the armour's enchant, the plot picker and the single upgrades; `ReadyMa
 from where it counts. Nothing is shown when something is short, a full bag does not take it away, and the silver-only lists carry none.
 The tincture list leaves out the 🧪, because Telegram cuts a long label from its end. A new list of cards gets the same check (auto-memory `project-ready-check-mark`).
 
+**Telegram draws an inline keyboard exactly as wide as its message**, so a short text screen cuts its buttons («🍖 Їжа» over
+«🌰 Лісові горіхи × …», 2026-12-19). Every TEXT send under buttons is carried out invisibly (`ScreenWidth`, a run of U+2800 on the
+first line): `sendMessage(session:)`, `editScreen` and `sendCachedPhoto`'s text fallback do it themselves, and **a direct
+`TGSendMessageParams` under buttons wraps its text in `widenedForButtons`** — `ScreenWidthTests` reads the sources and fails on one that does not.
+
 **A dead inline button is the house symptom, and it has two causes.** A **throw** out of a
 callback handler spins it forever — nothing answers `answerCallbackQuery`. A callback **no
 handler claims** is just as silent: `Router.process` reaches `unmatched` only when

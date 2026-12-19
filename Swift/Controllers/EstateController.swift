@@ -1792,7 +1792,9 @@ extension EstateController {
         do {
             let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
                 chatId: .chat(message.chat.id),
-                text: try await warehousePrompt(isPut: isPut, context: context),
+                text: widenedForButtons(try await warehousePrompt(isPut: isPut, context: context), .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[
+                    TGInlineKeyboardButton(text: cancelLabel, callbackData: "estate:wh:cancelN")
+                ]]))),
                 parseMode: .html,
                 replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[
                     TGInlineKeyboardButton(text: cancelLabel, callbackData: "estate:wh:cancelN")
@@ -2082,7 +2084,7 @@ extension EstateController {
 
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(message.chat.id),
-            text: prompt,
+            text: widenedForButtons(prompt, .inlineKeyboardMarkup(inline)),
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(inline)
         ))

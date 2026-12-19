@@ -164,7 +164,7 @@ public enum RestNotificationService {
             do {
                 _ = try await bot.sendMessage(params: TGSendMessageParams(
                     chatId: .chat(row.telegramId),
-                    text: lingo.localize(key, locale: row.locale),
+                    text: widenedForButtons(lingo.localize(key, locale: row.locale), .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[button]]))),
                     parseMode: .html,
                     replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: [[button]]))
                 ))

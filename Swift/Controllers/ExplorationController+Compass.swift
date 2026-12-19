@@ -71,8 +71,8 @@ extension ExplorationController {
         ]])
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(context.session.telegramId),
-            text: "🧭 " + lingo.localize("compass.find", locale: locale)
-                + "\n⚠️ " + lingo.localize("compass.find.warning", locale: locale),
+            text: widenedForButtons("🧭 " + lingo.localize("compass.find", locale: locale)
+                + "\n⚠️ " + lingo.localize("compass.find.warning", locale: locale), .inlineKeyboardMarkup(markup)),
             parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(markup)
         ))

@@ -75,7 +75,7 @@ extension ExplorationController {
         } else {
             messageId = try await context.bot.sendMessage(params: TGSendMessageParams(
                 chatId: .chat(context.session.telegramId),
-                text: text,
+                text: widenedForButtons(text, .inlineKeyboardMarkup(markup)),
                 parseMode: .html,
                 replyMarkup: .inlineKeyboardMarkup(markup)
             )).messageId

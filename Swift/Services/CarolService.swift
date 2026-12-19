@@ -436,7 +436,7 @@ enum CarolService {
             TGInlineKeyboardButton(text: "🙏 " + lingo.localize(keys.carolHostThank, locale: locale), callbackData: "crl:t:\(short(carolId))"),
         ]])
         if let sent = try? await bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(host.telegramId), text: lines.joined(separator: "\n"), parseMode: .html,
+            chatId: .chat(host.telegramId), text: widenedForButtons(lines.joined(separator: "\n"), .inlineKeyboardMarkup(markup)), parseMode: .html,
             replyMarkup: .inlineKeyboardMarkup(markup))) {
             carol.hostMessageId = sent.messageId
             try? await carol.save(on: db)

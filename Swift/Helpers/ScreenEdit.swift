@@ -78,6 +78,24 @@ public struct TelegramAPIError: Error, CustomStringConvertible {
     public var isBenign: Bool { isNotModified || isGone || isStaleQuery }
 }
 
+// MARK: - Buttons as wide as their text (2026-12-19)
+
+/// A text screen carried out to the width of its inline buttons
+/// (`ScreenWidth`): Telegram draws the keyboard exactly as wide as the message,
+/// so «🍖 Їжа» cut «🌰 Лісові горіхи × 3». Every text send that goes through
+/// `TGBot.sendMessage(session:…)`, `editScreen` or `sendCachedPhoto`'s text
+/// fallback is widened by this; a direct `sendMessage(params:)` under buttons
+/// calls it itself. A caption never: a photo's width is the picture's.
+func widenedForButtons(_ text: String, _ markup: TGInlineKeyboardMarkup?) -> String {
+    guard let markup else { return text }
+    return ScreenWidth.widened(text, rows: markup.inlineKeyboard.map { $0.map(\.text) })
+}
+
+func widenedForButtons(_ text: String, _ markup: TGReplyMarkup?) -> String {
+    guard case .inlineKeyboardMarkup(let keyboard)? = markup else { return text }
+    return widenedForButtons(text, keyboard)
+}
+
 /// Redraw a message in place, editing whichever of text/caption it actually has.
 ///
 /// - Parameters:
@@ -116,7 +134,7 @@ public func editScreen(
             _ = try await bot.editMessageText(params: TGEditMessageTextParams(
                 chatId: chatId,
                 messageId: messageId,
-                text: text,
+                text: widenedForButtons(text, replyMarkup),
                 parseMode: parseMode,
                 linkPreviewOptions: linkPreview ? nil : TGLinkPreviewOptions(isDisabled: true),
                 replyMarkup: replyMarkup

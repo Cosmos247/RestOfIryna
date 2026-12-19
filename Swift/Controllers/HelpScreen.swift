@@ -35,7 +35,7 @@ enum HelpScreen {
         // chat link would otherwise carry the chat's card under it, and the
         // pages are edits of this one message.
         try await bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(session.telegramId), text: screen.text, parseMode: .html,
+            chatId: .chat(session.telegramId), text: widenedForButtons(screen.text, .inlineKeyboardMarkup(screen.keyboard)), parseMode: .html,
             linkPreviewOptions: TGLinkPreviewOptions(isDisabled: true),
             replyMarkup: .inlineKeyboardMarkup(screen.keyboard)))
     }
