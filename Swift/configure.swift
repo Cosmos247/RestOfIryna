@@ -32,15 +32,19 @@ let store = RouterStore()
 public let projectPath: String = ProcessInfo.processInfo.environment["ROI_PROJECT_PATH"]
     ?? "/Users/cosmos/RestOfIryna"
 
-let maxim: Int64 = 327887608
-let basel: Int64 = 768795585
 let mitya: Int64 = 398698463
 let irina: Int64 = 1269829617
 /// The accounts the allow list is SEEDED with, and nothing else. Access itself
 /// lives in the `allowed_users` table (`AllowedUser` / `AccessControl`) so a
 /// tester can be let in with `/link` instead of a recompile; this array only
 /// says who was already inside when the table was created.
-let foundingUsers: [Int64] = [mitya, irina, maxim, basel]
+///
+/// Read by `CreateAllowedUsers` alone, so an edit reaches only a database
+/// created after it. Two of the four founders left the list on 2026-12-19 (the
+/// owner): the Pi's test bot boots on an empty `roi_test`, and the restart
+/// notice of that first boot goes to the seed — on the OLD bot's token, which
+/// they had started. Production's seed ran on 2026-12-15 and is untouched.
+let foundingUsers: [Int64] = [mitya, irina]
 
 /// Hardcoded on purpose — see `AccessControl`. Developers are allowed before
 /// the table is consulted, so an empty or broken `allowed_users` cannot lock

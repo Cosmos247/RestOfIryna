@@ -5,8 +5,9 @@
 //  Created by Dmytro Ihnatyuhin on 08.09.2026.
 //
 //  Backing table for the run-time allow list (see `AllowedUser` /
-//  `AccessControl`), plus the seed that carries the four founding accounts
-//  over from the hardcoded `allowedUsers` array they used to live in.
+//  `AccessControl`), plus the seed that carries the founding accounts
+//  (`foundingUsers`; four until 2026-12-19, two since) over from the
+//  hardcoded `allowedUsers` array they used to live in.
 //
 //  The seed matters more than it looks: without it the first boot after this
 //  migration locks every existing player out of a game they are already

@@ -253,7 +253,7 @@ RestOfIryna/
 │   │   ├── AddFortuneOneShot.swift   # 2026-09-09 — four `last_fortune_*` columns: what a draw's one-shot half actually handed over. The card id cannot answer it (the Wheel rolls 50/50, a silver loss is clamped to the purse)
 │   │   ├── AddNotificationFlags.swift # 2026-09-09 — `fortune_ready_notified` + `quest_rollover_stamp`: the once-only guards behind RestNotificationService
 │   │   ├── AddPassiveDailyBudget.swift # 2026-09-09 — `passive_minutes_today` + `passive_day_stamp`: the 3 h/day ceiling on passive expeditions, counter plus the game-day key it belongs to
-│   │   ├── CreateAllowedUsers.swift  # 2026-09-08 — creates `allowed_users` and seeds the founding four from `foundingUsers`; without the seed the first boot locks out everyone already registered
+│   │   ├── CreateAllowedUsers.swift  # 2026-09-08 — creates `allowed_users` and seeds the founders from `foundingUsers` (four until 2026-12-19, now two — a fresh DB only); without the seed the first boot locks out everyone already registered
 │   │   ├── AddCharacterFields.swift
 │   │   ├── AddProfileStyle.swift
 │   │   ├── AddGameStats.swift
