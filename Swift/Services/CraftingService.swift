@@ -264,10 +264,10 @@ public enum CraftingService {
             try? await QuestService.record(.ironSmelted, amount: made, for: user, on: db)
         }
 
-        // A recipe pinned to the journal is done once it is made (2026-10-10).
-        // The one note an upgrade's state cannot answer, so it is cleared here;
-        // best-effort, like the two hooks above.
-        try? await RecipeNoteService.recipeMade(recipe.id, for: user, on: db)
+        // A recipe pinned to the journal STAYS after it is made (the owner,
+        // 2026-12-19, a player's ask): a dish or a smelt is made again and
+        // again, so the note keeps showing what the next one lacks until the
+        // player takes it out by hand. Nothing here touches the journal.
 
         return .success(outputItemId: recipe.output.itemId, outputQuantity: made,
                         toBag: plan.toBag, toWarehouse: plan.toWarehouse)

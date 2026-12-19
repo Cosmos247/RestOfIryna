@@ -9,16 +9,22 @@
 //  2026-10-10 (auto-memory `project-recipe-notebook-planned`):
 //
 //    • up to `capacity` notes; a fourth pin is refused with a modal;
-//    • a note disappears SILENTLY once it is done — the upgrade reached its
-//      target, the enchanted piece is gone, or the recipe was made once.
+//    • an UPGRADE's note disappears SILENTLY once it is done — the upgrade
+//      reached its target, or the enchanted piece is gone;
+//    • a RECIPE's note — a dish, a workshop craft, a tincture — never finishes:
+//      it stays until the player takes it out («❌» in the journal, «📌
+//      Прибрати з нотатника» on the card). Until 2026-12-19 it went at the
+//      first craft; a player asked to keep it, because a dish or a smelt is
+//      made again and again, and the owner agreed (upgrades unchanged, the
+//      capacity kept at 3).
 //
 //  **Done is read, not announced.** Every upgrade a note can wait on is a STATE
 //  the player's rows already carry (a tier, a level, an enchant), so `live`
 //  asks those rows each time and deletes what they answer. No upgrade path has
 //  to remember the journal, and none can forget it — the "rule each caller
-//  filters for itself" shape this codebase keeps paying for. The one EVENT is a
-//  craft: nothing records that a dish was ever cooked, so the craft funnel
-//  calls `recipeMade` where it succeeds.
+//  filters for itself" shape this codebase keeps paying for. No craft or brew
+//  touches the journal: `toggle` and `remove`, the player's own taps, are the
+//  only writers besides `live` (`RecipeNoteTests` holds that).
 //
 //  A plot note (2026-11-01) is a state too: the estate's plots of its type.
 //
@@ -106,6 +112,8 @@ public enum RecipeNoteService {
         case .training:
             return TrainingGroundCatalog.level(note.target) != nil && user.trainingGroundLevel < note.target
         case .recipe:
+            // A recipe never finishes (2026-12-19): it is open while the
+            // content still makes it, however many times it was made.
             return RecipeCatalog.find(note.ref)?.category.isCraftable == true
         case .tincture:
             return TinctureService.find(note.ref) != nil
@@ -155,18 +163,6 @@ public enum RecipeNoteService {
                 .first() else { return false }
         try await note.delete(on: db)
         return true
-    }
-
-    /// The craft funnel's hook, and the fortune teller's. A recipe note is done
-    /// the first time the recipe is made (the owner's pick, 2026-10-09) — an
-    /// event no row remembers, so it is cleared here, where the craft succeeded.
-    public static func recipeMade(_ recipeId: String, for user: User, on db: any Database) async throws {
-        guard let userId = user.id else { return }
-        try await RecipeNote.query(on: db)
-            .filter(\.$user.$id, .equal, userId)
-            .filter(\.$kindRaw ~~ [RecipeNote.Kind.recipe.rawValue, RecipeNote.Kind.tincture.rawValue])
-            .filter(\.$ref, .equal, recipeId)
-            .delete()
     }
 
     private static func find(_ key: RecipeNote.Key, userId: UUID, on db: any Database) async throws -> RecipeNote? {

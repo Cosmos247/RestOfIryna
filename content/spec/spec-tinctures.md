@@ -41,8 +41,9 @@ Mid-design: the game's word is «настоянка», never «зілля». At 
 9. **Міцна настоянка чебрецю, «все ж таки» — the same evening, the last change.** 3× 🌿 + 1× 🌱 + 1× 🪶, 30 🪙: +30% Vigor at once
    and every Vigor cost halved for an hour. The owner took the recommended recipe and the name, and added the +30% over the
    recommended drain alone. Shown and not taken: 2× 🌿 + 1× 🌱 + 1× 🪶, and 3× 🌿 + 1× 🐾.
-10. **«📌 У нотатник» on every card.** A note is its own kind, `tincture`: it counts the bag and names her fee. It is done
-   the first time the recipe is brewed, like a dish's note.
+10. **«📌 У нотатник» on every card.** A note is its own kind, `tincture`: it counts the bag and names her fee. It was done
+   the first time the recipe was brewed, like a dish's note; **since 2026-12-19 both stay** until the player takes them out
+   (a player's ask, the owner's pick — `CLAUDE.md` → the recipe note rule).
 
 ## 3. How it plays
 
