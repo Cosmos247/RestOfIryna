@@ -138,8 +138,7 @@ extension CapitalController {
                     "paid": "🟡 −\(item.price)", "balance": "\(left)"
                 ]), context: context)
             case .notEnough(let have, let need):
-                await answer(lingo.localize("treasury.err.not_enough", locale: locale,
-                                            interpolations: ["have": "\(have)", "need": "\(need)"]))
+                await answer(CapitalController.zlatnykShortage(have: have, need: need, lingo: lingo, locale: locale))
             case .stale:
                 await answer()
                 try await editToCompassCard(messageId: messageId, isPhoto: isPhoto, context: context)

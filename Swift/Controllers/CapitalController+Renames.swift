@@ -260,8 +260,7 @@ extension CapitalController {
             try await editToTreasury(messageId: messageId, isPhoto: isPhoto, context: context)
         } catch RenameService.Refusal.notEnough(let have, let need) {
             // The held name stays: a top-up on «💛 Донат» and the same seal works.
-            await alert(lingo.localize("treasury.err.not_enough", locale: locale,
-                                       interpolations: ["have": "\(have)", "need": "\(need)"]))
+            await alert(CapitalController.zlatnykShortage(have: have, need: need, lingo: lingo, locale: locale))
         } catch RenameService.Refusal.taken {
             // Taken between the preview and the seal; nothing was paid.
             await EphemeralChatState.shared.dropHeldRename(telegramId: telegramId)

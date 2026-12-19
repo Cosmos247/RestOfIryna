@@ -155,8 +155,7 @@ extension CapitalController {
                     "length": label, "paid": "🟡 −\(hired.zlatnyks)", "balance": "\(left)"
                 ]), context: context)
             case .notEnough(let have, let need):
-                await answer(lingo.localize("treasury.err.not_enough", locale: locale,
-                                            interpolations: ["have": "\(have)", "need": "\(need)"]))
+                await answer(CapitalController.zlatnykShortage(have: have, need: need, lingo: lingo, locale: locale))
             case .notInTown:
                 await answer(lingo.localize("brychka.not_in_town", locale: locale))
             case .unknownLength, .stale:

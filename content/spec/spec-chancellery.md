@@ -60,7 +60,11 @@ Every screen is a caption edit of the palace's one bubble, as the class change's
    `treasury:rename_ok:<item>:<old>:<new>:<price>`, `old` and `new` as 8-hex stable digests of the exact strings.
 6. **The seal** — ONE transaction (`RenameService.perform`, after `ClassChangeService.perform`):
    - the balance read and spent in one statement from `zlatnyks` and `zlatnyks_announced` alike; short → the modal
-     «Не вистачає златників: have/N», nothing moves;
+     «Не вистачає златників: have/N», nothing moves. *Since 2026-12-19* (the owner, on a screenshot of the Compass's: «треба додати
+     на цей екран інформацію про те, де можна придбати златники») every Chancellery shortage — the class change, the charters, the
+     Brychka, the Skakun, the Compass — adds the Chancellery's own line under it, «Як отримати златники — ⚙️ Налаштування →
+     💛 Донат.» (`CapitalController.zlatnykShortage` / `howToGetZlatnyks`, the buttons named by their keys); 84 of 200 UTF-16
+     units in Ukrainian at a five-digit balance;
    - the cached session renamed in place — `User.setNickname`, so `users.nickname_key` moves with it and the UNIQUE index is the
      judge: a name taken a moment ago refuses the save, the session is put back exactly as it was and the answer is «зайняте»;
    - a `zlatnyk_purchases` row, `detail` «Вовк → 🐺 Сірий Вовк»; logged `[TREASURY]`.

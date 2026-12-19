@@ -127,6 +127,27 @@ extension CapitalController {
 
     // MARK: - The Treasury
 
+    /// «Як отримати златники — ⚙️ Налаштування → 💛 Донат.» The way there names
+    /// the buttons by their own keys (2026-12-15): typed into the line, it would
+    /// have kept «💛 Допомога грі» after the rename. The Chancellery's body and
+    /// every shortage modal print this one line.
+    static func howToGetZlatnyks(lingo: Lingo, locale: String) -> String {
+        lingo.localize("treasury.how_to_get", locale: locale, interpolations: [
+            "settings": lingo.localize("commands.settings", locale: locale),
+            "support": lingo.localize("commands.support", locale: locale)])
+    }
+
+    /// The modal of every Chancellery purchase the balance cannot cover — the
+    /// class change, the charters, the Brychka, the Skakun, the Compass: the
+    /// count, then where zlatnyks are bought (2026-12-19, the owner: «треба
+    /// додати на цей екран інформацію про те, де можна придбати златники»).
+    /// About 80 UTF-16 units in Ukrainian, far under the alert's 200.
+    static func zlatnykShortage(have: Int, need: Int, lingo: Lingo, locale: String) -> String {
+        lingo.localize("treasury.err.not_enough", locale: locale,
+                       interpolations: ["have": "\(have)", "need": "\(need)"])
+            + "\n\n" + howToGetZlatnyks(lingo: lingo, locale: locale)
+    }
+
     func editToTreasury(messageId: Int, isPhoto: Bool, context: Context) async throws {
         let balance = (try? await ZlatnykService.balance(of: context.session.requireID(), on: context.db)) ?? 0
         let screen = treasuryScreen(balance: balance, lingo: context.lingo, locale: context.session.locale)
@@ -139,11 +160,7 @@ extension CapitalController {
         let text = "<b>\(lingo.localize("treasury.title", locale: locale))</b>\n\n"
             + lingo.localize("treasury.body", locale: locale) + "\n\n"
             + "🟡 " + lingo.localize("treasury.balance", locale: locale, interpolations: ["balance": "\(balance)"]) + "\n"
-            // The way there names the buttons by their own keys (2026-12-15):
-            // typed into the line, it would have kept «💛 Допомога грі» after the rename.
-            + lingo.localize("treasury.how_to_get", locale: locale, interpolations: [
-                "settings": lingo.localize("commands.settings", locale: locale),
-                "support": lingo.localize("commands.support", locale: locale)])
+            + Self.howToGetZlatnyks(lingo: lingo, locale: locale)
         // A hire is listed from its cheapest length — «🫏 Бричка · від 🟡 10»,
         // «🏇 Скакун · від 🟡 5» — and not at all while nothing prices it (2026-12-17).
         var rows: [[TGInlineKeyboardButton]] = TreasuryCatalog.items.compactMap { item in
@@ -324,8 +341,7 @@ extension CapitalController {
             ]), context: context)
             try await editToTreasury(messageId: messageId, isPhoto: isPhoto, context: context)
         } catch ClassChangeService.Refusal.notEnough(let have, let need) {
-            await alert(lingo.localize("treasury.err.not_enough", locale: locale,
-                                       interpolations: ["have": "\(have)", "need": "\(need)"]))
+            await alert(CapitalController.zlatnykShortage(have: have, need: need, lingo: lingo, locale: locale))
         } catch ClassChangeService.Refusal.inDuel {
             await alert(lingo.localize("treasury.err.in_duel", locale: locale))
         } catch ClassChangeService.Refusal.sameClass {
