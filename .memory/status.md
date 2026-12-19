@@ -519,7 +519,7 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
-**2026-12-18 — the Compass: walking past** (NOT committed, NOT live): the Compass is spent only for a stash the player opened;
+**2026-12-18 — the Compass: walking past** (`2141adb`, LIVE since the 2026-12-18 09:38 restart): the Compass is spent only for a stash the player opened;
 walked past unopened, both stay (`AddStashOpened`). 824 tests.
 
 **2026-12-17 — the level board ranks on XP** (`351f6fd`, LIVE since the 2026-12-17 23:44 restart): the level, then the XP within it — two level-12 players take two

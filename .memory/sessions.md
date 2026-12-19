@@ -11,8 +11,8 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-18)* **the Compass: walking past** — spent only for an opened stash (`AddStashOpened`, `DeathStashService.leave`); the
-  find's warning, the pass-by line, the card's last sentence; 824 tests. NOT live.
+- `2141adb` (12-18, LIVE since 09:38) **the Compass: walking past** — spent only for an opened stash (`AddStashOpened`, `DeathStashService.leave`); the
+  find's warning, the pass-by line, the card's last sentence; 824 tests.
 - `62abd49` / `bd21ac8` (12-17/18) **the Christmas event postponed** — every date a year on as a placeholder; `/reload`ed 12-18 00:05.
 - `351f6fd` (12-17, LIVE since 23:44) **the level board ranks on XP** — the level, then the XP within it (`LevelStanding`; the owner: «вище той, кому менше
   досвіду до наступного рівня»), a place shared only by equal level AND XP, the row still the level alone (his two picks); `ranked` and
@@ -1398,7 +1398,20 @@ owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
 
-## Session — 2026-12-18 (the Compass: walking past) — *(next commit)*
+## Deploy — 2026-12-18 09:38 (`351f6fd` binary → `2141adb`, the server) — the Compass: walking past
+
+The owner pushed `62abd49` + `2141adb` and asked for the deploy and the restart. On the server `git pull --ff-only`, a detached debug build
+(63.9 s), the pre-flight digest equal to the Mac's (`records b0a05777eeb31ea1`, COMBINED `25ba698442f4dc3c` — the content unmoved). Before:
+108 migrations, 119 users, 16 walks under way (no open find), **12 stashes already laid and one Compass held — two bought since 23:44 the
+night before, one of them spent under the old rule**. `pm2 restart ROI` at 09:38:36: `AddStashOpened` in batch 4; the TABLE verified — 109
+migrations, `exploration_state.stash_opened` boolean nullable, the 16 walks unopened, the 12 stashes and the Compass kept. The log: 17 × 403
+and 1 × 400 from the restart notice, nothing else; `[STARS] boot reconciliation: 0`; online.
+
+**300 🟡 to Ірина Чемерис🙃** (1269829617, the owner: «Нарахуй 300 златників Ірині Чемерис», no reason given): read first (0 / 0,
+registered, level 3), then ONE guarded statement raising `zlatnyks` alone (`… AND zlatnyks = 0 AND zlatnyks_announced = 0`), so the
+watchman's generic «🟡 Вам нараховано 300 златників» went — announced 300 / 300 within the minute.
+
+## Session — 2026-12-18 (the Compass: walking past) — `2141adb`
 
 **«А чи має гравець можливість, якщо має компас, але не хоче забирати саме цю схованку, пройти повз?»** — no: the find came by itself and
 the next step spent the Compass, opened or not. One quiz: the Compass is spent only for a stash the player OPENED (over the first thing
