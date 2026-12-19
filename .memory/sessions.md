@@ -11,6 +11,18 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- *(next commit, 12-19)* **records** — this session's entry, the baselines, `Prompt.md`, `TODO.md`, `README.md`, `INDEX.md`, the FAQ.
+- `7bda056` (12-19) **the trader's start** — «Оптовий день» from L13, a new «Мішок картоплі» (3× 🥔 → 21 🪙) from L1. NOT live.
+- `dbd2af1` (12-19) **inline buttons as wide as their text** — `ScreenWidth` (U+2800 on the first line) in every text send under buttons,
+  34 direct sends wrapped, `ScreenWidthTests` guarding the sources. NOT live; calibrate on a phone after the restart.
+- `ba3d1bc` (12-19) **the class before the name** on every leaderboard and the Arena's «Найкращі бійці» (`LeaderboardEntry.classIcon`). NOT live.
+- `eb70209` (12-19) **the guide's long lists on pages** — «🐾 Звірі» by the forest's bands, «🏡 Рівні маєтку» five a page, arrows under
+  the page; a beastless forest draws without parts (the review's fix). NOT live.
+- `ebe83f8` (12-19) **every Chancellery shortage names «💛 Донат»** (`zlatnykShortage`). NOT live.
+- `a6aaa15` (12-19) **the profile's «🧭 N компаси»** under the zlatnyks. NOT live.
+- `1a764b2` (12-19) **no third trip in a row** — `tripMaxInARow` 2, `TripStreak`, `AddTripStreak` (`exploration_state.trip_streak`). NOT
+  live; the migration not yet rehearsed.
+- `a01fb3d` (12-19) **records** of the 2026-12-18 09:38 deploy and the 300 🟡 credit.
 - `2141adb` (12-18, LIVE since 09:38) **the Compass: walking past** — spent only for an opened stash (`AddStashOpened`, `DeathStashService.leave`); the
   find's warning, the pass-by line, the card's last sentence; 824 tests.
 - `62abd49` / `bd21ac8` (12-17/18) **the Christmas event postponed** — every date a year on as a placeholder; `/reload`ed 12-18 00:05.
@@ -1397,6 +1409,39 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-19 (the leaders' pace read; players' asks: trips, the Compass, zlatnyks, the guide, the boards, narrow buttons, the trader) — `a01fb3d` … `7bda056`
+
+**The leaders' pace** («гравець 11 рівня на 4 день гри — дуже швидко»). Read-only on the owner's word (`.memory/live-ops.md` → "Day
+four of the new game"): Teren L11, RensomUA L10, Nerif / DIABLO / 💅Sh1bob1💅 L9; 89–97% of their XP is forest kills, 300–500 wins a
+game day at km 2–21, human (6–11 h gaps); 39% of all 16,662 fights fought at 0 Vigor, because the estate's rest fills HP in 10 min.
+Then the cards and tinctures, read off `fight_log`'s Vigor a round (nothing logs a draw or a drink): Teren 60% of wins at half cost (two
+5-h halving-card windows, ~6–8 Міцна, ~12 «Середня настоянка зцілення» mid-walk), three of the five rerolled the card at noon; XP
+cards ≤2% of Teren's XP. Options laid out (the rest 10 → 25 min; an inert XP-curve knob; ×1.25 from 13); **the owner: «Запамʼятай,
+повернемось сьогодні» — nothing picked or built** (auto-memory `project-leaders-pace-options`, `TODO.md`).
+
+**Players' asks, each built after the owner's pick:**
+- «Скільки корнів/криги може трапитись підряд?» — no limit (5/100 a fresh step, 10/100 a 🏕 stride); the owner: «заборонити 3 поспіль»
+  → `1a764b2`. `spec-winter-forest.md` §3.2's «🏕 run, out 5» was wrong (5 only on the first stride) — corrected.
+- The Compasses' count: a quiz — the profile only, «🧭 2 компаси», only while > 0 → `a6aaa15`.
+- The zlatnyk shortage modal (a screenshot): + the Chancellery's own «Як отримати…» line → `ebe83f8`.
+- «🐾 Звірі» hard to read: variant A (air + italics) on pages by 10 km, arrows; «🏡 Рівні маєтку» 5 + 2 «бо потім буде більше рівнів»
+  → `eb70209`.
+- The class before the name on the boards → `ba3d1bc`.
+- Cut buttons on the bag's categories (two screenshots): an audit found ~15 text screens under buttons; the owner picked one invisible
+  rule (variant A) over a line of copy per screen → `dbd2af1`. `market.jpg` and `stable.jpg` are missing — the owner adds them later.
+- «Оптовий день» too hard early: a new job, the owner's numbers 3 🥔 → 21 🪙, «Оптовий день» from L13 → `7bda056`.
+
+**The audit before the commits** (an independent review of the whole diff + forced recompile, 0 warnings, 849 tests, `validate --strict`,
+the digest, `git diff --check`): one latent crash fixed — `HelpBook.page` read `parts[-1]` for a forest with bands and no spawnable
+beast (content the validator only warns about); a mutant without the guard crashes the new test. Recorded, not built (the owner did not
+answer): the U+2800 run could land in a first line that ends in a bare link or opens `<a>`/`<code>` — no such screen today. Left: English
+«1 compasses» (as «1 zlatnyks»). **The split's lesson:** staging `-U0` hunks with `git apply --unidiff-zero` put pure insertions on
+the wrong lines (a parameter inside a function body); the commits were redone from `a01fb3d` by writing each stage's blob through
+`difflib` opcodes, and every one of the seven was built and tested in its own worktree.
+
+**The digest of the tree** (ahead of production): `records f50388873ecf8a57` (the job) · `tuning 43709637b98cd9b8` (the trip cap, hashed)
+· `quests 6d21077acd388ca1` (the pool) · `spawns` / `king` unmoved; content hash `73a368f3`, COMBINED `0586e0b8a2854802`.
 
 ## Deploy — 2026-12-18 09:38 (`351f6fd` binary → `2141adb`, the server) — the Compass: walking past
 

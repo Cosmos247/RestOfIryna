@@ -428,6 +428,10 @@ pace table cannot see any of this — it assumes on-level fights and never walks
 `content/spec/spec-bestiary.md` §10.5 describes the expedition model that can. Auto-memory
 `project-new-beasts-draft`.
 
+**Never three trips in a row** (the owner, 2026-12-19): after `tuning/exploration.json` → `tripMaxInARow` trips straight a step rolls
+without the trip (`TripStreak`). `rollStep`'s `tripsInARow` is REQUIRED; the walk keeps its count on `exploration_state.trip_streak`, the
+🏕 run in its report — a new way to walk carries a count of its own.
+
 **Winter is a window in the data, and it moves no number but the finds'** (`spec-winter-forest.md`):
 `tuning/exploration.json` → `winter`, read only through `ExplorationService.isWinter`. Its meetings are step events taken from
 the finds, **once a walk, the active walk only**; a meeting's button sits on its own message, its id on the walk's row, closed by

@@ -519,6 +519,12 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
+**2026-12-19 — the players' asks** (`1a764b2` … `7bda056`, committed, NOT live — one restart, not `/reload`: new Lingo keys and a
+migration): no third trip in a row (`tuning/exploration.json` → `tripMaxInARow` 2, `TripStreak`, `exploration_state.trip_streak`); the
+profile's «🧭 N компаси»; every Chancellery shortage names «💛 Донат»; the guide's «🐾 Звірі» and «🏡 Рівні маєтку» on pages with arrows;
+the class icon before the name on every board; every text screen under inline buttons widened to them (`ScreenWidth`, calibration on a
+phone pending); the trader's «Мішок картоплі» (3× 🥔 → 21 🪙, L1) and «Оптовий день» from L13. 849 tests.
+
 **2026-12-18 — the Compass: walking past** (`2141adb`, LIVE since the 2026-12-18 09:38 restart): the Compass is spent only for a stash the player opened;
 walked past unopened, both stay (`AddStashOpened`). 824 tests.
 

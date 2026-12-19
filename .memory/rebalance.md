@@ -2701,3 +2701,20 @@ left, offered. No decree moved (#27–28 ask for the Training Ground and the fir
   technique rework's ~20% now holds from level 20 and not from 14.
 - Rebuild: copy `tuning/combat.json` aside, run `swift run -c release roi-content simulate --levels 15,19` on each version, diff the
   "what techniques are worth" section.
+
+## The leaders' pace, read off production — 2026-12-19 (options laid out, nothing picked)
+
+The owner: «гравець 11 рівня на 4 день гри — дуже швидко»; his own idea, a steeper XP curve from level 12 «щоб гравці не бачили».
+The read (read-only, on the owner's word; the per-player numbers in `.memory/live-ops.md` → "Day four of the new game"):
+- **The curve is not the cause.** L11 is 65,132 XP — 0.3% of the 19.4 M to L40; from L15 the top beast's 780 XP makes a level cost
+  111 → 287 (L20) → 600 (L25) → 1,095 (L30) kills of it.
+- **The pace is hours played**: 89–97% of the leaders' XP is forest kills, 300–500 wins a game day at km 2–21, 9–14 hours of fights.
+- **Vigor does not bind them**: the estate's rest is `regenPerMinute` 0.1 — a full bar in 10 min — so hunger's 5% HP a step costs only
+  time (39% of all fights at 0 Vigor, DIABLO 58%), and the halving windows stretch the rest (the Chariot / the Hanged Man, Міцна:
+  Teren 60% of wins at half cost). Food is foraged, not bought.
+- **Options** (auto-memory `project-leaders-pace-options`, `TODO.md`): the rest 10 → 25 min (`regenPerMinute` 0.04 — 0.05 = 20, 0.02 =
+  50; ~1.5–2× fewer loops an hour for the leaders, casual players untouched, hunger ×2.5 dearer); the XP curve left as it is with an
+  inert knob (a threshold level and a multiplier 1.0) to raise by `/reload` from a level nobody stands on; or ×1.25 from 13 now
+  (the simulator's 99–110 days → ~124–137). Left alone: cards, Міцна, creature XP, food prices, levels 1–12.
+- Rebuild: the SQL in `live-ops.md` (top five by level and XP; wins by enemy and player level; `vigor_spent / rounds` per fight —
+  1 half cost, 2 full, 0 starving, 3 the Devil), the forest XP from `enemies.json` → `xpReward` × wins.

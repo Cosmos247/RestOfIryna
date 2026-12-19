@@ -204,6 +204,34 @@ One deploy carries everything past `af37fd4` plus the wipe; the steps and their 
   only if a table is added by hand). After the boot: the log's `WipeForTheMove: removed …; carried N zlatnyk(s) of M player(s)`,
   then the TABLES — `users` empty, `zlatnyk_carryover` holding those sums, `users_nickname_key_unique` present.
 
+## Day four of the new game — the leaders' pace (2026-12-19 ~12:30, read-only, on the owner's word)
+
+The owner: «гравець 11 рівня на 4 день гри — дуже швидко». The top five (Teren L11 archer, RensomUA L10, Nerif / DIABLO /
+💅Sh1bob1💅 L9; Teren and RensomUA are the old game's testers) — level distribution of 89 registered: one each at 11 and 10,
+3 at 9, 4 at 8, 6 at 7, 12 at 6, 9 at 5, 11 at 4, 5 at 3, 7 at 2, 30 at 1.
+- **89–97% of their XP is forest kills** (fight_log wins × `xpReward`); quests, decrees, passive runs and the tarot the rest.
+- **They farm shallow**: 27–65 XP a kill on average (viper, eagle, boar, fox); km 12+ gave Teren 35% of his XP, the others 0–13%.
+- **The pace is hours played**: 805–1,200 wins in four days, 300–500 a game day, a fight every ~5 s inside a walk; every one
+  has 6–11 h gaps (sleep) — no sign of a script. Teren's forest XP a day: 3.3k, 17.5k, 19.4k, 28.5k.
+- **Vigor does not bind them**: a round costs 1–2 Vigor; **39% of all 16,662 fights on the server were fought at 0 Vigor**
+  (DIABLO 40–68% a day). Rest at the estate is `regenPerMinute` 0.1 = a full bar in 10 min, so hunger's 5% HP a step is
+  only time — the loop recorded on 10-08 ("Day two"), still not acted on. Teren's loop: 18 wins km 2 → 21 → 1 in 3.5 min,
+  HP 188 → 60, ≈1,800 XP, then 7–10 min at home.
+- **They do not buy food** — the warehouses hold foraged berries, nuts, raw meat.
+- **Cards and tinctures (read the same day).** Nothing logs a draw or a drink: the state holds only the current card
+  (`active_fortune_card_id`, `fortune_stage`), the last Міцна's end (`vigor_thrift_until`) and stocks. The history is read off
+  `fight_log`: a win whose `vigor_spent / rounds` is 1 ran at half cost (the Chariot, the Hanged Man — indistinguishable — or
+  Міцна; a window of ~1 h is Міцна, 3–6 h a card), 2 is full, 0 starving, 3 the Devil (none seen). Half-cost wins: Teren 60%
+  (only 16% full; ~6–8 Міцна, two 5-h card windows), Nerif 52%, RensomUA 37% (one 6-h card window; his one Міцна drunk inside
+  it, wasted), DIABLO 9% (two Міцна; 58% starving), 💅Sh1bob1💅 0% (never drew a card, no tincture, never starved). A
+  mid-walk HP jump of ~50% of max (≥ km 4, ≤ 90 s) is a «heal_medium»: Teren ~12, RensomUA 4, Nerif 3 — a floor. On 12-19
+  Teren, Nerif and RensomUA drew at noon, dispelled and drew the second card (Sun, Hierophant, Chariot). XP cards are
+  bounded by the XP left after forest kills, master jobs and decree #7: ≤1.3k for Teren (<2%), ≤2.5k Nerif, ≤4.6k RensomUA
+  (passive runs inside the same remainder).
+Options laid out the same day (none built): the XP curve ×N from level 12/13 (invisible; needs a second segment in
+`xpCurve`, code + restart), a slower estate rest (`regenPerMinute`, `/reload`, visible as «відновиться за N хв»), creature XP
+(visible; they farm shallow, so cutting the deep beasts does nothing yet). Food prices ruled out by the data.
+
 ## Is the bot alive?
 
 **Since the move: the Hetzner server** (`ssh artania@95.217.16.79`; pm2 `ROI`, logs `~/.pm2/logs/ROI-out.log` / `ROI-error.log`). The
@@ -438,6 +466,7 @@ Every answer was read off the code and data, not recalled. Re-check the source a
 | «I threw it away by accident, can I get it back?» *(the ask behind the 2026-11-07 question, live since 21:16 that day)* | No: a discard cannot be undone, nothing keeps what left the bag. Every discard asks first, in both bags. Ready reply: «Викинуте, на жаль, не повернути. Тепер гра питає перед кожним викиданням, навіть однієї речі.» | `Swift/Helpers/BagCard.swift` → `dropOneQuestion`, `TODO.md` → the block of 2026-11-07 |
 | «What is the Rysak?» *(the stable's faster horse, built 2026-11-09, NOT live until the next restart)* | Hired at «🐎 Стайня» on Поділ for 1 год / 3 год / 1 день / 7 днів at 50 / 100 / 340 / 1080 🪙 (`stable.json` → `horse`); a hire bought while one runs adds to its end. Every trip set out while it runs takes 1хв 30сек instead of 2хв, both ways. With the wagon alongside the road stays 3хв; riding out «🐎 Верхи» with the wagon left at home takes 1хв 30сек. It never goes into the forest. Ready reply: «Рисака наймають у Стайні на Подолі — на годину, 3 години, день або тиждень. Поки оренда триває, дорога між маєтком і столицею займає 1 хв 30 сек замість 2 хв. Якщо ви їдете з возом, дорога лишається 3 хв: віз Рисак не пришвидшує. У ліс Рисак не ходить.» | `HorseService`, `stable.json`, `content/spec/spec-horse.md` |
 | «What is the wagon and how do I use it?» *(the stable's wagon, built 2026-11-08, NOT live until the next restart)* | Hired at «🐎 Стайня» on Поділ for 1 год / 3 год / 1 день / 7 днів at 100 / 190 / 670 / 2160 🪙 (`stable.json`); a hire bought while one runs adds to its end. 200 places for anything the warehouse takes — not the class weapon; gear a copy at a time, keeping its wear and enchant. While a hire runs, leaving the estate asks: on horseback (2 min, the wagon stays at home and town reads the bag alone) or with the wagon (3 min); the answer holds both ways. It waits in the yard during a walk, so a death never touches it. At home it is loaded and unloaded only at the warehouse (📦 Склад → «🫏 Віз»); the estate's crafts never read it. In town every place that takes from the bag takes from the wagon too, the bag first — the trader (sale and purchase), the Master's lesson and enchant, the fortune teller's tinctures, the jobs, the Базар, the guild vault, a trade; gear on it is read by no place in town. When a hire ends the cargo goes to the warehouse up to its cap and the rest waits on the wagon. Ready reply: «Віз наймають у Стайні на Подолі — на годину, 3 години, день або тиждень. У нього 200 місць під будь-які речі, крім класової зброї. Вантажте його вдома на складі (📦 Склад → 🫏 Віз). У столиці Крамар, Майстер, Ворожка, замовлення, Базар і гільдія беруть речі спершу із сумки, а решту з воза. Виїжджаючи з маєтку, ви обираєте: верхи за 2 хвилини, тоді віз чекає вдома і його вантаж у столиці недоступний, або з возом за 3 хвилини. У ліс віз не їде. Коли оренда закінчується, візник відвозить вантаж на склад маєтку.» | `WagonService`, `stable.json`, `content/spec/spec-wagon.md` |
+| «How many roots / ice can come in a row?» *(asked 2026-12-19; capped at two by `1a764b2`, NOT live until the next restart)* | Each step rolls on its own: 5 in 100 on a fresh km and on the way back, 0 on a km walked twice, 10 in 100 on every 🏕 stride but the first; winter changes only the words. Since the cap: never three in a row — after two the step rolls without it. Ready reply (before the restart): «Крига (влітку — корінь) трапляється випадково: на кожному кроці свіжого лісу шанс 5 зі 100, а в поході без вашої участі — 10 зі 100. Кроки не залежать один від одного, тож дві чи три поспіль — рідкісний, але чесний збіг. На вже двічі пройдених кілометрах ожеледі не буває.» Trips are logged nowhere, so a player's run cannot be checked | `tuning/exploration.json` → `weightTiers`, `passive.weights`, `tripMaxInARow`; `TripStreak` |
 
 The game emblem candidates proposed on 2026-10-08 are in `content/lore.md` §14.
 

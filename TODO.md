@@ -2239,7 +2239,7 @@ what shipped when, newest first.
 
 **The blocks added 2026-12-03 → 12-15 went live at the move (2026-12-15 19:58: `@artania_gamebot` on a Hetzner server, a fresh
 database) — the big test-bot walk was cut short by it, so most of them shipped unwalked; the techniques block at the 2026-12-16 19:25
-restart.** The Christmas event's blocks are the urgent ones: part 1 opens Fri 18.12 12:00.
+restart.** The Christmas event's blocks wait for the owner's new dates (postponed 2026-12-17, the block below).
 
 **Every defect this project has found came from someone glancing at a screen**, not from
 running anything, so this is the highest-yield thing available and it costs one session in
@@ -2262,6 +2262,19 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 2026-10-20/23 blocks under them went live at the 2026-10-23 22:46 restart** (`7ac11f0`, schema v25; `AddExplorationHaul` verified on the table). **The four
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
+
+**Added 2026-12-19 — the players' asks (committed `1a764b2` … `7bda056`, NOT live; one restart — new Lingo keys and `AddTripStreak`):**
+- [ ] A walk: never three trips (🦵 / in winter 🧊) in a row; two still happen. The 🏕 report's «ожеледь × N» unchanged in shape.
+- [ ] 👤 Профіль with a Compass: «🧭 1 компас» / «2 компаси» / «5 компасів» under the zlatnyks; none without one.
+- [ ] Each Chancellery purchase short of zlatnyks (class, both charters, Бричка, Скакун, Компас): the modal's second line
+      «Як отримати златники — ⚙️ Налаштування → 💛 Донат.».
+- [ ] 📖 Довідник → 🌲 Ліс → 🐾 Звірі: four pages (1–10 / 11–20 / 21–30 / від 31 км), arrows naming the next ranges, a blank line between
+      beasts, the second line in italics; 🏰 Маєток → 🏡 Рівні маєтку: «· 1–5» and «· 6–7», «рівні 6–7 ▶️».
+- [ ] 📓 → 🏆 Рейтинги, every board, and the Ристалище's «Найкращі бійці»: «🥇 🏹 Nick — 11», your line «⚔️ Ви».
+- [ ] **The width check (the owner, on a phone):** 🎒 Сумка → 🍖 Їжа and 🧪 Настоянки, the Базар's «🛒 Купити на базарі», a guild
+      vault picker — no label cut, no blank line under the title. Tune `ScreenWidth.fillersPerUnit` / `buttonPadding` / `maxUnits` if so.
+- [ ] 💼 Крамар's board at L1–2: «Мішок картоплі» can come up (3× 🥔 → 21 🪙); «Оптовий день» only from L13; a level 6–12 player
+      already holding it can still turn it in.
 
 **2026-12-17 23:5x — the Christmas event POSTPONED** (the owner): every date a year on as a placeholder (`events.json`, opens
 2027-12-18); waiting for the owner's dates — then set all of them (part 1, part 2's «Святвечір» on 24.12, the farewell), refresh
@@ -4057,7 +4070,21 @@ Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept
 unrelated commit on purpose.
 
 **After the move (2026-12-15/16) — open, each the owner's; build none unasked** (the readings behind them: `.memory/live-ops.md` → "The move"):
-- **The Christmas event was never walked in Telegram, and part 1 opens Fri 18.12 12:00.** A walk needs a test bot that is not production:
+- **Buttons as wide as their text — committed `dbd2af1`, NOT live; check it on a phone after the restart** (the owner's variant A):
+  open 🎒 Сумка → 🍖 Їжа and → 🧪 Настоянки, the Market's «🛒 Купити на базарі» and a guild vault picker. Still cut → raise
+  `ScreenWidth.fillersPerUnit` (or `buttonPadding`); a blank line under a title → lower it, or `maxUnits`. The owner adds pictures for
+  the Market and the Stable later (`Assets/capital/market.jpg`, `stable.jpg` — missing, so both go out as text).
+  **Offered 2026-12-19, not answered — build nothing:** keep the U+2800 run off a first line that ends in a bare link or
+  opens `<a>` / `<code>` / `<pre>` (no such screen today; the review's finding 2).
+- **The leaders' pace — options laid out 2026-12-19, the owner returns to them THE SAME DAY** (the read: `.memory/live-ops.md` →
+  "Day four of the new game"; auto-memory `project-leaders-pace-options`). Teren L11 on day four: the pace is hours played, and
+  the estate's rest (`regenPerMinute` 0.1, full in 10 min) makes both HP and Vigor nearly free (39% of fights starving).
+  **Recommended:** (1) the rest 10 → 25 min (`regenPerMinute` 0.04; alternatives 0.05 = 20 min, 0.02 = 50 min) — one number,
+  `/reload`, the guide prints it itself; (2) the XP curve left as it is, a knob built INERT (`xpCurve` + a threshold level and a
+  multiplier 1.0, code + the next restart), raised later by `/reload` from a level nobody has reached, after re-reading the
+  leaders in a week; if the owner wants it now: ×1.25 from level 13 alongside (1). (3) Not touched: cards, Міцна, creature XP,
+  food prices, levels 1–12. Nothing built; the owner has not picked.
+- **The Christmas event was never walked in Telegram; POSTPONED 2026-12-17, the owner names the new dates.** A walk needs a test bot that is not production:
   the OLD bot's token on the Mac with `roi_test` and `ROI_MOVED_TO=artania_gamebot` (`WipeForTheMove` wipes `roi_test` at its first boot,
   as the token swap wanted); the Mac's `.env` holds production's token until then — never start a bot on the Mac before that.
 - **Revoke `@artania_gamebot`'s token** (it was typed into a chat; the owner pastes the new one into the server's `.env`) and look at the
