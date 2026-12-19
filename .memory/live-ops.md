@@ -545,3 +545,19 @@ GROUP BY 1, 2 ORDER BY 1, 2;
 names), so the board at 18:00 is the final one. A player still inside at the close is walked out at their
 next tap, not by the watchman.
 
+
+## Testing a holiday on the test bot (2026-12-20, «Зимові знамення»)
+
+What moves with `events.json` + `/reload` (the test bot's checkout only, never production's): every window — `opensAt` /
+`preludeAt`, `carols.startsAt` / `deer.startsAt`, `endsAt`, each notice's `at` / `until` — within the validator's order (parts inside
+`opensAt ..< endsAt`, a cub window of ≥ 18 game days for `stageStarts` [2, 9, 17], a notice's `at < until`). Testing knobs:
+`cub.findChance` must stay < 1 (0.99), `deer.walkChance` ≤ 1, `deer.trackChance` 0…1.
+- **A cub stage is derived** (`EventCatalog.cubStage`): from `event_cubs.found_day` and TODAY's game day, both counted from the
+  window's first game day. To see day N: `opensAt` = today − N at 12:00, `endsAt` = +19 days, and `found_day` = the window's first
+  stamp (one `UPDATE event_cubs … WHERE event_id = 'christmas_2026' AND user_id = …`). Care again the same day: `fed_day` /
+  `stroked_day` to NULL.
+- **A notice goes once a player**: its marker in `event_notices` (`event_id`, `notice_id` — `snow` / `star` / `farewell`) is written
+  before the push; delete it to see it again. The farewell settles the carols (`CarolService.closeHoliday`) and prints the 🌟 total.
+- **The real clock only:** the 12:00 lines (the cub's, its stage's), care once a game day, carols 3 a game day, the deer never on the
+  day's first active walk (`event_deer.first_walk_id`).
+- After the test: `git checkout -- content/data/events.json` and `/reload` — a test file left in place sends its farewell on its date.

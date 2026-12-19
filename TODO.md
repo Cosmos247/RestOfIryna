@@ -2276,6 +2276,12 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] 💼 Крамар's board at L1–2: «Мішок картоплі» can come up (3× 🥔 → 21 🪙); «Оптовий день» only from L13; a level 6–12 player
       already holding it can still turn it in.
 
+**Added 2026-12-20 — «Зимові знамення» dates set (the owner): opens 20.12 12:00, «Святвечір» 24.12 17:00, closes 8.01 12:00 (data only, `/reload`):**
+- [ ] First on the test bot on the Pi (the owner, 2026-12-20: production waits); then on the server: `content/data/events.json` = the repo's,
+      `/reload` — only when the owner says.
+- [ ] 20.12 12:00: «❄️ Уночі впав перший великий сніг…» to every player; the log right after (`[EVENT]`, errors). The first walk at km 1–5
+      can meet the cub; its card shows the puppy on 22.12. Never walked in Telegram before.
+
 **Added 2026-12-19, late night — the developer's gifts `/silver`, `/give`, `/items` (the owner's picks: onto the warehouse, an id + `/items`,
 a preview first, the player's standard line alone; NOT live — Swift + uk/en, a restart, no migration):**
 - [ ] `/silver 500 <a nick>`: «👤 Гравець: … · рівень N», «🪙 Нарахувати 500 срібників? Зараз у гравця: …», «Гравець побачить: 🪙 Вам нараховано

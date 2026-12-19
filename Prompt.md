@@ -26,8 +26,8 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 
 | | |
 |---|---|
-| HEAD | `main` at the **2026-12-19 late-night records commit** over `28d4661` — eighteen commits since `2141adb` (`a01fb3d` … `7bda056`, `2c182fb`, `ed97518` · `0423885` · `be4c2ed`, `2d7784d`, `6ccdeaa` · `b4a10e1` · `28d4661` + records). Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is **`2141adb`** (pushed by the owner 2026-12-18); **the eighteen 12-19 commits wait for the owner's push**. Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
+| HEAD | `main` at the **2026-12-20 records commit** over `9460f73` — twenty commits since `2141adb` (`a01fb3d` … `7bda056`, `2c182fb`, `ed97518` · `0423885` · `be4c2ed`, `2d7784d`, `6ccdeaa` · `b4a10e1` · `28d4661`, `d2d561b`, `9460f73` + records). Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is **`2141adb`** (pushed by the owner 2026-12-18); **the twenty commits of 12-19/20 wait for the owner's push**. Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
 | production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI`, checkout and binary on `main` at **`2141adb`** (restarted 2026-12-18 09:38 on the owner's word; the Christmas event postponed). `ArtaniaDB` fresh since 2026-12-15 19:58: **109 migrations**, content schema **v35**, hash **`f35d77e2`**. Auto-memory `project-hetzner-server` |
 | players | **94 registered by 2026-12-19 23:22** (147 accounts, 53 of them still in registration; 15 new accounts and 7 registrations in 24 h; 51 fought in 24 h, 18 in the last hour, 19 in the forest at the read; the leaders L12 / L11 / L10, five at L9; 31 at L1); 89 registered by 2026-12-19 ~12:30 (the leaders L11 / L10 / three at L9; 30 at L1), 119 accounts by 12-18 09:38; 46 registered by 2026-12-16 17:19 (63 accounts); 11 referrals on day one; no star payment yet; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on the evening of 12-16) |
 | the Pi | `rpi5@192.168.0.203`: its bot stopped and saved stopped (2026-12-15 20:00:49); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (2026-12-16 20:03, `pg_dump -Fc`, 2.1 MB, 26 tables with data, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
@@ -35,6 +35,10 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 | the tree | **867 tests**, `validate --strict` clean. **Committed, NOT live** (one RESTART, not `/reload` — new Lingo keys and the migrations `AddTripStreak`, `CreateHomeHauls`): no third trip in a row, the profile's «🧭 N компаси», every Chancellery shortage naming «💛 Донат», the guide's «🐾 Звірі» / «🏡 Рівні маєтку» on pages, the class icon on the boards, inline buttons as wide as their text (calibrate on a phone), the trader's «Мішок картоплі» and «Оптовий день» from L13; and from the night: a recipe's note stays in the journal after the craft, «📦 Викласти на склад» under a return's list, the meal button counting the warehouse at home; and late: «💬 Чат гри» under the capital, the developer's `/silver`, `/give`, `/items`. Everything before is LIVE since the 2026-12-18 09:38 restart. The digest is AHEAD of production (below) |
 
 ### Where the last sessions stopped
+
+**12-20, past midnight — the Christmas dates set; two instructions** (`9460f73` + records): opens 20.12 12:00, «Святвечір» 24.12 17:00,
+closes 8.01 12:00; production waits for the owner's test on the Pi; the holiday's test scenarios (`.memory/live-ops.md`) and the
+not-live checklist given in the chat.
 
 **12-19, late night — «💬 Чат гри»; the developer's gifts; 94 players** (`6ccdeaa` · `b4a10e1` · `28d4661` + records):
 `/silver`, `/give` (onto the warehouse), `/items` on the owner's picks, the audit's three findings fixed; the player count read off
@@ -71,9 +75,11 @@ look on a phone at the widened screens (`TODO.md` → Walk list, the 2026-12-19 
 **0 — The leaders' pace: the owner returns to it** (auto-memory `project-leaders-pace-options`, `TODO.md` → Open → "After the move"):
 the rest 10 → 25 min (`regenPerMinute` 0.04), an inert XP-curve knob, or ×1.25 from 13 — the owner's pick; build nothing before it.
 
-**0a — The Christmas event is POSTPONED** (the owner, 2026-12-17: «дату та час я напишу пізніше»): every date in `events.json` a year on
-as a placeholder; the owner names the real dates, then all are set anew (part 2's «Святвечір» on 24.12, the farewell on 6.01), `spec
-events --event christmas_2026` refreshed in both specs, `/reload`. Never walked: a test bot first (the old bot's token on the Mac with
+**0a — The Christmas event: DATES SET 2026-12-20, NOT YET ON THE SERVER** (the owner: opens **20.12 12:00**, «Святвечір» **24.12 17:00**
+as designed, closes **8.01 12:00** — 19 game days kept, the cub's [2, 9, 17] untouched; both specs and `EventCubTests` moved with it,
+`9460f73`). **Production waits (the owner, 2026-12-20): he tests it first on the test bot on the Pi** — do not copy `events.json` to the
+server until he says. When he does: the file alone (the server's equals `2141adb`'s, so the deployed binary takes it), `/reload`; and if it
+was copied rather than pulled, `git checkout -- content/data/events.json` before the next `git pull --ff-only` there. Never walked: a test bot first (the old bot's token on the Mac with
 `roi_test` and `ROI_MOVED_TO=artania_gamebot`; ASK before starting it), or at least the server's log read right after the opening.
 **Before the finale** the 🌟 thresholds and a prize mechanism — the owner's numbers, never propose them.
 
@@ -105,9 +111,10 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 
 **Production since 2026-12-18 09:38 (`2141adb`, schema v35; the content of `bd21ac8`):** `records b0a05777eeb31ea1` ·
 `tuning 12178050ae0f1e6a` · `spawns 4f775c420e668ab1` · `quests e56ef3bd822d7027` · `king 274b31695b6c84f1`, content hash `f35d77e2`
-(COMBINED `25ba698442f4dc3c`). **The tree (`7bda056`) is ahead of it:** `records f50388873ecf8a57` (the potato job) · `tuning 43709637b98cd9b8`
-(the trip cap, hashed) · `quests 6d21077acd388ca1` (the trader's pool) · `spawns` and `king` unmoved; content hash `73a368f3`, COMBINED
-`0586e0b8a2854802` — the pre-flight digest of the 12-19 deploy must read these.
+(COMBINED `25ba698442f4dc3c`). **The tree is ahead of it:** `records 2b7e7d18d73268ee` (the potato job, then the Christmas dates of 12-20) ·
+`tuning 43709637b98cd9b8` (the trip cap, hashed) · `quests 6d21077acd388ca1` (the trader's pool) · `spawns` and `king` unmoved; content hash
+`00e2e4e2`, COMBINED `dbd6beae718572ef` — the pre-flight digest of the 12-19 deploy must read these (before the dates: `f50388873ecf8a57`,
+`73a368f3`, `0586e0b8a2854802`).
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).

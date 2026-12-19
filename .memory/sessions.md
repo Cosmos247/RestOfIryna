@@ -11,7 +11,10 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-19 late night)* **records** — the late-night entry, `CLAUDE.md`, `Prompt.md`, `TODO.md`, `README.md`, the file map, the status.
+- *(next commit, 12-20)* **records** — the entry, `Prompt.md`, `TODO.md`, `live-ops.md` (testing a holiday on the test bot).
+- `9460f73` (12-20) **«Зимові знамення» dates set** — opens 20.12 12:00, «Святвечір» 24.12 17:00, closes 8.01 12:00; specs, tests. NOT on
+  the server (the owner tests on the Pi first); data only, `/reload`.
+- `d2d561b` (12-19) **records** — the late-night entry, `CLAUDE.md`, `Prompt.md`, `TODO.md`, `README.md`, the file map, the status.
 - `28d4661` (12-19) **the developer's gifts** — `/silver`, `/give` (onto the warehouse), `/items`; a preview first, the player's
   standard line; a second tap «Вже виконано». NOT live.
 - `b4a10e1` (12-19) **`foundingUsers` down to two** for the test bot's empty `roi_test` (the peer session's change, committed apart).
@@ -1421,6 +1424,22 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-20, past midnight (the Christmas dates; the test instructions) — `9460f73`
+
+- **«Я здвинув початок івенту на 20.12 на 12:00, як змінюється івент?»** — the owner's edit was found neither in the repo nor on the
+  server (both still on the 2027 placeholder). Laid out: to 6.01 the holiday would have 17 game days and the validator refuses the cub's
+  `stageStarts` [2, 9, 17] (`event.cub_stage_starts`); squeezed [2, 8, 15] would pass. The owner: «всі дати просто здвинути на 2 дні,
+  включно з закінченням» — a quiz of three, the owner took the recommended: opens 20.12 12:00, «Святвечір» KEPT on 24.12 17:00 (the star
+  notice opens with the word, the only copy tied to a date), closes 8.01 12:00. 19 game days, [2, 9, 17] untouched (puppy 22.12, teen
+  29.12, young wolf 6.01 for a day-0 cub), part 2 15 game days (🌟 ≤ 203: cub 38, carols 45 + 45, deer 75). Both specs, the generated
+  block (the whole output), `EventCubTests`. Digest: `records 2b7e7d18d73268ee`, content hash `00e2e4e2`, COMBINED `dbd6beae718572ef`. → `9460f73`
+- **The copy to production** (`scp` of `events.json` + the deployed binary's digest) was refused twice by the auto-mode check; then the
+  owner: production waits, he tests on the test bot on the Pi first. Not copied.
+- **Two instructions for the owner, in the chat:** the holiday's scenarios on the test bot (the windows by `events.json` + `/reload`;
+  a cub stage by `opensAt` + one `UPDATE event_cubs … found_day`; notices once — delete the `event_notices` marker; `cub.findChance`
+  must stay < 1; restore the file after), recorded in `.memory/live-ops.md` → "Testing a holiday on the test bot"; and a checklist of
+  everything committed and not live (the 12-19 asks, the night's three, the late two, the holiday), built from `TODO.md`'s walk list.
 
 ## Session — 2026-12-19, late night (the chat link's 💬; the developer's gifts; the player count) — `6ccdeaa` · `b4a10e1` · `28d4661`
 
