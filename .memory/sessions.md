@@ -11,7 +11,9 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-20)* **records** — the entry, `Prompt.md`, `TODO.md`, `live-ops.md` (testing a holiday on the test bot).
+- *(next commit, 12-20 night)* **records** — the entry, `Prompt.md`, `TODO.md`, `README.md`, the file map.
+- `a5b8782` (12-20) **every friend on «👥 Запросити друзів»**, twenty a page with arrows. NOT live (a restart).
+- `da04499` (12-20) **records** — the entry, `Prompt.md`, `TODO.md`, `live-ops.md` (testing a holiday on the test bot).
 - `9460f73` (12-20) **«Зимові знамення» dates set** — opens 20.12 12:00, «Святвечір» 24.12 17:00, closes 8.01 12:00; specs, tests. NOT on
   the server (the owner tests on the Pi first); data only, `/reload`.
 - `d2d561b` (12-19) **records** — the late-night entry, `CLAUDE.md`, `Prompt.md`, `TODO.md`, `README.md`, the file map, the status.
@@ -1424,6 +1426,14 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-20, night (every friend on the invitations screen) — `a5b8782`
+
+- **A player's screenshot of «👥 Запросити друзів»: «Тут було б добре мати можливість побачити усіх друзів… «…і ще 3» — так собі».**
+  The list was the five newest (`LIMIT 5`) and a count. A quiz of three — all here in pages of twenty (taken), a separate «👥 Усі друзі»
+  button, one unpaged list: newest first, twenty a page, arrows under the list naming the neighbouring range as the guide's do
+  (`FriendPaging`, `ref:page:<n>`, `ReferralService.view(for:page:)`), «…і ще N» and its key gone. A claim redraws the first page.
+  Audit: forced recompile 0 warnings, 871 tests (+4), `validate --strict`, the digest unmoved, `git diff --check`. → `a5b8782`
 
 ## Session — 2026-12-20, past midnight (the Christmas dates; the test instructions) — `9460f73`
 

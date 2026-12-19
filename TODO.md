@@ -2276,6 +2276,10 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] 💼 Крамар's board at L1–2: «Мішок картоплі» can come up (3× 🥔 → 21 🪙); «Оптовий день» only from L13; a level 6–12 player
       already holding it can still turn it in.
 
+**Added 2026-12-20 — every friend on «👥 Запросити друзів» (a player's ask; the owner's pick: twenty a page; NOT live — Swift + uk/en, a restart):**
+- [ ] With 8 friends: all eight listed, no «…і ще», no arrows. With 21+ (a test DB): «21–40 ▶️» under the list; page 2 «◀️ 1–20»; the
+      newest first; «🎁 Забрати» and «📤 Поділитися» still under it; an old arrow on a shrunk list lands on the last page.
+
 **Added 2026-12-20 — «Зимові знамення» dates set (the owner): opens 20.12 12:00, «Святвечір» 24.12 17:00, closes 8.01 12:00 (data only, `/reload`):**
 - [ ] First on the test bot on the Pi (the owner, 2026-12-20: production waits); then on the server: `content/data/events.json` = the repo's,
       `/reload` — only when the owner says.
