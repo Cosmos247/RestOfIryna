@@ -1014,12 +1014,19 @@ public enum PassiveExpeditionService {
         // Single combined message — home-again line first, report body below.
         // Let send errors propagate so `finalizeAndPush` logs + skips the
         // state delete below (controller will retry via `deliverPassiveReport`
-        // on the next Explore tap).
-        _ = try await bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(user.telegramId),
-            text: "\(homeText)\n\n\(reportText)",
-            parseMode: .html
-        ))
+        // on the next Explore tap). With «📦 Викласти на склад» under its list
+        // (2026-12-19) when it names one: this message brings no keyboard, so
+        // it carries the button itself.
+        let text = "\(homeText)\n\n\(reportText)"
+        if let offer = await HomeHaulScreen.offer(HomeHaulScreen.lines(from: report), text: text, for: user, on: db) {
+            try await HomeHaulScreen.send(text, offer: offer, to: user, bot: bot, db: db, lingo: lingo)
+        } else {
+            _ = try await bot.sendMessage(params: TGSendMessageParams(
+                chatId: .chat(user.telegramId),
+                text: text,
+                parseMode: .html
+            ))
+        }
 
         // Level-up in its own bubble, under the report — same shape a kill or
         // a quest payout produces. Best-effort on purpose: the report send

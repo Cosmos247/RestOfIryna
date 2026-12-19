@@ -51,6 +51,10 @@ public enum LiveReferenceQuery {
     ///   nets out and is never printed; and the one way a find can leave the
     ///   bag otherwise — a trade confirmed in town that completes while the
     ///   player walks — prints its bare id (`broughtRow`) rather than fail.
+    /// - `home_hauls.items` — the list under a return's «📦 Викласти на склад»
+    ///   (2026-12-19). It moves only what the bag still holds, so an id a
+    ///   reload removed is skipped like any unit no longer in the bag; it must
+    ///   not hold a reload back.
     public static func collect(on db: any Database) async throws -> [LiveReferenceCheck.LiveIds] {
         func ids(_ table: String, _ column: String, _ kind: LiveReferenceCheck.Kind,
                  _ values: [String]) -> LiveReferenceCheck.LiveIds {

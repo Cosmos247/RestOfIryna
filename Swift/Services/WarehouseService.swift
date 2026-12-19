@@ -242,6 +242,58 @@ public enum WarehouseService {
                                 skippedUntransferable: skippedUntransferable, used: used, cap: cap)
     }
 
+    /// What a listed deposit did: the plan it wrote and the room after it.
+    public struct DepositListedResult: Sendable {
+        public let plan: HomeHaulMath.Plan
+        public let used: Int
+        public let cap: Int
+    }
+
+    /// Put a return's «Принесено» list into the warehouse (2026-12-19,
+    /// «📦 Викласти на склад»): each listed item as far as the bag still holds
+    /// it and the warehouse has room, in the list's order — `HomeHaulMath.plan`,
+    /// computed here from this call's own reads, so the plan and the write are
+    /// one arithmetic. Worn rows and ladder weapons are never counted, as in
+    /// `depositAll`; rows go oldest first and carry their `GearState`. Run it
+    /// inside a transaction: it reads, then drains and adds.
+    public static func deposit(listed: [HomeHaulMath.Line], for user: User, on db: any Database) async throws -> DepositListedResult {
+        let cap = capForLevel(user.estateLevel)
+        guard let userId = user.id else {
+            return DepositListedResult(plan: HomeHaulMath.Plan(moves: [], left: []), used: 0, cap: cap)
+        }
+        let wanted = Set(listed.map(\.itemId))
+        let rows = try await InventoryEntry.query(on: db)
+            .filter(\.$user.$id, .equal, userId)
+            .filter(\.$itemId ~~ Array(wanted))
+            .sort(\.$createdAt, .ascending)
+            .all()
+            .filter { $0.equippedSlot == nil && !WeaponUpgradeCatalog.isUpgradable($0.itemId)
+                && ItemCatalog.find($0.itemId) != nil }
+        var inBag: [String: Int] = [:]
+        for row in rows { inBag[row.itemId, default: 0] += row.quantity }
+        var used = try await slotsUsed(for: user, on: db)
+        let plan = HomeHaulMath.plan(listed: listed, inBag: inBag, room: cap - used)
+
+        for move in plan.moves {
+            var need = move.quantity
+            for row in rows where row.itemId == move.itemId && need > 0 && row.quantity > 0 {
+                let take = min(row.quantity, need)
+                let state = row.gearState
+                if take >= row.quantity {
+                    try await row.delete(on: db)
+                    row.quantity = 0    // a line listed twice must not find it again
+                } else {
+                    row.quantity -= take
+                    try await row.save(on: db)
+                }
+                try await WarehouseEntry.add(move.itemId, quantity: take, to: user, on: db, carrying: state)
+                need -= take
+            }
+            used += move.quantity - need
+        }
+        return DepositListedResult(plan: plan, used: used, cap: cap)
+    }
+
     /// Move one unit of the item from the warehouse to the player's backpack.
     /// `.nothingToWithdraw` if the warehouse has zero of it; `.inventoryFull` if
     /// the backpack can't fit another row. Both failure modes leave state unchanged —

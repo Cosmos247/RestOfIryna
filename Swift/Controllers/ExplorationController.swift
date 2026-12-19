@@ -461,7 +461,9 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
     ///
     /// Rendered as a single combined message (home-again line + report body)
     /// with the main reply keyboard so Estate / Capital etc. are usable
-    /// right away. Same shape as the scheduler push.
+    /// right away. Same shape as the scheduler push — except when the report
+    /// names a «Принесено» list (2026-12-19): the keyboard then goes out on
+    /// «👇 Оберіть, куди далі» first and the report carries «📦 Викласти на склад».
     fileprivate func deliverPassiveReport(context: Context, reportJSON: String?) async throws {
         let lingo = context.lingo
         let locale = context.session.locale
@@ -481,7 +483,17 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         } else {
             text = homeText
         }
-        try await Controllers.mainController.showMainMenu(context: context, text: text)
+        // «📦 Викласти на склад» under the list (2026-12-19), the walk's door's
+        // shape: the hub's keyboard on its own line, then the report with it.
+        if let report = decoded,
+           let offer = await HomeHaulScreen.offer(HomeHaulScreen.lines(from: report), text: text,
+                                                  for: context.session, on: context.db) {
+            try await Controllers.mainController.showMainMenu(context: context)
+            try await HomeHaulScreen.send(text, offer: offer, to: context.session, bot: context.bot,
+                                          db: context.db, lingo: lingo)
+        } else {
+            try await Controllers.mainController.showMainMenu(context: context, text: text)
+        }
 
         // This is the re-delivery path — the scheduler's own push failed and
         // the player is collecting the report by tapping Explore. It owes them
@@ -900,8 +912,17 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         if let brought = Self.renderBrought(state: state, lingo: context.lingo, locale: context.session.locale) {
             text += "\n\n" + brought
         }
-        // `goToMainMenu` saves the session, which is what persists the km above.
-        try await goToMainMenu(context: context, text: text)
+        // «📦 Викласти на склад» under the list (2026-12-19): the message then
+        // carries the button, so the hub's keyboard goes out on its own line
+        // first. `goToMainMenu` saves the session, which persists the km above.
+        if let offer = await HomeHaulScreen.offer(HomeHaulScreen.lines(from: state), text: text,
+                                                   for: context.session, on: context.db) {
+            try await goToMainMenu(context: context, text: nil)
+            try await HomeHaulScreen.send(text, offer: offer, to: context.session, bot: context.bot,
+                                          db: context.db, lingo: context.lingo)
+        } else {
+            try await goToMainMenu(context: context, text: text)
+        }
         try await showCapitalHintIfNeeded(context: context)
     }
 
@@ -953,7 +974,8 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         try await context.session.saveAndCache(in: context.db)
     }
 
-    private func goToMainMenu(context: Context, text: String) async throws {
+    /// `text` nil sends the hub's own «👇 Оберіть, куди далі».
+    private func goToMainMenu(context: Context, text: String?) async throws {
         let mainCtrl = Controllers.mainController
         try await mainCtrl.showMainMenu(context: context, text: text)
         context.session.routerName = mainCtrl.routerName
@@ -1042,9 +1064,20 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             finalText += "\n\n" + cubLine
         }
         let mainCtrl = Controllers.mainController
-        try await mainCtrl.showMainMenu(context: context, text: finalText)
+        // Under the ward the bag came home, so its list carries «📦 Викласти
+        // на склад» as the door's does (the owner, 2026-12-19: «це ж рахується
+        // як повернення»): the hub's keyboard on its own line first.
+        // The session (the router, the 1 HP) is saved before the second
+        // message, as the door does, so a send that fails cannot leave it unsaved.
+        let lines = brought == nil ? [] : (walk.map(HomeHaulScreen.lines(from:)) ?? [])
+        let offer = await HomeHaulScreen.offer(lines, text: finalText, for: context.session, on: context.db)
+        try await mainCtrl.showMainMenu(context: context, text: offer == nil ? finalText : nil)
         context.session.routerName = mainCtrl.routerName
         try await context.session.saveAndCache(in: context.db)
+        if let offer {
+            try await HomeHaulScreen.send(finalText, offer: offer, to: context.session, bot: context.bot,
+                                          db: context.db, lingo: lingo)
+        }
     }
 
     // MARK: - Rendering helpers

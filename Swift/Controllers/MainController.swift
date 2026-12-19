@@ -975,6 +975,12 @@ extension MainController {
             try await StarShopScreen.onCallback(data, query: query, message: message, context: context)
             return true
         }
+        // «📦 Викласти на склад» under a return's list (2026-12-19), tapped
+        // from wherever the player now stands.
+        if data.hasPrefix(HomeHaulScreen.callbackPrefix) {
+            try await HomeHaulScreen.onCallback(data, query: query, message: message, context: context)
+            return true
+        }
         // The invite-a-friend programme's «🎁 Забрати» (2026-12-05,
         // `spec-referrals.md`), from the shop's screen or a milestone's notice.
         if data.hasPrefix(ReferralScreen.callbackPrefix) {

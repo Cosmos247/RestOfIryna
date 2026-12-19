@@ -2044,8 +2044,10 @@ extension EstateController {
         // A partial move is its own outcome: some went in, the rest is still in
         // the bag, and only the banner can say which.
         let banner = result.cappedOut
-            ? "📦 " + context.lingo.localize("estate.warehouse.deposit_all.partial", locale: locale, interpolations: counts)
-            : "✅ " + context.lingo.localize("estate.warehouse.deposit_all.success", locale: locale, interpolations: counts)
+            ? "📦 " + context.lingo.localize("estate.warehouse.deposit_all.partial", count: result.moved, locale: locale,
+                                            interpolations: counts)
+            : "✅ " + context.lingo.localize("estate.warehouse.deposit_all.success", count: result.moved, locale: locale,
+                                            interpolations: counts)
 
         let ctrl = Controllers.estateController
         let invEntries = try await InventoryEntry.list(for: context.session, on: context.db)
