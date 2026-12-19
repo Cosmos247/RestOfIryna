@@ -2276,6 +2276,20 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] 💼 Крамар's board at L1–2: «Мішок картоплі» can come up (3× 🥔 → 21 🪙); «Оптовий день» only from L13; a level 6–12 player
       already holding it can still turn it in.
 
+**Added 2026-12-19, late night — the developer's gifts `/silver`, `/give`, `/items` (the owner's picks: onto the warehouse, an id + `/items`,
+a preview first, the player's standard line alone; NOT live — Swift + uk/en, a restart, no migration):**
+- [ ] `/silver 500 <a nick>`: «👤 Гравець: … · рівень N», «🪙 Нарахувати 500 срібників? Зараз у гравця: …», «Гравець побачить: 🪙 Вам нараховано
+      500 срібників.», «✅ Надіслати» / «❌ Скасувати». ✅: the receipt with the new balance and «Повідомлення доставлено.»; the player gets the line
+      and their profile shows the sum even if they tap at once. A second tap on ✅ (or ❌ after ✅): the toast «Вже виконано — дивіться повідомлення.», the receipt stays. ❌: «❌ Скасовано.» After a restart
+      an old ✅: «Це підтвердження вже не діє…».
+- [ ] `/items юшка` lists «🍲 Юшка мисливця — food.hunters_stew»; `/give 3 food.hunters_stew <a nick>` → the preview with «Склад гравця: M/cap»,
+      ✅ → «📦 На ваш склад покладено: 🍲 Юшка мисливця × 3.» on the player's side, the dish on the warehouse. A warehouse without room: refused
+      with the free count. A class weapon id: refused. A wrong nick, a wrong id, a bare `/silver`: the usage or the reason.
+- [ ] A player who blocked the bot: the gift lands, the receipt says «не доставлено».
+
+**Added 2026-12-19, late night — «💬 Чат гри» (the owner's pick of four; NOT live — uk/en only, but Lingo needs a restart):**
+- [ ] 🏛 Столиця: the line under the square reads «💬 Чат гри», the emoji inside the link; the tap opens the game's chat.
+
 **Added 2026-12-19, late night — the meal button counts the warehouse at home (a player's ask; the owner's picks: the bag first, the
 short guide line; NOT live — Swift + uk/en, a restart, no migration):**
 - [ ] At the manor, 🎒 Сумка → 🍖 Їжа → a food held in both stores (3 in the bag, 20 in the warehouse, Vigor short): the card reads

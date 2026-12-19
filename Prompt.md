@@ -26,15 +26,19 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 
 | | |
 |---|---|
-| HEAD | `main` at the **2026-12-19 night records commit** over `be4c2ed` — fourteen commits since `2141adb` (`a01fb3d` … `7bda056`, `2c182fb`, `ed97518` · `0423885` · `be4c2ed` + records). Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is **`2141adb`** (pushed by the owner 2026-12-18); **the fourteen 12-19 commits wait for the owner's push**. Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
+| HEAD | `main` at the **2026-12-19 late-night records commit** over `28d4661` — eighteen commits since `2141adb` (`a01fb3d` … `7bda056`, `2c182fb`, `ed97518` · `0423885` · `be4c2ed`, `2d7784d`, `6ccdeaa` · `b4a10e1` · `28d4661` + records). Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is **`2141adb`** (pushed by the owner 2026-12-18); **the eighteen 12-19 commits wait for the owner's push**. Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
 | production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI`, checkout and binary on `main` at **`2141adb`** (restarted 2026-12-18 09:38 on the owner's word; the Christmas event postponed). `ArtaniaDB` fresh since 2026-12-15 19:58: **109 migrations**, content schema **v35**, hash **`f35d77e2`**. Auto-memory `project-hetzner-server` |
-| players | 89 registered by 2026-12-19 ~12:30 (the leaders L11 / L10 / three at L9; 30 at L1), 119 accounts by 12-18 09:38; 46 registered by 2026-12-16 17:19 (63 accounts); 11 referrals on day one; no star payment yet; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on the evening of 12-16) |
+| players | **94 registered by 2026-12-19 23:22** (147 accounts, 53 of them still in registration; 15 new accounts and 7 registrations in 24 h; 51 fought in 24 h, 18 in the last hour, 19 in the forest at the read; the leaders L12 / L11 / L10, five at L9; 31 at L1); 89 registered by 2026-12-19 ~12:30 (the leaders L11 / L10 / three at L9; 30 at L1), 119 accounts by 12-18 09:38; 46 registered by 2026-12-16 17:19 (63 accounts); 11 referrals on day one; no star payment yet; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on the evening of 12-16) |
 | the Pi | `rpi5@192.168.0.203`: its bot stopped and saved stopped (2026-12-15 20:00:49); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (2026-12-16 20:03, `pg_dump -Fc`, 2.1 MB, 26 tables with data, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **none.** The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac. The plan: the old bot's token on the Mac with `roi_test` and `ROI_MOVED_TO` (not set up); `artania_test` on the server is unused (one bot per host: port 8080 is hard-coded) |
-| the tree | **862 tests**, `validate --strict` clean. **Committed, NOT live** (one RESTART, not `/reload` — new Lingo keys and the migrations `AddTripStreak`, `CreateHomeHauls`): no third trip in a row, the profile's «🧭 N компаси», every Chancellery shortage naming «💛 Донат», the guide's «🐾 Звірі» / «🏡 Рівні маєтку» on pages, the class icon on the boards, inline buttons as wide as their text (calibrate on a phone), the trader's «Мішок картоплі» and «Оптовий день» from L13; and from the night: a recipe's note stays in the journal after the craft, «📦 Викласти на склад» under a return's list, the meal button counting the warehouse at home. Everything before is LIVE since the 2026-12-18 09:38 restart. The digest is AHEAD of production (below) |
+| the tree | **867 tests**, `validate --strict` clean. **Committed, NOT live** (one RESTART, not `/reload` — new Lingo keys and the migrations `AddTripStreak`, `CreateHomeHauls`): no third trip in a row, the profile's «🧭 N компаси», every Chancellery shortage naming «💛 Донат», the guide's «🐾 Звірі» / «🏡 Рівні маєтку» on pages, the class icon on the boards, inline buttons as wide as their text (calibrate on a phone), the trader's «Мішок картоплі» and «Оптовий день» from L13; and from the night: a recipe's note stays in the journal after the craft, «📦 Викласти на склад» under a return's list, the meal button counting the warehouse at home; and late: «💬 Чат гри» under the capital, the developer's `/silver`, `/give`, `/items`. Everything before is LIVE since the 2026-12-18 09:38 restart. The digest is AHEAD of production (below) |
 
 ### Where the last sessions stopped
+
+**12-19, late night — «💬 Чат гри»; the developer's gifts; 94 players** (`6ccdeaa` · `b4a10e1` · `28d4661` + records):
+`/silver`, `/give` (onto the warehouse), `/items` on the owner's picks, the audit's three findings fixed; the player count read off
+production; the peer session's `foundingUsers` change found in the tree and committed apart.
 
 **12-19, night — three players' asks built on the owner's picks; the audit; four commits** (`ed97518` · `0423885` · `be4c2ed` + the
 records commit; `.memory/sessions.md` → the 12-19 night entry): a recipe's note stays after the craft; «📦 Викласти на склад» under every
@@ -122,7 +126,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 862 tests, ~15s
+swift test                                   # 867 tests, ~15s
 ```
 
 A `<!-- generated: … -->` block often quotes PART of its command's output — refresh the rows that moved, never paste the whole

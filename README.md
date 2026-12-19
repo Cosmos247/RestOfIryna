@@ -76,14 +76,14 @@ ROI is built on a router–controller state machine. Each controller represents 
 
 ```
 Modules/                          # Content pipeline (Foundation-only — no Fluent, no Telegram)
-├── ROIContent/                   # DTOs · ContentLoader · ContentValidator · GameData snapshot · LocaleIndex · pure rules the tests reach (`QuestCarryOver`, `WeaponLadderRules`, `KingChainReseat`, `EnchantLadderRules`, `FortuneStage`, `PlayerNameRules`, `LeaderboardPaging`, `TelegramHTML`, `ForestHorizon`, `DeathWipe`, `ExpeditionHaul`, `HomeHaulMath`, `PlotBuildCost`, `PlotLevels`, `ScreenWidth` (inline buttons as wide as their text), the Christmas event's `EventCub` / `EventCarolsDeer`)
+├── ROIContent/                   # DTOs · ContentLoader · ContentValidator · GameData snapshot · LocaleIndex · pure rules the tests reach (`QuestCarryOver`, `WeaponLadderRules`, `KingChainReseat`, `EnchantLadderRules`, `FortuneStage`, `PlayerNameRules`, `LeaderboardPaging`, `TelegramHTML`, `ForestHorizon`, `DeathWipe`, `ExpeditionHaul`, `HomeHaulMath`, `GiftCommand`, `PlotBuildCost`, `PlotLevels`, `ScreenWidth` (inline buttons as wide as their text), the Christmas event's `EventCub` / `EventCarolsDeer`)
 ├── ROISim/                       # The combat/progression/budget MATHS (CombatMath · ProgressionMath · BudgetMath)
 │                                 #   + DuelMath (the arena round) · PassiveRoute (the governor's walk) · WearMath (a fight's wear) · HealingMath (the rest at the estate and its timer) · TripStreak (no third trip in a row) · EnemyGenerator · FightSimulator · the balance report · SplitMix64
 └── roi-content/                  # CLI — `swift run roi-content validate [--strict]`
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 862 tests (2026-12-19); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 867 tests (2026-12-19); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -121,6 +121,7 @@ RestOfIryna/
 │   │   ├── MainController.swift
 │   │   ├── RegistrationController.swift
 │   │   ├── SettingsController.swift
+│   │   ├── GiftScreen.swift # 2026-12-19 — the developer's `/silver <amount> <nick>`, `/give <count> <id> <nick>` (onto the warehouse) and `/items <word>`: a preview with «✅ Надіслати», a one-time question, the player's standard line
 │   │   ├── GlobalCommandsController.swift
 │   │   ├── ExplorationController.swift   # Phase 3.1 active exploration (step/bag/return/death; the return names «Принесено:» since 2026-10-23) — encounters now hand off to CombatController; at 0 Vigor the forest edge explains what hunger costs (`modePrompt`, 2026-10-08); the 🏕 picker prints each run's depth and the waiting screen where the governor is (📍, 2026-10-12)
 │   │   ├── CombatController.swift        # Phase 4.1 + 4.2 turn-based PvE duel — Attack/Defend/Flee + [🪄 Techniques] submenu (Special Atk / Special Def / Super) with per-fight budget; registration rabid-dog tutorial fight

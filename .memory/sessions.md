@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-19 night)* **records** — the night's entry, `CLAUDE.md`, `Prompt.md`, `TODO.md`, `README.md`, the file map, the status.
+- *(next commit, 12-19 late night)* **records** — the late-night entry, `CLAUDE.md`, `Prompt.md`, `TODO.md`, `README.md`, the file map, the status.
+- `28d4661` (12-19) **the developer's gifts** — `/silver`, `/give` (onto the warehouse), `/items`; a preview first, the player's
+  standard line; a second tap «Вже виконано». NOT live.
+- `b4a10e1` (12-19) **`foundingUsers` down to two** for the test bot's empty `roi_test` (the peer session's change, committed apart).
+- `6ccdeaa` (12-19) **«💬 Чат гри»** under the capital. NOT live (Lingo: a restart).
+- `2d7784d` (12-19) **records** — the night's entry, `CLAUDE.md`, `Prompt.md`, `TODO.md`, `README.md`, the file map, the status.
 - `be4c2ed` (12-19) **the home meal counts the warehouse** — at the manor «До повної снаги (N)» / «Зʼїсти всі (N)» on bag + warehouse, the
   bag first (`MealMath.draw`, `BagCard.storedAtHome`), «📦 На складі: N»; the guide's line. NOT live.
 - `0423885` (12-19) **«📦 Викласти на склад»** under every return's «Принесено:» (door, 🏕 report, ward death): exactly the list,
@@ -1416,6 +1421,28 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-19, late night (the chat link's 💬; the developer's gifts; the player count) — `6ccdeaa` · `b4a10e1` · `28d4661`
+
+- **«До посилання на чат гри додай смайл чату»** — a quiz of four (💬 · 🗣 · 📯 · 🍻): **💬**, inside the link after `%{url}` (Lingo drops a
+  placeholder AFTER a two-unit emoji, never before), «💬 Чат гри» / «💬 Game chat»; the capital's caption 389 of 1,024. → `6ccdeaa`
+- **«команди щоб я міг нарахувати срібники будь-якому гравцю з повідомленням … і для видачі будь-якого предмета»** — two quizzes:
+  items onto the WAREHOUSE (within its cap), the id + `/items <word>`, a preview with «✅ Надіслати» first, and — the owner's correction of
+  my sample, which carried a «Дякуємо за знайдену помилку!» reason — the player's STANDARD line only, no custom text («🪙 Вам нараховано
+  500 срібників.» / «📦 На ваш склад покладено: 🍲 Юшка мисливця × 3.»). `GiftCommand` (tested), `GiftScreen`. My first preview declined
+  the nick («Нарахувати Teren») — moved to «👤 Гравець: …» and after a dash before the audit. → `28d4661`
+- **«Скільки зараз гравців в боті?»** — read off production on the owner's question (23:22): 94 registered, 147 accounts (53 still in
+  registration), 15 new accounts and 7 registrations in 24 h, 51 fought in 24 h and 18 in the hour, 19 in the forest; L12 / L11 / L10,
+  five at L9, 31 at L1. Into `Prompt.md`.
+
+**The audit before the commits:** an independent review — three findings, all fixed on the owner's pick: a second ✅ (or ❌ after ✅)
+overwrote the receipt with «надішліть команду ще раз», an invitation to give twice (now `Questions.take` → `.done` answers «Вже
+виконано» and leaves the message); a failed silver save left the credit on the cached `User` (now put back, «Не вдалося записати»);
+Combat and Registration did not forward `gift:`. Forced recompile, 0 warnings; 867 tests (`b4a10e1` alone in a clean worktree: 862,
+0 warnings); `validate --strict`; the digest unmoved;
+`git diff --check`. **Found in the tree and not mine:** `foundingUsers` down to two (the Pi's test bot on an empty `roi_test`) with its
+comment and README line — the peer session «Повернення травою та рейтинг дальності»; committed apart, unedited, on the owner's pick.
+→ `b4a10e1`
 
 ## Session — 2026-12-19, night (players' asks: recipes stay in the journal, «📦 Викласти на склад», the home meal counts the warehouse) — `ed97518` · `0423885` · `be4c2ed`
 

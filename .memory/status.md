@@ -519,6 +519,9 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
+**2026-12-19, late night** (committed, NOT live — a restart): «💬 Чат гри» under the capital; the developer's `/silver <amount> <nick>`,
+`/give <count> <id> <nick>` (onto the warehouse) and `/items <word>`, each a preview first, the player told by a standard line. 867 tests.
+
 **2026-12-19, night — three more asks** (`ed97518` · `0423885` · `be4c2ed`, committed, NOT live — a restart: new Lingo keys and the
 migration `CreateHomeHauls`): a recipe's note stays in the journal after it is made (upgrades still go once reached); «📦 Викласти на
 склад» under every return's «Принесено:» — the door, the 🏕 report, a death under Сонна настоянка — puts exactly that list into the

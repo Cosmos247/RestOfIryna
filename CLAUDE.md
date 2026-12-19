@@ -171,7 +171,9 @@ printed and priced into the pace, never banded.
 **Access is invite-only and lives in the database.** The `allowed_users` table
 (`AllowedUser` / `AccessControl`); `foundingUsers` in `configure.swift` is only the migration's seed list.
 **To let a new tester in use `/link`** (developer-only), never a code edit; **to tell every registered player
-something, `/news`** (developer-only, `NewsBroadcast`). The gate lives in `TGDispatcher` **ahead of
+something, `/news`** (developer-only, `NewsBroadcast`); **to give a player silver or an item, `/silver` / `/give`** (developer-only,
+`GiftScreen`, 2026-12-19: a preview with «✅ Надіслати» first, an item onto the WAREHOUSE within its cap, the player told by the standard
+line alone; `/items <word>` finds an id) — never a DBeaver edit of a cached session. The gate lives in `TGDispatcher` **ahead of
 routing**, so a refused stranger never gets a `User` row. `allowed_users` is in
 `WipeForRebalance.preserved` — a wipe resets the game, not the guest list — and
 `developerUsers` stays hardcoded and allowed before the table is read: the brake against
