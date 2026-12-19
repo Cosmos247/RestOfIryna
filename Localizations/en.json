@@ -495,7 +495,7 @@
   "capital.blocked_by_expedition": "🏕 Your governor is away in the wilderness. The capital is two days' ride — the road waits for another day.",
   "capital.welcome": "🏛 The Capital is the heart of the kingdom, where life never stills, day or night. Two roads lead away from the gate. Castle Street climbs to the palace: the stall market, the arena, the seals of the guilds. The Lower Town runs down along the wall: the shop, the workshop, the inn, the fortune teller's room and the stable.",
   "capital.welcome.tail": "And over it all, the King himself watches closely from the royal palace.",
-  "capital.chat_link": "<a href=\"%{url}\">Game chat</a>",
+  "capital.chat_link": "<a href=\"%{url}\">💬 Game chat</a>",
   "capital.button.market": "🛒 Market",
   "capital.button.arena": "⚔️ The Arena",
   "capital.button.trader": "💼 Trader",
