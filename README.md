@@ -76,14 +76,14 @@ ROI is built on a router–controller state machine. Each controller represents 
 
 ```
 Modules/                          # Content pipeline (Foundation-only — no Fluent, no Telegram)
-├── ROIContent/                   # DTOs · ContentLoader · ContentValidator · GameData snapshot · LocaleIndex · pure rules the tests reach (`QuestCarryOver`, `WeaponLadderRules`, `KingChainReseat`, `EnchantLadderRules`, `FortuneStage`, `PlayerNameRules`, `LeaderboardPaging`, `TelegramHTML`, `ForestHorizon`, `DeathWipe`, `ExpeditionHaul`, `PlotBuildCost`, `PlotLevels`, `ScreenWidth` (inline buttons as wide as their text), the Christmas event's `EventCub` / `EventCarolsDeer`)
+├── ROIContent/                   # DTOs · ContentLoader · ContentValidator · GameData snapshot · LocaleIndex · pure rules the tests reach (`QuestCarryOver`, `WeaponLadderRules`, `KingChainReseat`, `EnchantLadderRules`, `FortuneStage`, `PlayerNameRules`, `LeaderboardPaging`, `TelegramHTML`, `ForestHorizon`, `DeathWipe`, `ExpeditionHaul`, `HomeHaulMath`, `PlotBuildCost`, `PlotLevels`, `ScreenWidth` (inline buttons as wide as their text), the Christmas event's `EventCub` / `EventCarolsDeer`)
 ├── ROISim/                       # The combat/progression/budget MATHS (CombatMath · ProgressionMath · BudgetMath)
 │                                 #   + DuelMath (the arena round) · PassiveRoute (the governor's walk) · WearMath (a fight's wear) · HealingMath (the rest at the estate and its timer) · TripStreak (no third trip in a row) · EnemyGenerator · FightSimulator · the balance report · SplitMix64
 └── roi-content/                  # CLI — `swift run roi-content validate [--strict]`
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 849 tests (2026-12-19); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 862 tests (2026-12-19); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -134,6 +134,7 @@ RestOfIryna/
 │   │   ├── CapitalController+Renames.swift # 2026-12-16 — the Chancellery's rename charters: the card, the typed name's question, the preview and the seal (`spec-chancellery.md`)
 │   │   ├── CapitalController+Treasury.swift # 2026-10-11 — the palace's «🟡 Канцелярія» (code: `treasury`): the Chancellery, the class change card, the «now → after» preview and the purchase, each a caption edit of the palace photo; screens built by pure functions a rehearsal reads
 │   │   ├── StarShopScreen.swift # 2026-12-04 — «⚙️ → 💛 Донат» («💛 Допомога грі» until 2026-12-15): zlatnyks for Telegram Stars — the balance, the packs, the owner's contact; the terms with «✅ Погоджуюсь» before the first purchase; the `XTR` invoice (`spec-stars.md`)
+│   │   ├── HomeHaulScreen.swift # 2026-12-19 — «📦 Викласти на склад» under a return's «Принесено:» (the walk's door, the 🏕 report, a death under Сонна настоянка): the offer, the send, the tap (at the manor only); claimed in Main's callback chain
 │   │   ├── ReferralScreen.swift # 2026-12-05 — «⚙️ → 👥 Запросити друзів», its own screen since 2026-12-15 (a block on the support screen before): the link, the friends, «🎁 Забрати», «📤 Поділитися» (`spec-referrals.md`)
 │   │   ├── HelpScreen.swift # 2026-12-06 — the player's guide: `/help` and «⚙️ → 📖 Довідник», sections and topics in one message; since 2026-12-15 «⚖️ Правила гри» under the menu (a link to `rules.url`) and no link preview on any page; since 2026-12-19 a long list on pages with arrows (`help:<section>:<topic>:<part>`: the beasts by the forest's bands, the estate's levels five a page)
 │   │   ├── CapitalController+Flask.swift # 2026-10-30 — a holiday's reveal in the palace (Велесова ніч): the story and the scribe under the palace card until the flask is taken; «🩸 Взяти флягу» (`event:flask:<event>`, claimed in `MainController`) makes the empty `event_blood` row that lets a walk through the manor's gate
@@ -169,6 +170,7 @@ RestOfIryna/
 │   │   ├── Horse.swift # 2026-11-09 — the hired Rysak (`horses`): when its hire ends and the end already announced
 │   │   ├── HorseCatalog.swift # 2026-11-09 — façade over `stable.json`'s horse: its crossing and its lengths
 │   │   ├── SkakunCatalog.swift # 2026-12-17 — façade over `stable.json`'s Skakun: its crossing and its lengths in zlatnyks
+│   │   ├── HomeHaul.swift # 2026-12-19 — the list under the latest return's «📦 Викласти на склад», one a player, with the message's text and id
 │   │   ├── DeathStash.swift # 2026-12-17 — the last death's bag on its km and its rows (`spec-compass.md`)
 │   │   ├── TreasuryCatalog.swift # 2026-10-11 — façade over `treasury.json`: what zlatnyks buy, in list order; a `TreasuryKind` is the code that carries an entry out
 │   │   ├── ZlatnykPurchase.swift # 2026-10-11 — one row per Treasury purchase, written in the purchase's own transaction; history, not in `LiveReferenceQuery`
@@ -208,6 +210,7 @@ RestOfIryna/
 │   │   ├── CreateRecipeNotes.swift # 2026-10-10 — `recipe_notes` (user_id FK cascade, kind, ref, target; unique on all four); a new table, no row touched
 │   │   ├── AddFortuneStage.swift # 2026-10-10 — `users.fortune_stage` (default `free`): where a player stands between two free tarot cards; one column, no row rewritten
 │   │   ├── AddZlatnyks.swift # 2026-10-11 — `users.zlatnyks` (the premium currency, «златник»; NOT NULL, default 0, CHECK ≥ 0) and `users.zlatnyks_announced` (the watchman's marker); two columns, no row rewritten
+│   │   ├── CreateHomeHauls.swift # 2026-12-19 — `home_hauls` (one a player, cascading); a new table only
 │   │   ├── AddExplorationHaul.swift # 2026-10-23 — nullable `haul` on `exploration_state`: what an active walk put in the bag (`ExpeditionHaul` JSON), named at the manor door; no row touched
 │   │   ├── AddTravelCrossing.swift # 2026-11-08 — each trip stamps its crossing (3 min with a hired wagon), which a turn-back reads
 │   │   ├── AddWagonCargoGear.swift # 2026-11-08 — the wagon's cargo carries a piece's tier, wear and enchant; one row per copy
@@ -299,7 +302,8 @@ RestOfIryna/
 │   ├── Services/                 # Domain services
 │   │   ├── VigorService.swift   # drain (stance × tarot card multiplier; `drain(_:base:multiplier:)` for techniques too since 2026-10-04), overflow (a Vigor reward's clamped part, asked beforehand), consume, starvation penalty, HP loss (pure)
 │   │   ├── EquipmentService.swift # atomic equip/unequip, bonus recomputation. Phase 6.5: `nominalStats(of:for:)` (full-condition stats incl. the armour's enchant level; since 2026-10-06 through `stats(ofItem:tier:enchantLevel:)`, which the Master's card asks too) + `contributedStats(of:for:)` (durability-adjusted: armor broken→0, weapon at 0→half, each stat rounded half up; `isBroken` — since 2026-10-11 a broken piece no longer counts toward its set either) — single source summed by `recomputeBonuses`, reused by the inventory detail card. **2026-10-05**: `backfillGearBonuses(on:logger:)` re-derives every player's cached `gear*Bonus` at boot (after the migrations), since a migration or a content edit cannot reach the cache
-│   │   ├── WarehouseService.swift # deposit/withdraw between inventory and warehouse
+│   │   ├── WarehouseService.swift # deposit/withdraw between inventory and warehouse; `deposit(listed:)` (2026-12-19) puts a return's list away, the plan from its own reads
+│   │   ├── HomeHaulService.swift # 2026-12-19 — a return's offer (`offer` beside the older, `settle` once its message is out, `discard` if it never went), and the tap (`put`: the list and the row's delete in one transaction)
 │   │   ├── ExplorationService.swift # step outcome roll + autobattle stub + loot drops. Also the one place a walked km is TALLIED (`user.recordStep()`) — every kind of step comes through here. The depth RECORD is not written here: it is banked at the manor door from `ExplorationState.maxDepthKm` (2026-09-15) The hunger tick lands only on a step that BEGAN at 0 Vigor (2026-10-08).
 │   │   ├── LeaderboardService.swift # 2026-09-12 — the boards behind the journal (level · arena honor · deepest km · total km, all-time; and since 2026-10-17 🪙 wealth — the purse as it stands, places only for other players), ten a page since 2026-10-17 (`LeaderboardPaging`; a page's first rank is counted, so a tie across the edge keeps its place). The viewer's COUNT runs only when they are not on the page shown. Ties share a place; the secondary sort only orders the display. NOT "ratings" — that word means crit/dodge/accuracy here
 │   │   ├── HealingService.swift  # lazy HP regen (10%·maxHp per REAL minute) while at the estate; stamped at both ends of an expedition (`beginResting` / `suspendResting`); `RestedToFull` (2026-10-08) — every fill the tick makes, for the watchman to announce; **2026-11-22:** a paying tick moves the clock by what the HP cost (`HealingMath`), and `secondsToFull` feeds the profile's «відновиться за N хв»
@@ -314,7 +318,7 @@ RestOfIryna/
 │   │   ├── TinctureService.swift # 2026-11-07 — the fortune teller's brew: `CraftMath` with the warehouse left out, the drains, the output and her fee in one transaction
 │   │   ├── PlotProductionService.swift # Phase 5.1 — single Task.detached ticker; pushes "ready to harvest" notifications when plot caps are reached
 │   │   ├── CraftingService.swift # Phase 5.2 — craft(_:times:for:on:) drains inputs from combined inventory+warehouse pool (inventory first) and puts the output in the bag, the warehouse once the bag is full — one transaction, the arithmetic `CraftMath` (2026-11-04: the kitchen's batches, `batchOffer`); CraftResult enum + Shortage struct for the modal alert
-│   │   ├── RecipeNoteService.swift # 2026-10-10 — the journal's recipe notes: `toggle` (pin / unpin, 3 at most → `.full`), `remove` (the «❌»), `isPinned` (a card's button), and `live` — every reader's door, which asks the player's rows and DELETES what is finished (a reached tier/level, an enchanted or gone piece, content a reload removed). The one event, a craft, is cleared by `recipeMade` from `CraftingService.craft`
+│   │   ├── RecipeNoteService.swift # 2026-10-10 — the journal's recipe notes: `toggle` (pin / unpin, 3 at most → `.full`), `remove` (the «❌»), `isPinned` (a card's button), and `live` — every reader's door, which asks the player's rows and DELETES what is finished (a reached tier/level, an enchanted or gone piece, content a reload removed). A recipe's note (dish, craft, tincture) never finishes since 2026-12-19: it stays until the player removes it
 │   │   ├── NameService.swift # 2026-12-06 — unique nicknames by `PlayerNameRules.uniqueKey`: `holders` / `isTaken` / `player(named:)` read the stored key (`users.nickname_key`) plus the keyless rows; `isTakenByIndex` reads the index's refusal as a taken name
 │   │   ├── ZlatnykService.swift # 2026-10-11 — the zlatnyk balance, read from the database on every screen and deliberately NOT a field of `User`: the owner credits it by hand in DBeaver, and the session cache would show a stale number. `balance(of:on:)` (the profile), `unannounced(on:)` + `markAnnounced(_:on:)` (the watchman: the marker moves BY the difference read). `spend` is ONE statement taking from both columns, run inside the purchase's transaction
 │   │   ├── StarShopService.swift # 2026-12-04 — every write to money bought for stars: the pre-checkout answer, the credit (ledger + balance in one transaction, a duplicate delivery credits nothing), the `/refund`, the reconciliation with Telegram's star transactions (after boot, `/reconcile`), the wipe's carry-over claimed at registration or by the watchman (`spec-stars.md`)

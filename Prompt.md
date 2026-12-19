@@ -26,15 +26,21 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 
 | | |
 |---|---|
-| HEAD | `main` at the **2026-12-19 records commit** over `7bda056` — nine commits since `2141adb` (`a01fb3d` … `7bda056` + records). Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is **`2141adb`** (pushed by the owner 2026-12-18); **the nine 12-19 commits wait for the owner's push**. Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
+| HEAD | `main` at the **2026-12-19 night records commit** over `be4c2ed` — fourteen commits since `2141adb` (`a01fb3d` … `7bda056`, `2c182fb`, `ed97518` · `0423885` · `be4c2ed` + records). Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is **`2141adb`** (pushed by the owner 2026-12-18); **the fourteen 12-19 commits wait for the owner's push**. Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
 | production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI`, checkout and binary on `main` at **`2141adb`** (restarted 2026-12-18 09:38 on the owner's word; the Christmas event postponed). `ArtaniaDB` fresh since 2026-12-15 19:58: **109 migrations**, content schema **v35**, hash **`f35d77e2`**. Auto-memory `project-hetzner-server` |
 | players | 89 registered by 2026-12-19 ~12:30 (the leaders L11 / L10 / three at L9; 30 at L1), 119 accounts by 12-18 09:38; 46 registered by 2026-12-16 17:19 (63 accounts); 11 referrals on day one; no star payment yet; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on the evening of 12-16) |
 | the Pi | `rpi5@192.168.0.203`: its bot stopped and saved stopped (2026-12-15 20:00:49); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (2026-12-16 20:03, `pg_dump -Fc`, 2.1 MB, 26 tables with data, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **none.** The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac. The plan: the old bot's token on the Mac with `roi_test` and `ROI_MOVED_TO` (not set up); `artania_test` on the server is unused (one bot per host: port 8080 is hard-coded) |
-| the tree | **849 tests**, `validate --strict` clean. **Committed, NOT live** (one RESTART, not `/reload` — new Lingo keys and the migration `AddTripStreak`): no third trip in a row, the profile's «🧭 N компаси», every Chancellery shortage naming «💛 Донат», the guide's «🐾 Звірі» / «🏡 Рівні маєтку» on pages, the class icon on the boards, inline buttons as wide as their text (calibrate on a phone), the trader's «Мішок картоплі» and «Оптовий день» from L13. Everything before is LIVE since the 2026-12-18 09:38 restart. The digest is AHEAD of production (below) |
+| the tree | **862 tests**, `validate --strict` clean. **Committed, NOT live** (one RESTART, not `/reload` — new Lingo keys and the migrations `AddTripStreak`, `CreateHomeHauls`): no third trip in a row, the profile's «🧭 N компаси», every Chancellery shortage naming «💛 Донат», the guide's «🐾 Звірі» / «🏡 Рівні маєтку» on pages, the class icon on the boards, inline buttons as wide as their text (calibrate on a phone), the trader's «Мішок картоплі» and «Оптовий день» from L13; and from the night: a recipe's note stays in the journal after the craft, «📦 Викласти на склад» under a return's list, the meal button counting the warehouse at home. Everything before is LIVE since the 2026-12-18 09:38 restart. The digest is AHEAD of production (below) |
 
 ### Where the last sessions stopped
+
+**12-19, night — three players' asks built on the owner's picks; the audit; four commits** (`ed97518` · `0423885` · `be4c2ed` + the
+records commit; `.memory/sessions.md` → the 12-19 night entry): a recipe's note stays after the craft; «📦 Викласти на склад» under every
+return's «Принесено:» (a ward death too; `CreateHomeHauls`); at the manor the meal button counts the warehouse, the bag first. An
+independent review found no blocking bug; the owner picked fixing five small findings (the ward death's save order, the offer settled
+only after its send, one `atManor`, a comment, two docs). Each commit built and tested on its own. **Not run against Postgres yet.**
 
 **12-19 — the leaders' pace read; seven players' asks built; the audit; nine commits** (`a01fb3d` … `7bda056` + the records commit;
 `.memory/sessions.md` → the 12-19 entry): the leaders' pace read off production (hours played and the 10-minute rest, not the curve; the
@@ -50,11 +56,12 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 
 ### Next action
 
-**00 — Deploy the 12-19 batch, when the owner has pushed and asks.** First rehearse `AddTripStreak` on a scratch Postgres (ask before
+**00 — Deploy the 12-19 batch, when the owner has pushed and asks.** First rehearse `AddTripStreak` and `CreateHomeHauls` (a walk home, a tap of «📦 Викласти на
+склад», a failed send keeping the older offer, a two-store meal — through the real services) on a scratch Postgres (ask before
 running its binaries; auto-memory `reference-deploy-rehearsal`): a fresh database and the production shape (109 recorded, walks under
-way) upgraded by it alone. Then on the server `git pull --ff-only`, a debug build, the pre-flight digest equal to the Mac's (below), and
+way) upgraded by them alone. Then on the server `git pull --ff-only`, a debug build, the pre-flight digest equal to the Mac's (below), and
 **ASK before `pm2 restart ROI`** — a RESTART, never `/reload` (new Lingo keys: the potato job's title and description, `unit.compass`, the
-guide's row templates). After it: verify the TABLE (`exploration_state.trip_streak` integer nullable, 110 migrations), then the owner's
+guide's row templates, `haul.*`, `inventory.card.in_storage`). After it: verify the TABLE (`exploration_state.trip_streak` integer nullable, `home_hauls`, 111 migrations), then the owner's
 look on a phone at the widened screens (`TODO.md` → Walk list, the 2026-12-19 block; tune `ScreenWidth`'s knobs if a label is still cut).
 
 **0 — The leaders' pace: the owner returns to it** (auto-memory `project-leaders-pace-options`, `TODO.md` → Open → "After the move"):
@@ -115,7 +122,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 849 tests, ~15s
+swift test                                   # 862 tests, ~15s
 ```
 
 A `<!-- generated: … -->` block often quotes PART of its command's output — refresh the rows that moved, never paste the whole

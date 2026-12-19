@@ -11,7 +11,14 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-19)* **records** — this session's entry, the baselines, `Prompt.md`, `TODO.md`, `README.md`, `INDEX.md`, the FAQ.
+- *(next commit, 12-19 night)* **records** — the night's entry, `CLAUDE.md`, `Prompt.md`, `TODO.md`, `README.md`, the file map, the status.
+- `be4c2ed` (12-19) **the home meal counts the warehouse** — at the manor «До повної снаги (N)» / «Зʼїсти всі (N)» on bag + warehouse, the
+  bag first (`MealMath.draw`, `BagCard.storedAtHome`), «📦 На складі: N»; the guide's line. NOT live.
+- `0423885` (12-19) **«📦 Викласти на склад»** under every return's «Принесено:» (door, 🏕 report, ward death): exactly the list,
+  `home_hauls` (`CreateHomeHauls`), `HomeHaulService`/`HomeHaulScreen`, `WarehouseService.deposit(listed:)`; the warehouse's banners
+  decline. NOT live; the migration not yet rehearsed.
+- `ed97518` (12-19) **a recipe stays in the journal** after it is made (`recipeMade` gone, `RecipeNoteTests`). NOT live.
+- `2c182fb` (12-19) **records** — this session's entry, the baselines, `Prompt.md`, `TODO.md`, `README.md`, `INDEX.md`, the FAQ.
 - `7bda056` (12-19) **the trader's start** — «Оптовий день» from L13, a new «Мішок картоплі» (3× 🥔 → 21 🪙) from L1. NOT live.
 - `dbd2af1` (12-19) **inline buttons as wide as their text** — `ScreenWidth` (U+2800 on the first line) in every text send under buttons,
   34 direct sends wrapped, `ScreenWidthTests` guarding the sources. NOT live; calibrate on a phone after the restart.
@@ -1409,6 +1416,42 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-19, night (players' asks: recipes stay in the journal, «📦 Викласти на склад», the home meal counts the warehouse) — `ed97518` · `0423885` · `be4c2ed`
+
+Three proposals relayed by the owner, each laid out from the code first, then built on his picks; plus one player question answered.
+
+- **«Не прибирати рецепти із нотатника після того як вони були використані».** A recipe note (dish, craft, tincture) was deleted
+  at the first craft by `RecipeNoteService.recipeMade`. The owner's picks: recipes only (an upgrade note still goes once reached —
+  rolling it on to the next rung was offered and not taken), the cap kept at 3. `recipeMade` and its two calls are gone;
+  `RecipeNoteTests` reads `Swift/` (no craft or brew calls into the journal; outside the service only the player's taps and `live`;
+  no direct query deletes a note), both halves failed on purpose. → `ed97518`
+- **«Чи можна відмовитись від завдань у ворожки так само як і у інших?»** — yes: the same board (`QuestNPC.fortune`), the same
+  «❌ Відмовитися», shown only for a job taken before the last 12:00 rollover, at every NPC. A ready uk reply given; a sentence for the
+  guide's «📜 Замовлення» offered, not answered — nothing built.
+- **«кнопка викласти все на склад» under the return message.** Telegram gives a message one markup, and the arrival carries the hub's
+  reply keyboard, so the button needs its own message. The owner's picks: EXACTLY the «Принесено» list («в», over all materials or
+  materials + all food), both returns, the label «📦 Викласти на склад», the sample with the keyboard line first; then, the same night,
+  a death under Сонна настоянка too («це ж рахується як повернення»). Built: `home_hauls` (one settled row a player — the list, the message's
+  HTML, its id; `CreateHomeHauls`), `HomeHaulService`, `HomeHaulScreen`, `WarehouseService.deposit(listed:)`, `HomeHaulMath`
+  (tested, two mutants caught). The result goes INTO the message (the sample), against the banner rule — accepted because the button is
+  gone; a partial move closes it too. The warehouse's own «Викладено N одиниць» now declines (was «1 одиниць»). → `0423885`
+- **The meal button counts the warehouse at home** («можна додати і їжу зі складу на кнопку "Зʼїсти до повної снаги"»). Not the
+  October warehouse «🍴 Зʼїсти» (dropped): the warehouse through the home bag's card. Quiz: **the bag first** (the warehouse first was
+  recommended and not taken), the guide's short sentence. `MealMath.draw`, `BagCard.storedAtHome`, «📦 На складі: N», both stores paid
+  in one transaction; a warehouse-first mutant fails four tests. → `be4c2ed`
+
+**The audit before the commits:** an independent review of the whole diff — no blocking bug, five small findings, all fixed on the owner's pick («виправити 1–5»): the ward
+death saved its session only after both messages (now before the second, as the door); the offer deleted the older one before its
+message went out, so a failed 🏕 push took the older button's list away (now `offer` beside it, `settle` after the send, `discard` on a
+failure — the UNIQUE on `user_id` dropped, the migration not yet deployed); «at the manor» read a 🏕 run with its report written as
+away while the bag's lock reads it as home (one `HomeHaulScreen.atManor` now, for the tap and the meal); a comment above the wrong
+block in `MainController`; two stale doc comments. Left as is (6): a double tap's second answer is a «вже викладено» modal; a forced recompile of the 21 touched Swift files, 0
+warnings; 862 tests; `validate --strict` clean; the digest unmoved (no content change: `records f50388873ecf8a57` … COMBINED
+`0586e0b8a2854802`); `git diff --check` clean; each commit built and tested on its own in a clean worktree (851 · 858 · 862 tests, 0 warnings, `Package.resolved` copied, never resolved); every new string rendered in both locales for 1/3/11/17/21 — the English «Moved 1 items»
+of the new key rephrased («Moved to the warehouse: N»); every router forwards an unknown tap to Main, so the haul button answers from
+any screen. **Not run against Postgres:** the three DB paths (the haul offer and tap, the two-store meal) — rehearse them with
+`AddTripStreak` before the deploy (ask first).
 
 ## Session — 2026-12-19 (the leaders' pace read; players' asks: trips, the Compass, zlatnyks, the guide, the boards, narrow buttons, the trader) — `a01fb3d` … `7bda056`
 

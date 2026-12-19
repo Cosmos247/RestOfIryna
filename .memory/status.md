@@ -519,6 +519,11 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
+**2026-12-19, night — three more asks** (`ed97518` · `0423885` · `be4c2ed`, committed, NOT live — a restart: new Lingo keys and the
+migration `CreateHomeHauls`): a recipe's note stays in the journal after it is made (upgrades still go once reached); «📦 Викласти на
+склад» under every return's «Принесено:» — the door, the 🏕 report, a death under Сонна настоянка — puts exactly that list into the
+warehouse; at the manor the bag card's «До повної снаги (N)» counts the warehouse too, the bag first. 862 tests.
+
 **2026-12-19 — the players' asks** (`1a764b2` … `7bda056`, committed, NOT live — one restart, not `/reload`: new Lingo keys and a
 migration): no third trip in a row (`tuning/exploration.json` → `tripMaxInARow` 2, `TripStreak`, `exploration_state.trip_streak`); the
 profile's «🧭 N компаси»; every Chancellery shortage names «💛 Донат»; the guide's «🐾 Звірі» and «🏡 Рівні маєтку» on pages with arrows;

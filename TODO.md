@@ -2276,6 +2276,38 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] 💼 Крамар's board at L1–2: «Мішок картоплі» can come up (3× 🥔 → 21 🪙); «Оптовий день» only from L13; a level 6–12 player
       already holding it can still turn it in.
 
+**Added 2026-12-19, late night — the meal button counts the warehouse at home (a player's ask; the owner's picks: the bag first, the
+short guide line; NOT live — Swift + uk/en, a restart, no migration):**
+- [ ] At the manor, 🎒 Сумка → 🍖 Їжа → a food held in both stores (3 in the bag, 20 in the warehouse, Vigor short): the card reads
+      «🎒 У сумці: 3» then «📦 На складі: 20», the button «🍴 До повної снаги (N)» counts both. Tap: the bag's units go first, then the
+      warehouse's; with the bag emptied the card closes back to the list, the banner names the meal.
+- [ ] The same card in town, on the road, on a walk (the trail bag) or during a 🏕 run: no «📦» line, the button counts the bag alone.
+- [ ] «🍴 Зʼїсти» (one portion) still takes from the bag. A card drawn in town and tapped at home redraws with the new N, eating nothing.
+- [ ] 📖 Довідник → 🛡 Спорядження → 📦 Склад ends «Удома кнопка «До повної снаги» на картці їжі в сумці бере і зі складу.»
+
+**Added 2026-12-19, night — «📦 Викласти на склад» under a return's list (a player's ask; the owner's picks: exactly the list, both returns,
+the label; NOT live — Swift + uk/en + one migration `CreateHomeHauls`, a restart; rehearse it with `AddTripStreak`):**
+- [ ] Walk home with finds: «👇 Оберіть, куди далі» (the hub's keyboard), then «🏰 Ви повертаєтеся додому…» with «Принесено:» and
+      «📦 Викласти на склад» under it. Tap: the same message keeps the list, the button goes, the last line reads «✅ Викладено N одиниць
+      на склад · 📦 Склад: M/200 місць»; the bag holds what it did less exactly the listed units (a brus carried from home stays).
+- [ ] A walk home empty-handed (or only 🪙/📖), and a turn at the gate: one message as before, no button, no extra line.
+- [ ] A 🏕 run home with finds: the pushed report carries the button itself. A run the governor died on: no button — unless under
+      Сонна настоянка: the report's list carries it. An active walk's death under the ward: «👇 Оберіть, куди далі», then the death
+      screen («Сонна настоянка…», «Принесено:») with the button; a death without the ward: one message, no button.
+- [ ] Eat or sell part of the list, then tap: only what is left of it goes. Sell all of it: «У сумці вже немає нічого з цього списку.»
+      and the button goes. A full warehouse: the «Склад заповнений» modal, the button stays; a nearly full one: «📦 Викладено 9 одиниць —
+      далі склад заповнений (200/200).», the button goes, the rest in the bag.
+- [ ] Two walks without tapping: the first message's button is taken away when the second return arrives. The old button kept in
+      chat anyway (a tap before the edit landed): «Цей список уже викладено або замінено новішим.»
+- [ ] Tap it from the forest, on the road or in town: «📦 Склад — у маєтку: …», nothing moves. A double tap moves once.
+- [ ] The warehouse's own «📦 Викласти все» with ONE unit: «Викладено 1 одиницю на склад ⬆️» (was «1 одиниць»).
+
+**Added 2026-12-19, night — a recipe stays in the journal (a player's ask; the owner's picks: recipes only, the cap kept at 3; NOT live — Swift only, a restart, no migration):**
+- [ ] 🏠 Кухня → a dish → «📌 У нотатник», cook it once: 📓 → 📌 Рецепти (1) still lists it, its line counting what the next one lacks; the
+      dish's card still reads «📌 Прибрати з нотатника». The same for a workshop craft (🔩 Шматок заліза) and for a tincture brewed at Ворожка.
+- [ ] «❌ <name>» in the journal, or «📌 Прибрати з нотатника» on the card, takes it out; an upgrade's note (Сумка → рівень N) still goes by
+      itself once reached. With three notes, a fourth pin gets the old modal.
+
 **2026-12-17 23:5x — the Christmas event POSTPONED** (the owner): every date a year on as a placeholder (`events.json`, opens
 2027-12-18); waiting for the owner's dates — then set all of them (part 1, part 2's «Святвечір» on 24.12, the farewell), refresh
 `spec events --event christmas_2026` in both specs, and `/reload`.
@@ -4075,7 +4107,10 @@ unrelated commit on purpose.
   `ScreenWidth.fillersPerUnit` (or `buttonPadding`); a blank line under a title → lower it, or `maxUnits`. The owner adds pictures for
   the Market and the Stable later (`Assets/capital/market.jpg`, `stable.jpg` — missing, so both go out as text).
   **Offered 2026-12-19, not answered — build nothing:** keep the U+2800 run off a first line that ends in a bare link or
-  opens `<a>` / `<code>` / `<pre>` (no such screen today; the review's finding 2).
+  opens `<a>` / `<code>` / `<pre>` (no such screen today; the review's finding 2). **Also offered on the night of 12-19, not answered:**
+  a guide line on «📦 Склад» for «📦 Викласти на склад» («Після походу принесене можна покласти сюди одразу…»); a guide line on
+  «📜 Замовлення» that a job can be dropped only after the next 12:00 rollover (the fortune teller's question). Left as is on the owner's
+  pick: a double tap on «📦 Викласти на склад» answers its second tap with the «вже викладено» modal.
 - **The leaders' pace — options laid out 2026-12-19, the owner returns to them THE SAME DAY** (the read: `.memory/live-ops.md` →
   "Day four of the new game"; auto-memory `project-leaders-pace-options`). Teren L11 on day four: the pace is hours played, and
   the estate's rest (`regenPerMinute` 0.1, full in 10 min) makes both HP and Vigor nearly free (39% of fights starving).

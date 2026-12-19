@@ -450,6 +450,8 @@ lock a material out of a band again — `ZoneTests` pins it. **The forest yields
 what was eaten of it (`ExpeditionHaul`), then 🪙 silver, then 📖 the walk's XP (since 2026-12-17; the death screen names it too —
 «смерть його не забирає»); what the bag refused is not listed (the passive report keeps its own). **A new way for a walk to fill the
 bag — or to grant XP — must feed `state.recordHaul`** (`gainXP` takes what `grantXP` landed), or the door undercounts it. Auto-memory `project-active-walk-brought`.
+**Under the list (both returns, and a death under Сонна настоянка — the bag came home) «📦 Викласти на склад» puts EXACTLY that list into the warehouse** (2026-12-19): one settled `home_hauls` row
+a player — a newer return, once its message is out, takes the older button away; the door then sends the hub's keyboard on its own line first (`HomeHaulScreen`). Auto-memory `project-home-haul-button`.
 
 ### Holidays (`events.json`)
 
@@ -630,7 +632,7 @@ N = 1 of it. Auto-memory `project-fit-check-matches-the-writer`, `project-kitche
 capital, which has no warehouse, so his lesson, his enchant and her tinctures count and take
 materials from the BAG — and the hired wagon while it is in town; the
 workshop, the kitchen, the Training Ground and the estate and bag upgrades stand at the estate
-and draw bag + warehouse. **A card counts in the same place its service draws from.**
+and draw bag + warehouse — and so does the home bag's many-portion meal (2026-12-19). **A card counts in the same place its service draws from.**
 Auto-memory `project-master-draws-from-bag`.
 
 **The hired wagon («🫏 Віз», `stable.json`, `spec-wagon.md`) is the bag's second store in town.** Every
@@ -706,7 +708,9 @@ names the row it destroys. Auto-memory `project-salvage-and-gear-rows`.
 **Food and materials leave by «🗑 Викинути» on the item's card** (both bags, ONE `BagCard`, which tells the
 walk's haul every unit it takes out) — never from the warehouse, never gear. **Every discard is asked**, a lone unit too:
 a confirmation, not the quantity prompt the lone-unit rule removes. `drop:` is the question, and its `drop1ok:` carries what the bag held, so a second tap takes nothing. «До повної снаги (N)» / «Зʼїсти всі (N)»
-is `MealMath.bulk`, asked again on the tap; every portion goes through `VigorService.consume`. The warehouse card's
+is `MealMath.bulk`, asked again on the tap; every portion goes through `VigorService.consume`. **At the manor it counts the warehouse
+too** (food, the home bag's card, 2026-12-19: «📦 На складі: N», the bag first then the warehouse — `MealMath.draw`, both paid in one
+transaction, `BagCard.storedAtHome`); the single «Зʼїсти» stays the bag's. The warehouse card's
 «🛡 Одягнути» TRADES PLACES with what is worn (`WarehouseService.wear`, one transaction), and every `estate:wh:` button
 refuses while an expedition row stands. Auto-memory `project-bag-item-card`.
 
@@ -908,8 +912,9 @@ disagrees with.
 re-creates the row; a plot's, the type + how many of it the estate will hold — never the
 slot), priced afresh on every draw. `RecipeNoteService.live` deletes every finished
 note on each read — the journal's count, its screen and the pin's cap all go through it — so no
-upgrade path remembers the journal; only a craft, an event, is cleared in the craft funnel
-(`recipeMade`). `recipe_notes.ref` is deliberately NOT in `LiveReferenceQuery`: a note the
+upgrade path remembers the journal. **A RECIPE's note (dish, craft, tincture) never finishes** (2026-12-19, the owner): it
+stays after the craft until the player's «❌» or «📌 Прибрати» — no craft or brew touches the journal (`RecipeNoteTests`),
+the cap stays 3. `recipe_notes.ref` is deliberately NOT in `LiveReferenceQuery`: a note the
 content no longer backs is dropped the same way. Auto-memory `project-recipe-notebook`.
 
 ## How to Add a New Controller
