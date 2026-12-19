@@ -568,7 +568,10 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         let name = youLabel ?? entry.name
         // The viewer's row is bold wherever it appears, including inside the
         // top ten — the number a player came for should not need hunting.
-        let shown = entry.isViewer ? "<b>\(name)</b>" : name
+        // The class before the name (2026-12-19): «🥇 🏹 Teren — 11», «23. ⚔️ Ви —
+        // 6» — outside the bold, which marks only the viewer's name.
+        let icon = entry.classIcon.isEmpty ? "" : entry.classIcon + " "
+        let shown = icon + (entry.isViewer ? "<b>\(name)</b>" : name)
         // A board that keeps other players' numbers private prints their place
         // and name only; the viewer's own row still carries theirs.
         guard entry.isViewer || board.showsOthersValues else { return "\(place) \(shown)" }

@@ -453,8 +453,12 @@ final class ArenaController: TGControllerBase, @unchecked Sendable {
             body += "\n<i>\(lingo.localize("arena.leaderboard.empty", locale: locale))</i>"
         } else {
             for entry in view.rows {
+                // The class before the name, as on the journal's board (2026-12-19).
+                // Inside the value, never the template: Lingo drops a `%{}`
+                // that follows a multi-unit emoji.
+                let nick = entry.classIcon.isEmpty ? entry.name : entry.classIcon + " " + entry.name
                 body += "\n" + lingo.localize("arena.leaderboard.row", locale: locale, interpolations: [
-                    "rank": "\(entry.rank)", "nick": entry.name, "honor": "\(entry.value)"
+                    "rank": "\(entry.rank)", "nick": nick, "honor": "\(entry.value)"
                 ])
             }
         }

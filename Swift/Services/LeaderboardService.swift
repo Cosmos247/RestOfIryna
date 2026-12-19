@@ -132,8 +132,26 @@ public struct LeaderboardEntry: Sendable {
     /// The name the player chose at registration. Never the Telegram one —
     /// the profile screen has the same rule.
     public let name: String
+    /// The player's class as its icon — ⚔️ 🏹 🔮, the profile's and the
+    /// fight's — printed before the name (2026-12-19, the players' ask, the
+    /// owner's yes). Empty for a row with no class, which a finished
+    /// registration never is.
+    public let classIcon: String
     public let value: Int
     public let isViewer: Bool
+
+    /// Every row is built from its player's own `User`, so the name and the
+    /// class cannot come from two places. The name is the registration
+    /// nickname, never the Telegram name — the profile greeting's rule; a
+    /// registered row always has one, and the fallback keeps a half-written
+    /// row from leaking a real name onto a public screen.
+    init(rank: Int, user: User, value: Int, isViewer: Bool) {
+        self.rank = rank
+        self.name = user.nickname ?? "—"
+        self.classIcon = CharacterClass(rawValue: user.characterClass ?? "")?.icon() ?? ""
+        self.value = value
+        self.isViewer = isViewer
+    }
 }
 
 /// What one board render needs: one page of rows, where that page sits, and
@@ -219,7 +237,7 @@ public enum LeaderboardService {
         }
         let standing = { (u: User) in LevelStanding(level: u.level, xp: u.xp) }
         let rows = try await ranked(page, offset: at.offset, value: standing, better: better).map {
-            LeaderboardEntry(rank: $0.rank, name: displayName($0.item),
+            LeaderboardEntry(rank: $0.rank, user: $0.item,
                              value: $0.item.level, isViewer: $0.item.id == user.id)
         }
 
@@ -229,7 +247,7 @@ public enum LeaderboardService {
         if let listed = rows.first(where: { $0.isViewer }) {
             mine = listed
         } else {
-            mine = LeaderboardEntry(rank: try await better(standing(user)) + 1, name: displayName(user),
+            mine = LeaderboardEntry(rank: try await better(standing(user)) + 1, user: user,
                                     value: user.level, isViewer: true)
         }
         return LeaderboardView(rows: rows, viewer: mine, page: at.page, pageCount: at.pageCount)
@@ -255,7 +273,7 @@ public enum LeaderboardService {
             try await ArenaProfile.query(on: db).filter(\.$honor > honor).count()
         }
         let rows = try await ranked(page, offset: at.offset, value: \.honor, better: better).map {
-            LeaderboardEntry(rank: $0.rank, name: displayName($0.item.user),
+            LeaderboardEntry(rank: $0.rank, user: $0.item.user,
                              value: $0.item.honor, isViewer: $0.item.$user.id == user.id)
         }
 
@@ -263,7 +281,7 @@ public enum LeaderboardService {
         if mine == nil,
            let userId = user.id,
            let profile = try await ArenaProfile.query(on: db).filter(\.$user.$id == userId).first() {
-            mine = LeaderboardEntry(rank: try await better(profile.honor) + 1, name: displayName(user),
+            mine = LeaderboardEntry(rank: try await better(profile.honor) + 1, user: user,
                                     value: profile.honor, isViewer: true)
         }
         return LeaderboardView(rows: rows, viewer: mine, page: at.page, pageCount: at.pageCount)
@@ -295,7 +313,7 @@ public enum LeaderboardService {
             try await board().filter(\.$total > total).count()
         }
         let rows = try await ranked(page, offset: at.offset, value: \.total, better: better).map {
-            LeaderboardEntry(rank: $0.rank, name: displayName($0.item.user),
+            LeaderboardEntry(rank: $0.rank, user: $0.item.user,
                              value: $0.item.total, isViewer: $0.item.$user.id == user.id)
         }
 
@@ -303,7 +321,7 @@ public enum LeaderboardService {
         if mine == nil {
             let total = try await EventBlood.total(for: user, eventId: event.id, on: db)
             if total > 0 {
-                mine = LeaderboardEntry(rank: try await better(total) + 1, name: displayName(user),
+                mine = LeaderboardEntry(rank: try await better(total) + 1, user: user,
                                         value: total, isViewer: true)
             }
         }
@@ -340,7 +358,7 @@ public enum LeaderboardService {
         }
         let rows = try await ranked(page, offset: at.offset, value: { $0[keyPath: metric].wrappedValue },
                                     better: better).map {
-            LeaderboardEntry(rank: $0.rank, name: displayName($0.item),
+            LeaderboardEntry(rank: $0.rank, user: $0.item,
                              value: $0.item[keyPath: metric].wrappedValue,
                              isViewer: $0.item.id == user.id)
         }
@@ -348,7 +366,7 @@ public enum LeaderboardService {
         let myValue = user[keyPath: metric].wrappedValue
         var mine = rows.first(where: { $0.isViewer })
         if mine == nil, myValue > 0 {
-            mine = LeaderboardEntry(rank: try await better(myValue) + 1, name: displayName(user),
+            mine = LeaderboardEntry(rank: try await better(myValue) + 1, user: user,
                                     value: myValue, isViewer: true)
         }
         return LeaderboardView(rows: rows, viewer: mine, page: at.page, pageCount: at.pageCount)
@@ -362,11 +380,4 @@ public enum LeaderboardService {
         User.query(on: db).filter(\.$registrationStep == User.registrationDoneStep)
     }
 
-    /// The registration nickname, never the Telegram name — the same rule the
-    /// profile greeting follows. A registered row always has one; the fallback
-    /// exists so a half-written row can never leak a real name onto a public
-    /// screen.
-    private static func displayName(_ user: User) -> String {
-        user.nickname ?? "—"
-    }
 }
