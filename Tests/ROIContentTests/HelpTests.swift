@@ -66,11 +66,16 @@ final class HelpTests: XCTestCase {
         try XCTUnwrap(HelpBook(content: content, passiveMinutes: [30, 60, 90], noteCapacity: 3, voice: reader.voice))
     }
 
-    /// Every page of the guide under the path its button carries.
+    /// Every page of the guide under the path its button carries — every part
+    /// of a list on several pages too (`help:<section>:<topic>:<part>`).
     private func pages(_ book: HelpBook) -> [(path: String, text: String)] {
         [("", book.menu())] + HelpPages.sections.flatMap { section in
             [(section.id, book.page(section))]
-                + section.topics.map { ("\(section.id):\($0)", book.page(section, topic: $0)) }
+                + section.topics.flatMap { topic -> [(path: String, text: String)] in
+                    let parts = book.parts(section, topic: topic)
+                    guard !parts.isEmpty else { return [("\(section.id):\(topic)", book.page(section, topic: topic))] }
+                    return parts.indices.map { ("\(section.id):\(topic):\($0)", book.page(section, topic: topic, part: $0)) }
+                }
         }
     }
 
@@ -90,12 +95,16 @@ final class HelpTests: XCTestCase {
                 // an https address an href can hold, every one closed.
                 let links = text.components(separatedBy: "<a href=\"").count - 1
                 XCTAssertEqual(links, text.components(separatedBy: "</a>").count - 1, "\(locale) \(path): an unclosed link")
+                // Italics since 2026-12-19: a long list's second line.
                 let bare = text.replacingOccurrences(of: "<b>", with: "").replacingOccurrences(of: "</b>", with: "")
+                    .replacingOccurrences(of: "<i>", with: "").replacingOccurrences(of: "</i>", with: "")
                     .replacingOccurrences(of: "<a href=\"https://[^\"<>&\\s]+\">", with: "", options: .regularExpression)
                     .replacingOccurrences(of: "</a>", with: "")
                 XCTAssertFalse(bare.contains("<") || bare.contains(">") || bare.contains("&"), "\(locale) \(path)")
                 XCTAssertEqual(text.components(separatedBy: "<b>").count,
                                text.components(separatedBy: "</b>").count, "\(locale) \(path)")
+                XCTAssertEqual(text.components(separatedBy: "<i>").count,
+                               text.components(separatedBy: "</i>").count, "\(locale) \(path)")
             }
             XCTAssertEqual(reader.missed, [], locale)
         }
@@ -166,9 +175,11 @@ final class HelpTests: XCTestCase {
         let content = GameContent(try bundle())
         let reader = Reader(try table("uk"), locale: "uk")
         let pages = Dictionary(uniqueKeysWithValues: pages(try book(reader, content)).map { ($0.path, $0.text) })
-        let forest = try XCTUnwrap(pages["forest:beasts"])
+        // The beasts stand on several pages since 2026-12-19: read them all.
+        let forest = pages.filter { $0.key.hasPrefix("forest:beasts:") }.map(\.value).joined(separator: "\n")
+        XCTAssertFalse(forest.isEmpty)
         for enemy in content.enemies where (enemy.depth?.max ?? 0) > 0 {
-            XCTAssertTrue(forest.contains("<b>\(reader.text(enemy.nameKey))</b>, рівень \(enemy.level)\n"), enemy.id)
+            XCTAssertTrue(forest.contains("<b>\(reader.text(enemy.nameKey))</b> · рівень \(enemy.level)\n<i>"), enemy.id)
             XCTAssertTrue(forest.contains("📖 \(enemy.xpReward) ·"), enemy.id)
         }
         // The dummy and the registration dog are not met in the forest.
@@ -179,6 +190,95 @@ final class HelpTests: XCTestCase {
         // The gear sheet's rule, quoted with its own numbers.
         let wear = try XCTUnwrap(pages["gear:wear"])
         XCTAssertTrue(wear.contains("перемога — 1 очко з шансом 50%, втеча — 1, смерть — 2"), wear)
+    }
+
+    // MARK: - Lists on several pages (2026-12-19, the owner's picks)
+
+    /// «🐾 Звірі» by the forest's bands: a beast on the page of the band its
+    /// ground starts in, each exactly once, the last page «від N км».
+    func testTheBeastsArePagedByTheForestsBands() throws {
+        let content = GameContent(try bundle())
+        let reader = Reader(try table("uk"), locale: "uk")
+        let book = try book(reader, content)
+        let forest = try XCTUnwrap(HelpPages.section("forest"))
+        let labels = book.parts(forest, topic: "beasts")
+        XCTAssertEqual(labels, ["1–10 км", "11–20 км", "21–30 км", "від 31 км"])
+        let pages = labels.indices.map { book.page(forest, topic: "beasts", part: $0) }
+        let bands = try XCTUnwrap(content.zones?.zones).map(\.depth).sorted { $0.min < $1.min }
+        for enemy in content.enemies where (enemy.depth?.max ?? 0) > 0 {
+            let line = "<b>\(reader.text(enemy.nameKey))</b> · рівень \(enemy.level)\n"
+            let on = pages.indices.filter { pages[$0].contains(line) }
+            XCTAssertEqual(on.count, 1, "\(enemy.id) stands on \(on)")
+            let band = bands.lastIndex { $0.min <= (enemy.depth?.min ?? 0) } ?? 0
+            XCTAssertEqual(on.first, Swift.min(band, labels.count - 1), enemy.id)
+        }
+        for (index, page) in pages.enumerated() {
+            XCTAssertTrue(page.hasPrefix("<b>🐾 Звірі · \(labels[index])</b>\n\n"), page)
+            XCTAssertTrue(page.contains("Крамар їх не купує"), "the trophies' note stands on every page")
+            XCTAssertNil(page.range(of: "</i>\n[^\n]", options: .regularExpression), "a blank line after every beast")
+        }
+    }
+
+    /// «🏡 Рівні маєтку» five to a page — «потім буде більше рівнів маєтку» —
+    /// every level once, the intro on every page.
+    func testTheEstateLevelsComeFiveToAPage() throws {
+        let content = GameContent(try bundle())
+        let reader = Reader(try table("uk"), locale: "uk")
+        let book = try book(reader, content)
+        let estate = try XCTUnwrap(HelpPages.section("estate"))
+        XCTAssertEqual(content.estateUpgrades.maxTier, 7, "the labels below are the shipped seven levels'")
+        let labels = book.parts(estate, topic: "levels")
+        XCTAssertEqual(labels, ["рівні 1–5", "рівні 6–7"])
+        let pages = labels.indices.map { book.page(estate, topic: "levels", part: $0) }
+        for tier in 1...content.estateUpgrades.maxTier {
+            let name = "<b>\(tier). \(reader.text("estate.tier.\(tier).name"))</b>"
+            XCTAssertEqual(pages.filter { $0.contains(name) }.count, 1, name)
+            XCTAssertTrue(pages[(tier - 1) / 5].contains(name), name)
+        }
+        for page in pages { XCTAssertTrue(page.contains("Маєток розбудовують"), "the intro stands on every page") }
+        // The title says «рівні» once; the arrows carry the word.
+        XCTAssertTrue(pages[0].hasPrefix("<b>🏡 Рівні маєтку · 1–5</b>\n\n"), pages[0])
+        XCTAssertTrue(pages[1].hasPrefix("<b>🏡 Рівні маєтку · 6–7</b>\n\n"), pages[1])
+    }
+
+    /// A page that holds one level is «рівень N»; a button past the end opens
+    /// the last page and a negative one the first; a short topic has no pages.
+    func testPagingEdges() throws {
+        let reader = Reader(try table("uk"), locale: "uk")
+        let six = try edited("estate_upgrades.json") { json in
+            json["maxTier"] = 6
+            json["progression"] = (json["progression"] as? [[String: Any]])?.filter { ($0["toTier"] as? Int ?? 0) <= 6 }
+            json["plotSlotsByTier"] = (json["plotSlotsByTier"] as? [Int]).map { Array($0.prefix(6)) }
+        }
+        let estate = try XCTUnwrap(HelpPages.section("estate"))
+        XCTAssertEqual(try book(reader, six).parts(estate, topic: "levels"), ["рівні 1–5", "рівень 6"])
+
+        let book = try book(reader, GameContent(try bundle()))
+        let forest = try XCTUnwrap(HelpPages.section("forest"))
+        let last = book.parts(forest, topic: "beasts").count - 1
+        XCTAssertEqual(book.page(forest, topic: "beasts", part: 99), book.page(forest, topic: "beasts", part: last))
+        XCTAssertEqual(book.page(forest, topic: "beasts", part: -1), book.page(forest, topic: "beasts", part: 0))
+        XCTAssertEqual(book.parts(forest, topic: "death"), [])
+        XCTAssertEqual(book.page(forest, topic: "death", part: 3), book.page(forest, topic: "death"))
+    }
+
+    /// The review of 2026-12-19: a forest whose bands hold no beast that spawns —
+    /// content the validator only warns about — has no parts, and its page
+    /// draws without one instead of reading parts[-1].
+    func testABeastlessForestDrawsItsPage() throws {
+        let reader = Reader(try table("uk"), locale: "uk")
+        let beastless = try edited("enemies.json") { json in
+            json["enemies"] = (json["enemies"] as? [[String: Any]])?.map { enemy in
+                var copy = enemy
+                copy["depth"] = ["min": 0, "max": 0]
+                copy["beyondHorizon"] = false
+                return copy
+            }
+        }
+        let book = try book(reader, beastless)
+        let forest = try XCTUnwrap(HelpPages.section("forest"))
+        XCTAssertEqual(book.parts(forest, topic: "beasts"), [])
+        XCTAssertTrue(book.page(forest, topic: "beasts", part: 2).hasPrefix("<b>🐾 Звірі</b>\n\n"))
     }
 
     /// Checks the checker: a placeholder nothing answers is reported, whichever

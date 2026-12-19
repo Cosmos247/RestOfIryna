@@ -81,12 +81,65 @@ public struct HelpBook {
         page(title: section.titleKey, body: section.bodyKey)
     }
 
-    public func page(_ section: HelpSection, topic: String) -> String {
-        page(title: section.titleKey(of: topic), body: section.bodyKey(of: topic))
+    /// A topic's page. A topic whose list runs to several pages (`parts`) shows
+    /// part `part` of it — clamped, so an old button past the end opens the last
+    /// — under its title and that part's name: «🐾 Звірі · 1–10 км». The text
+    /// around the list stands on every page.
+    public func page(_ section: HelpSection, topic: String, part: Int = 0) -> String {
+        let body = voice.text(section.bodyKey(of: topic))
+        var title = voice.text(section.titleKey(of: topic))
+        var values = values()
+        // No parts — a forest of bands with no beast in it, content the validator
+        // only warns about — draws the list as it stands (empty), never parts[-1].
+        if let list = pagedList(in: body), !list.parts.isEmpty {
+            let index = Swift.min(Swift.max(0, part), list.parts.count - 1)
+            values[list.name] = list.parts[index].rows
+            if list.parts.count > 1 { title += " · " + list.parts[index].title }
+        }
+        return "<b>\(title)</b>\n\n" + fill(body, values)
+    }
+
+    /// The names of a topic's pages, in order — what the arrows under it say.
+    /// Empty for a topic that fits one page.
+    public func parts(_ section: HelpSection, topic: String) -> [String] {
+        guard let list = pagedList(in: voice.text(section.bodyKey(of: topic))), list.parts.count > 1 else { return [] }
+        return list.parts.map(\.label)
     }
 
     private func page(title: String, body: String) -> String {
         "<b>\(voice.text(title))</b>\n\n" + fill(voice.text(body), values())
+    }
+
+    // MARK: - Lists on several pages (2026-12-19)
+
+    /// One page of a list too long for one screen: what the arrows that lead to
+    /// it say, what its title adds («🐾 Звірі · 1–10 км», «🏡 Рівні маєтку ·
+    /// 1–5» — the title already says «рівні»), and its rows.
+    struct ListPart {
+        let label: String
+        let title: String
+        let rows: String
+
+        init(label: String, title: String? = nil, rows: String) {
+            self.label = label
+            self.title = title ?? label
+            self.rows = rows
+        }
+    }
+
+    /// The estate's levels a page holds — the owner, 2026-12-19: «Зроби 2 сторінки
+    /// 5 і 2, бо потім буде більше рівнів маєтку». A new level opens a page of
+    /// its own when the last one is full.
+    static let estateLevelsPerPage = 5
+
+    /// The paged list a body prints, if it prints one. The beasts and the
+    /// estate's levels — the two lists that read as a wall on one screen
+    /// (the owner, 2026-12-19: «Важко сприймається інформація»).
+    private func pagedList(in body: String) -> (name: String, parts: [ListPart])? {
+        let names = Set(Self.unfilled(in: body))
+        if names.contains("creatures") { return ("creatures", creatureParts()) }
+        if names.contains("estate") { return ("estate", estateParts()) }
+        return nil
     }
 
     // MARK: - Filling
@@ -238,17 +291,54 @@ public struct HelpBook {
         v["finds"] = (content.zones?.zones.first?.forage ?? []).map { label($0.itemId) }.joined(separator: ", ")
         v["herbs"] = (content.zones?.herbs ?? []).map { label($0.itemId) }.joined(separator: ", ")
 
-        let spawning = content.enemies
+        // The whole list; a page prints one part of it (`creatureParts`).
+        v["creatures"] = creatureParts().map(\.rows).joined(separator: Self.entrySeparator)
+    }
+
+    /// A blank line between two entries of a long list (2026-12-19, the
+    /// owner's variant A): each its own block, the second line in italics.
+    private static let entrySeparator = "\n\n"
+
+    /// The beasts the forest spawns, shallowest first.
+    private var spawning: [EnemyDTO] {
+        content.enemies
             .filter { ($0.depth?.max ?? 0) > 0 }
             .sorted { ($0.depth?.min ?? 0, $0.id) < ($1.depth?.min ?? 0, $1.id) }
-        v["creatures"] = rows(spawning) { enemy in
-            let km = enemy.beyondHorizon
-                ? row(.kmFrom, ["from": "\(enemy.depth?.min ?? 0)"])
-                : row(.kmRange, ["from": "\(enemy.depth?.min ?? 0)", "to": "\(enemy.depth?.max ?? 0)"])
-            // Its level and its ground, never its HP or ATK: those follow the
-            // estate, and no screen announces that (the owner's word).
-            return row(.creature, ["icon": enemy.icon, "name": voice.text(enemy.nameKey), "level": "\(enemy.level)",
-                                   "km": km, "xp": "\(enemy.xpReward)", "loot": sentence(enemy.loot.map(\.itemId))])
+    }
+
+    private func creatureRow(_ enemy: EnemyDTO) -> String {
+        let km = enemy.beyondHorizon
+            ? row(.kmFrom, ["from": "\(enemy.depth?.min ?? 0)"])
+            : row(.kmRange, ["from": "\(enemy.depth?.min ?? 0)", "to": "\(enemy.depth?.max ?? 0)"])
+        // Its level and its ground, never its HP or ATK: those follow the
+        // estate, and no screen announces that (the owner's word).
+        return row(.creature, ["icon": enemy.icon, "name": voice.text(enemy.nameKey), "level": "\(enemy.level)",
+                               "km": km, "xp": "\(enemy.xpReward)", "loot": sentence(enemy.loot.map(\.itemId))])
+    }
+
+    /// The beasts a page each by the forest's own bands (`zones.json`, 10 km
+    /// apiece today — the owner's pick, 2026-12-19): a beast stands on the page
+    /// of the band its ground STARTS in, one past the last band on the last
+    /// page, and a band with none of them has no page. The last page reads
+    /// «від 31 км»: the forest goes on past it.
+    private func creatureParts() -> [ListPart] {
+        let beasts = spawning
+        let bands = (content.zones?.zones ?? []).map(\.depth).sorted { $0.min < $1.min }
+        guard !bands.isEmpty else {
+            return [ListPart(label: "", rows: rows(beasts, separator: Self.entrySeparator, creatureRow))]
+        }
+        var groups = Array(repeating: [EnemyDTO](), count: bands.count)
+        for enemy in beasts {
+            let km = enemy.depth?.min ?? 0
+            groups[bands.lastIndex { $0.min <= km } ?? 0].append(enemy)
+        }
+        let filled = groups.indices.filter { !groups[$0].isEmpty }
+        return filled.map { index in
+            let band = bands[index]
+            let label = index == filled.last
+                ? row(.kmFrom, ["from": "\(band.min)"])
+                : row(.kmRange, ["from": "\(band.min)", "to": "\(band.max)"])
+            return ListPart(label: label, rows: rows(groups[index], separator: Self.entrySeparator, creatureRow))
         }
     }
 
@@ -345,22 +435,42 @@ public struct HelpBook {
         }
     }
 
-    private func estate(_ v: inout [String: String]) {
+    /// One level of the estate: its name, the player level it asks, what it opens.
+    private func estateRow(_ tier: Int) -> String {
         let caps = tuning.progression.warehouseCapByEstateLevel
         let granted = (content.plots?.types ?? []).first(where: \.granted)
-        v["hazel"] = granted.map(plotLabel)
         let rooms = [EstateTierGates.kitchen: "estate.kitchen", EstateTierGates.workshop: "estate.workshop",
                      EstateTierGates.trainingGround: "estate.training.title"]
-        v["estate"] = rows(Array(1...Swift.max(1, content.estateUpgrades.maxTier))) { tier in
-            var opens = [rooms[tier].map(voice.text), caps.indices.contains(tier - 1) ? "📦 \(caps[tier - 1])" : nil]
-            if tier == 1 { opens.insert(granted.map(plotLabel), at: 0) }
-            let values = ["tier": "\(tier)", "name": voice.text("estate.tier.\(tier).name"),
-                          "opens": opens.compactMap { $0 }.joined(separator: ", ")]
-            guard let step = content.estateUpgrades.progression.first(where: { $0.toTier == tier }) else {
-                return row(.estateFirst, values)
-            }
-            return row(.estate, values.merging(["level": "\(step.requiredPlayerLevel)"]) { $1 })
+        var opens = [rooms[tier].map(voice.text), caps.indices.contains(tier - 1) ? "📦 \(caps[tier - 1])" : nil]
+        if tier == 1 { opens.insert(granted.map(plotLabel), at: 0) }
+        let values = ["tier": "\(tier)", "name": voice.text("estate.tier.\(tier).name"),
+                      "opens": opens.compactMap { $0 }.joined(separator: ", ")]
+        guard let step = content.estateUpgrades.progression.first(where: { $0.toTier == tier }) else {
+            return row(.estateFirst, values)
         }
+        return row(.estate, values.merging(["level": "\(step.requiredPlayerLevel)"]) { $1 })
+    }
+
+    /// The estate's levels, `estateLevelsPerPage` a page: «рівні 1–5», then
+    /// «рівні 6–7» — or «рівень 6» for a page that holds one.
+    private func estateParts() -> [ListPart] {
+        let tiers: [Int] = Array(1...Swift.max(1, content.estateUpgrades.maxTier))
+        return stride(from: 0, to: tiers.count, by: Self.estateLevelsPerPage).map { start in
+            let chunk: [Int] = Array(tiers[start..<Swift.min(start + Self.estateLevelsPerPage, tiers.count)])
+            let low: Int = chunk[0], high: Int = chunk[chunk.count - 1]
+            let label = low == high
+                ? row(.partLevel, ["from": "\(low)"])
+                : row(.partLevels, ["from": "\(low)", "to": "\(high)"])
+            return ListPart(label: label, title: low == high ? "\(low)" : "\(low)–\(high)",
+                            rows: rows(chunk, separator: Self.entrySeparator, estateRow))
+        }
+    }
+
+    private func estate(_ v: inout [String: String]) {
+        let granted = (content.plots?.types ?? []).first(where: \.granted)
+        v["hazel"] = granted.map(plotLabel)
+        // The whole list; a page prints one part of it (`estateParts`).
+        v["estate"] = estateParts().map(\.rows).joined(separator: Self.entrySeparator)
         v["kitchenTier"] = "\(EstateTierGates.kitchen)"
         v["workshopTier"] = "\(EstateTierGates.workshop)"
 

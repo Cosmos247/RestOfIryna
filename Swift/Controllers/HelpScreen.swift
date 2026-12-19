@@ -65,10 +65,26 @@ enum HelpScreen {
         let back = lingo.localize("commands.cancel", locale: locale)
         let text: String
         var buttons: [TGInlineKeyboardButton]
+        // The arrows of a list on several pages, a row of their own above «🔙 Назад».
+        var pager: [TGInlineKeyboardButton] = []
         var isMenu = false
         if let section = parts.first.flatMap(HelpPages.section) {
             if parts.count > 1, section.topics.contains(parts[1]) {
-                text = book.page(section, topic: parts[1])
+                let topic = parts[1]
+                // `help:<section>:<topic>:<part>` (2026-12-19): the beasts by
+                // the forest's bands, the estate's levels five at a time. A
+                // part an old button names past the end opens the last.
+                let labels = book.parts(section, topic: topic)
+                let part = labels.isEmpty ? 0
+                    : Swift.min(Swift.max(0, parts.count > 2 ? Int(parts[2]) ?? 0 : 0), labels.count - 1)
+                text = book.page(section, topic: topic, part: part)
+                let route = "\(callbackPrefix)\(section.id):\(topic):"
+                if part > 0 {
+                    pager.append(TGInlineKeyboardButton(text: "◀️ " + labels[part - 1], callbackData: route + "\(part - 1)"))
+                }
+                if part + 1 < labels.count {
+                    pager.append(TGInlineKeyboardButton(text: labels[part + 1] + " ▶️", callbackData: route + "\(part + 1)"))
+                }
                 buttons = [TGInlineKeyboardButton(text: back, callbackData: callbackPrefix + section.id)]
             } else {
                 text = book.page(section)
@@ -93,6 +109,7 @@ enum HelpScreen {
             appState?.logger.error("[HELP] nothing fills \(unfilled) on \"\(path)\"")
         }
         var rows = stride(from: 0, to: buttons.count, by: 2).map { Array(buttons[$0..<min($0 + 2, buttons.count)]) }
+        if !pager.isEmpty { rows.insert(pager, at: 0) }
         // «⚖️ Правила гри» (2026-12-15, the owner): a row of its own under the
         // menu's sections, opening the rules' telegra.ph page in Telegram.
         if isMenu, let rules = rulesButton(lingo: lingo, locale: locale) { rows.append([rules]) }

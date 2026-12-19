@@ -33,12 +33,32 @@ in the chat; then, told that such a page is edited only from its author's browse
 - `Modules/ROISim/HelpBook.swift` — the text: words from the locale, **every number and list from the live content**, so a `/reload`
   moves the guide too. `{name}` is a value, `{=key}` another key's text (a button is named by its own label), and a `%{name}` inside a
   borrowed key is filled from the same values: the gear sheet's wear rules and the Arena's rules are quoted, not retold.
-- `Swift/Controllers/HelpScreen.swift` — the buttons: `help:`, `help:<section>`, `help:<section>:<topic>`. It reads no player state
+- `Swift/Controllers/HelpScreen.swift` — the buttons: `help:`, `help:<section>`, `help:<section>:<topic>`, `help:<section>:<topic>:<part>` (§3.1). It reads no player state
   but the locale and the gender (the expedition's page says намісник / намісниця), so it opens from any screen, in a fight and during registration.
 - `HelpTests` renders every page in both languages (nothing unfilled, ≤ 4,096 UTF-16, clean HTML) and **pins every claim made in
   words** — «вдвічі дорожче», «третя — потрійний», who pays with what, what each class is best at. A tuning that breaks one fails the
   test whose comment quotes the sentence: change the sentence with it. **`/reload` runs no test**: after a balance edit made by hand,
   `swift test --filter HelpTests` first. The tests cover the claims listed in the file, not every sentence.
+
+### 3.1 Long lists on several pages (2026-12-19, the owner's picks)
+
+The owner, on «🐾 Звірі»: «Важко сприймається інформація, треба змінити зовнішній вигляд». Picked by a quiz: **variant A** — each
+entry its own block, a blank line between two, the second line in italics (`help.row.creature`, `help.row.estate`,
+`help.row.estate_first`) — **on several pages, with arrows under the page** («◀️ 1–10 км» · «21–30 км ▶️», a row of their own above
+«🔙 Назад»; callback `help:<section>:<topic>:<part>`, a part past the end opens the last). Not taken: one line a beast with drops as
+icons, a monospace table, buttons of their own in the forest's section.
+
+- **«🐾 Звірі» by the forest's bands** (`zones.json`, 10 km apiece): a beast on the page of the band its ground STARTS in, one past the
+  last band on the last page, an empty band no page; the last page «від 31 км». Today 4 pages: 4 / 3 / 4 / 3 beasts.
+- **«🏡 Рівні маєтку» five a page** (the owner: «Зроби 2 сторінки 5 і 2, бо потім буде більше рівнів маєтку»,
+  `HelpBook.estateLevelsPerPage`): «🏡 Рівні маєтку · 1–5» and «· 6–7» in the title, «рівні 6–7 ▶️» on the arrow
+  (`help.row.part_levels`, `help.row.part_level` for a page of one).
+- **Decided in the build, not asked:** the text around the list stands on every page (the trophies' note under the beasts, the intro
+  above the levels); the title says «рівні» once.
+- Where else a list reads this way: «🧪 Настоянки» (three lines an entry, already a blank line between) and «🪄 Прийоми» (three groups
+  under headings) — left as they are.
+- `HelpTests`: every part of every page rendered; each beast and each level exactly once, on its page; the edges (a page of one
+  level, a part past either end, a topic with no parts); italics balanced. A separator without the blank line fails four of them.
 
 ## 4. Adding a page
 
