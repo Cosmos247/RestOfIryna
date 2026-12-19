@@ -138,7 +138,7 @@ keyboard while anything is pending, «📤 Поділитися» while the link
 зараз не діє.» (`referral.screen.closed`). As first built, below:
 
 Under the zlatnyks, above the contact (§5.1): the link, the number of friends who came, each friend's nick and level with
-the milestones already reached ✅ (the five most recent; a count beyond), and «📤 Поділитися». The claim button heads the
+the milestones already reached ✅ (the five most recent and a count beyond until 2026-12-20; EVERY friend since, twenty a page), and «📤 Поділитися». The claim button heads the
 keyboard while anything is pending. `editScreen` throughout; the `stars:` callbacks gain a sibling prefix `ref:`, claimed
 in `MainController` like the shop's (`SettingsController` and `RegistrationController` forward it).
 
@@ -205,7 +205,10 @@ sending.
 3. **The claim is refused on ANY walk, active or 🏕**, not only on a 🏕 run: food handed into a walk's bag would sit
    outside its «Принесено» (`ExpeditionHaul`). «Нагороду можна забрати, коли повернетеся з лісу.»
 4. **A notice goes only to an account past registration**; the reward of one without a row waits on the screen.
-5. **The screen lists the five most recent friends** and «…і ще N»; a friend still registering reads «новий гравець».
+5. **The screen lists the five most recent friends** and «…і ще N»; a friend still registering reads «новий гравець». **Since
+   2026-12-20 every friend** (a player: «було б добре мати можливість побачити усіх друзів… «…і ще 3» — так собі»; the owner's
+   pick of three): newest first, twenty a page, arrows under the list naming the neighbouring range («◀️ 1–20», «21–40 ▶️»,
+   `ref:page:<n>`, `FriendPaging`); «…і ще N» is gone.
 6. **The claim's callbacks are `ref:claim:s` (the screen, redrawn after) and `ref:claim:n` (a notice, which loses its
    button).** The button's label sums everything owed, as the claim pays everything owed.
 7. **Rehearsed on a scratch Postgres 15**: 20 of 20 scenarios — the code made once and kept by the wipe; nothing

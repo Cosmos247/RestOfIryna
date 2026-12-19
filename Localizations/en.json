@@ -1578,7 +1578,6 @@
   "referral.screen.count": "Friends who came: %{count}",
   "referral.screen.friend": "%{nick} — level %{level}",
   "referral.screen.registering": "a new player",
-  "referral.screen.more": "…and %{count} more",
   "referral.screen.closed": "Inviting friends is closed for now.",
   "referral.button.claim": "Collect",
   "referral.button.share": "Share",

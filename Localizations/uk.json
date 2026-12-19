@@ -1748,7 +1748,6 @@
   "referral.screen.count": "Прийшло друзів: %{count}",
   "referral.screen.friend": "%{nick} — рівень %{level}",
   "referral.screen.registering": "новий гравець",
-  "referral.screen.more": "…і ще %{count}",
   "referral.screen.closed": "Запрошення друзів зараз не діє.",
   "referral.button.claim": "Забрати",
   "referral.button.share": "Поділитися",

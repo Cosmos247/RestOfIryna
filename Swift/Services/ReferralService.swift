@@ -106,7 +106,11 @@ enum ReferralService {
     struct View: Sendable {
         let link: String?
         let count: Int
-        let recent: [Friend]
+        /// The page's friends, newest first (2026-12-20: every friend, in
+        /// pages of `FriendPaging.pageSize`; the five newest before).
+        let friends: [Friend]
+        /// The page shown, from 1 — `FriendPaging.clamp` of the one asked.
+        let page: Int
         let pending: Pending
     }
 
@@ -118,18 +122,20 @@ enum ReferralService {
     /// and nothing is recorded). The tally and «🎁 Забрати» stay whenever
     /// there are friends or rewards, so a moved `opensAt` or a shut door never
     /// hides what a player is owed (the 2026-12-05 audit).
-    static func view(for telegramId: Int64, now: Date = Date(), on db: any Database) async throws -> View? {
+    static func view(for telegramId: Int64, page requested: Int = 1, now: Date = Date(),
+                     on db: any Database) async throws -> View? {
         guard programme != nil, let sql = db as? any SQLDatabase else { return nil }
         let canInvite = isOpen(at: now) && (appState?.openAccess ?? false)
         let count = try await sql.raw("""
             SELECT COUNT(*)::int AS n FROM referrals WHERE referrer_telegram_id = \(bind: telegramId)
             """).first()?.decode(column: "n", as: Int.self) ?? 0
+        let page = FriendPaging.clamp(requested, friends: count)
         let rows = try await sql.raw("""
             SELECT r.referred_telegram_id AS id, u.nickname, u.level, u.router_name
             FROM referrals r LEFT JOIN users u ON u.telegram_id = r.referred_telegram_id
             WHERE r.referrer_telegram_id = \(bind: telegramId)
-            ORDER BY r.created_at DESC
-            LIMIT 5
+            ORDER BY r.created_at DESC, r.referred_telegram_id
+            LIMIT \(bind: FriendPaging.pageSize) OFFSET \(bind: FriendPaging.offset(ofPage: page))
             """).all()
         let reachedRows = try await sql.raw("""
             SELECT referred_telegram_id AS id, level FROM referral_rewards
@@ -141,7 +147,7 @@ enum ReferralService {
                 .append(try row.decode(column: "level", as: Int.self))
         }
         let registration = Controllers.registration.routerName
-        let recent = try rows.map { row -> Friend in
+        let friends = try rows.map { row -> Friend in
             let id = try row.decode(column: "id", as: Int64.self)
             let router = try row.decode(column: "router_name", as: String?.self)
             let registered = router != nil && router != registration
@@ -152,7 +158,7 @@ enum ReferralService {
         let pending = try await pending(for: telegramId, on: db)
         guard canInvite || count > 0 || !pending.isEmpty else { return nil }
         let link = canInvite ? link(code: try await code(for: telegramId, on: db)) : nil
-        return View(link: link, count: count, recent: recent, pending: pending)
+        return View(link: link, count: count, friends: friends, page: page, pending: pending)
     }
 
     // MARK: - What is owed

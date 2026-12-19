@@ -39,6 +39,23 @@ enum ReferralScreen {
             return ("👥 " + lingo.localize("referral.screen.closed", locale: locale), nil)
         }
         var rows: [[TGInlineKeyboardButton]] = []
+        // Every friend, twenty a page (2026-12-20, a player's ask): the arrows
+        // under the list name the neighbouring page's range, as the guide's do.
+        let pages = FriendPaging.pageCount(friends: view.count)
+        if pages > 1 {
+            var pager: [TGInlineKeyboardButton] = []
+            if view.page > 1 {
+                pager.append(TGInlineKeyboardButton(
+                    text: "◀️ " + FriendPaging.range(ofPage: view.page - 1, friends: view.count),
+                    callbackData: callbackPrefix + "page:\(view.page - 1)"))
+            }
+            if view.page < pages {
+                pager.append(TGInlineKeyboardButton(
+                    text: FriendPaging.range(ofPage: view.page + 1, friends: view.count) + " ▶️",
+                    callbackData: callbackPrefix + "page:\(view.page + 1)"))
+            }
+            rows.append(pager)
+        }
         if !view.pending.isEmpty {
             rows.append([claimButton(view.pending, origin: .screen, lingo: lingo, locale: locale)])
         }
@@ -63,9 +80,10 @@ enum ReferralScreen {
         }
     }
 
-    /// The screen again in its own message, after a claim.
-    static func redraw(message: TGMaybeInaccessibleMessage, context: Context) async throws {
-        let view = try await ReferralService.view(for: context.session.telegramId, on: context.db)
+    /// The screen again in its own message — after a claim (the first page),
+    /// or on an arrow's page.
+    static func redraw(message: TGMaybeInaccessibleMessage, page: Int = 1, context: Context) async throws {
+        let view = try await ReferralService.view(for: context.session.telegramId, page: page, on: context.db)
         let (text, markup) = render(view, lingo: context.lingo, locale: context.session.locale)
         _ = await editScreen(message, text: text, replyMarkup: markup, bot: context.bot)
     }
@@ -94,16 +112,12 @@ enum ReferralScreen {
             lines.append(lingo.localize("referral.screen.none", locale: locale))
         } else {
             lines.append(lingo.localize("referral.screen.count", locale: locale, interpolations: ["count": "\(view.count)"]))
-            for friend in view.recent {
+            for friend in view.friends {
                 let name = friend.nick.map(TelegramHTML.escaped) ?? lingo.localize("referral.screen.registering", locale: locale)
                 var row = "• " + lingo.localize("referral.screen.friend", locale: locale, interpolations: [
                     "nick": name, "level": "\(friend.level)"])
                 for level in friend.reached { row += " ✅ \(level)" }
                 lines.append(row)
-            }
-            if view.count > view.recent.count {
-                lines.append(lingo.localize("referral.screen.more", locale: locale,
-                                            interpolations: ["count": "\(view.count - view.recent.count)"]))
             }
         }
         return lines.joined(separator: "\n")
@@ -155,6 +169,13 @@ enum ReferralScreen {
             case .screen:
                 try await redraw(message: message, context: context)
             }
+        }
+        // An arrow under the list: that page of friends, over the same message.
+        if data.hasPrefix(callbackPrefix + "page:") {
+            await answer()
+            let page = Int(data.dropFirst((callbackPrefix + "page:").count)) ?? 1
+            try await redraw(message: message, page: page, context: context)
+            return
         }
         guard data.hasPrefix(callbackPrefix + "claim:") else {
             await answer()
