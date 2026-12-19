@@ -2,6 +2,13 @@
 
 **LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database); part 1 was to open Fri 18.12 12:00 — never walked in Telegram before it.
 
+**DATES SET 2026-12-20 on the owner's word** (the start moved to «20.12 на 12:00», then «всі дати здвинути на 2 дні, включно з
+закінченням», with «Святвечір» kept on its evening — a quiz of three): opens **Sun 20.12 12:00**, part 2 **Thu 24.12 17:00** as designed,
+closes **Fri 8.01 12:00**. The holiday keeps its **19 game days** (20.12 … 7.01), so `cub.stageStarts` [2, 9, 17] stand and every cub day
+below is **two later** than the prose that follows was written with (a cub found on the first day: puppy 22.12, teen 29.12, young wolf
+6.01); part 2 runs **15 game days** (24.12 … 7.01), not 13. No copy names 6.01; «Святвечір» stays true. `/reload`, no restart.
+Not shown: the whole shift (part 2 on 26.12 under «Святвечір») and a 17-day holiday to 6.01 with the cub squeezed to [2, 8, 15].
+
 **POSTPONED 2026-12-17 23:5x on the owner's word** («Відміняємо старт івенту на завтра, дату та час я напишу пізніше»): every date of the event moved one year on as a PLACEHOLDER (opens 2027-12-18 12:00, part 2 2027-12-24 17:00, closes 2028-01-06 12:00) so nothing starts; the owner names the real dates later, and every date is set anew then — part 2's «Святвечір» copy and the 6.01 farewell are tied to the calendar.
 
 **Status: SIGNED OFF («Так на специфікацію», 2026-12-03), §7's own decisions and the young wolf's new lines (В15–В17)
@@ -75,12 +82,12 @@ the lore's «patients past saving» stands.
 
 | when | what |
 |---|---|
-| Fri 18.12, 12:00 | The holiday opens. В1 goes to every player. Cubs can be found from now on |
+| Sun 20.12, 12:00 *(18.12 as designed)* | The holiday opens. В1 goes to every player. Cubs can be found from now on |
 | every day, 12:00 | The new-day message carries the cub's line (В2), and a stage line (В3) on that cub's stage days |
 | Thu 24.12, 17:00 | *(part 2)* the star in the palace; the carols and the deer begin |
-| Wed 6.01, 12:00 | *(part 2)* the finale: the deer takes the wolves; 🤍 → 🌟; the holiday closes |
+| Fri 8.01, 12:00 *(6.01 as designed)* | *(part 2)* the finale: the deer takes the wolves; 🤍 → 🌟; the holiday closes |
 
-A cub can be found while the holiday is open: 18.12 12:00 → 6.01 12:00. The times live in `events.json`, so
+A cub can be found while the holiday is open: 20.12 12:00 → 8.01 12:00 (18.12 → 6.01 as designed). The times live in `events.json`, so
 `/reload` can move them; the text is Lingo and needs a restart (the house rule).
 
 ## 4. How it plays
@@ -109,8 +116,8 @@ A cub can be found while the holiday is open: 18.12 12:00 → 6.01 12:00. The ti
 
 ### 4.3 The stages — each cub's own schedule
 
-- The holiday's days are the game days 18.12 … 5.01: **19 days**. In the full holiday the stages start on days
-  0 / 2 / 9 / 17 (blind 18.12, puppy 20.12, teen 27.12, young wolf 4.01).
+- The holiday's days are the game days 20.12 … 7.01 (18.12 … 5.01 as designed): **19 days**. In the full holiday the stages start on days
+  0 / 2 / 9 / 17 (blind 20.12, puppy 22.12, teen 29.12, young wolf 6.01).
 - A cub found on day **F** has **R = 19 − F** days, the find's day included. Its puppy, teen and young-wolf stages start
   **round(R × 2/19)**, **round(R × 9/19)** and **round(R × 17/19)** days after the find — each stage at least one day,
   each start after the last, the young wolf no later than the last day. A stage changes at 12:00.
@@ -126,7 +133,7 @@ A cub can be found while the holiday is open: 18.12 12:00 → 6.01 12:00. The ti
   («✅ 2× 🥩 Сире м'ясо (5/2)»); short of meat, the tap answers the shortage modal and nothing changes.
 - **Stroke** — once a game day, free. +1 🤍.
 - **The day** is the game day (12:00 Kyiv). A missed day only misses its 🤍; growth does not care.
-- **The most:** 2 🤍 a day. A cub found on 18.12 and cared for daily gives **38 🤍** for **46 🥩**.
+- **The most:** 2 🤍 a day. A cub found on the first day (20.12) and cared for daily gives **38 🤍** for **46 🥩**.
 - **A double tap pays once:** each button carries the game day it was drawn for, and a tap that finds the day
   already done, or another day, redraws the card and takes nothing (the house rule).
 
@@ -170,37 +177,37 @@ Printed by `roi-content spec events --event christmas_2026` from the shipped dat
 schedule. Days are game days (12:00 Kyiv); a stage starts at 12:00 of its day.
 
 <!-- generated: swift run roi-content spec events --event christmas_2026 -->
-**christmas_2026** — opens 2027-12-18T12:00:00+02:00 · closes 2028-01-06T12:00:00+02:00 · no manor
+**christmas_2026** — opens 2026-12-20T12:00:00+02:00 · closes 2027-01-08T12:00:00+02:00 · no manor
 
-**The cub** — found on km 1–5 of an active walk, 13% a step, guaranteed on the step that lands on km 1 heading home. A walk to km 5 or deeper meets it going out in 50% of walks. A line under a step: 20%. The holiday's game days: 19, from 2027-12-18.
+**The cub** — found on km 1–5 of an active walk, 13% a step, guaranteed on the step that lands on km 1 heading home. A walk to km 5 or deeper meets it going out in 50% of walks. A line under a step: 20%. The holiday's game days: 19, from 2026-12-20.
 
 | found | days left | stage on finding | puppy | teen | young wolf |
 |---|---|---|---|---|---|
-| 18.12 | 19 | blind | 20.12 | 27.12 | 4.01 |
-| 19.12 | 18 | blind | 21.12 | 28.12 | 4.01 |
-| 20.12 | 17 | blind | 22.12 | 28.12 | 4.01 |
-| 21.12 | 16 | blind | 23.12 | 29.12 | 4.01 |
-| 22.12 | 15 | blind | 24.12 | 29.12 | 4.01 |
-| 23.12 | 14 | blind | 24.12 | 30.12 | 5.01 |
-| 24.12 | 13 | blind | 25.12 | 30.12 | 5.01 |
-| 25.12 | 12 | blind | 26.12 | 31.12 | 5.01 |
-| 26.12 | 11 | blind | 27.12 | 31.12 | 5.01 |
-| 27.12 | 10 | blind | 28.12 | 1.01 | 5.01 |
-| 28.12 | 9 | blind | 29.12 | 1.01 | 5.01 |
-| 29.12 | 8 | blind | 30.12 | 2.01 | 5.01 |
-| 30.12 | 7 | blind | 31.12 | 2.01 | 5.01 |
-| 31.12 | 6 | blind | 1.01 | 3.01 | 5.01 |
-| 1.01 | 5 | blind | 2.01 | 3.01 | 5.01 |
-| 2.01 | 4 | blind | 3.01 | 4.01 | 5.01 |
-| 3.01 | 3 | pup | found | 4.01 | 5.01 |
-| 4.01 | 2 | teen | — | found | 5.01 |
-| 5.01 | 1 | wolf | — | — | found |
+| 20.12 | 19 | blind | 22.12 | 29.12 | 6.01 |
+| 21.12 | 18 | blind | 23.12 | 30.12 | 6.01 |
+| 22.12 | 17 | blind | 24.12 | 30.12 | 6.01 |
+| 23.12 | 16 | blind | 25.12 | 31.12 | 6.01 |
+| 24.12 | 15 | blind | 26.12 | 31.12 | 6.01 |
+| 25.12 | 14 | blind | 26.12 | 1.01 | 7.01 |
+| 26.12 | 13 | blind | 27.12 | 1.01 | 7.01 |
+| 27.12 | 12 | blind | 28.12 | 2.01 | 7.01 |
+| 28.12 | 11 | blind | 29.12 | 2.01 | 7.01 |
+| 29.12 | 10 | blind | 30.12 | 3.01 | 7.01 |
+| 30.12 | 9 | blind | 31.12 | 3.01 | 7.01 |
+| 31.12 | 8 | blind | 1.01 | 4.01 | 7.01 |
+| 1.01 | 7 | blind | 2.01 | 4.01 | 7.01 |
+| 2.01 | 6 | blind | 3.01 | 5.01 | 7.01 |
+| 3.01 | 5 | blind | 4.01 | 5.01 | 7.01 |
+| 4.01 | 4 | blind | 5.01 | 6.01 | 7.01 |
+| 5.01 | 3 | pup | found | 6.01 | 7.01 |
+| 6.01 | 2 | teen | — | found | 7.01 |
+| 7.01 | 1 | wolf | — | — | found |
 
 **Care** — a feeding takes `food.raw_meat`: blind 1 · pup 2 · teen 3 · wolf 3; a feeding and a stroke a game day, 1 🤍 each. Found on day 0 and cared for daily: 38 🤍 for 46 of `food.raw_meat`.
 
-**The carols** — from 2027-12-24T17:00:00+02:00. A window: 3× `food.forest_nuts` + 3× `food.forest_berries` → 3 × `food.kutia`; it takes 3 carols a game day, a caroler makes 3. The road takes 30 s each way, on any mount. A carol lifts a plot 2 h of its production above capacity and pays 1 🌟 to the host at once, 1 🌟 + 1 kutia to the caroler on the host's answer or at 12:00.
+**The carols** — from 2026-12-24T17:00:00+02:00. A window: 3× `food.forest_nuts` + 3× `food.forest_berries` → 3 × `food.kutia`; it takes 3 carols a game day, a caroler makes 3. The road takes 30 s each way, on any mount. A carol lifts a plot 2 h of its production above capacity and pays 1 🌟 to the host at once, 1 🌟 + 1 kutia to the caroler on the host's answer or at 12:00.
 
-**The deer** — from 2027-12-24T17:00:00+02:00. Met without a fight, never on the game day's first active walk, then on 10% of walks. A day's km: 2 … max(5, the deepest km banked). Tracks, on the walks it is out on, under 25% of steps while it is ahead: far beyond 5 km, near 2–5, close at 1. A bow: 5 🌟. A shot: `mat.golden_antler`, which the stranger of the winter sled buys for 100 🪙.
+**The deer** — from 2026-12-24T17:00:00+02:00. Met without a fight, never on the game day's first active walk, then on 10% of walks. A day's km: 2 … max(5, the deepest km banked). Tracks, on the walks it is out on, under 25% of steps while it is ahead: far beyond 5 km, near 2–5, close at 1. A bow: 5 🌟. A shot: `mat.golden_antler`, which the stranger of the winter sled buys for 100 🪙.
 <!-- /generated -->
 
 **The find, coming back** — with the guarantee on km 1 heading home, a walk to km 5 or deeper meets the cub on the way
@@ -208,8 +215,8 @@ back in the other half of walks; a walk that turns at km 3 meets it going out in
 Raw meat today: the wild boar (km 6–10, 70%, one), the wild beasts from the moose on (km 12+, 80–85%, two), the
 trader at 10 🪙. Vipers, eagles and every rabid beast drop none.
 
-**The light** — the cub's ≤ 38 of a player's ≤ 181 🌟 for the holiday (part 2: the carols ≤ 39 made + ≤ 39 under one's
-window, the deer ≤ 65). The carols are capped by the windows lit; the thresholds are the owner's.
+**The light** — the cub's ≤ 38 of a player's ≤ 203 🌟 for the holiday (part 2's 15 game days: the carols ≤ 45 made + ≤ 45 under one's
+window, the deer ≤ 75; with 13 days as designed ≤ 181). The carols are capped by the windows lit; the thresholds are the owner's.
 
 ## 6. Copy
 

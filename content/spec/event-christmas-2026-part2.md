@@ -1,5 +1,12 @@
 # Content spec — «Зимові знамення» (the 2026 Christmas event; «Три знаки зими» until 2026-12-06), part 2: the carolers, the wondrous deer, the finale
 
+**DATES SET 2026-12-20 on the owner's word** (the start moved to «20.12 на 12:00», then «всі дати здвинути на 2 дні, включно з
+закінченням», with «Святвечір» kept on its evening — a quiz of three): opens **Sun 20.12 12:00**, part 2 **Thu 24.12 17:00** as designed,
+closes **Fri 8.01 12:00**. The holiday keeps its **19 game days** (20.12 … 7.01), so `cub.stageStarts` [2, 9, 17] stand and every cub day
+below is **two later** than the prose that follows was written with (a cub found on the first day: puppy 22.12, teen 29.12, young wolf
+6.01); part 2 runs **15 game days** (24.12 … 7.01), not 13. No copy names 6.01; «Святвечір» stays true. `/reload`, no restart.
+Not shown: the whole shift (part 2 on 26.12 under «Святвечір») and a 17-day holiday to 6.01 with the cub squeezed to [2, 8, 15].
+
 **POSTPONED 2026-12-17 23:5x on the owner's word** («Відміняємо старт івенту на завтра, дату та час я напишу пізніше»): every date of the event moved one year on as a PLACEHOLDER (opens 2027-12-18 12:00, part 2 2027-12-24 17:00, closes 2028-01-06 12:00) so nothing starts; the owner names the real dates later, and every date is set anew then — part 2's «Святвечір» copy and the 6.01 farewell are tied to the calendar.
 
 **LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database); part 2 opens Thu 24.12 17:00 — never walked in Telegram before it.
@@ -44,7 +51,7 @@ The word is «🌟 світло» («зірка» is the carolers' star at the p
     **1 🌰 + 1 🫐 a portion** (up to the cap), never as kutia.
 
 **The deer (B).**
-1. From **24.12, 17:00** to the finale: **13 game days**.
+1. From **24.12, 17:00** to the finale: **15 game days** since the dates of 2026-12-20 (13 as designed, to 6.01).
 2. **Each player's own km**, a new one at 12:00: from km 2 to the deepest the player has reached, at least km 5.
 3. **Tracks** under about **one step in four** while the deer is ahead: far (more than 5 km), near (2–5 km), close (the
    next km).
