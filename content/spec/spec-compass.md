@@ -119,6 +119,12 @@ the report's `deathDepth`, which an active walk with a Compass finds.
 The Chancellery's card (§6) and the guide's death and zlatnyk pages. Not the death screen (§2.8), not the forest edge without a
 Compass (§3.3).
 
+**The count on the profile** (2026-12-19, the owner's quiz — «треба додати інформацію про те, скільки гравець має Компасів»): a
+line under the zlatnyks, «🧭 2 компаси», the number then the noun as the silver and the zlatnyks read (`unit.compass`
+.one/.few/.many), and only while the player holds one — the zlatnyks' own rule. Picked over the forest edge, the bag (with «not in
+the bag, a death does not take them») and the Chancellery's list button, and over «🧭 Компасів: 2» and «🧭 Компас ×2»; shown with 0
+was declined. Read from `users.compasses` through `CompassService.count`, as the zlatnyks are read; a failed read shows no line.
+
 ## 6. The copy — a DRAFT
 
 - The list: «🧭 Компас · 🟡 N».

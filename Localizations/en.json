@@ -898,6 +898,7 @@
   "exploration.outcome.silver": "Under a root, half sunk in the earth, you spot old silver. Some Governor must have taken a bad step here and lost their coins. You receive %{icon} <b>%{coins}</b>.",
   "unit.silver": "silvers",
   "unit.zlatnyk": "zlatnyks",
+  "unit.compass": "compasses",
   "zlatnyk.credited": "Zlatnyks credited: %{amount}. You now have %{balance}.",
   "exploration.outcome.nothing": "🕊 Nothing but silence. You press on.",
   "exploration.outcome.nothing.revisited": "🍂 The trail is thinner than before — most of what was here is gone.",

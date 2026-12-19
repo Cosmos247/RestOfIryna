@@ -62,4 +62,33 @@ final class UkrainianPluralTests: XCTestCase {
         XCTAssertEqual(UkrainianPlural.form(for: 10), .many)
         XCTAssertEqual(UkrainianPlural.form(for: 20), .many)
     }
+
+    /// The profile's three balances — silver, zlatnyks and, since 2026-12-19,
+    /// the Compasses («🧭 2 компаси», the owner's pick) — read the number then
+    /// the noun: every uk form must exist and decline as the rule says, and
+    /// English keeps its one plain key.
+    func testTheProfileBalancesDecline() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Localizations")
+        func strings(_ file: String) throws -> [String: Any] {
+            try XCTUnwrap(JSONSerialization.jsonObject(
+                with: Data(contentsOf: root.appendingPathComponent(file))) as? [String: Any])
+        }
+        let uk = try strings("uk.json"), en = try strings("en.json")
+        func render(_ key: String, _ n: Int) -> String? {
+            uk["\(key).\(UkrainianPlural.form(for: n).rawValue)"] as? String
+        }
+        XCTAssertEqual(render("unit.compass", 1), "компас")
+        XCTAssertEqual(render("unit.compass", 2), "компаси")
+        XCTAssertEqual(render("unit.compass", 5), "компасів")
+        XCTAssertEqual(render("unit.compass", 11), "компасів")
+        XCTAssertEqual(render("unit.compass", 21), "компас")
+        for key in ["unit.silver", "unit.zlatnyk", "unit.compass"] {
+            for form in ["one", "few", "many"] {
+                XCTAssertNotNil(uk["\(key).\(form)"], "\(key).\(form) missing in uk.json")
+            }
+            XCTAssertNotNil(en[key], "\(key) missing in en.json")
+        }
+    }
 }

@@ -226,6 +226,9 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         // by hand (`ZlatnykService`). A failed read shows no line rather than
         // a profile that never draws.
         let zlatnyks = (try? await ZlatnykService.balance(of: context.session.requireID(), on: context.db)) ?? 0
+        // The Compasses (2026-12-19, the owner's picks): `users.compasses`, never
+        // a field of `User`, read the same way — a failed read shows no line.
+        let compasses = (try? await CompassService.count(of: context.session.requireID(), on: context.db)) ?? 0
         // The hired wagon (2026-11-08) — read here, rendered as a line below.
         let wagon = try await WagonService.status(for: context.session, on: context.db)
         // The hired Rysak (2026-11-09), the same way.
@@ -239,7 +242,8 @@ final class MainController: TGControllerBase, @unchecked Sendable {
             context.session,
             canRest: HealingService.canRest(context.session, inExpedition: inExpedition, onTheRoad: onTheRoad)
         )
-        let text = renderProfile(session: context.session, equipped: equipped, zlatnyks: zlatnyks, wagon: wagon,
+        let text = renderProfile(session: context.session, equipped: equipped, zlatnyks: zlatnyks,
+                                 compasses: compasses, wagon: wagon,
                                  horse: horse, healSeconds: healSeconds, lingo: context.lingo)
         let keyboard = profileKeyboard(lingo: context.lingo, locale: context.session.locale)
 
@@ -654,6 +658,7 @@ final class MainController: TGControllerBase, @unchecked Sendable {
     // MARK: - Profile Rendering
 
     private func renderProfile(session: User, equipped: [EquipmentSlot: InventoryEntry], zlatnyks: Int,
+                               compasses: Int,
                                wagon: WagonService.Status? = nil, horse: HorseService.Status? = nil,
                                healSeconds: Double? = nil, lingo: Lingo) -> String {
         let nickname = session.nickname ?? ""
@@ -693,6 +698,12 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         // shop. 🟡, because 🪙 is the silver's and 👑 the palace's.
         let zlatnykLine = zlatnyks > 0
             ? "\n🟡 \(zlatnyks) " + lingo.localize("unit.zlatnyk", count: zlatnyks, locale: session.locale)
+            : ""
+        // The Compasses under the zlatnyks (2026-12-19, the owner's picks): «🧭 2
+        // компаси», a balance like the two above it, and only while there are
+        // any — the zlatnyks' own rule. Not in the bag: a death would take it.
+        let compassLine = compasses > 0
+            ? "\n🧭 \(compasses) " + lingo.localize("unit.compass", count: compasses, locale: session.locale)
             : ""
         let starvingSuffix = VigorService.isStarving(session) ? " · " + lingo.localize("vigor.starving", locale: session.locale) : ""
         // The rest's timer beside the HP, in whole minutes rounded up (the
@@ -775,7 +786,7 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         💥 \(l.localize("profile.crit", locale: loc)): \(crit)
 
         \(mainHandLine)
-        🪙 \(silver) \(l.localize("unit.silver", count: silver, locale: loc))\(zlatnykLine)
+        🪙 \(silver) \(l.localize("unit.silver", count: silver, locale: loc))\(zlatnykLine)\(compassLine)
         🏰 \(l.localize("profile.estate", locale: loc)) «\(estate)»
         """
 
