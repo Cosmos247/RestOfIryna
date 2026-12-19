@@ -286,7 +286,9 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         // The guide is read mid-fight like anywhere else (2026-12-06): what a
         // technique does is a question asked exactly here. Ahead of the redraw
         // below, which answers every other tap with the fight.
-        if query.data?.hasPrefix(HelpScreen.callbackPrefix) == true {
+        // A developer's gift question (2026-12-19) is answered mid-fight too.
+        if query.data?.hasPrefix(HelpScreen.callbackPrefix) == true
+            || query.data?.hasPrefix(GiftScreen.callbackPrefix) == true {
             return try await MainController.onCallbackQuery(context: context)
         }
         let ctrl = Controllers.combatController

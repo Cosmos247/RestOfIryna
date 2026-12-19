@@ -66,6 +66,23 @@ final class GlobalCommandsController: @unchecked Sendable {
             try await self?.handleRename(update: update)
         })
 
+        // The developer's gifts (2026-12-19, `GiftScreen`): silver on a player's
+        // balance, an item onto a player's warehouse, the ids to give.
+        await dispatcher.add(TGCommandHandler(commands: ["/silver"]) { [weak self] update in
+            guard let self else { return }
+            try await GiftScreen.silver(update: update, bot: self.bot, db: self.db, lingo: self.lingo)
+        })
+
+        await dispatcher.add(TGCommandHandler(commands: ["/give"]) { [weak self] update in
+            guard let self else { return }
+            try await GiftScreen.give(update: update, bot: self.bot, db: self.db, lingo: self.lingo)
+        })
+
+        await dispatcher.add(TGCommandHandler(commands: ["/items"]) { [weak self] update in
+            guard let self else { return }
+            try await GiftScreen.items(update: update, bot: self.bot, db: self.db, lingo: self.lingo)
+        })
+
         // Zlatnyks for Telegram Stars (2026-12-04, `spec-stars.md`): Telegram
         // requires a bot that sells to answer `/terms` and `/paysupport`;
         // `/refund` is the developer's, the only way to return stars.

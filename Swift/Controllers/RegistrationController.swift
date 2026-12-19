@@ -551,8 +551,9 @@ extension Registration {
         // asks the player to finish registration first — never a spinning
         // button. Ahead of the strip below, which would leave the shop bare.
         // The guide goes the same way (2026-12-06): `/help` answers a newcomer too.
+        // A developer's gift question (2026-12-19) too: a test account mid-registration.
         if data.hasPrefix(StarShopScreen.callbackPrefix) || data.hasPrefix(ReferralScreen.callbackPrefix)
-            || data.hasPrefix(HelpScreen.callbackPrefix) {
+            || data.hasPrefix(HelpScreen.callbackPrefix) || data.hasPrefix(GiftScreen.callbackPrefix) {
             return try await MainController.onCallbackQuery(context: context)
         }
 
