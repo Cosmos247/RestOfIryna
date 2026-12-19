@@ -416,11 +416,11 @@ the draft band lives and where content arrives after the rebalance.
 
 | NPC | jobs | offered from | L1 | L8 | L20 | L40 |
 |---|---|---|---|---|---|---|
-| trader | 5 | 1 / 1 / 3 / 6 / 8 | 25 | 48 | 55 | 69 |
+| trader | 6 | 1 / 1 / 1 / 3 / 8 / 13 | 24 | 49 | 51 | 63 |
 | master | 5 | 1 / 1 / 1 / 5 / 7 | 25 | 28 | 33 | 41 |
 | tavern | 5 | 1 / 1 / 3 / 4 / 5 | 25 | 39 | 45 | 56 |
 | fortune | 4 | 1 / 1 / 2 / 3 | 25 | 28 | 32 | 40 |
-| **per day** | | | **100** | **143** | **165** | **205** |
+| **per day** | | | **99** | **144** | **160** | **199** |
 <!-- /generated -->
 
 *AMENDED 2026-09-07 — the faucet was retuned by the finding below.* The authored

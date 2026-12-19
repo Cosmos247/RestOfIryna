@@ -262,6 +262,13 @@ The jobs (`quests.json`; the reward authored, scaled at payout by `ProgressionMa
 | `master.ore` «Ковальська руда» | 5 | deliver 8× `mat.iron_ore` | 23 🪙 + 20 XP |
 | `trader.bulk_day` «Оптовий день» | 6 | counter `traderSilver` 150 | 15 🪙 |
 
+*Amended 2026-12-19* (players: «Оптовий день» too hard on the first levels — 150 🪙 of sales is ~50 hides or ~30 raw meat;
+the owner's picks): «Оптовий день» **from L13**, and for the start a new trader job **`trader.potatoes` «Мішок картоплі»**, L1,
+deliver 3× `food.potato`, **21 🪙** authored — +3 against buying the three from the trader (18 🪙), the 2026-10-11 rule; 2× their
+sell price. «Шинкар скупив усю картоплю, а люди питають ще. Принесіть 3 картоплини.» It stays in the pool at every level (an upper
+level bound was offered and not taken). A potato is 6% of finds at km 1–10 (~1 a 33 fresh steps, against a berry's 25%), a level-1
+farm yields 5 a full; picked over 5 for 30 🪙, over «Дрібний торг» (sell 30 🪙) and over 5 duck eggs.
+
 The new decrees' ids, names and descriptions, the three condition lines, the jobs' descriptions and the
 counter's label come from the copy round.
 

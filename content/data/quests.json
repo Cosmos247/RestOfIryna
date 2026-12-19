@@ -33,7 +33,7 @@
         },
         {
           "id" : "trader.bulk_day",
-          "minLevel" : 6,
+          "minLevel" : 13,
           "objective" : {
             "counter" : "traderSilver",
             "kind" : "counter",
@@ -69,6 +69,20 @@
           },
           "reward" : {
             "silver" : 25
+          }
+        },
+        {
+          "id" : "trader.potatoes",
+          "minLevel" : 1,
+          "objective" : {
+            "itemIds" : [
+              "food.potato"
+            ],
+            "kind" : "deliver",
+            "target" : 3
+          },
+          "reward" : {
+            "silver" : 21
           }
         }
       ]
