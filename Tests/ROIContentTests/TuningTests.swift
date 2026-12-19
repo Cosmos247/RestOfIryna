@@ -125,12 +125,14 @@ final class TuningTests: XCTestCase {
     }
 
     private func exploration(total: Int = 100, tripDamage: Double = 0.05,
+                             tripCap: Int? = nil,
                              passiveXP: Double = 0.7,
                              tiers: [EventWeightTierDTO]? = nil,
                              passiveWeights: EventWeightsDTO? = nil,
                              retreat: Double = 0.5) -> ExplorationTuningDTO {
         ExplorationTuningDTO(
             eventWeightTotal: total, tripDamagePercent: tripDamage,
+            tripMaxInARow: tripCap,
             weightTiers: tiers ?? [
                 EventWeightTierDTO(priorVisits: 0, nothing: 10, loot: 50, encounter: 30, trip: 10),
                 EventWeightTierDTO(priorVisits: 1, nothing: 20, loot: 50, encounter: 20, trip: 10),
@@ -631,6 +633,24 @@ final class TuningTests: XCTestCase {
 
     func testEmptyWeightTableIsAnError() {
         assertRule("tuning.exploration.tiers_empty", bundle(exploration: exploration(tiers: [])))
+    }
+
+    /// A cap of 0 would take the trip out of the forest; a weight of 0 says that.
+    func testTripCapBelowOneIsAnError() {
+        assertRule("tuning.exploration.trip_cap_range", bundle(exploration: exploration(tripCap: 0)))
+    }
+
+    /// Optional like `winter`: absent is no cap, and an older binary reads the
+    /// bundle unmoved.
+    func testTripCapIsOptional() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("content/data/tuning/exploration.json")
+        let shipped = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertEqual(try JSONDecoder().decode(ExplorationTuningDTO.self, from: Data(shipped.utf8)).tripMaxInARow, 2)
+        let without = shipped.replacingOccurrences(of: "  \"tripMaxInARow\" : 2,\n", with: "")
+        XCTAssertNotEqual(without, shipped, "the key must be there to take out")
+        XCTAssertNil(try JSONDecoder().decode(ExplorationTuningDTO.self, from: Data(without.utf8)).tripMaxInARow)
     }
 
     /// The tail row is the fallback for every higher AND every negative visit

@@ -73,6 +73,12 @@ public enum StepOutcome: Sendable {
     case encounterStarted(enemy: Enemy)
     case encounterWon(enemy: Enemy, rounds: Int, hpLost: Int, vigorLost: Int, loot: [(itemId: String, quantity: Int, taken: Int)])
     case encounterLost(enemy: Enemy, rounds: Int, hpLost: Int, vigorLost: Int)
+
+    /// The root (in winter the ice) — what `TripStreak` counts.
+    public var isTrip: Bool {
+        if case .trip = self { return true }
+        return false
+    }
 }
 
 /// One step's damage ledger: the event the forest rolled, and the hunger tick,
@@ -143,6 +149,9 @@ public enum ExplorationService {
 
     // Trip damage (% of max HP).
     static var tripDamagePercent: Double { Catalogs.current.tuningExploration.tripDamagePercent }
+
+    /// The most trips in a row (`TripStreak`); nil is no cap.
+    static var tripMaxInARow: Int? { Catalogs.current.tuningExploration.tripMaxInARow }
 
     /// The four event weights for one step, chosen by how many times the room
     /// has already been entered this expedition (0 = fresh, 1 = reduced,
@@ -239,7 +248,14 @@ public enum ExplorationService {
     /// wolf cub (an active walk, the holiday open, no cub yet — the caller
     /// asks), with whether the step heads home: `CubMath.findsCub` decides,
     /// before every other bucket, like the holiday pumpkin.
+    ///
+    /// `tripsInARow` is how many trips came straight before this step on this
+    /// walk (2026-12-19, `TripStreak`): at `tripMaxInARow` the step rolls
+    /// without the trip. Required, never defaulted — a caller that forgot it
+    /// would roll a fourth root as if it were the first. The caller keeps the
+    /// count with `TripStreak.next` on the outcome.
     public static func rollStep(for user: User, kmDepth: Int, priorVisits: Int = 0, mode: ExplorationMode = .active,
+                                tripsInARow: Int,
                                 meetings: Set<WinterMeeting> = [], cub: (dto: EventCubDTO, homeward: Bool)? = nil,
                                 deer: Bool = false, stash: Bool = false, on db: any Database) async throws -> StepResult {
         // Hunger is the state a step BEGINS in, so it is read before the step
@@ -335,8 +351,15 @@ public enum ExplorationService {
             return step(.deerMet)
         }
 
-        // Pick the event bucket.
-        let roll = Int.random(in: 0..<weightTotal)
+        // Pick the event bucket. After `tripMaxInARow` trips straight the roll
+        // stops short of the trip — the last bucket — so the step is one of the
+        // others, each in its own proportion (`TripStreak`, 2026-12-19).
+        let beforeTrip = wNothing + wLoot + wSilver + wHerb + wCampfire + wSled + wEncounter
+        let ceiling = TripStreak.rollCeiling(
+            total: weightTotal, beforeTrip: beforeTrip,
+            tripAllowed: TripStreak.allows(after: tripsInARow, cap: tripMaxInARow))
+        guard ceiling > 0 else { return step(.nothing) }
+        let roll = Int.random(in: 0..<ceiling)
         if roll < wNothing {
             return step(.nothing)
         }

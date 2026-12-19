@@ -276,6 +276,15 @@ final public class ExplorationState: Model, @unchecked Sendable {
     @OptionalField(key: "stash_opened")
     public var stashOpened: Bool?
 
+    // MARK: - Trips in a row (2026-12-19, `TripStreak`)
+
+    /// How many trips the active walk's last steps rolled straight — the root,
+    /// in winter the ice. At `tripMaxInARow` the next step rolls without one.
+    /// Nil reads as none: a walk under way when the column came, or a walk
+    /// that has not tripped yet. The 🏕 run keeps its own count in its report.
+    @OptionalField(key: "trip_streak")
+    public var tripStreak: Int?
+
     @Timestamp(key: "created_at", on: .create)
     public var createdAt: Date?
 
@@ -525,6 +534,16 @@ extension ExplorationState {
     public func clearCubOffer() {
         cubOfferKm = nil
         cubOfferMessageId = nil
+    }
+
+    /// Trips straight before the next step (`TripStreak`); none when unset.
+    public var tripsInARow: Int { tripStreak ?? 0 }
+
+    /// Count the step just rolled: one more after a trip, back to none after
+    /// anything else. Both step handlers call it beside `recordVisit`. Caller
+    /// saves.
+    public func recordTripStreak(_ outcome: StepOutcome) {
+        tripStreak = TripStreak.next(tripsInARow, tripped: outcome.isTrip)
     }
 
     /// The Compass's find is over: the walk left its km. Caller saves.

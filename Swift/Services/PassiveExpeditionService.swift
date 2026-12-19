@@ -246,6 +246,10 @@ public struct RunningPassiveReport: Codable, Sendable {
     public var eaten: [String: Int]
     /// He fell on the road home.
     public var diedOnWayBack: Bool
+    /// Trips the last strides rolled straight (2026-12-19, `TripStreak`): at
+    /// `tripMaxInARow` the next stride rolls without one. 0 on a row from before
+    /// it; a binary that predates it ignores the key.
+    public var tripStreak: Int
 
     public init(
         hpBefore: Int, vigorBefore: Int,
@@ -262,7 +266,8 @@ public struct RunningPassiveReport: Codable, Sendable {
         turnKm: Int? = nil,
         turnReason: String? = nil,
         eaten: [String: Int] = [:],
-        diedOnWayBack: Bool = false
+        diedOnWayBack: Bool = false,
+        tripStreak: Int = 0
     ) {
         self.hpBefore = hpBefore
         self.vigorBefore = vigorBefore
@@ -281,12 +286,14 @@ public struct RunningPassiveReport: Codable, Sendable {
         self.turnReason = turnReason
         self.eaten = eaten
         self.diedOnWayBack = diedOnWayBack
+        self.tripStreak = tripStreak
     }
 
     enum CodingKeys: String, CodingKey {
         case hpBefore, vigorBefore, outcomeCounts, lootPicked, lootDropped, xpEarned, silverFound
         case starvationSteps, starvationHpLost
         case strideSeconds, plannedDepth, strides, returning, turnKm, turnReason, eaten, diedOnWayBack
+        case tripStreak
     }
 
     public init(from decoder: any Decoder) throws {
@@ -310,6 +317,7 @@ public struct RunningPassiveReport: Codable, Sendable {
         turnReason = try? c.decodeIfPresent(String.self, forKey: .turnReason)
         eaten = (try? c.decode([String: Int].self, forKey: .eaten)) ?? [:]
         diedOnWayBack = (try? c.decode(Bool.self, forKey: .diedOnWayBack)) ?? false
+        tripStreak = (try? c.decode(Int.self, forKey: .tripStreak)) ?? 0
     }
 }
 
@@ -718,12 +726,14 @@ public enum PassiveExpeditionService {
                     // watches must not fight more than the one they play.
                     priorVisits: !run.returning && stride <= ExplorationService.passiveTuning.freshStepCount ? 0 : 1,
                     mode: .passive,
+                    tripsInARow: run.tripStreak,
                     on: db
                 )
             } catch {
                 appState?.logger.warning("Passive live stride \(stride) threw: \(error)")
                 return
             }
+            run.tripStreak = TripStreak.next(run.tripStreak, tripped: result.outcome.isTrip)
             recordOutcome(result, into: &run, playerLevel: user.level)
             state.moveTo(km: km)
             run.strides = stride

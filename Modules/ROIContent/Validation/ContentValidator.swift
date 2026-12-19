@@ -2718,6 +2718,12 @@ public enum ContentValidator {
                     "the roll range must be positive, found \(exploration.eventWeightTotal) — Int.random would trap")
             checkFraction(exploration.tripDamagePercent, file, "tripDamagePercent",
                           "tuning.exploration.trip_damage_range")
+            // A cap of 0 would take the trip out of the forest altogether — a
+            // weight of 0 says that, and says it in the table where it is read.
+            if let cap = exploration.tripMaxInARow {
+                require(cap >= 1, file, "tripMaxInARow", "tuning.exploration.trip_cap_range",
+                        "the most trips in a row must be at least 1, found \(cap) — to remove the trip, give it weight 0")
+            }
             // Empty would crash the `tiers[count - 1]` fallback in `weights`.
             require(!exploration.weightTiers.isEmpty, file, "weightTiers",
                     "tuning.exploration.tiers_empty", "the weight table must not be empty")

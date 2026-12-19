@@ -554,6 +554,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             kmDepth: state.stepsDeep,
             priorVisits: priorVisits,
             mode: .active,
+            tripsInARow: state.tripsInARow,
             meetings: ForestWinter.available(isWinter: ExplorationService.isWinter(), met: state.winterMet),
             cub: cub,
             deer: deerHere,
@@ -561,6 +562,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             on: context.db
         )
         state.recordVisit(state.stepsDeep)
+        state.recordTripStreak(result.outcome)
         Self.recordFinds(result.outcome, on: state)
         try await state.save(on: context.db)
         try await context.session.saveAndCache(in: context.db)
@@ -621,12 +623,14 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             kmDepth: state.stepsDeep,
             priorVisits: priorVisits,
             mode: .active,
+            tripsInARow: state.tripsInARow,
             meetings: ForestWinter.available(isWinter: ExplorationService.isWinter(), met: state.winterMet),
             cub: cub,
             stash: stashHere,
             on: context.db
         )
         state.recordVisit(state.stepsDeep)
+        state.recordTripStreak(result.outcome)
         Self.recordFinds(result.outcome, on: state)
         try await state.save(on: context.db)
         try await context.session.saveAndCache(in: context.db)

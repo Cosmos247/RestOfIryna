@@ -34,6 +34,7 @@
     }
   ],
   "tripDamagePercent" : 0.05,
+  "tripMaxInARow" : 2,
   "weightTiers" : [
     {
       "encounter" : 40,

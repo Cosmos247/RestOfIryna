@@ -103,9 +103,17 @@ Out of 100; once a meeting has come its share goes back to the finds. In a walk 
 
 The numbers are the root's, unchanged:
 
-| | fresh km | km walked once (the way back) | km walked twice or more | 🏕 run, out | 🏕 run, home |
+| | fresh km | km walked once (the way back) | km walked twice or more | 🏕 run, first stride | 🏕 run, every other stride |
 |---|---|---|---|---|---|
 | chance in 100 | 5 | 5 | 0 | 5 | 10 |
+
+*Corrected 2026-12-19:* the table read «🏕 run, out 5 · home 10»; the run rolls the fresh row on its first stride
+only (`passive.freshStepCount`), and `passive.weights` (trip 10) on every stride after it, out as well as home.
+
+- **Never three in a row** (2026-12-19, the owner: «Треба заборонити 3 поспіль. 2 можливо, але 3 вже забагато»):
+  `tuning/exploration.json` → `tripMaxInARow` = 2. After two trips straight — on a walk or a 🏕 run — the next step
+  rolls without the trip, its share going to the other buckets in proportion. Any other step ends the count. The root
+  and the ice are one event, so the rule is the same in every season.
 
 - **Damage**: 5% of the maximum HP (`effectiveMaxHp`), rounded, at least 1. So 95 HP → −5, 150 → −8,
   209 → −10. A trip can still kill, as the root can.

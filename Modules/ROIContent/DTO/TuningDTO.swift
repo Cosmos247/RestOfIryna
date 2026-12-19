@@ -1059,6 +1059,11 @@ public struct ExplorationTuningDTO: Codable, Sendable {
     public let eventWeightTotal: Int
     /// Trip damage as a fraction of max HP.
     public let tripDamagePercent: Double
+    /// The most trips in a row (2026-12-19, the owner: two may come, never
+    /// three); the step after them rolls without the trip (`TripStreak`).
+    /// Optional: absent means no cap, and a binary that predates it reads the
+    /// bundle unmoved — no schema bump, like `winter`.
+    public let tripMaxInARow: Int?
     public let weightTiers: [EventWeightTierDTO]
     public let passive: PassiveExpeditionTuningDTO
     /// What the `silver` bucket pays when it comes up. Optional so an older
@@ -1072,12 +1077,14 @@ public struct ExplorationTuningDTO: Codable, Sendable {
     public let winter: WinterTuningDTO?
 
     public init(eventWeightTotal: Int, tripDamagePercent: Double,
+                tripMaxInARow: Int? = nil,
                 weightTiers: [EventWeightTierDTO],
                 passive: PassiveExpeditionTuningDTO,
                 silverDenominations: [SilverDenominationDTO] = [],
                 winter: WinterTuningDTO? = nil) {
         self.eventWeightTotal = eventWeightTotal
         self.tripDamagePercent = tripDamagePercent
+        self.tripMaxInARow = tripMaxInARow
         self.weightTiers = weightTiers
         self.passive = passive
         self.silverDenominations = silverDenominations
@@ -1085,13 +1092,14 @@ public struct ExplorationTuningDTO: Codable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case eventWeightTotal, tripDamagePercent, weightTiers, passive, silverDenominations, winter
+        case eventWeightTotal, tripDamagePercent, tripMaxInARow, weightTiers, passive, silverDenominations, winter
     }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         eventWeightTotal  = try c.decode(Int.self, forKey: .eventWeightTotal)
         tripDamagePercent = try c.decode(Double.self, forKey: .tripDamagePercent)
+        tripMaxInARow     = try c.decodeIfPresent(Int.self, forKey: .tripMaxInARow)
         weightTiers       = try c.decode([EventWeightTierDTO].self, forKey: .weightTiers)
         passive           = try c.decode(PassiveExpeditionTuningDTO.self, forKey: .passive)
         silverDenominations = try c.decodeIfPresent([SilverDenominationDTO].self,
