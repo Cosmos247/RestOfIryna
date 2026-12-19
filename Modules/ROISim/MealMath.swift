@@ -23,6 +23,10 @@
 //  The bot asks this twice: to draw the label, and again on the tap, where a
 //  count that no longer matches the button redraws the card instead of eating.
 //
+//  At the manor the button counts the warehouse too (2026-12-19, a player's
+//  ask; the owner's picks): the bag first, then the warehouse (`draw`). The
+//  single «Зʼїсти» stays one portion from the bag.
+//
 
 import Foundation
 
@@ -60,8 +64,20 @@ public enum MealMath {
         }
     }
 
+    /// Where a meal's portions come from at the manor (2026-12-19, a player's
+    /// ask; the owner's pick of two): the bag first, then the warehouse — the
+    /// kitchen's order. `held` for `bulk` is then the two together; in town and
+    /// on the road the warehouse is 0 and this is the bag alone.
+    public static func draw(portions: Int, bag: Int, stored: Int) -> (fromBag: Int, fromStored: Int) {
+        let fromBag = Swift.min(Swift.max(0, bag), Swift.max(0, portions))
+        let fromStored = Swift.min(Swift.max(0, stored), Swift.max(0, portions) - fromBag)
+        return (fromBag, fromStored)
+    }
+
     /// The button a dish's card offers, or nil when it offers none.
     /// `vigorPerPortion` is what one portion restores before the pool's clamp.
+    /// `held` is what the card can draw on: the bag, and at the manor the
+    /// warehouse too (`draw`).
     public static func bulk(vigor: Int, maxVigor: Int, vigorPerPortion: Int, held: Int) -> Bulk? {
         let missing = maxVigor - vigor
         guard vigorPerPortion > 0, missing > 0, held >= 2 else { return nil }

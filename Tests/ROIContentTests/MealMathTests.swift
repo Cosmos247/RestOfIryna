@@ -49,4 +49,43 @@ final class MealMathTests: XCTestCase {
         XCTAssertEqual(MealMath.Bulk.toFull(27).count, 27)
         XCTAssertEqual(MealMath.Bulk.all(4).count, 4)
     }
+
+    // MARK: - The warehouse at the manor (2026-12-19, the owner's pick: the bag first)
+
+    /// The quiz's sample: Vigor 40/130, 🌰 +5, three in the bag and twenty in
+    /// the warehouse. The bag alone offered «Зʼїсти всі (3)»; with the
+    /// warehouse the button reads «До повної снаги (18)» — three from the bag,
+    /// fifteen from the warehouse.
+    func testTheSampleFillsFromTheBagThenTheWarehouse() {
+        XCTAssertEqual(MealMath.bulk(vigor: 40, maxVigor: 130, vigorPerPortion: 5, held: 3), .all(3))
+        XCTAssertEqual(MealMath.bulk(vigor: 40, maxVigor: 130, vigorPerPortion: 5, held: 3 + 20), .toFull(18))
+        let draw = MealMath.draw(portions: 18, bag: 3, stored: 20)
+        XCTAssertEqual(draw.fromBag, 3)
+        XCTAssertEqual(draw.fromStored, 15)
+    }
+
+    /// A bag that covers the meal leaves the warehouse untouched.
+    func testABagThatCoversItLeavesTheWarehouse() {
+        let draw = MealMath.draw(portions: 4, bag: 6, stored: 20)
+        XCTAssertEqual(draw.fromBag, 4)
+        XCTAssertEqual(draw.fromStored, 0)
+    }
+
+    /// Even all of both stores short of full: «Зʼїсти всі (N)» eats both whole.
+    func testAllOfBothStores() {
+        XCTAssertEqual(MealMath.bulk(vigor: 0, maxVigor: 130, vigorPerPortion: 5, held: 2 + 5), .all(7))
+        let draw = MealMath.draw(portions: 7, bag: 2, stored: 5)
+        XCTAssertEqual(draw.fromBag, 2)
+        XCTAssertEqual(draw.fromStored, 5)
+    }
+
+    /// Away from the manor the warehouse counts 0, and the split is the bag
+    /// alone; a meal larger than both stores is never paid in full.
+    func testAwayFromTheManorItIsTheBag() {
+        let draw = MealMath.draw(portions: 3, bag: 3, stored: 0)
+        XCTAssertEqual(draw.fromBag, 3)
+        XCTAssertEqual(draw.fromStored, 0)
+        let short = MealMath.draw(portions: 10, bag: 3, stored: 4)
+        XCTAssertEqual(short.fromBag + short.fromStored, 7, "the eat path refuses a meal the stores cannot pay")
+    }
 }

@@ -10,9 +10,11 @@
 //  walk (`ExplorationController`, callbacks `explore:`).
 //
 //  The card, drawn over the list it was opened from: the description, what a
-//  dish restores — or that a raw one is an ingredient — then «🎒 У сумці: N» and
-//  a taken job's ⚠️, BEFORE any tap, because the many-portion meal acts without
-//  a question. Then the buttons:
+//  dish restores — or that a raw one is an ingredient — then «🎒 У сумці: N»,
+//  at the manor a food's «📦 На складі: N» (2026-12-19: the many-portion meal
+//  counts the warehouse there, the bag first), and a taken job's ⚠️, BEFORE
+//  any tap, because the many-portion meal acts without a question. Then the
+//  buttons:
 //    `eat:<id>`              «🍴 Зʼїсти» — one portion;
 //    `eatn:<id>:<n>`         «До повної снаги (N)» / «Зʼїсти всі (N)» — `MealMath`,
 //                            N asked again on the tap (a moved stack redraws);
@@ -98,6 +100,9 @@ enum BagCard {
         // only refuse (2026-11-01, the owner's pick).
         let consumable = VigorService.isConsumable(item)
         let edible = consumable && !item.effects.isEmpty
+        // At the manor the meal button counts the warehouse too (2026-12-19),
+        // and the card says how much lies there, so its N adds up.
+        let stored = edible ? try await storedAtHome(item, route: route, context: context) : 0
         if edible {
             lines.append(effectLine(item, lingo: lingo, locale: locale))
         } else if consumable {
@@ -105,6 +110,10 @@ enum BagCard {
         }
         lines.append("🎒 " + lingo.localize("inventory.card.in_bag", locale: locale,
                                             interpolations: ["count": "\(held)"]))
+        if stored > 0 {
+            lines.append("📦 " + lingo.localize("inventory.card.in_storage", locale: locale,
+                                                interpolations: ["count": "\(stored)"]))
+        }
         lines.append(contentsOf: await QuestWarning.lines(itemId: item.id, for: user, on: context.db,
                                                           lingo: lingo, locale: locale))
 
@@ -112,7 +121,7 @@ enum BagCard {
         if edible, let actionKey = item.type.actionKey {
             var row = [TGInlineKeyboardButton(text: lingo.localize(actionKey, locale: locale),
                                               callbackData: "\(prefix)eat:\(item.id)")]
-            if let bulk = bulk(for: item, held: held, user: user) {
+            if let bulk = bulk(for: item, held: held + stored, user: user) {
                 row.append(TGInlineKeyboardButton(text: bulkLabel(bulk, lingo: lingo, locale: locale),
                                                   callbackData: "\(prefix)eatn:\(item.id):\(bulk.count)"))
             }
@@ -177,6 +186,22 @@ enum BagCard {
         MealMath.bulk(vigor: user.vigor, maxVigor: user.maxVigor,
                       vigorPerPortion: VigorService.vigorPerPortion(of: item), held: held)
     }
+
+    /// The warehouse's units of a food the home bag's card can also eat
+    /// (2026-12-19, a player's ask; the owner's picks): at the manor only —
+    /// not on a walk, on the road or in town (`HomeHaulScreen.atManor`, the
+    /// haul button's own test), where the warehouse is out of reach — and 0 for
+    /// anything but food. The many-portion button counts them after the bag
+    /// (`MealMath.draw`); the single «Зʼїсти» never does.
+    static func storedAtHome(_ item: Item, route: Route, context: Context) async throws -> Int {
+        guard route == .bag, item.type == .food, let userId = context.session.id,
+              try await HomeHaulScreen.atManor(context.session, on: context.db) else { return 0 }
+        return try await WarehouseEntry.totalQuantity(of: item.id, for: userId, on: context.db)
+    }
+
+    /// Thrown inside a meal's payment to roll the bag's part back when the
+    /// warehouse's cannot be paid.
+    private struct MealShort: Error {}
 
     /// «🍴 До повної снаги (N)» or «🍴 Зʼїсти всі (N)» — the 🍴 in Swift,
     /// because Lingo drops a `%{}` that follows an emoji in its template.
@@ -476,9 +501,12 @@ enum BagCard {
                 return true
             }
             let held = try await InventoryEntry.totalQuantity(of: itemId, for: userId, on: context.db)
+            // The many-portion button counted the warehouse at the manor; the
+            // single portion is the bag's.
+            let stored = expected == nil ? 0 : try await storedAtHome(item, route: route, context: context)
             let portions: Int
             if let expected {
-                guard let bulk = bulk(for: item, held: held, user: user), bulk.count == expected else {
+                guard let bulk = bulk(for: item, held: held + stored, user: user), bulk.count == expected else {
                     _ = try? await context.bot.answerCallbackQuery(params: ack)
                     try await redraw(item, route: route, message: message, context: context, list: list)
                     return true
@@ -510,9 +538,24 @@ enum BagCard {
                     callbackQueryId: query.id, text: text, showAlert: true))
                 return true
             }
-            // The session is the cached `User`: a meal the bag cannot pay for
-            // must not stay in it to be saved by the next tap.
-            guard try await InventoryEntry.remove(itemId, quantity: meal.eaten, from: user, on: context.db) else {
+            // The bag first, then the warehouse (`MealMath.draw`), in one
+            // transaction: a warehouse that cannot pay its part rolls the bag's
+            // back. The session is the cached `User`: a meal the stores cannot
+            // pay for must not stay in it to be saved by the next tap.
+            let draw = MealMath.draw(portions: meal.eaten, bag: held, stored: stored)
+            var paid = draw.fromBag + draw.fromStored == meal.eaten
+            if paid {
+                do {
+                    try await context.db.transaction { tx in
+                        guard try await InventoryEntry.remove(itemId, quantity: draw.fromBag, from: user, on: tx),
+                              try await WarehouseEntry.remove(itemId, quantity: draw.fromStored, from: user, on: tx)
+                        else { throw MealShort() }
+                    }
+                } catch is MealShort {
+                    paid = false
+                }
+            }
+            guard paid else {
                 user.vigor = before.vigor
                 user.hp = before.hp
                 user.sleepWard = before.ward
@@ -523,7 +566,7 @@ enum BagCard {
                 return true
             }
             try await user.saveAndCache(in: context.db)
-            await recordDeparture(itemId: itemId, eaten: meal.eaten, dropped: 0, context: context)
+            await recordDeparture(itemId: itemId, eaten: draw.fromBag, dropped: 0, context: context)
             _ = try? await context.bot.answerCallbackQuery(params: ack)
             try await redraw(item, route: route, message: message, context: context,
                              statusLine: mealBanner(item: item, eaten: meal.eaten, result: meal.result, context: context),
