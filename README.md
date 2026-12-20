@@ -150,7 +150,7 @@ RestOfIryna/
 │   │   ├── EstateController+Cub.swift # 2026-12-03 — the cub's card in «🏠 Дім»: its stage, «🤍 Турбота», feed (raw meat, bag then warehouse, one transaction) and stroke once a game day
 │   │   ├── EstateController+Carols.swift # 2026-12-03 — the host's window: «🕯 Засвітити вікно» (a bowl of kutia), its status line on the manor's screen, the antler's note
 │   │   ├── CapitalController+Carols.swift # 2026-12-03 — «🌟 Колядувати» at the palace: the lit windows, a nick search, the plot picked before the road
-│   │   ├── MainController+Carols.swift # 2026-12-03 — the host's «🙏 Подякувати» / «🎁 Обдарувати» from any screen (`crl:` callbacks), the gift's ×1 · ×5 · Усі (N)
+│   │   ├── MainController+Carols.swift # 2026-12-06 — the caroler's «🎶 Заколядувати» at the host's window from any screen (`crs:`); the host's «🙏 Подякувати» / «🎁 Обдарувати» (`crl:`) went 2026-12-20
 │   │   ├── InventoryController.swift     # tree nav root → category; inline Use/Eat/Equip action buttons; while a passive run is out the bag is the governor's — shown, never changed (2026-10-12)
 │   │   ├── GuildController.swift         # Phase 7.1 — capital Guildhall (routerName "guild"): found/invite/roster/kick/promote/demote/leave/disband + item vault + silver treasury
 │   │   └── ArenaController.swift        # Phase 8.3 — capital Arena (Ристалище), routerName "arena": lobby challenge, real-time duel in simultaneous rounds (lines from the viewer's side, the result screen opens with the final round), Honor ELO, daily fight budget on the GameDay boundary

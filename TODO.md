@@ -2286,6 +2286,12 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] 🏰 Палац → «Колядувати»: each window's button reads «🕯 «Маєток» — Нік», no «· сьогодні …»; the windows nobody has caroled today
       still come first.
 
+**Added 2026-12-20 — no «🎁 Обдарувати» / «🙏 Подякувати» (the owner; `event-christmas-2026-part2.md` §6; Swift + Lingo — a RESTART):**
+- [ ] Two accounts. The caroler's «🎶 Заколядувати»: one message — «🎶 Ви заколядували під вікном маєтку «…».», «🌟 Ви отримали: 🥣 Кутя,
+      🌟 світло (усього 🌟 N).», the carols left, the road back; the kutia on the warehouse (else the bag, else «Кутя не вмістилася…»).
+- [ ] The host: «… колядує під вашим вікном …» and «🌟 Світло: +1 (усього 🌟 N). У мисці лишилось куті: 🥣 N.» — no question, no buttons.
+- [ ] The next 12:00: the caroler gets no second «Світло з маєтку «…» дійшло…» (paid once); the light board counts 1 🌟 each side.
+
 **Added 2026-12-20 — every friend on «👥 Запросити друзів» (a player's ask; the owner's pick: twenty a page; NOT live — Swift + uk/en, a restart):**
 - [ ] With 8 friends: all eight listed, no «…і ще», no arrows. With 21+ (a test DB): «21–40 ▶️» under the list; page 2 «◀️ 1–20»; the
       newest first; «🎁 Забрати» and «📤 Поділитися» still under it; an old arrow on a shrunk list lands on the last page.
@@ -2582,7 +2588,7 @@ of it reaches `swift test` — Fluent and the controllers are not in the test ta
       the day's count unchanged); a second tap on the card does nothing; at 12:00 the carol is dropped and the caroler is in the
       capital. A window gone dark on the way: the old «Поки ви йшли…» line and no picture.
 - [ ] The capital's square: [🏡 До маєтку][⚙️ Налаштування]; Settings' «Назад» lands on the square (in town) and on the main menu
-      (at home, on the road). A carol host's «🙏 Подякувати» tapped while in Settings works (it used to be deleted).
+      (at home, on the road). A carol host's «🙏 Подякувати» tapped while in Settings works (it used to be deleted). *(The button went 2026-12-20.)*
 - [ ] On the road between the capital and the estate: [↩️ Розвернутись][🎒 Сумка] / [👤 Профіль][⚙️ Налаштування], no place
       buttons; an old keyboard's 🏛 / 🏰 still answers with the countdown.
 - [ ] The deer: never on the first active walk after 12:00 (no tracks either); then (the test copy sets `walkChance` 1) its km
@@ -2685,11 +2691,12 @@ the test bot (ask before starting it) with the event's times moved to "now" in a
       «Сьогодні можна ще N колядки.» / «На сьогодні це була остання колядка.» and the road back. A turn-back on the way there drops the
       carol (nothing counted); the road back does not turn.
 - [ ] The host: «<nick> колядує під вашим вікном і звеличує 🪚 Лісопилку: +N 🪵 понад повну.», the bowl's line, «🎁 Обдарувати» /
-      «🙏 Подякувати»; 1 🌟 at once. The plot's card shows the bonus apart («… · 🎶 +N»); a harvest takes it all, the warehouse cap still holds.
-- [ ] «🙏 Подякувати»: the caroler gets 1 🌟 + 1 🥣 Кутя (the warehouse, else the bag, else lost with its line). «🎁 Обдарувати»: the bag's
+      «🙏 Подякувати» (AMENDED 12-20: no buttons — the 12-20 block); 1 🌟 at once. The plot's card shows the bonus apart («… · 🎶 +N»); a harvest takes it all, the warehouse cap still holds.
+- [ ] ~~RETIRED 2026-12-20 (the buttons went — the 12-20 block)~~ «🙏 Подякувати»: the caroler gets 1 🌟 + 1 🥣 Кутя (the warehouse, else the bag, else lost with its line). «🎁 Обдарувати»: the bag's
       food and materials in a message under the question, the quantity by «×1», «×5» (only above five), «Усі (N)»; the gift lands in the
       caroler's warehouse («На склад: …»), a full one refuses «Склад гостя повний…» and thanking still works. A double tap gives once.
 - [ ] 12:00: an unanswered carol pays the caroler («Світло з маєтку «…» дійшло…») and the host's buttons go («Настав новий день — …»).
+      (AMENDED 12-20: only a carol whose payment failed at the carol; the host is told nothing.)
 - [ ] The caps: 3 carols a day a caroler, 3 a day under one window, one carol a house a day; an empty bowl puts the window out.
 - [ ] The deer (AMENDED 2026-12-06: no fight, never on the day's first walk, then 1 walk in 10 — the 12-06 block above): the day's
       first carol names its km; tracks under about one step in four — far / near / close — on the walks it is out on; on its km the

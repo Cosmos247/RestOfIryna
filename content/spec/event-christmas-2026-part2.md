@@ -1,5 +1,8 @@
 # Content spec — «Зимові знамення» (the 2026 Christmas event; «Три знаки зими» until 2026-12-06), part 2: the carolers, the wondrous deer, the finale
 
+**AMENDED 2026-12-20 — the host's «🎁 Обдарувати» / «🙏 Подякувати» are gone; the caroler is paid at the carol** (§6; NOT live —
+Swift + Lingo, a restart).
+
 **DATES SET 2026-12-20 on the owner's word** (the start moved to «20.12 на 12:00», then «всі дати здвинути на 2 дні, включно з
 закінченням», with «Святвечір» kept on its evening — a quiz of three): opens **Sun 20.12 12:00**, part 2 **Thu 24.12 17:00** as designed,
 closes **Fri 8.01 12:00**. The holiday keeps its **19 game days** (20.12 … 7.01), so `cub.stageStarts` [2, 9, 17] stand and every cub day
@@ -39,16 +42,17 @@ The word is «🌟 світло» («зірка» is the carolers' star at the p
    carol on a plot adds 2 more hours. The cub is never praised. The plot card shows the bonus apart
    («🪚 Лісопилка 18/18 🪵 · 🎶 +7»); a harvest takes it all.
 5. **The host** gets **1 🌟 at once** for every carol under the window (none for lighting it), and a message with
-   «🎁 Обдарувати» and «🙏 Подякувати».
+   «🎁 Обдарувати» and «🙏 Подякувати». *(AMENDED 2026-12-20, §6: the message is news only — no buttons.)*
 6. **The caroler** gets **1 🌟 and 1 🥣 Кутя** when the host taps either button, or at the next **12:00** — then the
-   host's buttons go. The portion leaves the bowl at the carol. **Kutia** goes to the warehouse, else the bag, else is
+   host's buttons go. *(AMENDED 2026-12-20, §6: at the carol, in its own message; 12:00 pays only a carol the carol could
+   not.)* The portion leaves the bowl at the carol. **Kutia** goes to the warehouse, else the bag, else is
    lost (a line says so); the 🌟 always lands.
 7. **«🎁 Обдарувати»**: food and materials from the host's bag; the quantity is **buttons ×1 · ×5 · Усі (N)** (12-03; a
    lone unit is not asked); the gift goes to the **caroler's warehouse** — with no room there it does not leave and the
-   host may still thank.
+   host may still thank. *(RETIRED 2026-12-20, §6: no gift between players.)*
 8. **Kutia** restores **20 🍖 + 10 ОЗ**, a holiday dish outside the food price rule.
 9. **The day's first carol names the deer's km** to the caroler (О4).
-10. **At the close** every unanswered carol is credited; a bowl's leftover goes back to the host's warehouse as
+10. **At the close** every unanswered carol (since 2026-12-20: every one the carol could not pay) is credited; a bowl's leftover goes back to the host's warehouse as
     **1 🌰 + 1 🫐 a portion** (up to the cap), never as kutia.
 
 **The deer (B).**
@@ -75,7 +79,8 @@ player reads В18, О18 or О17 and the holiday's 🌟 total.
 К1–К19 and О1–О18 as agreed on 12-03, with that day's edits: К7 without the «waiting for the host» line; К12 with
 «🌟 Світло: +1 (усього 🌟 N).»; К13's «Склад гостя повний…»; К17's gift receipt with «На склад: …» and the lost-kutia
 line; О9's full-bag variant; О18. К1 and О1 are one message at 24.12 17:00. Speech is set in «…». **New, for the
-owner's eye:** the finale's total — «🌟 За свята ви зібрали світла: %{n}.» — and the gift's buttons «×1» «×5» «Усі (N)».
+owner's eye:** the finale's total — «🌟 За свята ви зібрали світла: %{n}.» — and the gift's buttons «×1» «×5» «Усі (N)». *(2026-12-20, §6: К12's question, К13 and
+the gift's and the thanks' receipts are retired; the caroler's receipt is a new line.)*
 
 ## 3. For the build
 
@@ -94,9 +99,9 @@ owner's eye:** the finale's total — «🌟 За свята ви зібрали
 4. **Two players, one plot**: the bonus is added by an atomic `+=` and a harvest subtracts what it took — never a
    whole-row save of a stale plot.
 5. **The host's buttons** are claimed in `MainController` with the flask and the prizes, so any screen forwards them; a
-   host in a fight answers after it.
+   host in a fight answers after it. *(RETIRED 2026-12-20, §6: `crl:` is unclaimed — Main's catch-all takes an old button away.)*
 6. **The 12:00 sweep** credits the day's unanswered carols, closes the hosts' buttons (К15) and tells the carolers
-   (К17); the deer's day turns over by its row's day stamp.
+   (К17) — since 2026-12-20 (§6) only carols the carol could not pay; the deer's day turns over by its row's day stamp.
 7. **The finale** is one per-player notice: pending carols credited, 🤍 → 🌟, the leftover bowls returned (К18), then
    the text — written in the same step as its marker, so a repeat pays nothing.
 
@@ -175,3 +180,23 @@ Decided in the chat and by quiz while the test bot ran with the times moved to "
 8. **"The day's first walk" is the first walk STARTED in the game day** (the owner's pick): a walk begun before 12:00 and still
    out after it is neither marked nor first, and has the ordinary one-in-ten chance.
 
+
+## 6. Amended 2026-12-20 — no answer from the host; the caroler paid at the carol (NOT live)
+
+The owner: «Прибираємо кнопку "обдарувати" та "подякувати". Коли колядник заколядував, він автоматично отримує кутю з маєтку, як
+і власник маєтку, коли в нього заколядували, автоматично отримує світло за колядку», and on the gift, «Прибрати обидві кнопки» (a
+quiz of three; not taken: keep «🎁 Обдарувати» as a voluntary gift under the host's message; leave the carols as they are).
+
+1. **The host's message is news only**: who sang, what grew, «🌟 Світло: +1 (усього 🌟 N). У мисці лишилось куті: 🥣 N.» — no
+   question (К12's «Подякуйте — і колядник отримає…»), no «🎁 Обдарувати» / «🙏 Подякувати». The gift (§1 C 7, К13, the quantity
+   buttons, «На склад: …») is gone: the holiday has no exchange between players any more.
+2. **The caroler is paid at the carol**: 1 🌟 + 1 🥣 Кутя — the kutia to the warehouse, else the bag, else lost with its line, as
+   before — inside the carol's own message, under «🎶 Ви заколядували під вікном маєтку «…».»: «🌟 Ви отримали: 🥣 Кутя, 🌟 світло
+   (усього 🌟 N).» (`carol.done.reward`). The row is written `sung`, a new status; `thanked` / `gifted` stay for rows written before.
+3. **12:00 and the close stay as the safety net**: a carol whose payment failed at the carol stays `pending`, and the sweep (or the
+   farewell) pays it with К17 «Світло з маєтку «…» дійшло…». The host hears nothing then — nothing was asked; the «Настав новий день
+   — …» edit (К15) only closes the buttons of a carol sung before this change, should one exist.
+4. **An old `crl:` button** in chat is no longer claimed: Main's catch-all takes it away (deleted, or stripped past 48 h).
+5. **The balance does not move**: the same 1 🌟 + 1 kutia a carol, at once instead of by 12:00; the host's 🌟 unchanged. Keys retired:
+   `carol.host.ask`, `carol.guest_word`, `carol.host.gift`, `carol.host.thank`, `carol.host.thanked`, `gift.*`, `carol.thanks`,
+   `carol.gifted`, `carol.gift_stored`; new: `carol.done.reward`. No migration (`status` is a string, `host_message_id` stays unwritten).

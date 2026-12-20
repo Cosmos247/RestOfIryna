@@ -359,7 +359,7 @@ public enum SpecTables {
         var out: [String] = []
         if let c = event.carols {
             let bowl = c.bowlInputs.map { "\($0.count)× `\($0.itemId)`" }.joined(separator: " + ")
-            out.append("**The carols** — from \(c.startsAt). A window: \(bowl) → \(c.bowlPortions) × `\(c.kutiaItemId)`; it takes \(c.windowDailyCarols) carols a game day, a caroler makes \(c.carolerDailyCarols). The road takes \(c.roadSeconds) s each way, on any mount. A carol lifts a plot \(format(c.bonusHours)) h of its production above capacity and pays \(c.hostLight) 🌟 to the host at once, \(c.carolerLight) 🌟 + 1 kutia to the caroler on the host's answer or at 12:00.")
+            out.append("**The carols** — from \(c.startsAt). A window: \(bowl) → \(c.bowlPortions) × `\(c.kutiaItemId)`; it takes \(c.windowDailyCarols) carols a game day, a caroler makes \(c.carolerDailyCarols). The road takes \(c.roadSeconds) s each way, on any mount. A carol lifts a plot \(format(c.bonusHours)) h of its production above capacity and pays \(c.hostLight) 🌟 to the host at once, \(c.carolerLight) 🌟 + 1 kutia to the caroler at the carol too.")
             out.append("")
         }
         if let d = event.deer {

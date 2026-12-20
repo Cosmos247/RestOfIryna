@@ -28,8 +28,8 @@ public struct EventCarolsDTO: Codable, Sendable, Equatable {
     public let bonusHours: Double
     /// The dish a carol pays the caroler (`food.kutia`).
     public let kutiaItemId: String
-    /// The light a carol pays: the caroler (on the host's answer or at 12:00)
-    /// and the host (at once).
+    /// The light a carol pays, both at once: the caroler (with the kutia —
+    /// on the host's answer or at 12:00 until 2026-12-20) and the host.
     public let carolerLight: Int
     public let hostLight: Int
     /// The caroler's road each way, in seconds — the same with the Rysak or the

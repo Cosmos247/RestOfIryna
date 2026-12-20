@@ -958,11 +958,6 @@ extension MainController {
             try await CapitalController.onRewardCallback(data, query: query, message: message, context: context)
             return true
         }
-        // A Christmas carol's host answering (2026-12-03), from any screen.
-        if data.hasPrefix(carolHostPrefix) {
-            try await onCarolHostCallback(data, query: query, message: message, context: context)
-            return true
-        }
         // The caroler at the host's window (2026-12-06), from any screen.
         if data.hasPrefix(carolSingPrefix) {
             try await onCarolSingCallback(data, query: query, message: message, context: context)

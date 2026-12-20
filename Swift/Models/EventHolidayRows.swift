@@ -140,8 +140,12 @@ public final class EventCarol: Model, @unchecked Sendable {
     public enum Status: String, Sendable {
         /// On the road there.
         case going
-        /// Sung; the caroler's reward waits for the host or 12:00.
+        /// Sung; the caroler's reward waits — since 2026-12-20 only a carol
+        /// whose payment failed at the carol, which 12:00 pays.
         case pending
+        /// Sung and paid at the carol (2026-12-20, the owner).
+        case sung
+        /// The host's answers until 2026-12-20 — kept for the rows they wrote.
         case thanked, gifted
         /// Paid at 12:00 (or at the farewell) with no answer.
         case auto
@@ -157,6 +161,8 @@ public final class EventCarol: Model, @unchecked Sendable {
     @Field(key: "day") public var day: String
     @Field(key: "plot_slot") public var plotSlot: Int
     @Field(key: "status") public var status: String
+    /// The host's question, written until 2026-12-20 (the host's buttons
+    /// went then); read only to close an old one at 12:00.
     @OptionalField(key: "host_message_id") public var hostMessageId: Int?
     @OptionalField(key: "credited_at") public var creditedAt: Date?
     @Timestamp(key: "created_at", on: .create) public var createdAt: Date?

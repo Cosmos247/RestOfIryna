@@ -254,36 +254,21 @@ public struct EventKeys: Sendable {
     public var carolAtWindow: String { "\(stem).carol.at_window" }
     public var carolSingButton: String { "\(stem).carol.sing" }
 
-    // The host (`MainController` → `CarolHostService`).
+    // The host's news (`CarolService.sendHostMessage`).
     /// `%{nick}`, `%{plot}`, `%{bonus}`.
     public var carolHostCame: String { "\(stem).carol.host.came" }
     /// `%{bowl}`.
     public var carolHostBowlLeft: String { "\(stem).carol.host.bowl_left" }
-    /// `%{guest}`, `%{parts}`.
-    public var carolHostAsk: String { "\(stem).carol.host.ask" }
-    /// «колядниця» / «колядник» — `.m` / `.f` in uk, by the caroler's gender.
-    public var carolGuestWord: String { "\(stem).carol.guest_word" }
-    public var carolHostGift: String { "\(stem).carol.host.gift" }
-    public var carolHostThank: String { "\(stem).carol.host.thank" }
-    /// `%{nick}`, `%{parts}`.
-    public var carolHostThanked: String { "\(stem).carol.host.thanked" }
+    /// `%{nick}`, `%{parts}` — the 12:00 sweep closing the host's question of a
+    /// carol sung before 2026-12-20 (a row with `host_message_id`); a newer
+    /// carol asks the host nothing. The host's «Подякувати» / «Обдарувати»,
+    /// their question and the gift's screens went on 2026-12-20 (the owner).
     public var carolHostAuto: String { "\(stem).carol.host.auto" }
-    public var giftPick: String { "\(stem).gift.pick" }
-    /// `%{n}`.
-    public var giftHowMany: String { "\(stem).gift.how_many" }
-    /// `%{n}`.
-    public var giftAll: String { "\(stem).gift.all" }
-    /// `%{nick}`, `%{parts}`.
-    public var giftSent: String { "\(stem).gift.sent" }
-    public var giftFull: String { "\(stem).gift.full" }
 
-    // The caroler's receipts (the host's taps, the 12:00 sweep).
-    /// `%{nick}`, `%{parts}`, `%{total}`.
-    public var carolThanks: String { "\(stem).carol.thanks" }
-    public var carolGifted: String { "\(stem).carol.gifted" }
-    /// `%{gift}`.
-    public var carolGiftStored: String { "\(stem).carol.gift_stored" }
-    /// `%{estate}`, `%{parts}`, `%{total}`.
+    // The caroler's receipts.
+    /// `%{parts}`, `%{total}` — at the carol, in its own message (2026-12-20).
+    public var carolDoneReward: String { "\(stem).carol.done.reward" }
+    /// `%{estate}`, `%{parts}`, `%{total}` — the 12:00 sweep's.
     public var carolAuto: String { "\(stem).carol.auto" }
     public var carolKutiaLost: String { "\(stem).carol.kutia_lost" }
 
@@ -345,9 +330,8 @@ public struct EventKeys: Sendable {
             keys += [carolButton, carolListHeader, carolListToday, carolRow, carolSearchButton,
                      carolSearchPrompt, carolSearchNone, carolNoWindows, carolLimit, carolSameHouse, carolPickTitle,
                      carolHostWord, carolPickPrompt, carolRoad, carolDone, carolDoneLeft, carolDoneNone,
-                     carolDoneBack, carolWindowGone, carolWindowGoneWaiting, carolAtWindow, carolSingButton, carolHostCame, carolHostBowlLeft, carolHostAsk, carolGuestWord,
-                     carolHostGift, carolHostThank, carolHostThanked, carolHostAuto, giftPick, giftHowMany, giftAll,
-                     giftSent, giftFull, carolThanks, carolGifted, carolGiftStored, carolAuto, carolKutiaLost,
+                     carolDoneBack, carolWindowGone, carolWindowGoneWaiting, carolAtWindow, carolSingButton, carolHostCame, carolHostBowlLeft,
+                     carolHostAuto, carolDoneReward, carolAuto, carolKutiaLost,
                      windowButton, windowAskTitle, windowAskBody, windowAskLight, windowLit, windowStatus, windowEmpty,
                      windowClosed]
         }

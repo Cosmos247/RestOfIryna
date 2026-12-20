@@ -8,9 +8,10 @@
 //  a host lights a window (a bowl of kutia), a caroler picks it at the palace,
 //  picks the plot to praise there, walks the road, and on arrival the carol
 //  lands — the plot +2 hours above capacity, a portion out of the bowl, 1 🌟
-//  to the host at once, and the host's message with «🎁 Обдарувати» /
-//  «🙏 Подякувати». The caroler's 🌟 and kutia come on that answer or at the next
-//  12:00; then the road back. Two players touch one plot and one window, so both
+//  to the host at once with a message of news, and the caroler's 🌟 and kutia
+//  at once too (2026-12-20, the owner: the host's «🎁 Обдарувати» /
+//  «🙏 Подякувати» are gone; 12:00 pays only a carol the carol could not);
+//  then the road back. Two players touch one plot and one window, so both
 //  are changed by single SQL statements, never by saving a stale row.
 //
 
@@ -36,8 +37,9 @@ enum CarolService {
 
     // MARK: - Ids in callback data (64 bytes): a UUID without its dashes
 
-    /// A UUID's 16 bytes as unpadded base64url — 22 characters, so the
-    /// longest gift button (`crl:q:<carol>:<item>:<n>`) stays under 64 bytes.
+    /// A UUID's 16 bytes as unpadded base64url — 22 characters, so a button
+    /// that carries one (`crs:<carol>`, `carol:win:<host>`) stays well under
+    /// 64 bytes.
     static func short(_ id: UUID) -> String {
         let bytes = withUnsafeBytes(of: id.uuid) { Data($0) }
         return bytes.base64EncodedString().replacingOccurrences(of: "+", with: "-")
@@ -330,8 +332,8 @@ enum CarolService {
         // got there first owns it, and walked the caroler back already.
         guard (try? await claimGoing(carolId, as: .missed, on: db)) == true else { return }
         // A carol counts on the day it is sung: one set out before 12:00 and
-        // sung after it is the new day's — the window's count, the caroler's,
-        // and the host's answer until the next 12:00 (the review of 2026-12-04).
+        // sung after it is the new day's — the window's count and the caroler's
+        // (the review of 2026-12-04).
         let today = GameDay.stamp()
         carol.day = today
         let keys = event.keys
@@ -374,6 +376,15 @@ enum CarolService {
             // The caroler's line names the manor and stops (2026-12-06, the
             // owner); what grew is the host's news.
             lines.append("🎶 " + lingo.localize(keys.carolDone, locale: locale, interpolations: ["estate": estate]))
+            // Paid at the carol (2026-12-20, the owner): the host's «Подякувати» /
+            // «Обдарувати» are gone, and the 🌟 and the kutia come at once, in
+            // this message. A payment that fails leaves the carol `pending`, so
+            // the 12:00 sweep pays it as before.
+            if let receipt = await credit(carol, status: .sung, hostNick: TelegramHTML.escaped(host.nickname ?? ""),
+                                          estate: TelegramHTML.escaped(estate), db: db, bot: bot, lingo: lingo,
+                                          announce: false) {
+                lines.append(receipt)
+            }
             let made = (try? await carolsToday(carol.$caroler.id, eventId: event.id, today: carol.day, on: db)) ?? 0
             let left = max(0, dto.carolerDailyCarols - made)
             lines.append(left > 0
@@ -385,8 +396,8 @@ enum CarolService {
                 lines.append("🦌 " + lingo.localize(deer.event.keys.deerHint, locale: locale,
                                                    interpolations: ["km": "\(deer.row.km)"]))
             }
-            await sendHostMessage(carol: carol, caroler: user, host: host, plot: plot, bonusText: bonusText,
-                                  portionsLeft: portionsLeft ?? 0, hostTotal: hostTotal, event: event, dto: dto, db: db, bot: bot,
+            await sendHostMessage(caroler: user, host: host, plot: plot, bonusText: bonusText,
+                                  portionsLeft: portionsLeft ?? 0, hostTotal: hostTotal, event: event, dto: dto, bot: bot,
                                   lingo: lingo)
         } else {
             carol.status = EventCarol.Status.missed.rawValue
@@ -411,10 +422,10 @@ enum CarolService {
                                                                    text: lines.joined(separator: "\n"), parseMode: .html))
     }
 
-    /// The host's message: who sang, what grew, the bowl, and the question (К12).
-    private static func sendHostMessage(carol: EventCarol, caroler: User, host: User, plot: Plot, bonusText: String,
+    /// The host's message: who sang, what grew, the light and the bowl (К12).
+    private static func sendHostMessage(caroler: User, host: User, plot: Plot, bonusText: String,
                                         portionsLeft: Int, hostTotal: Int, event: GameEvent, dto: EventCarolsDTO,
-                                        db: any Database, bot: TGBot, lingo: Lingo) async {
+                                        bot: TGBot, lingo: Lingo) async {
         let locale = host.locale
         let keys = event.keys
         let nick = TelegramHTML.escaped(caroler.nickname ?? "")
@@ -425,22 +436,11 @@ enum CarolService {
             "🌟 " + lingo.localize(keys.lightGain, locale: locale,
                                   interpolations: ["n": "\(dto.hostLight)", "total": "🌟 \(hostTotal)"])
                 + " " + lingo.localize(keys.carolHostBowlLeft, locale: locale, interpolations: ["bowl": "🥣 \(portionsLeft)"]),
-            lingo.localize(keys.carolHostAsk, locale: locale, interpolations: [
-                "guest": lingo.localize(keys.carolGuestWord, gender: caroler.gender, locale: locale),
-                "parts": rewardParts(event: event, dto: dto, lingo: lingo, locale: locale),
-            ]),
         ]
-        guard let carolId = carol.id else { return }
-        let markup = TGInlineKeyboardMarkup(inlineKeyboard: [[
-            TGInlineKeyboardButton(text: "🎁 " + lingo.localize(keys.carolHostGift, locale: locale), callbackData: "crl:g:\(short(carolId))"),
-            TGInlineKeyboardButton(text: "🙏 " + lingo.localize(keys.carolHostThank, locale: locale), callbackData: "crl:t:\(short(carolId))"),
-        ]])
-        if let sent = try? await bot.sendMessage(params: TGSendMessageParams(
-            chatId: .chat(host.telegramId), text: widenedForButtons(lines.joined(separator: "\n"), .inlineKeyboardMarkup(markup)), parseMode: .html,
-            replyMarkup: .inlineKeyboardMarkup(markup))) {
-            carol.hostMessageId = sent.messageId
-            try? await carol.save(on: db)
-        }
+        // News only since 2026-12-20 (the owner): no «Подякувати» / «Обдарувати»
+        // — the caroler is paid at the carol.
+        _ = try? await bot.sendMessage(params: TGSendMessageParams(
+            chatId: .chat(host.telegramId), text: lines.joined(separator: "\n"), parseMode: .html))
         if portionsLeft == 0 {
             _ = try? await bot.sendMessage(params: TGSendMessageParams(
                 chatId: .chat(host.telegramId), text: "🕯 " + lingo.localize(keys.windowEmpty, locale: locale),
@@ -458,15 +458,17 @@ enum CarolService {
 
     // MARK: - The caroler is paid
 
-    /// The caroler's 🌟 and kutia for `carol` — on the host's answer (`status`
-    /// thanked / gifted) or at 12:00 / the farewell (`auto`). Once: the row's
-    /// `credited_at` is written in the same transaction.
+    /// The caroler's 🌟 and kutia for `carol` — at the carol (`sung`, since
+    /// 2026-12-20) or, for one the carol could not pay, at 12:00 / the farewell
+    /// (`auto`). Once: the row's `credited_at` is written in the same
+    /// transaction. Returns the receipt — sent to the caroler when `announce`,
+    /// handed back to go into the carol's own message when not; nil when
+    /// nothing was paid.
     @discardableResult
-    static func credit(_ carol: EventCarol, status: EventCarol.Status, gift: (itemId: String, quantity: Int)? = nil,
-                       giftFrom host: User? = nil, hostNick: String, estate: String, db: any Database, bot: TGBot,
-                       lingo: Lingo) async -> Bool {
+    static func credit(_ carol: EventCarol, status: EventCarol.Status, hostNick: String, estate: String,
+                       db: any Database, bot: TGBot, lingo: Lingo, announce: Bool = true) async -> String? {
         guard carol.creditedAt == nil, let event = EventCatalog.find(carol.eventId), let dto = event.dto.carols,
-              let caroler = try? await User.find(carol.$caroler.id, on: db) else { return false }
+              let caroler = try? await User.find(carol.$caroler.id, on: db) else { return nil }
         let live = await sessionCache.peek(telegramId: caroler.telegramId) ?? caroler
         let locale = live.locale
         let keys = event.keys
@@ -493,17 +495,9 @@ enum CarolService {
                 } else if place == "bag" {
                     try await InventoryEntry.add(dto.kutiaItemId, quantity: 1, to: live, on: tx)
                 }
-                if let gift, let host {
-                    // The host's bag gives, the caroler's warehouse takes: one
-                    // transaction with the payment, so a second tap gives nothing.
-                    guard try await InventoryEntry.remove(gift.itemId, quantity: gift.quantity, from: host, on: tx) else {
-                        throw CarolError.stockMoved
-                    }
-                    try await WarehouseEntry.add(gift.itemId, quantity: gift.quantity, to: live, on: tx)
-                }
             }
         } catch {
-            return false
+            return nil
         }
         carol.creditedAt = Date()
         carol.status = status.rawValue
@@ -512,23 +506,19 @@ enum CarolService {
             state.recordHaul { $0.take(dto.kutiaItemId, quantity: 1) }
             try? await state.save(on: db)
         }
-        guard let userId = live.id else { return true }
+        guard let userId = live.id else { return nil }
         let total = (try? await EventLight.add(dto.carolerLight, userId: userId, eventId: event.id, on: db)) ?? 0
         let parts = rewardParts(event: event, dto: dto, lingo: lingo, locale: locale)
         let values: [String: Any] = ["nick": hostNick, "estate": estate, "parts": parts, "total": "🌟 \(total)"]
-        var text: String
-        switch status {
-        case .thanked: text = "🙏 " + lingo.localize(keys.carolThanks, locale: locale, interpolations: values)
-        case .gifted:
-            text = "🎁 " + lingo.localize(keys.carolGifted, locale: locale, interpolations: values)
-            if let gift { text += "\n" + lingo.localize(keys.carolGiftStored, locale: locale,
-                                                        interpolations: ["gift": itemCount(gift.itemId, gift.quantity, lingo: lingo, locale: locale)]) }
-        default: text = "🌟 " + lingo.localize(keys.carolAuto, locale: locale, interpolations: values)
-        }
+        var text = status == .sung
+            ? "🌟 " + lingo.localize(keys.carolDoneReward, locale: locale, interpolations: values)
+            : "🌟 " + lingo.localize(keys.carolAuto, locale: locale, interpolations: values)
         if kutiaPlace == nil { text += "\n🥣 " + lingo.localize(keys.carolKutiaLost, locale: locale) }
-        _ = try? await bot.sendMessage(params: TGSendMessageParams(chatId: .chat(live.telegramId), text: text,
-                                                                   parseMode: .html))
-        return true
+        if announce {
+            _ = try? await bot.sendMessage(params: TGSendMessageParams(chatId: .chat(live.telegramId), text: text,
+                                                                       parseMode: .html))
+        }
+        return text
     }
 
     /// «🥚 Качине яйце ×3».
@@ -541,8 +531,10 @@ enum CarolService {
 
     // MARK: - 12:00 and the farewell
 
-    /// Every carol still waiting on a host from an earlier game day (or, with
-    /// `all`, every one) is paid as `auto`, and its host's buttons close (К15).
+    /// Every carol still unpaid from an earlier game day (or, with `all`, every
+    /// one) is paid as `auto` — since 2026-12-20 only a carol whose payment
+    /// failed at the carol — and the host's buttons of a carol sung before
+    /// that change close (К15).
     static func settle(all: Bool = false, db: any Database, bot: TGBot, lingo: Lingo) async {
         let today = GameDay.stamp()
         var query = EventCarol.query(on: db).filter(\.$status == EventCarol.Status.pending.rawValue)
