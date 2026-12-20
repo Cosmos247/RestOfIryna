@@ -2239,7 +2239,9 @@ what shipped when, newest first.
 
 **The blocks added 2026-12-03 → 12-15 went live at the move (2026-12-15 19:58: `@artania_gamebot` on a Hetzner server, a fresh
 database) — the big test-bot walk was cut short by it, so most of them shipped unwalked; the techniques block at the 2026-12-16 19:25
-restart.** The Christmas event's blocks wait for the owner's new dates (postponed 2026-12-17, the block below).
+restart.** The Christmas event's blocks are LIVE since it opened on production 20.12 12:00 (the 11:47 restart; the deer from the 17:02
+one) — unwalked. **The blocks added 2026-12-19 → 12-20 went live at the 2026-12-20 restarts** (11:47:57 `2496b2a` — `AddTripStreak`,
+`CreateHomeHauls` verified on the table, 111 migrations; 17:02:06 `fdbb21b`).
 
 **Every defect this project has found came from someone glancing at a screen**, not from
 running anything, so this is the highest-yield thing available and it costs one session in
@@ -2305,10 +2307,11 @@ barrier) went live at the 2026-10-17 17:40 restart.
       newest first; «🎁 Забрати» and «📤 Поділитися» still under it; an old arrow on a shrunk list lands on the last page.
 
 **Added 2026-12-20 — «Зимові знамення» dates set (the owner): opens 20.12 12:00, «Святвечір» 24.12 17:00, closes 8.01 12:00 (data only, `/reload`):**
-- [ ] First on the test bot on the Pi (the owner, 2026-12-20: production waits); then on the server: `content/data/events.json` = the repo's,
-      `/reload` — only when the owner says.
-- [ ] 20.12 12:00: «❄️ Уночі впав перший великий сніг…» to every player; the log right after (`[EVENT]`, errors). The first walk at km 1–5
-      can meet the cub; its card shows the puppy on 22.12. Never walked in Telegram before.
+- [x] ~~First on the test bot on the Pi~~ — production opened it by the 2026-12-20 11:47 restart instead (the owner's pick; the Pi's test
+      bot was down since its 03:53 reboot).
+- [x] 20.12 12:00: «❄️ Уночі впав великий сніг…» marked for 100 by 12:01 (103 by 17:03); the log: only 403s from blocked chats; 40 cubs
+      found by 17:03.
+- [ ] A cub found on 20.12 shows the puppy on 22.12; the 12:00 message carries its line.
 
 **Added 2026-12-19, late night — the developer's gifts `/silver`, `/give`, `/items` (the owner's picks: onto the warehouse, an id + `/items`,
 a preview first, the player's standard line alone; NOT live — Swift + uk/en, a restart, no migration):**
@@ -4163,6 +4166,12 @@ unrelated commit on purpose.
   **Offered 2026-12-20, NOT picked — the owner may add it during the event:** the Christmas cub fed and stroked TWICE a day — how
   «twice» counts (halves split at 00:00 / any time / a 6-h gap), 🤍 per action (1 each → ≤ 76 / ½ each → ≤ 38), meat a feeding
   (1/1/1/2 → 42 🥩 / 1/1/2/2 → 58 / 1/2/3/3 → 92). Auto-memory `project-cub-second-feeding-options`; build nothing until he picks.
+  **Offered 2026-12-20, NOT picked:** a reminder to feed the cub (today only the 12:00 line «🐺 Вовченя чекає вас біля печі.»): say it
+  on that line («…голодне й скучило»), a mark on the «🐺 Вовченя» button while care is left, or an evening push if not fed (a marker
+  column — a migration). Auto-memory `project-cub-second-feeding-options`.
+  **Asked 2026-12-20, not answered:** start the test bot on the Pi again (down since its 03:53 reboot) and `pm2 save` it. Its checkout
+  `da04499` carries the owner's test dates in `content/data/events.json` as a local edit, and `fdbb21b` changed that file — set the
+  edit aside (`git stash`) before `git pull --ff-only`, then re-apply what the test still needs.
 - **The leaders' pace — options laid out 2026-12-19, the owner returns to them THE SAME DAY** (the read: `.memory/live-ops.md` →
   "Day four of the new game"; auto-memory `project-leaders-pace-options`). Teren L11 on day four: the pace is hours played, and
   the estate's rest (`regenPerMinute` 0.1, full in 10 min) makes both HP and Vigor nearly free (39% of fights starving).
@@ -4171,9 +4180,9 @@ unrelated commit on purpose.
   multiplier 1.0, code + the next restart), raised later by `/reload` from a level nobody has reached, after re-reading the
   leaders in a week; if the owner wants it now: ×1.25 from level 13 alongside (1). (3) Not touched: cards, Міцна, creature XP,
   food prices, levels 1–12. Nothing built; the owner has not picked.
-- **The Christmas event was never walked in Telegram; POSTPONED 2026-12-17, the owner names the new dates.** A walk needs a test bot that is not production:
-  the OLD bot's token on the Mac with `roi_test` and `ROI_MOVED_TO=artania_gamebot` (`WipeForTheMove` wipes `roi_test` at its first boot,
-  as the token swap wanted); the Mac's `.env` holds production's token until then — never start a bot on the Mac before that.
+- [x] ~~**The Christmas event was never walked in Telegram; POSTPONED 2026-12-17.**~~ The dates set 12-20; OPEN on production since
+  2026-12-20 12:00 (the owner's pick: no test-bot walk first). The test bot became the Pi (`@ROfIr_bot`, 12-19), not the Mac — stopped
+  since the Pi's 12-20 03:53 reboot; the Mac's `.env` still holds production's token — never start a bot on the Mac.
 - **Revoke `@artania_gamebot`'s token** (it was typed into a chat; the owner pastes the new one into the server's `.env`) and look at the
   bot's name in @BotFather («Артанія (тест)» on 10-31).
 - [x] **Copy the Pi's `ArtaniaDB` off the Pi** — DONE 2026-12-16 20:03 on the owner's word: `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (2026-12-16 20:03, `pg_dump -Fc`, 2.1 MB, 26 tables with data, sha256 `d77d16c9…`; the same file on the Pi).

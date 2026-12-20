@@ -6,7 +6,7 @@
 
 - **Language:** Swift 6.2 (strict concurrency, `ExistentialAny`)
 - **Platform:** developed on macOS 14+, **deployed on Linux/x86_64** — a Hetzner Cloud server (Ubuntu 24.04, pm2 `ROI`) since the
-  move of 2026-12-15; the Raspberry Pi 5 ran it before and keeps the old game's database. Telegram Bot, long polling
+  move of 2026-12-15; the Raspberry Pi 5 ran it before, keeps the old game's database and runs the test bot. Telegram Bot, long polling
 - **Database:** PostgreSQL 16 via Fluent ORM (the server's, 127.0.0.1:5432, `ArtaniaDB`); the Pi's PG15 on 5433 holds the old game
 - **Target:** 1,000-3,000 concurrent players
 
@@ -1063,7 +1063,7 @@ Required in `.env` (see `.env.example`):
 Optional:
 - `ROI_OPEN_ACCESS` — `1`/`true`/`yes`/`on` opens the door (see Access above); read at boot.
 - `ROI_MOVED_TO` — the new bot's username: the closed door answers «Гра переїхала: @…» instead of asking for an invite or
-  refusing an old one (the old bot after the move, once it runs as the owner's test bot — not set up yet), and it keeps the door SHUT even with
+  refusing an old one (the old bot — the owner's test bot on the Pi since 2026-12-19), and it keeps the door SHUT even with
   `ROI_OPEN_ACCESS` set; read at boot.
 - `ROI_PROJECT_PATH` — a real environment variable, not `.env` (the `.env` is found through it).
 
@@ -1112,9 +1112,9 @@ Optional:
 - **Builds are exempt** — they disturb nobody. But a build is only ever half the job,
   and saying so is part of the handover.
 - **Production is `@artania_gamebot` on the Hetzner server since 2026-12-15 19:58** (`ArtaniaDB`, the same token as before — no
-  Revoke yet); the Pi's bot is stopped and saved stopped. **The Mac's `.env` still holds THAT token: never start a bot on the Mac**
-  until it holds another one — it would take production's updates. The planned test bot is the OLD bot's token on the Mac with
-  `roi_test` and `ROI_MOVED_TO` (not set up; `WipeForTheMove` wipes `roi_test` at its first boot, as wanted). **A NEW token for
+  Revoke yet). **The Pi runs the TEST bot since 2026-12-19** (`@ROfIr_bot`: the OLD bot's token, `roi_test`, `ROI_MOVED_TO`), never
+  `pm2 save`d — a Pi reboot leaves it stopped. **The Mac's `.env` still holds production's token: never start a bot on the Mac**
+  until it holds another one — it would take production's updates. **A NEW token for
   `@artania_gamebot` stays advised** (Revoke in @BotFather; the bot, its chats and its stars stay — the token was typed into a chat):
   the owner pastes it into the server's `.env` himself; never ask for a token in the chat, never print one. **The test bot is under
   the same rule — ask before starting, restarting or stopping it.** Auto-memory `project-test-bot`, `project-hetzner-server`,

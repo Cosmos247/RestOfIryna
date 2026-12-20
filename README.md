@@ -145,7 +145,7 @@ RestOfIryna/
 │   │   ├── ExplorationController+Manor.swift # 2026-10-29 — a holiday's manor on the walk (Велесова ніч): the entrance at its km, the gate's question, a step deeper that is always a fight, the step back refused, the close that walks the player out
 │   │   ├── ExplorationController+Winter.swift # 2026-12-01 — winter on the walk (`content/spec/spec-winter-forest.md`): the ice and the silver's winter lines, the hunter's fire (roasts raw meat) and the trader's sled (a hand for silver), each once a walk
 │   │   ├── ExplorationController+Cub.swift # 2026-12-03 — the Christmas wolf cub on the walk (`content/spec/event-christmas-2026.md`): the find on km 1–5 with «🐾 Забрати додому» under the step, the cub's lines at the edge, under a step and on the death screen
-│   │   ├── ExplorationController+Deer.swift # 2026-12-03 — the wondrous deer (`event-christmas-2026-part2.md`): a km a day per player, the tracks, the km's beast guarding it, «🙇 Вклонитися» / «🏹 Стріляти» / «🚶 Піти», the golden antler sold at the winter sled
+│   │   ├── ExplorationController+Deer.swift # 2026-12-03 — the wondrous deer (`event-christmas-2026-part2.md`): a km a day per player, the tracks, the meeting without a fight (2026-12-06), «🙇 Вклонитися» / «Вбити» with the class's attack icon (`killIcon`, 2026-12-20; «🏹 Стріляти» before) / «🚶 Піти», the golden antler sold at the winter sled
 │   │   ├── CombatController+Cub.swift # 2026-12-03 — the cub's chase-off «🐺 Прожени!», once a walk from the teen stage: the fight ends with no kill (`fight_log` outcome `chased`)
 │   │   ├── EstateController+Cub.swift # 2026-12-03 — the cub's card in «🏠 Дім»: its stage, «🤍 Турбота», feed (raw meat, bag then warehouse, one transaction) and stroke once a game day
 │   │   ├── EstateController+Carols.swift # 2026-12-03 — the host's window: «🕯 Засвітити вікно» (a bowl of kutia), its status line on the manor's screen, the antler's note
@@ -920,19 +920,19 @@ card, `266d28e`, went with it):
 **Live since the move (2026-12-15 19:58)** — everything below, content schema v35 and eight migrations on a fresh database:
 - the winter texts quote speech in «…», not „…“ (`8346e28`).
 
-Opening by its dates (`28603e4`, 2026-12-03, audited and committed 2026-12-04; part 1 opens Fri 18.12 12:00, part 2 Thu 24.12 17:00 —
-never walked in Telegram):
-- **the Christmas event «Зимові знамення»** (named 2026-12-06; `content/spec/event-christmas-2026.md` + `-part2.md`), 18.12 12:00 → 6.01
-  12:00 — a holiday without a manor:
+Opening by its dates (`28603e4`, 2026-12-03, audited and committed 2026-12-04; postponed 2026-12-17, OPENED 2026-12-20 12:00 — the
+12-20 entries below):
+- **the Christmas event «Зимові знамення»** (named 2026-12-06; `content/spec/event-christmas-2026.md` + `-part2.md`), 20.12 12:00 → 8.01
+  12:00 (the dates of 2026-12-20) — a holiday without a manor:
   - **the wolf cub**: found on km 1–5 of an active walk and taken home; it grows through four stages on its own schedule, waits in
     «🏠 Дім» to be fed raw meat and stroked once a day for «🤍 Турбота», walks along from the puppy stage and, from the teen, chases a beast
     out of a fight once a walk;
   - **the carolers** (from 24.12 17:00): a host lights a window for nuts and berries (a bowl of kutia, 20 Vigor + 10 HP); a caroler picks
-    it at the palace with a plot to praise, walks the road, and the plot grows two hours over its capacity; 🌟 light for both, a gift or a
-    thanks from the host;
-  - **the wondrous deer** (from 24.12 17:00): a km a day per player, tracks on the way, the km's own beast guarding it; a bow pays 🌟,
-    a shot gives a golden antler the winter sled's stranger buys for 100 silver;
-  - **the farewell** (6.01 12:00): the wolf leaves with the deer, the care turns into 🌟, and each player reads the holiday's total —
+    it at the palace with a plot to praise, walks the road, and the plot grows two hours over its capacity; 🌟 light for both — the caroler's
+    with a kutia, at the carol (a host's gift or thanks until 2026-12-20);
+  - **the wondrous deer** (from 20.12 17:00 since 2026-12-20, with a notice of its own): a km a day per player, tracks on the way, met
+    without a fight (12-06); a bow pays 🌟, «Вбити» gives a golden antler the winter sled's stranger buys for 100 silver;
+  - **the farewell** (8.01 12:00): the wolf leaves with the deer, the care turns into 🌟, and each player reads the holiday's total —
     the thresholds and prizes are still to come;
   - **pictures** (§10, all eight the owner's, 2026-12-06): the cub's four stages, the find, the deer, its bow, and the farewell in which
     the deer takes the wolf — each with its text as the caption; optional files in `Assets/events/christmas_2026/`.
@@ -987,6 +987,23 @@ Shipped with the move itself:
 - **«⚖️ Правила гри»** (`3a735c4`, 2026-12-15): a link button under the guide's menu to the owner's telegra.ph rules.
 
 **Live since 2026-12-16 19:25** (`dc17dfb`, content only): the techniques open at levels 10 / 15 / 20 (were 10 / 11 / 14).
+
+**Live since 2026-12-16 23:24** (`d20d0f4`, one migration): the registration funnel — the Telegram name offered as a button at the
+name step, a taken name answered «add a word or a digit», one reminder an hour into a stalled step, `[REG]` in the log.
+
+**Live since 2026-12-17 23:44** (`351f6fd`, three migrations): the Chancellery's charters «📜 Грамота про зміну імені» and «… назви
+маєтку» (50 🟡 each) and the class change at 50 🟡; «🫏 Бричка» (30 / 150 🟡) and «🏇 Скакун» (20 / 100 🟡) for a 1-minute road;
+«🧭 Компас» (20 🟡) — a death lays the bag on its km, a walk with a Compass finds it; the walk's XP on «Принесено:» and the death
+screen; the level board ranks on XP within a level; a newcomer's hint at the forest edge below level 3. **2026-12-18 09:38**
+(`2141adb`, one migration): the Compass is spent only for a stash opened.
+
+**Live since 2026-12-20 11:47** (`2496b2a`, two migrations): no third trip in a row; the profile's «🧭 N компаси»; every Chancellery
+shortage names «💛 Донат»; the guide's beasts and estate levels on pages; the class icon on every board; text screens widened to their
+buttons; the trader's «Мішок картоплі» from level 1, «Оптовий день» from 13; a recipe's note stays after the craft; «📦 Викласти на
+склад» under a return's list; the home meal counting the warehouse; «💬 Чат гри»; every friend on «👥 Запросити друзів», twenty a page;
+the developer's `/silver`, `/give`, `/items`. **«Зимові знамення» opened at 12:00** with its 12-20 copy (the find told without naming
+the cub, the cub's path home, «куті» on the bowl, no count on a window's button) and the caroler paid at the carol (no host buttons).
+**2026-12-20 17:02** (`fdbb21b`): the deer from 20.12 17:00 with a notice of its own; «Вбити» with the class's attack icon.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

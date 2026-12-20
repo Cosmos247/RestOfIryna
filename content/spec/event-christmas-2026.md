@@ -1,5 +1,7 @@
 # Content spec — «Зимові знамення» (the 2026 Christmas event; «Три знаки зими» until 2026-12-06), part 1: the wolf cub and the holiday's frame
 
+**OPEN on production since 2026-12-20 12:00** (the 11:47 restart, `2496b2a`: the ❄️ notice to 103 by 17:03, 40 cubs found by then).
+
 **LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database); part 1 was to open Fri 18.12 12:00 — never walked in Telegram before it.
 
 **DATES SET 2026-12-20 on the owner's word** (the start moved to «20.12 на 12:00», then «всі дати здвинути на 2 дні, включно з

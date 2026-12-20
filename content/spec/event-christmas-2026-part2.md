@@ -1,5 +1,8 @@
 # Content spec — «Зимові знамення» (the 2026 Christmas event; «Три знаки зими» until 2026-12-06), part 2: the carolers, the wondrous deer, the finale
 
+**OPEN on production since 2026-12-20** — part 1 at 12:00; the deer since the 17:02 restart (`fdbb21b`, its notice to 103); the carols
+from 24.12 17:00. §6 and §7 below are LIVE with it.
+
 **AMENDED 2026-12-20, afternoon — the deer from 20.12 17:00** with a notice of its own; the star's notice keeps the carols alone (§7; NOT
 live — data + Lingo, a restart).
 
@@ -66,7 +69,7 @@ The word is «🌟 світло» («зірка» is the carolers' star at the p
    next km).
 4. **On the deer's km** the step starts a fight with **the ordinary beast of that km** (estate-tier strength, as always).
    The cub's chase-off saves the deer too. A **lost or fled fight**: the deer is gone **until 12:00**.
-5. **After a win**: «🙇 Вклонитися» — **5 🌟**; «🏹 Стріляти» — asked first, then **🦌 Золотий ріг** (the bag, else the
+5. **After a win**: «🙇 Вклонитися» — **5 🌟**; «🏹 Стріляти» («Вбити» since 2026-12-20, §7) — asked first, then **🦌 Золотий ріг** (the bag, else the
    warehouse when the bag is full) and the deer never comes to this player again this holiday; «🚶 Піти». Any choice
    ends the deer's day.
 6. **The antler**: the trader never buys it. **The stranger of the winter sled buys it for 100 🪙** — always (no empty

@@ -11,11 +11,17 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-20 morning)* **records** — the entry, `Prompt.md`, the status, `TODO.md` (the cub's second-feeding note).
+- *(next commit, 12-20 evening)* **records + the docs' sync** — the two deploy entries, the session's afternoon, the baselines; `Prompt.md`
+  reoriented; README's roadmap through 12-20 (the 12-16 23:24, 12-17, 12-18 and 12-20 deploys were missing); `CLAUDE.md`'s test bot on the
+  Pi; INDEX, the status, the file map, both specs, `TODO.md`; `live-ops.md` — the holiday's opening read and the players' `/news` post.
+- `fdbb21b` (12-20) **the deer from 20.12 17:00** — its own notice (the hunters' awe, the link to the cub), the star's 🦌 paragraph out;
+  «Вбити» with the class's attack icon (`killIcon`: 🗡 · 🏹 · ⚡), its question and the kill line without the arrow. LIVE (17:02).
+- `2496b2a` (12-20) **the opening notice's last sentence** less direct («Маля, яке зігріли й нагодували, не забуває теплої руки»). LIVE (11:47).
+- `033e218` (12-20) **records** — the morning entry, `Prompt.md`, the status, `TODO.md` (the cub's second-feeding note).
 - `31be54a` (12-20) **the carol host's buttons gone** — the caroler paid 1 🌟 + 1 🥣 at the carol (`sung`, `carol.done.reward`), the host's
-  message news only, 12:00 / the close only for a carol the carol could not pay; `crl:`, the gift and 14 keys out; part 2 §6. NOT live (a restart).
+  message news only, 12:00 / the close only for a carol the carol could not pay; `crl:`, the gift and 14 keys out; part 2 §6. LIVE (11:47).
 - `b412249` (12-20) **the holiday's copy** — the opening notice (no «перший»; the fortune teller tells the find, «маля»), «куті» on the bowl's
-  three lines, no count on the window button, the cub's path home on its taken line. NOT live (Lingo: a restart).
+  three lines, no count on the window button, the cub's path home on its taken line. LIVE (11:47).
 - `9d238fc` (12-20) **records** — the entry, `Prompt.md`, `TODO.md`, `README.md`, the file map.
 - `a5b8782` (12-20) **every friend on «👥 Запросити друзів»**, twenty a page with arrows. NOT live (a restart).
 - `da04499` (12-20) **records** — the entry, `Prompt.md`, `TODO.md`, `live-ops.md` (testing a holiday on the test bot).
@@ -1231,6 +1237,11 @@ Earlier, in the restart of 2026-09-12 19:43 on `aa18f57`:
 
 ## Digest baselines — superseded
 
+- **2026-12-20 11:47 → 17:02** (`2496b2a`): `records 2b7e7d18d73268ee` · `tuning 43709637b98cd9b8` · `quests 6d21077acd388ca1` · spawns /
+  king as now, content hash `00e2e4e2` (COMBINED `dbd6beae718572ef`).
+- **2026-12-18 00:05 → 2026-12-20 11:47** (the postponement's `/reload` of `bd21ac8`'s content, then `2141adb` from 09:38): `records
+  b0a05777eeb31ea1` · `tuning 12178050ae0f1e6a` · `quests e56ef3bd822d7027` · spawns / king as now, content hash `f35d77e2` (COMBINED
+  `25ba698442f4dc3c`).
 - **2026-12-16 23:24 → 2026-12-17 23:44** (`d20d0f4`): `records 9606e088480cc7a3` · `tuning 12178050ae0f1e6a` · spawns / quests / king as now,
   content hash `8577221c` (COMBINED `5584ceabdc9794c6`).
 - **2026-12-16 19:25 → 23:24** (`820f710`): `records 9606e088480cc7a3` · `tuning e908f31f808ef845` · spawns / quests / king as now,
@@ -1432,7 +1443,27 @@ owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
 
-## Session — 2026-12-20, morning (the holiday's copy; the carol host's buttons gone; the not-live post) — `b412249` · `31be54a`
+## Deploy — 2026-12-20 17:02 (`2496b2a` → `fdbb21b`, the server) — the deer from the first evening
+
+The owner pushed `fdbb21b` at ~16:59 and asked for the deploy and the restart. `git pull --ff-only`, a detached build (49.9 s — two Swift
+files), the pre-flight digest equal to the Mac's (`records d75285da61e3bf49`, content hash `38153418`, COMBINED `b5e20f8df4ee3904` — only
+`records` moved: `events.json`). The build began at 17:00:16, so the deer missed 17:00 on the clock: the old binary held the old dates;
+with the new ones the deer was open at once. `pm2 restart ROI` at 17:02:06; online 17:02:20. The deer's notice: 103 markers by 17:03:45
+(the snow's 103 too). The log: 48 × 403 and 1 × 400 (the restart notice and the deer's notice to blocked chats), nothing else;
+`[STARS]` 0. 111 migrations (none new); 40 cubs found since 12:00; 11 deer rows already drawn.
+
+## Deploy — 2026-12-20 11:47 (`2141adb` → `2496b2a`, the server) — the 12-19/20 batch and «Зимові знамення»
+
+The owner pushed (033e218 at ~11:2x, then `2496b2a` at ~11:47) and asked for the deploy and the restart before the holiday's 12:00.
+Pulled to `033e218` first and built while the last copy commit waited (181.4 s; `2496b2a` changed texts only, so no rebuild), the
+pre-flight digest equal to the Mac's (content hash `00e2e4e2`, COMBINED `dbd6beae718572ef`). Before: 109 migrations, 108 registered,
+18 walks under way, 1 on the road. **The scratch-Postgres rehearsal of `AddTripStreak` / `CreateHomeHauls` was SKIPPED for time**
+(both additive; run on the Pi's empty `roi_test` at 00:48). `pm2 restart ROI` at 11:47:57; online 11:48:11. The TABLE: 111 migrations,
+`exploration_state.trip_streak` bigint nullable, `home_hauls` 6 columns with 3 rows already; 108 registered, 19 walks, the road
+arrived. The log: 22 × 403 and 1 × 400 from the restart notice. **12:00: the holiday opened** — the ❄️ notice marked for 100 by 12:01:32,
+52 × 403 (most likely two messages to each blocked chat: the notice and the new-day line), nothing else.
+
+## Session — 2026-12-20, morning and afternoon (the holiday's copy; the carol host's buttons gone; the not-live post; two deploys; the deer from the first evening) — `b412249` · `31be54a` · `2496b2a` · `fdbb21b`
 
 - **The previous session was cut off by the laptop's shutdown** in the middle of the owner's ask of 00:15 («Прибираємо кнопку
   "обдарувати" та "подякувати"…»; the gift too — a quiz of three, «Прибрати обидві кнопки»; not taken: keep the gift as a voluntary
@@ -1454,6 +1485,17 @@ free at once, nothing free, the guild's later; the copy П1–П5), and the owne
   developer's commands left out on purpose.
 - Audit: forced build, 871 tests, `validate --strict`, `git diff --check`, every changed line rendered in both locales; the content hash
   `00e2e4e2` unmoved (Lingo and Swift only). Split by blob into `b412249` (the copy) and `31be54a` (the buttons), each built and tested on its own.
+- **The test bot on the Pi was found STOPPED**: the Pi rebooted at 03:53 (the log ends 01:56) and nothing was `pm2 save`d. Not started
+  (asked, not answered); `.env` still on `roi_test`, the owner's test dates in its `events.json` survive a pull.
+- **«Чи почнеться івент о 12 сам?»** — not by a push: production held the 2027 placeholder. The owner chose the full deploy (the 11:47
+  entry above); the opening notice's last sentence made less direct first (`2496b2a`, the first of five).
+- **The deer from the first evening** (the owner: «щоб олень також з'явився 20.12 о 17:00 і під'єднати це до того, що з'явився
+  вовченя»): a quiz of three — «Лише сюжетно» (not taken: the deer only with the cub at home; told personally at the find). `deer.startsAt`
+  20.12 17:00, a notice of its own, the star's 🦌 paragraph out (19 game days, a bow's light ≤ 95, the holiday's ≤ 223). The copy: the
+  owner asked «а великого тексту про оленя хіба не було?» — there was only О1's two sentences (the 12-03 transcript); the combined text
+  taken, then «лаконічно фразу про те, що навіть мисливці не наважуються вбивати таке величне створіння» added. And «🏹 Стріляти» → «Вбити»
+  with each class's attack emoji: `killIcon` reads the class's own fight button (🗡 · 🏹 · ⚡), so the deer keeps no copy; the question and
+  the kill line changed with it (no «Стріла влучає» for a sword or a staff) — flagged to the owner as beyond the literal ask. → `fdbb21b`
 
 ## Session — 2026-12-20, night (every friend on the invitations screen) — `a5b8782`
 

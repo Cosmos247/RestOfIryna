@@ -22,7 +22,7 @@ numbers below. Current state:
 | 7 | `/reload` + `/content` hot swap, gated by `LiveReferenceCheck` over ten content-id columns |
 
 **2026-12-15 19:58 — THE MOVE: production is `@artania_gamebot` on a Hetzner server, on a FRESH `ArtaniaDB`** (auto-memory
-`project-hetzner-server`). Everything committed since `af37fd4` went live at once — the Christmas event (opens 18.12 12:00), the stars,
+`project-hetzner-server`). Everything committed since `af37fd4` went live at once — the Christmas event (postponed 12-17; opened 20.12 12:00 by the 12-20 11:47 restart), the stars,
 the referrals, the name rules and the nickname index, the guide, the old-buttons fixes, the eight defects, the owner's walk changes, and
 the 12-14/15 changes below — at build `b8bcecb`; the first boot ran all 104 migrations, `WipeForTheMove` found nothing to wipe. No dump
 of the Pi was restored (the owner's pick that evening): every old player starts as new, the 62 old ids were not copied into
@@ -125,8 +125,9 @@ answers the pre-checkout (a dispatcher handler of its own), credits a `successfu
 **2026-12-03 — the Christmas event «Зимові знамення» (named 12-06), both parts** (Swift + `events.json` → `christmas_2026` + two
 items + uk/en + three migrations — `CreateEventCubs`, `AddCubToExplorationState`, `CreateEventHolidayTables` — content schema **v35**;
 BUILT, audited and committed 2026-12-04 as `28603e4` (seven defects fixed by an independent review, part 2 §4.11–16), never run in Telegram or against a database; `content/spec/event-christmas-2026.md` (signed off) and
-`event-christmas-2026-part2.md`). Open 18.12 12:00 → 6.01 12:00. A holiday may have no manor now (its manor fields optional,
-`EventDTO.hasManor`; every manor reader asks `EventCatalog.openManor` / `showingManor`). **The wolf cub** (from 18.12): found on km 1–5
+`event-christmas-2026-part2.md`). Open 18.12 12:00 → 6.01 12:00 as designed; **20.12 12:00 → 8.01 12:00 since the 12-20 dates — OPEN on
+production since then**. A holiday may have no manor now (its manor fields optional,
+`EventDTO.hasManor`; every manor reader asks `EventCatalog.openManor` / `showingManor`). **The wolf cub** (from the opening): found on km 1–5
 of an active walk, 13% a step, sure on the step onto km 1 heading home; four stages on each cub's own schedule (`CubMath`); in «🏠 Дім»
 a card to feed (1/2/3/3 🥩, bag then warehouse) and stroke once a game day for «🤍 Турбота»; walks along from the puppy, chases a beast
 out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` outcome `chased`, no kill); the 12:00 message carries its line.
@@ -134,9 +135,9 @@ out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` 
 at the palace, the plot picked before the road; a carol lifts the plot +2 h over its capacity, 1 🌟 to the host at once, 1 🌟 + 1 kutia
 to the caroler AT the carol, in its own message (since 2026-12-20, `31be54a`: the host's «Подякувати» / «Обдарувати» and the gift went;
 12:00 pays only a carol whose payment failed); 3 carols a day each side.
-**The wondrous deer** (from 24.12 17:00): a km a day per player (2 … max(5, deepest)), tracks under ~1 step in 4, the km's ordinary
-beast guarding it; after a win «🙇 Вклонитися» 5 🌟 or «🏹 Стріляти» → 🦌 Золотий ріг, which the winter sled's stranger buys for
-100 🪙. **The farewell** (6.01 12:00): the wolf leaves, 🤍 → 🌟 one for one, the holiday's 🌟 total shown (thresholds and prizes still
+**The wondrous deer** (from 20.12 17:00 since 2026-12-20, `fdbb21b` — its own notice; 24.12 17:00 before): a km a day per player (2 … max(5, deepest)), tracks under ~1 step in 4, met without a fight
+(since 12-06; never on the day's first walk, then 1 walk in 10): «🙇 Вклонитися» 5 🌟 or «Вбити» (the class's attack icon, «🏹 Стріляти» before 12-20) → 🦌 Золотий ріг, which the winter sled's stranger buys for
+100 🪙. **The farewell** (8.01 12:00 since the 12-20 dates): the wolf leaves, 🤍 → 🌟 one for one, the holiday's 🌟 total shown (thresholds and prizes still
 the owner's). 729 tests, `validate --strict` clean, the digest moved `records` alone. Not done: a test-bot walk, a
 scratch-Postgres rehearsal of the migrations (done 12-06), the pictures (all in 12-06), the finale's prizes.
 
@@ -520,16 +521,23 @@ the class weapon at its tier and wear, and carries the techniques over by themse
 kinds). It runs in ONE transaction with a purchase log. Rehearsed on a scratch Postgres: 120 checks
 twice, two mutants caught.
 
-**2026-12-19, late night** (committed, NOT live — a restart): «💬 Чат гри» under the capital; the developer's `/silver <amount> <nick>`,
+**2026-12-20 — two deploys** (11:47:57 `2496b2a`, 17:02:06 `fdbb21b`; 111 migrations): everything of 12-19/20 went live, and «Зимові
+знамення» OPENED at 12:00 with the day's copy — the opening notice tells the find without naming the cub («Маля, яке зігріли й
+нагодували, не забуває теплої руки»), the cub's taken line names «🏰 Маєток → 🏠 Дім → 🐺 Вовченя», «куті» on the bowl's three lines,
+no count on a window's button (`b412249`, `2496b2a`) — the caroler paid at the carol with no host buttons (`31be54a`), every friend on
+«👥 Запросити друзів» twenty a page (`a5b8782`); at 17:02 the deer from 20.12 17:00 with a notice of its own and «Вбити» with the class's
+attack icon (`fdbb21b`). 871 tests.
+
+**2026-12-19, late night** (LIVE since 2026-12-20 11:47): «💬 Чат гри» under the capital; the developer's `/silver <amount> <nick>`,
 `/give <count> <id> <nick>` (onto the warehouse) and `/items <word>`, each a preview first, the player told by a standard line. 867 tests.
 
-**2026-12-19, night — three more asks** (`ed97518` · `0423885` · `be4c2ed`, committed, NOT live — a restart: new Lingo keys and the
+**2026-12-19, night — three more asks** (`ed97518` · `0423885` · `be4c2ed`, LIVE since 2026-12-20 11:47 with the
 migration `CreateHomeHauls`): a recipe's note stays in the journal after it is made (upgrades still go once reached); «📦 Викласти на
 склад» under every return's «Принесено:» — the door, the 🏕 report, a death under Сонна настоянка — puts exactly that list into the
 warehouse; at the manor the bag card's «До повної снаги (N)» counts the warehouse too, the bag first. 862 tests.
 
-**2026-12-19 — the players' asks** (`1a764b2` … `7bda056`, committed, NOT live — one restart, not `/reload`: new Lingo keys and a
-migration): no third trip in a row (`tuning/exploration.json` → `tripMaxInARow` 2, `TripStreak`, `exploration_state.trip_streak`); the
+**2026-12-19 — the players' asks** (`1a764b2` … `7bda056`, LIVE since 2026-12-20 11:47 with the
+migration `AddTripStreak`): no third trip in a row (`tuning/exploration.json` → `tripMaxInARow` 2, `TripStreak`, `exploration_state.trip_streak`); the
 profile's «🧭 N компаси»; every Chancellery shortage names «💛 Донат»; the guide's «🐾 Звірі» and «🏡 Рівні маєтку» on pages with arrows;
 the class icon before the name on every board; every text screen under inline buttons widened to them (`ScreenWidth`, calibration on a
 phone pending); the trader's «Мішок картоплі» (3× 🥔 → 21 🪙, L1) and «Оптовий день» from L13. 849 tests.

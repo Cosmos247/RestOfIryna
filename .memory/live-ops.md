@@ -561,3 +561,78 @@ What moves with `events.json` + `/reload` (the test bot's checkout only, never p
 - **The real clock only:** the 12:00 lines (the cub's, its stage's), care once a game day, carols 3 a game day, the deer never on the
   day's first active walk (`event_deer.first_walk_id`).
 - After the test: `git checkout -- content/data/events.json` and `/reload` — a test file left in place sends its farewell on its date.
+- **2026-12-20 03:53 the Pi rebooted** and the test bot came back STOPPED (never `pm2 save`d). Before its next `git pull`, set aside the
+  local `events.json` (`git stash`): `fdbb21b` changed the file, and `--ff-only` refuses over a local edit of it.
+
+## «Зимові знамення» on production — the opening read (2026-12-20)
+
+Opened at 12:00 by the 11:47 restart (`2496b2a`); the deer from the 17:02 restart (`fdbb21b` — its build began 17:00:16, so it missed
+17:00 on the clock and was open at once with the new dates). Read-only, through the server's `psql` (the zlatnyk recipe above):
+
+    SELECT notice_id, count(*) FROM event_notices WHERE event_id = 'christmas_2026' GROUP BY notice_id;
+    SELECT (SELECT count(*) FROM event_cubs) AS cubs, (SELECT count(*) FROM event_deer) AS deer_rows;
+
+- **12:01:32** — `snow` marked for 100; the log 52 × 403 «bot was blocked» (most likely two messages to each blocked chat at 12:00 — the
+  notice and the new-day line; not traced per chat), nothing else. **17:03:45** — `snow` 103, `deer` 103; 40 cubs found; 11 deer rows drawn (a row is drawn at the
+  first read of a game day, so it counts players who walked or read since 17:02, not meetings).
+- A marker is written BEFORE the push, so a marker is "sent", not "read": a blocked chat still gets its marker.
+
+## The players' post of the 12-19/20 changes — for `/news` (written 2026-12-20, NOT sent yet)
+
+Built from production's own texts (`git show 2141adb:Localizations/uk.json` against the tree, every key) and every commit's code since
+`2141adb`, in the 12-17 post's format; ≈ 3,000 UTF-16 units — one message. Send it after the owner's phone look at the widened screens
+(drop the «📱» section if a label is still cut). The holiday and the developer's commands are left out on purpose.
+
+    **📦 Викласти на склад одразу після походу**
+
+    Коли ви повертаєтеся додому з 🏃 Розвідки чи 🏕 Експедиції, під списком «Принесено:» тепер є кнопка «📦 Викласти на склад». Вона кладе на склад саме те, що ви принесли, а решта сумки лишається, як була. Якщо щось із принесеного ви вже з'їли чи продали, на склад піде лише те, що лишилося. Кнопка з'являється й після смерті під Сонною настоянкою: тоді сумка теж повертається додому. Працює вона, коли ви в маєтку.
+
+    **🍴 Удома їжа береться й зі складу**
+
+    У маєтку на картці їжі в сумці кнопки «🍴 До повної снаги (N)» і «🍴 Зʼїсти всі (N)» тепер рахують і склад: спершу їжа береться з сумки, потім зі складу. На картці видно, скільки цієї їжі лежить на складі. Одна порція через «🍴 Зʼїсти», як і раніше, береться з сумки. Про це сказано й у Довіднику, в розділі про склад.
+
+    **📱 Кнопки більше не обрізаються**
+
+    Telegram робить кнопки під повідомленням не ширшими за сам текст, тож під коротким текстом довгі назви кнопок обрізалися: замість «🌰 Лісові горіхи × 12» видно було «🌰 Лісові го…». Тепер повідомлення з кнопками стають такими широкими, як потрібно їхнім кнопкам, і назви видно повністю — у сумці, на базарі, у сховищі гільдії та в інших місцях.
+
+    **📌 Рецепти лишаються в нотатнику**
+
+    Закріплений рецепт — страва, річ із майстерні чи настоянка Ворожки — більше не зникає з нотатника, щойно ви його приготували. Він лишається, доки ви самі його не приберете: «❌» у нотатнику або «📌 Прибрати з нотатника» на картці рецепта. Закріпити можна, як і раніше, до трьох.
+
+    👤 Профіль → 📓 Нотатник → 📌 Рецепти
+
+    **💼 Нове замовлення в Крамаря**
+
+    🥔 «Мішок картоплі»: принесіть Крамареві 3 картоплини — і отримаєте срібло. Це замовлення може трапитися вже з 1-го рівня. А «Оптовий день» відтепер дають лише з 13-го рівня. Хто вже взяв його раніше, може здати як завжди.
+
+    **🦵 Без трьох спотикань поспіль**
+
+    У лісі ви більше не перечіпаєтеся тричі поспіль: після двох спотикань (взимку — двох падінь на кризі) наступний крок обходиться без них. Так само і в 🏕 Експедиції.
+
+    **🏆 Клас у рейтингах**
+
+    У всіх рейтингах і в «Найкращих бійцях» Ристалища перед іменем гравця тепер видно його клас: «🥇 🏹 Нік — 11».
+
+    👤 Профіль → 📓 Нотатник → 🏆 Рейтинги
+
+    **👥 Усі ваші друзі**
+
+    У «Запросити друзів» тепер видно всіх запрошених друзів, а не лише перших: нові згори, по двадцять на сторінку, зі стрілками під списком.
+
+    ⚙️ Налаштування → 👥 Запросити друзів
+
+    **📖 Довідник по сторінках**
+
+    Довгі розділи Довідника розбито на сторінки зі стрілками: «🐾 Звірі» — за смугами лісу по 10 км, «🏡 Рівні маєтку» — по п'ять рівнів. Між записами тепер порожній рядок, тож читати легше.
+
+    ⚙️ Налаштування → 📖 Довідник (або /help)
+
+    **🔧 Дрібниці**
+
+    У 👤 Профілі під златниками видно, скільки у вас 🧭 Компасів, якщо вони є.
+
+    Якщо в Канцелярії не вистачає златників, гра підкаже, де їх узяти: ⚙️ Налаштування → 💛 Донат.
+
+    «📦 Викласти все» на складі тепер пише правильно: «Викладено 1 одиницю» замість «1 одиниць».
+
+    Посилання на чат гри під столицею тепер має значок: «💬 Чат гри».
