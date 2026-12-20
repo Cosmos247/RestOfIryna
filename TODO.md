@@ -2276,6 +2276,16 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] 💼 Крамар's board at L1–2: «Мішок картоплі» can come up (3× 🥔 → 21 🪙); «Оптовий день» only from L13; a level 6–12 player
       already holding it can still turn it in.
 
+**Added 2026-12-20 — the holiday's copy (the owner; Lingo — a RESTART, not `/reload`):**
+- [ ] The opening notice: «❄️ Уночі впав великий сніг — …» (no «перший»), the fortune teller's words going on «… Неподалік від маєтку
+      скажена вовчиця лишила по собі живе маля, без піни на писку. Заберіть його до печі, годуйте м'ясом … до кінця свят».
+- [ ] «🐾 Забрати додому»: «🐾 Вовченя гріється у вас за пазухою й тихо сопе. Удома для нього знайдеться місце біля печі: 🏰 Маєток →
+      🏠 Дім → 🐺 Вовченя.» — and the path is true: the button is in «🏠 Дім» at estate level 1.
+- [ ] A lit window: «🕯 Вікно засвічене. У мисці куті: 🥣 3 — …»; the manor's line «🕯 Вікно світить · у мисці куті: 🥣 N · …»; the host's
+      message after a carol «… У мисці лишилось куті: 🥣 N.»
+- [ ] 🏰 Палац → «Колядувати»: each window's button reads «🕯 «Маєток» — Нік», no «· сьогодні …»; the windows nobody has caroled today
+      still come first.
+
 **Added 2026-12-20 — every friend on «👥 Запросити друзів» (a player's ask; the owner's pick: twenty a page; NOT live — Swift + uk/en, a restart):**
 - [ ] With 8 friends: all eight listed, no «…і ще», no arrows. With 21+ (a test DB): «21–40 ▶️» under the list; page 2 «◀️ 1–20»; the
       newest first; «🎁 Забрати» and «📤 Поділитися» still under it; an old arrow on a shrunk list lands on the last page.

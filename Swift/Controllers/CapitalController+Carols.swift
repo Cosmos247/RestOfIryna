@@ -129,10 +129,12 @@ extension CapitalController {
         if rows.isEmpty { lines.append(""); lines.append(lingo.localize(keys.carolNoWindows, locale: locale)) }
         var buttons: [[TGInlineKeyboardButton]] = rows.prefix(30).compactMap { row in
             guard let hostId = row.host.id else { return nil }
-            let values: [String: Any] = ["estate": row.host.estateName ?? "", "nick": row.host.nickname ?? "",
-                                         "n": "\(row.carolsToday)", "cap": "\(dto.windowDailyCarols)"]
-            let label = "🕯 " + lingo.localize(row.carolsToday == 0 ? keys.carolRowFresh : keys.carolRowCount,
-                                              locale: locale, interpolations: values)
+            // The window and its host only — no count of today's carols on the
+            // button (the owner, 2026-12-20); the order still puts the windows
+            // nobody has caroled today first.
+            let label = "🕯 " + lingo.localize(keys.carolRow, locale: locale, interpolations: [
+                "estate": row.host.estateName ?? "", "nick": row.host.nickname ?? "",
+            ])
             return [TGInlineKeyboardButton(text: label, callbackData: "carol:win:\(CarolService.short(hostId))")]
         }
         buttons.append([

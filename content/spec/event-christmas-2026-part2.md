@@ -31,7 +31,8 @@ The word is «🌟 світло» («зірка» is the carolers' star at the p
 1. From **24.12, 17:00** (the star is lit, К1) to the finale, at any hour.
 2. **A window** is lit at the manor for **3 🌰 Лісові горіхи + 3 🫐 Лісові ягоди** from the bag and the warehouse — no
    kitchen: a bowl of **3 🥣 Кутя**. It shines while the bowl holds kutia and takes **3 carolers a game day**.
-3. **A caroler** goes to the palace, «🌟 Колядувати», picks a lit window (those nobody has caroled today first; or by
+3. **A caroler** goes to the palace, «🌟 Колядувати», picks a lit window (those nobody has caroled today first — a window's button names the manor and the host alone, no count of today's
+   carols since 2026-12-20, the owner; or by
    nick). **The plot to praise is chosen there, before the road** (12-03). The road there and back is the normal crossing
    (2 min, 1:30 on the Rysak, 3 with the wagon). **3 carols a game day**, the same house **once a game day**.
 4. **A carol** lifts the chosen plot **+2 hours of its production above its capacity**, at once, always the same; a second
@@ -141,7 +142,8 @@ holding where the build had let it slip, not a new mechanic:
     buttons were not), and on an active walk it leaves the walk's «Принесено».
 15. **The antler's button after a help closes with the next step** (§4.8 said so; the help forgot its message), and a tap sells
     only from the sled's own message.
-16. **The host's «У мисці лишилось 🥣 N» counts the bowl** — the build passed the caroler's carols left today, so the line was
+16. **The host's «У мисці лишилось 🥣 N» counts the bowl** (since 2026-12-20, the owner: «У мисці лишилось куті: 🥣 N», as the
+    window's two lines — «у мисці куті: 🥣 N») — the build passed the caroler's carols left today, so the line was
     wrong and «Миска порожня — вікно згасло» went out on the caroler's last carol instead of the bowl's last portion.
 
 ## 5. Amended 2026-12-06 — the owner's changes after the first test-bot walk (NOT live)

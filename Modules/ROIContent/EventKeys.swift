@@ -218,9 +218,9 @@ public struct EventKeys: Sendable {
     public var carolListHeader: String { "\(stem).carol.list.header" }
     /// `%{done}`, `%{cap}`, `%{total}`.
     public var carolListToday: String { "\(stem).carol.list.today" }
-    /// `%{estate}`, `%{nick}` · `%{n}`, `%{cap}`.
-    public var carolRowFresh: String { "\(stem).carol.list.row.fresh" }
-    public var carolRowCount: String { "\(stem).carol.list.row.count" }
+    /// `%{estate}`, `%{nick}` — a window's button, no count on it (2026-12-20, the owner: «не треба писати кількість того,
+    /// скільки разів в людини заколядували»; «· сьогодні ще ніхто» / «· сьогодні N з M» before).
+    public var carolRow: String { "\(stem).carol.list.row" }
     public var carolSearchButton: String { "\(stem).carol.list.search" }
     public var carolSearchPrompt: String { "\(stem).carol.search.prompt" }
     public var carolSearchNone: String { "\(stem).carol.search.none" }
@@ -342,7 +342,7 @@ public struct EventKeys: Sendable {
         var keys: [String] = []
         if carols || deer || farewell { keys += [lightGain, lightWord] }
         if carols {
-            keys += [carolButton, carolListHeader, carolListToday, carolRowFresh, carolRowCount, carolSearchButton,
+            keys += [carolButton, carolListHeader, carolListToday, carolRow, carolSearchButton,
                      carolSearchPrompt, carolSearchNone, carolNoWindows, carolLimit, carolSameHouse, carolPickTitle,
                      carolHostWord, carolPickPrompt, carolRoad, carolDone, carolDoneLeft, carolDoneNone,
                      carolDoneBack, carolWindowGone, carolWindowGoneWaiting, carolAtWindow, carolSingButton, carolHostCame, carolHostBowlLeft, carolHostAsk, carolGuestWord,
