@@ -4152,6 +4152,9 @@ unrelated commit on purpose.
   a guide line on «📦 Склад» for «📦 Викласти на склад» («Після походу принесене можна покласти сюди одразу…»); a guide line on
   «📜 Замовлення» that a job can be dropped only after the next 12:00 rollover (the fortune teller's question). Left as is on the owner's
   pick: a double tap on «📦 Викласти на склад» answers its second tap with the «вже викладено» modal.
+  **Offered 2026-12-20, NOT picked — the owner may add it during the event:** the Christmas cub fed and stroked TWICE a day — how
+  «twice» counts (halves split at 00:00 / any time / a 6-h gap), 🤍 per action (1 each → ≤ 76 / ½ each → ≤ 38), meat a feeding
+  (1/1/1/2 → 42 🥩 / 1/1/2/2 → 58 / 1/2/3/3 → 92). Auto-memory `project-cub-second-feeding-options`; build nothing until he picks.
 - **The leaders' pace — options laid out 2026-12-19, the owner returns to them THE SAME DAY** (the read: `.memory/live-ops.md` →
   "Day four of the new game"; auto-memory `project-leaders-pace-options`). Teren L11 on day four: the pace is hours played, and
   the estate's rest (`regenPerMinute` 0.1, full in 10 min) makes both HP and Vigor nearly free (39% of fights starving).

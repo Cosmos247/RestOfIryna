@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-20 night)* **records** — the entry, `Prompt.md`, `TODO.md`, `README.md`, the file map.
+- *(next commit, 12-20 morning)* **records** — the entry, `Prompt.md`, the status, `TODO.md` (the cub's second-feeding note).
+- `31be54a` (12-20) **the carol host's buttons gone** — the caroler paid 1 🌟 + 1 🥣 at the carol (`sung`, `carol.done.reward`), the host's
+  message news only, 12:00 / the close only for a carol the carol could not pay; `crl:`, the gift and 14 keys out; part 2 §6. NOT live (a restart).
+- `b412249` (12-20) **the holiday's copy** — the opening notice (no «перший»; the fortune teller tells the find, «маля»), «куті» on the bowl's
+  three lines, no count on the window button, the cub's path home on its taken line. NOT live (Lingo: a restart).
+- `9d238fc` (12-20) **records** — the entry, `Prompt.md`, `TODO.md`, `README.md`, the file map.
 - `a5b8782` (12-20) **every friend on «👥 Запросити друзів»**, twenty a page with arrows. NOT live (a restart).
 - `da04499` (12-20) **records** — the entry, `Prompt.md`, `TODO.md`, `live-ops.md` (testing a holiday on the test bot).
 - `9460f73` (12-20) **«Зимові знамення» dates set** — opens 20.12 12:00, «Святвечір» 24.12 17:00, closes 8.01 12:00; specs, tests. NOT on
@@ -1426,6 +1431,29 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-20, morning (the holiday's copy; the carol host's buttons gone; the not-live post) — `b412249` · `31be54a`
+
+- **The previous session was cut off by the laptop's shutdown** in the middle of the owner's ask of 00:15 («Прибираємо кнопку
+  "обдарувати" та "подякувати"…»; the gift too — a quiz of three, «Прибрати обидві кнопки»; not taken: keep the gift as a voluntary
+  button). Found in the tree: the code done and built green; not run: the tests, `validate`, the spec's generated block (its script would
+  have pasted the whole output). Finished: the generated block's carols line alone, part 2 §6 + the inline amendments, the stale comments,
+  `sendHostMessage`'s two unused parameters, en's receipt «(total N)», README, the file map, the walk list; the new `sung` status is safe
+  (a string column; the day's counts exclude only `missed`). → `31be54a`
+- **The holiday's copy:** the night's three (no «перший»; «куті» beside 🥣 on the window's three lines; no count on the palace's window
+  buttons), then the owner's «можливо треба додати трохи подробиць про вовченя?» — five variants of the fortune teller's words, the first
+  taken with «вовченя» left out («…скажена вовчиця лишила по собі живе маля, без піни на писку…»); and «чи є десь інструкція, як знайти
+  вовченя вдома?» — none, only «біля печі»; three variants, the first taken: the taken line ends «: 🏰 Маєток → 🏠 Дім → 🐺 Вовченя.» (the
+  button has no level gate; a cub found on 7.01 is already «🐺 Вовк» — left as is). → `b412249`
+- **Asked: a reminder to feed the cub?** Only the 12:00 line «🐺 Вовченя чекає вас біля печі.». Laid out: say it on that line, a mark on
+  the «🐺 Вовченя» button, an evening push (a marker column, a migration) — NOT picked, nothing built.
+- **The players' post of every not-live change** (the 12-17 format) for `/news` after the restart: production read (`2141adb`, a clean
+  checkout, online since 12-18 09:38); on the owner's «а ширина повідомлень і інші?» checked against production's own texts
+  (`git show 2141adb:Localizations/uk.json` against the tree, every key) and every commit's code: two small items had fallen out (the
+  warehouse's «1 одиницю», the guide's line) and the width got a section of its own (≈ 3,000 UTF-16, one message). The holiday and the
+  developer's commands left out on purpose.
+- Audit: forced build, 871 tests, `validate --strict`, `git diff --check`, every changed line rendered in both locales; the content hash
+  `00e2e4e2` unmoved (Lingo and Swift only). Split by blob into `b412249` (the copy) and `31be54a` (the buttons), each built and tested on its own.
 
 ## Session — 2026-12-20, night (every friend on the invitations screen) — `a5b8782`
 

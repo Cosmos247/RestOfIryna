@@ -132,7 +132,8 @@ a card to feed (1/2/3/3 🥩, bag then warehouse) and stroke once a game day for
 out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` outcome `chased`, no kill); the 12:00 message carries its line.
 **The carolers** (from 24.12 17:00): a window «🕯 Засвітити вікно» for 3 🌰 + 3 🫐 (a bowl of 3 🥣 Кутя, 20 🍖 + 10 ОЗ); «🌟 Колядувати»
 at the palace, the plot picked before the road; a carol lifts the plot +2 h over its capacity, 1 🌟 to the host at once, 1 🌟 + 1 kutia
-to the caroler on the host's thanks or gift (×1 · ×5 · Усі (N), to the caroler's warehouse) or at 12:00; 3 carols a day each side.
+to the caroler AT the carol, in its own message (since 2026-12-20, `31be54a`: the host's «Подякувати» / «Обдарувати» and the gift went;
+12:00 pays only a carol whose payment failed); 3 carols a day each side.
 **The wondrous deer** (from 24.12 17:00): a km a day per player (2 … max(5, deepest)), tracks under ~1 step in 4, the km's ordinary
 beast guarding it; after a win «🙇 Вклонитися» 5 🌟 or «🏹 Стріляти» → 🦌 Золотий ріг, which the winter sled's stranger buys for
 100 🪙. **The farewell** (6.01 12:00): the wolf leaves, 🤍 → 🌟 one for one, the holiday's 🌟 total shown (thresholds and prizes still
