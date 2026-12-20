@@ -41,7 +41,8 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
     typealias T = CombatController
 
     // Locale key prefixes — combined with `<class>` to get the actual key.
-    private static let attackKeyPrefix     = "combat.button.attack."
+    /// Also the deer's «Вбити» icon (`ExplorationController.killIcon`).
+    static let attackKeyPrefix     = "combat.button.attack."
     private static let defendKeyPrefix     = "combat.button.defend."
     private static let fleeKeyPrefix       = "combat.button.flee."
     private static let superKeyPrefix      = "combat.button.super."

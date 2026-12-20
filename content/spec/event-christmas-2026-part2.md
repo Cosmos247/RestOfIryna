@@ -1,5 +1,8 @@
 # Content spec — «Зимові знамення» (the 2026 Christmas event; «Три знаки зими» until 2026-12-06), part 2: the carolers, the wondrous deer, the finale
 
+**AMENDED 2026-12-20, afternoon — the deer from 20.12 17:00** with a notice of its own; the star's notice keeps the carols alone (§7; NOT
+live — data + Lingo, a restart).
+
 **AMENDED 2026-12-20 — the host's «🎁 Обдарувати» / «🙏 Подякувати» are gone; the caroler is paid at the carol** (§6; NOT live —
 Swift + Lingo, a restart).
 
@@ -56,7 +59,8 @@ The word is «🌟 світло» («зірка» is the carolers' star at the p
     **1 🌰 + 1 🫐 a portion** (up to the cap), never as kutia.
 
 **The deer (B).**
-1. From **24.12, 17:00** to the finale: **15 game days** since the dates of 2026-12-20 (13 as designed, to 6.01).
+1. From **24.12, 17:00** to the finale: **15 game days** since the dates of 2026-12-20 (13 as designed, to 6.01). *(AMENDED 2026-12-20,
+   §7: from **20.12, 17:00**, 19 game days.)*
 2. **Each player's own km**, a new one at 12:00: from km 2 to the deepest the player has reached, at least km 5.
 3. **Tracks** under about **one step in four** while the deer is ahead: far (more than 5 km), near (2–5 km), close (the
    next km).
@@ -78,7 +82,7 @@ player reads В18, О18 or О17 and the holiday's 🌟 total.
 
 К1–К19 and О1–О18 as agreed on 12-03, with that day's edits: К7 without the «waiting for the host» line; К12 with
 «🌟 Світло: +1 (усього 🌟 N).»; К13's «Склад гостя повний…»; К17's gift receipt with «На склад: …» and the lost-kutia
-line; О9's full-bag variant; О18. К1 and О1 are one message at 24.12 17:00. Speech is set in «…». **New, for the
+line; О9's full-bag variant; О18. К1 and О1 are one message at 24.12 17:00 *(until 2026-12-20, §7: О1 is the deer's own notice at 20.12 17:00)*. Speech is set in «…». **New, for the
 owner's eye:** the finale's total — «🌟 За свята ви зібрали світла: %{n}.» — and the gift's buttons «×1» «×5» «Усі (N)». *(2026-12-20, §6: К12's question, К13 and
 the gift's and the thanks' receipts are retired; the caroler's receipt is a new line.)*
 
@@ -200,3 +204,21 @@ quiz of three; not taken: keep «🎁 Обдарувати» as a voluntary gift
 5. **The balance does not move**: the same 1 🌟 + 1 kutia a carol, at once instead of by 12:00; the host's 🌟 unchanged. Keys retired:
    `carol.host.ask`, `carol.guest_word`, `carol.host.gift`, `carol.host.thank`, `carol.host.thanked`, `gift.*`, `carol.thanks`,
    `carol.gifted`, `carol.gift_stored`; new: `carol.done.reward`. No migration (`status` is a string, `host_message_id` stays unwritten).
+
+## 7. Amended 2026-12-20, afternoon — the deer from the first evening (NOT live)
+
+The owner: «Хочу підкоригувати івент, щоб олень також з'явився 20.12 о 17:00 і під'єднати це до того, що з'явився вовченя» — a quiz
+of three, «Лише сюжетно» (not taken: the deer only for a player with the cub at home; the same with the deer told personally at the find).
+
+1. **`deer.startsAt` 20.12 17:00**, the deer for everyone, every rule as before (never on the game day's first active walk — on 20.12
+   the first walk the deer sees, even one begun before 17:00 — then one walk in ten). **19 game days**, so a bow's light ≤ 95 🌟 (75
+   before) and the holiday's ≤ 223. The 12:00 line «Кажуть, у лісі знову бачили…» from 21.12; the first carol's km hint from 24.12.
+2. **A notice of its own**, `deer` at 20.12 17:00 (until 21.12 12:00), tied to the cub by its words — the owner's pick: О1's two
+   sentences, the hunters' own awe and a link: «🦌 Мисливці з Пущі кажуть, що цього вечора в лісі бачили оленя із золотими рогами.
+   Навіть вони не наважуються підняти руку на таке величне створіння. Де він ступає, гарячка
+   вщухає — тому звірі, яких палить Сказ, женуть його без спину. А біля замерзлої вовчиці на снігу лишилися його сліди — може, тому й
+   маля під її боком лишилося здоровим.» (not taken: the third sentence alone, the morning's fortune teller again, two shorter ones). **The star's notice drops its 🦌 paragraph** («…цього вечора в лісі бачили оленя…» would read four days late).
+3. **«🏹 Стріляти» is «Вбити»** with the player's own attack icon — 🗡 · 🏹 · ⚡, read off the class's fight button
+   (`ExplorationController.killIcon`) — on the choice, its question «Вбити оленя? Цього свята він більше не вийде вам назустріч.» and
+   its yes; the kill's line loses «Стріла влучає.» (no arrow for a sword or a staff): «Олень падає в сніг, і світло на його рогах гасне.»
+4. Swift + data + Lingo: a build and a RESTART. `EventCubTests` pins the start and the notice's moment.

@@ -86,7 +86,7 @@ final class EventCubTests: XCTestCase {
         XCTAssertEqual(cub.stageStarts, [2, 9, 17])
         XCTAssertEqual(cub.portions, [1, 2, 3, 3])
         XCTAssertEqual(cub.stepLineChance, 0.2)
-        XCTAssertEqual(event.notices.map(\.id), ["snow", "star", "farewell"])
+        XCTAssertEqual(event.notices.map(\.id), ["snow", "deer", "star", "farewell"])
         XCTAssertEqual(event.notices.last?.kind, EventNoticeKind.farewell.rawValue)
     }
 
@@ -103,7 +103,9 @@ final class EventCubTests: XCTestCase {
         XCTAssertEqual([carols.carolerLight, carols.hostLight], [1, 1])
         XCTAssertEqual(carols.roadSeconds, 30, "the owner, 2026-12-06: 30 s each way")
         let deer = try XCTUnwrap(event.deer)
-        XCTAssertEqual(deer.startsAt, "2026-12-24T17:00:00+02:00")
+        XCTAssertEqual(deer.startsAt, "2026-12-20T17:00:00+02:00", "the owner, 2026-12-20: the deer from the first evening, its own notice")
+        let notices = Dictionary(uniqueKeysWithValues: event.notices.map { ($0.id, $0.at) })
+        XCTAssertEqual(notices["deer"], deer.startsAt, "the deer is announced the moment it starts")
         XCTAssertEqual([deer.minKm, deer.minTopKm, deer.farBeyond, deer.bowLight, deer.antlerPrice], [2, 5, 5, 5, 100])
         XCTAssertEqual(deer.trackChance, 0.25)
         XCTAssertEqual(deer.walkChance, 0.1, "the owner, 2026-12-06: one walk in ten, never the day's first")

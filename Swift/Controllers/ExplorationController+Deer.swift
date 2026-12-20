@@ -120,10 +120,24 @@ extension ExplorationController {
 
     // MARK: - The choice
 
-    private func deerChoiceMarkup(_ event: GameEvent, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
+    /// The kill's icon (2026-12-20, the owner: «Вбити» with each class's attack
+    /// emoji, «🏹 Стріляти» before): the player's own attack button's — 🗡 · 🏹 ·
+    /// ⚡ — read off its label, so the deer keeps no copy of it; the class icon
+    /// should a label ever lose its emoji.
+    static func killIcon(for user: User, lingo: Lingo) -> String {
+        let cls = CharacterClass(rawValue: user.characterClass ?? "") ?? .warrior
+        let label = lingo.localize(CombatController.attackKeyPrefix + cls.rawValue, locale: user.locale)
+        let parts = label.split(separator: " ", maxSplits: 1)
+        guard parts.count == 2, let icon = parts.first, icon.allSatisfy({ !$0.isLetter && !$0.isNumber }) else {
+            return cls.icon()
+        }
+        return String(icon)
+    }
+
+    private func deerChoiceMarkup(_ event: GameEvent, killIcon: String, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
         TGInlineKeyboardMarkup(inlineKeyboard: [[
             TGInlineKeyboardButton(text: "🙇 " + lingo.localize(event.keys.deerBow, locale: locale), callbackData: "explore:deer:bow"),
-            TGInlineKeyboardButton(text: "🏹 " + lingo.localize(event.keys.deerShoot, locale: locale), callbackData: "explore:deer:shoot"),
+            TGInlineKeyboardButton(text: killIcon + " " + lingo.localize(event.keys.deerShoot, locale: locale), callbackData: "explore:deer:shoot"),
             TGInlineKeyboardButton(text: "🚶 " + lingo.localize(event.keys.deerLeave, locale: locale), callbackData: "explore:deer:leave"),
         ]])
     }
@@ -138,7 +152,7 @@ extension ExplorationController {
         let lingo = context.lingo
         let locale = context.session.locale
         let text = "🦌 " + lingo.localize(event.keys.deerChoice, locale: locale)
-        let markup = ctrl.deerChoiceMarkup(event, lingo: lingo, locale: locale)
+        let markup = ctrl.deerChoiceMarkup(event, killIcon: killIcon(for: context.session, lingo: lingo), lingo: lingo, locale: locale)
         // The holiday's picture of the deer, when it ships one (2026-12-06):
         // the choice as its caption; with no file, a text message as before.
         let messageId: Int
@@ -193,20 +207,21 @@ extension ExplorationController {
                 return
             }
             let keys = out.event.keys
+            let kill = Self.killIcon(for: context.session, lingo: lingo)
             switch action {
             case "shoot":
                 // An irreversible choice is asked first (the house rule).
                 let markup = TGInlineKeyboardMarkup(inlineKeyboard: [[
-                    TGInlineKeyboardButton(text: "🏹 " + lingo.localize(keys.deerShootYes, locale: locale),
+                    TGInlineKeyboardButton(text: kill + " " + lingo.localize(keys.deerShootYes, locale: locale),
                                            callbackData: "explore:deer:shootok"),
                     TGInlineKeyboardButton(text: "🔙 " + lingo.localize(keys.deerShootNo, locale: locale),
                                            callbackData: "explore:deer:shootno"),
                 ]])
-                await editScreen(message, text: "🏹 " + lingo.localize(keys.deerShootAsk, locale: locale),
+                await editScreen(message, text: kill + " " + lingo.localize(keys.deerShootAsk, locale: locale),
                                  replyMarkup: markup, bot: context.bot)
             case "shootno":
                 await editScreen(message, text: "🦌 " + lingo.localize(keys.deerChoice, locale: locale),
-                                 replyMarkup: deerChoiceMarkup(out.event, lingo: lingo, locale: locale), bot: context.bot)
+                                 replyMarkup: deerChoiceMarkup(out.event, killIcon: kill, lingo: lingo, locale: locale), bot: context.bot)
             case "bow":
                 state.deerOfferMessageId = nil
                 try await state.save(on: context.db)
@@ -281,7 +296,7 @@ extension ExplorationController {
                                                                         locale: locale)
         let got = lingo.localize(toBag ? out.event.keys.deerShotGot : out.event.keys.deerShotStored, locale: locale,
                                  interpolations: ["item": name])
-        return "🏹 " + lingo.localize(out.event.keys.deerShot, locale: locale) + "\n" + got
+        return Self.killIcon(for: user, lingo: lingo) + " " + lingo.localize(out.event.keys.deerShot, locale: locale) + "\n" + got
     }
 
     // MARK: - The antler at the sled

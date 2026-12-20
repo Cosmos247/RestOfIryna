@@ -84,7 +84,8 @@ the lore's «patients past saving» stands.
 |---|---|
 | Sun 20.12, 12:00 *(18.12 as designed)* | The holiday opens. В1 goes to every player. Cubs can be found from now on |
 | every day, 12:00 | The new-day message carries the cub's line (В2), and a stage line (В3) on that cub's stage days |
-| Thu 24.12, 17:00 | *(part 2)* the star in the palace; the carols and the deer begin |
+| Sun 20.12, 17:00 | *(part 2, since 2026-12-20 — the owner)* the deer begins, with a notice of its own («🦌 Мисливці з Пущі кажуть…») |
+| Thu 24.12, 17:00 | *(part 2)* the star in the palace; the carols begin (the deer with them until 2026-12-20) |
 | Fri 8.01, 12:00 *(6.01 as designed)* | *(part 2)* the finale: the deer takes the wolves; 🤍 → 🌟; the holiday closes |
 
 A cub can be found while the holiday is open: 20.12 12:00 → 8.01 12:00 (18.12 → 6.01 as designed). The times live in `events.json`, so
@@ -207,7 +208,7 @@ schedule. Days are game days (12:00 Kyiv); a stage starts at 12:00 of its day.
 
 **The carols** — from 2026-12-24T17:00:00+02:00. A window: 3× `food.forest_nuts` + 3× `food.forest_berries` → 3 × `food.kutia`; it takes 3 carols a game day, a caroler makes 3. The road takes 30 s each way, on any mount. A carol lifts a plot 2 h of its production above capacity and pays 1 🌟 to the host at once, 1 🌟 + 1 kutia to the caroler at the carol too.
 
-**The deer** — from 2026-12-24T17:00:00+02:00. Met without a fight, never on the game day's first active walk, then on 10% of walks. A day's km: 2 … max(5, the deepest km banked). Tracks, on the walks it is out on, under 25% of steps while it is ahead: far beyond 5 km, near 2–5, close at 1. A bow: 5 🌟. A shot: `mat.golden_antler`, which the stranger of the winter sled buys for 100 🪙.
+**The deer** — from 2026-12-20T17:00:00+02:00. Met without a fight, never on the game day's first active walk, then on 10% of walks. A day's km: 2 … max(5, the deepest km banked). Tracks, on the walks it is out on, under 25% of steps while it is ahead: far beyond 5 km, near 2–5, close at 1. A bow: 5 🌟. A shot: `mat.golden_antler`, which the stranger of the winter sled buys for 100 🪙.
 <!-- /generated -->
 
 **The find, coming back** — with the guarantee on km 1 heading home, a walk to km 5 or deeper meets the cub on the way
@@ -215,8 +216,8 @@ back in the other half of walks; a walk that turns at km 3 meets it going out in
 Raw meat today: the wild boar (km 6–10, 70%, one), the wild beasts from the moose on (km 12+, 80–85%, two), the
 trader at 10 🪙. Vipers, eagles and every rabid beast drop none.
 
-**The light** — the cub's ≤ 38 of a player's ≤ 203 🌟 for the holiday (part 2's 15 game days: the carols ≤ 45 made + ≤ 45 under one's
-window, the deer ≤ 75; with 13 days as designed ≤ 181). The carols are capped by the windows lit; the thresholds are the owner's.
+**The light** — the cub's ≤ 38 of a player's ≤ 223 🌟 for the holiday (the carols' 15 game days: ≤ 45 made + ≤ 45 under one's
+window; the deer's 19 since 2026-12-20 — from the first evening — ≤ 95; before it ≤ 203, with 13 days as designed ≤ 181). The carols are capped by the windows lit; the thresholds are the owner's.
 
 ## 6. Copy
 

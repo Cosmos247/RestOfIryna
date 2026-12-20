@@ -2293,6 +2293,13 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] The host: «… колядує під вашим вікном …» and «🌟 Світло: +1 (усього 🌟 N). У мисці лишилось куті: 🥣 N.» — no question, no buttons.
 - [ ] The next 12:00: the caroler gets no second «Світло з маєтку «…» дійшло…» (paid once); the light board counts 1 🌟 each side.
 
+**Added 2026-12-20, afternoon — the deer from 20.12 17:00 (the owner; part 2 §7; data + Lingo — a RESTART):**
+- [ ] 20.12 17:00: «🦌 Мисливці з Пущі кажуть… може, тому й маля під її боком лишилося здоровим.» to every player, once. After it a walk: never the game day's first; then tracks
+      («На снігу старі сліди…») and the meeting on one walk in ten. 21.12 12:00: the new-day message carries «🦌 Кажуть, у лісі знову бачили…».
+- [ ] 24.12 17:00: «🌟 Святвечір…» ends at «…засвітіть вікно.» — no 🦌 paragraph.
+- [ ] The meeting's buttons: [🙇 Вклонитися] [🗡 Вбити] [🚶 Піти] for a warrior, 🏹 for an archer, ⚡ for a mage; the question «🗡 Вбити
+      оленя? …» with [🗡 Вбити] [🔙 Ні]; the kill «🗡 Олень падає в сніг…» and the antler line.
+
 **Added 2026-12-20 — every friend on «👥 Запросити друзів» (a player's ask; the owner's pick: twenty a page; NOT live — Swift + uk/en, a restart):**
 - [ ] With 8 friends: all eight listed, no «…і ще», no arrows. With 21+ (a test DB): «21–40 ▶️» under the list; page 2 «◀️ 1–20»; the
       newest first; «🎁 Забрати» and «📤 Поділитися» still under it; an old arrow on a shrunk list lands on the last page.
