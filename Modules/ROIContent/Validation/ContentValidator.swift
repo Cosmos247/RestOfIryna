@@ -3695,8 +3695,8 @@ public enum ContentValidator {
             if let deer = event.deer {
                 let dpath = path + ".deer"
                 startsInside(deer.startsAt, "deer.startsAt")
-                if deer.minKm < 1 || deer.minTopKm < deer.minKm {
-                    fail(dpath, "event.deer_km_range", "km \(deer.minKm)…\(deer.minTopKm) — from km 1, the top not below the floor",
+                if deer.minKm < 1 || deer.minTopKm < deer.minKm || (deer.maxTopKm.map { $0 < deer.minTopKm } ?? false) {
+                    fail(dpath, "event.deer_km_range", "km \(deer.minKm)…\(deer.minTopKm)…\(deer.maxTopKm.map(String.init) ?? "∞") — from km 1, the top not below the floor, the cap not below the top",
                          id: id)
                 }
                 if !(0...1).contains(deer.trackChance) || deer.farBeyond < 2 {

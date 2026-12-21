@@ -2295,6 +2295,11 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] The host: «… колядує під вашим вікном …» and «🌟 Світло: +1 (усього 🌟 N). У мисці лишилось куті: 🥣 N.» — no question, no buttons.
 - [ ] The next 12:00: the caroler gets no second «Світло з маєтку «…» дійшло…» (paid once); the light board counts 1 🌟 each side.
 
+**Added 2026-12-21 — «Піти» keeps the deer; one walk in eight; at most km 20 (the owner; part 2 §8; Swift + data — a build and a RESTART):**
+- [ ] Meet the deer, «🚶 Піти»: the rest of that walk never meets it again; a later walk it is out on (1 in 8, not the day's first) meets
+      it on the SAME km (`event_deer.outcome` `left`) until 12:00; at 12:00 a new km as for everyone. «🙇 Вклонитися» ends the day.
+- [ ] A player banked past km 20 draws the deer at km 20 at most; one drawn above 20 before the build is redrawn at its next walk.
+
 **Added 2026-12-20, afternoon — the deer from 20.12 17:00 (the owner; part 2 §7; data + Lingo — a RESTART):**
 - [ ] 20.12 17:00: «🦌 Мисливці з Пущі кажуть… може, тому й маля під її боком лишилося здоровим.» to every player, once. After it a walk: never the game day's first; then tracks
       («На снігу старі сліди…») and the meeting on one walk in ten. 21.12 12:00: the new-day message carries «🦌 Кажуть, у лісі знову бачили…».

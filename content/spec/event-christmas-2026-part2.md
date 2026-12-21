@@ -64,7 +64,8 @@ The word is «🌟 світло» («зірка» is the carolers' star at the p
 **The deer (B).**
 1. From **24.12, 17:00** to the finale: **15 game days** since the dates of 2026-12-20 (13 as designed, to 6.01). *(AMENDED 2026-12-20,
    §7: from **20.12, 17:00**, 19 game days.)*
-2. **Each player's own km**, a new one at 12:00: from km 2 to the deepest the player has reached, at least km 5.
+2. **Each player's own km**, a new one at 12:00: from km 2 to the deepest the player has reached, at least km 5. *(AMENDED
+   2026-12-21, §8: at most km 20, and a deer left standing stays out on its km until 12:00.)*
 3. **Tracks** under about **one step in four** while the deer is ahead: far (more than 5 km), near (2–5 km), close (the
    next km).
 4. **On the deer's km** the step starts a fight with **the ordinary beast of that km** (estate-tier strength, as always).
@@ -225,3 +226,23 @@ of three, «Лише сюжетно» (not taken: the deer only for a player wit
    (`ExplorationController.killIcon`) — on the choice, its question «Вбити оленя? Цього свята він більше не вийде вам назустріч.» and
    its yes; the kill's line loses «Стріла влучає.» (no arrow for a sword or a staff): «Олень падає в сніг, і світло на його рогах гасне.»
 4. Swift + data + Lingo: a build and a RESTART. `EventCubTests` pins the start and the notice's moment.
+
+## 8. Amended 2026-12-21 — «Піти» keeps the deer; one walk in eight; at most km 20 (NOT live)
+
+The owner: «Треба зробити так, щоб, якщо гравець натискав "піти", олень залишався на тому ж кілометрі до наступного разу. Також треба,
+щоб олень з'являвся в 1 з 8 походів. Дальність появи для кожного гравця треба вираховувати так само, але обмежити максимальну дальність
+20 км.»
+
+1. **«🚶 Піти» — or walking on past the choice — no longer ends the deer's day.** The deer stays out on the same km for the rest of
+   the game day, and a later walk it is out on meets it there again; «🙇 Вклонитися» ends its day as before, «Вбити» the holiday's.
+   **At 12:00 a new km, as for everyone** (the owner, asked: «ні, з нового дня інший кілометр» — the km is NOT kept past 12:00).
+   `DeerOutcome.left` stays on the row (`endsDay` false) until the rollover, so the day's walk-aways are visible in `event_deer`.
+2. **One walk meets the deer once a day**: a km can be walked onto twice in one walk, so a walk that met this day's deer
+   (`exploration_state.deer_day`) never meets it again — the next walk it is out on does.
+3. **One walk in eight** (`deer.walkChance` 0.125; 0.1 before), still never the game day's first active walk.
+4. **At most km 20** (`deer.maxTopKm` 20): the range is 2 … min(20, max(5, the deepest banked)). A row drawn above 20 before the cap is
+   drawn again inside it at its next read.
+5. Read before the change: «Піти» on game day 21.12 by Teren (km 6, 13:25) and Beketko (km 5, 17:44); none by 22:58 on 20.12; the
+   rest of 20.12 is unknown — the row keeps only the current day. With the build their deer is out again on those km until 12:00.
+6. Swift + data: a build and a RESTART (`DeerOutcome.endsDay`, the cap in `DeerMath.kmRange`, the validator's `event.deer_km_range`);
+   `EventCubTests` pins 0.125, 20 and the range. The bow's light ceiling is unchanged (one bow a day).

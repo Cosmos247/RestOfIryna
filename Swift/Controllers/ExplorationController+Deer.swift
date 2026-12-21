@@ -36,7 +36,10 @@ extension ExplorationController {
     }
 
     /// The player's deer row for today — its km drawn at the first read of a
-    /// game day (2026-12-03: «a new km at 12:00»), never again once shot.
+    /// game day (2026-12-03: «a new km at 12:00»), never again once shot — a
+    /// deer left standing too (2026-12-21, the owner: «з нового дня інший
+    /// кілометр»). A km outside today's range — the 20-km cap came after its
+    /// draw — is drawn again.
     static func deerToday(_ user: User, on db: any Database,
                           now: Date = Date()) async -> (event: GameEvent, dto: EventDeerDTO, row: EventDeer)? {
         guard let (event, dto) = openDeer(at: now), let userId = user.id else { return nil }
@@ -51,6 +54,9 @@ extension ExplorationController {
                     row.outcome = nil
                     row.firstWalkId = nil
                     try await row.save(on: db)
+                } else if !row.shot, !range.contains(row.km) {
+                    row.km = Int.random(in: range)
+                    try await row.save(on: db)
                 }
                 return (event, dto, row)
             }
@@ -62,9 +68,10 @@ extension ExplorationController {
         }
     }
 
-    /// The deer still out today (not met, not shot): its row, or nil.
+    /// The deer still out today (not met — or left standing, 2026-12-21 — and
+    /// not shot): its row, or nil.
     static func deerOut(_ user: User, on db: any Database) async -> (event: GameEvent, dto: EventDeerDTO, row: EventDeer)? {
-        guard let today = await deerToday(user, on: db), !today.row.shot, today.row.dayOutcome == nil else { return nil }
+        guard let today = await deerToday(user, on: db), !today.row.shot, today.row.dayOutcome?.endsDay != true else { return nil }
         return today
     }
 
@@ -86,9 +93,12 @@ extension ExplorationController {
     }
 
     /// Whether the step that just landed on the walk's km meets the deer: an
-    /// active walk the deer is out on, going deeper, onto its km.
+    /// active walk the deer is out on, going deeper, onto its km — and not a
+    /// walk that met this day's deer already: one left standing stays out
+    /// (2026-12-21), and a km can be walked onto twice.
     func deerDue(state: ExplorationState, context: Context) async -> Bool {
-        guard !state.isInManor, let out = await Self.deerOnWalk(context.session, state: state, on: context.db) else {
+        guard !state.isInManor, let out = await Self.deerOnWalk(context.session, state: state, on: context.db),
+              state.deerDay != out.row.day else {
             return false
         }
         return out.row.km == state.stepsDeep
@@ -110,7 +120,8 @@ extension ExplorationController {
         return "🦌 " + lingo.localize(event.keys.deerScene, locale: locale)
     }
 
-    /// The day ends with `outcome` (a lost fight, a choice).
+    /// The day ends with `outcome` (a choice) — `left` marks the deer left
+    /// standing, which since 2026-12-21 keeps it out on its km until 12:00.
     static func endDeerDay(_ user: User, outcome: DeerOutcome, on db: any Database) async {
         guard let today = await deerToday(user, on: db), today.row.dayOutcome == nil else { return }
         today.row.outcome = outcome.rawValue

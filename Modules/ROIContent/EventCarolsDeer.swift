@@ -60,11 +60,14 @@ public struct EventDeerDTO: Codable, Sendable, Equatable {
     /// banked, and at least to `minTopKm`.
     public let minKm: Int
     public let minTopKm: Int
+    /// The deepest a day's km is drawn (2026-12-21, the owner: «обмежити
+    /// максимальну дальність 20 км»); nil draws to the deepest banked.
+    public let maxTopKm: Int?
     /// The chance of a tracks line under a step while the deer is ahead.
     public let trackChance: Double
     /// The share of a day's active walks the deer is out on, from the second
     /// walk on — the first walk after 12:00 never meets it (2026-12-06, the
-    /// owner: «не в перший похід та 1 з 10 походів»).
+    /// owner: «не в перший похід та 1 з 10 походів»; 1 in 8 since 2026-12-21).
     public let walkChance: Double
     /// Tracks read «far» beyond this many km, «near» from 2 to it, «close» at 1.
     public let farBeyond: Int
@@ -75,10 +78,11 @@ public struct EventDeerDTO: Codable, Sendable, Equatable {
     public let antlerPrice: Int
 
     public init(startsAt: String, minKm: Int, minTopKm: Int, trackChance: Double, walkChance: Double, farBeyond: Int,
-                bowLight: Int, antlerItemId: String, antlerPrice: Int) {
+                bowLight: Int, antlerItemId: String, antlerPrice: Int, maxTopKm: Int? = nil) {
         self.startsAt = startsAt
         self.minKm = minKm
         self.minTopKm = minTopKm
+        self.maxTopKm = maxTopKm
         self.trackChance = trackChance
         self.walkChance = walkChance
         self.farBeyond = farBeyond
@@ -99,18 +103,27 @@ public enum DeerOutcome: String, Sendable, CaseIterable {
     case bowed
     /// Shot — the antler taken; the deer never comes again this holiday.
     case shot
-    /// Left standing («🚶 Піти»), or its choice was walked past.
+    /// Left standing («🚶 Піти»), or its choice was walked past. Since
+    /// 2026-12-21 (the owner) NOT the day's end: the deer stays out on the same
+    /// km for the rest of the game day — a new km at 12:00 as ever — and one
+    /// walk never meets it twice (`ExplorationState.deerDay`).
     case left
     /// The fight was lost or fled: gone till 12:00. No longer written since the
     /// deer is met without a fight (2026-12-06); kept so a row from before
     /// still reads.
     case lost
+
+    /// Whether the outcome ends the deer's day: every one but `left`
+    /// (2026-12-21), after which the deer stays out on its km until 12:00.
+    public var endsDay: Bool { self != .left }
 }
 
 public enum DeerMath {
-    /// The range a day's km is drawn from: `minKm` … max(`minTopKm`, deepest).
+    /// The range a day's km is drawn from: `minKm` … max(`minTopKm`, deepest),
+    /// the top capped at `maxTopKm` (20 since 2026-12-21).
     public static func kmRange(deepestKm: Int, deer: EventDeerDTO) -> ClosedRange<Int> {
-        deer.minKm...max(deer.minTopKm, max(deer.minKm, deepestKm))
+        let top = max(deer.minTopKm, max(deer.minKm, deepestKm))
+        return deer.minKm...max(deer.minKm, deer.maxTopKm.map { min(top, $0) } ?? top)
     }
 
     /// Whether the deer is out on one active walk (2026-12-06): never on the
