@@ -3708,6 +3708,10 @@ public enum ContentValidator {
                     fail(dpath + ".walkChance", "event.deer_walk_chance",
                          "\(deer.walkChance) — a share of walks above 0, at most 1", id: id)
                 }
+                if let left = deer.leftWalkChance, !(left > 0 && left <= 1) {
+                    fail(dpath + ".leftWalkChance", "event.deer_walk_chance",
+                         "\(left) — a share of walks above 0, at most 1", id: id)
+                }
                 if deer.bowLight < 1 {
                     fail(dpath + ".bowLight", "event.deer_bow_pays_nothing", "a bow that pays no light", id: id)
                 }

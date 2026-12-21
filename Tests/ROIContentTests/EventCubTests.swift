@@ -108,7 +108,10 @@ final class EventCubTests: XCTestCase {
         XCTAssertEqual(notices["deer"], deer.startsAt, "the deer is announced the moment it starts")
         XCTAssertEqual([deer.minKm, deer.minTopKm, deer.farBeyond, deer.bowLight, deer.antlerPrice], [2, 5, 5, 5, 100])
         XCTAssertEqual(deer.trackChance, 0.25)
-        XCTAssertEqual(deer.walkChance, 0.125, "the owner, 2026-12-21: one walk in eight (one in ten from 12-06), never the day's first")
+        XCTAssertEqual(deer.walkChance, 0.2, "the owner, 2026-12-21: one walk in five (1 in 8, 1 in 10 before), never the day's first")
+        XCTAssertEqual(deer.leftWalkChance, 0.5, "the owner, 2026-12-21: one walk in two once it was left standing")
+        XCTAssertEqual(DeerMath.walkChance(leftToday: true, deer: deer), 0.5)
+        XCTAssertEqual(DeerMath.walkChance(leftToday: false, deer: deer), 0.2)
         XCTAssertEqual(deer.maxTopKm, 20, "the owner, 2026-12-21: the deer no deeper than km 20")
         XCTAssertFalse(DeerOutcome.left.endsDay, "a deer left standing stays out on its km (2026-12-21)")
         XCTAssertTrue(DeerOutcome.bowed.endsDay && DeerOutcome.shot.endsDay)
@@ -179,17 +182,20 @@ final class EventCubTests: XCTestCase {
                            hostLight: carols.hostLight, roadSeconds: road ?? carols.roadSeconds)
         }
         func d(minKm: Int? = nil, bow: Int? = nil, antler: String? = nil, track: Double? = nil,
-               walk: Double? = nil, cap: Int?? = nil) -> EventDeerDTO {
+               walk: Double? = nil, cap: Int?? = nil, leftWalk: Double?? = nil) -> EventDeerDTO {
             EventDeerDTO(startsAt: deer.startsAt, minKm: minKm ?? deer.minKm, minTopKm: deer.minTopKm,
                          trackChance: track ?? deer.trackChance, walkChance: walk ?? deer.walkChance,
                          farBeyond: deer.farBeyond, bowLight: bow ?? deer.bowLight,
                          antlerItemId: antler ?? deer.antlerItemId, antlerPrice: deer.antlerPrice,
-                         maxTopKm: cap ?? deer.maxTopKm)
+                         maxTopKm: cap ?? deer.maxTopKm, leftWalkChance: leftWalk ?? deer.leftWalkChance)
         }
         XCTAssertTrue(try rules([with(carols: c(startsAt: "2027-02-01T12:00:00+02:00"))]).contains("event.part_starts_outside"))
         XCTAssertTrue(try rules([with(deer: d(cap: 4))]).contains("event.deer_km_range"), "a cap below minTopKm (5)")
         XCTAssertFalse(try rules([with(deer: d(cap: 5))]).contains("event.deer_km_range"))
         XCTAssertFalse(try rules([with(deer: d(cap: .some(nil)))]).contains("event.deer_km_range"), "no cap is allowed")
+        XCTAssertTrue(try rules([with(deer: d(leftWalk: 0))]).contains("event.deer_walk_chance"), "a left deer's share above 0")
+        XCTAssertTrue(try rules([with(deer: d(leftWalk: 1.5))]).contains("event.deer_walk_chance"), "at most 1")
+        XCTAssertFalse(try rules([with(deer: d(leftWalk: .some(nil)))]).contains("event.deer_walk_chance"), "absent reads walkChance")
         XCTAssertTrue(try rules([with(carols: c(road: 0))]).contains("event.carols_road"))
         XCTAssertFalse(try rules([with(carols: c(road: 30))]).contains("event.carols_road"))
         XCTAssertTrue(try rules([with(carols: c(inputs: [EventRewardItemDTO(itemId: "food.nothing", count: 3)]))])

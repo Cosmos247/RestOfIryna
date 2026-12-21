@@ -226,12 +226,13 @@
         "antlerPrice" : 100,
         "bowLight" : 5,
         "farBeyond" : 5,
+        "leftWalkChance" : 0.5,
         "maxTopKm" : 20,
         "minKm" : 2,
         "minTopKm" : 5,
         "startsAt" : "2026-12-20T17:00:00+02:00",
         "trackChance" : 0.25,
-        "walkChance" : 0.125
+        "walkChance" : 0.2
       },
       "endsAt" : "2027-01-08T12:00:00+02:00",
       "id" : "christmas_2026",

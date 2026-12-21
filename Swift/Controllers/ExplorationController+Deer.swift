@@ -89,7 +89,9 @@ extension ExplorationController {
             try? await out.row.save(on: db)
         }
         let first = startedToday && out.row.firstWalkId == walkId
-        return DeerMath.isOut(walkId: walkId, firstWalkOfDay: first, chance: out.dto.walkChance) ? out : nil
+        // 1 in 5, or 1 in 2 once the deer was left standing today (2026-12-21).
+        let chance = DeerMath.walkChance(leftToday: out.row.dayOutcome == .left, deer: out.dto)
+        return DeerMath.isOut(walkId: walkId, firstWalkOfDay: first, chance: chance) ? out : nil
     }
 
     /// Whether the step that just landed on the walk's km meets the deer: an

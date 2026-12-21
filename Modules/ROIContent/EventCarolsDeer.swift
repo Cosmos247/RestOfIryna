@@ -67,8 +67,13 @@ public struct EventDeerDTO: Codable, Sendable, Equatable {
     public let trackChance: Double
     /// The share of a day's active walks the deer is out on, from the second
     /// walk on — the first walk after 12:00 never meets it (2026-12-06, the
-    /// owner: «не в перший похід та 1 з 10 походів»; 1 in 8 since 2026-12-21).
+    /// owner: «не в перший похід та 1 з 10 походів»; 1 in 8, then 1 in 5 on
+    /// 2026-12-21: «1 до 5, якщо гравець ще не бачив оленя»).
     public let walkChance: Double
+    /// The share once the player has left the deer standing that day (2026-12-21,
+    /// the owner: «1 до 2, якщо гравець вже проходив повз оленя»); nil reads
+    /// `walkChance`.
+    public let leftWalkChance: Double?
     /// Tracks read «far» beyond this many km, «near» from 2 to it, «close» at 1.
     public let farBeyond: Int
     /// The light a bow pays.
@@ -78,11 +83,12 @@ public struct EventDeerDTO: Codable, Sendable, Equatable {
     public let antlerPrice: Int
 
     public init(startsAt: String, minKm: Int, minTopKm: Int, trackChance: Double, walkChance: Double, farBeyond: Int,
-                bowLight: Int, antlerItemId: String, antlerPrice: Int, maxTopKm: Int? = nil) {
+                bowLight: Int, antlerItemId: String, antlerPrice: Int, maxTopKm: Int? = nil, leftWalkChance: Double? = nil) {
         self.startsAt = startsAt
         self.minKm = minKm
         self.minTopKm = minTopKm
         self.maxTopKm = maxTopKm
+        self.leftWalkChance = leftWalkChance
         self.trackChance = trackChance
         self.walkChance = walkChance
         self.farBeyond = farBeyond
@@ -124,6 +130,12 @@ public enum DeerMath {
     public static func kmRange(deepestKm: Int, deer: EventDeerDTO) -> ClosedRange<Int> {
         let top = max(deer.minTopKm, max(deer.minKm, deepestKm))
         return deer.minKm...max(deer.minKm, deer.maxTopKm.map { min(top, $0) } ?? top)
+    }
+
+    /// The share of walks the deer is out on today: `leftWalkChance` once it was
+    /// left standing (2026-12-21), else `walkChance`.
+    public static func walkChance(leftToday: Bool, deer: EventDeerDTO) -> Double {
+        leftToday ? (deer.leftWalkChance ?? deer.walkChance) : deer.walkChance
     }
 
     /// Whether the deer is out on one active walk (2026-12-06): never on the

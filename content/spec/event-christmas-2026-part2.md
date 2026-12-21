@@ -227,7 +227,7 @@ of three, «Лише сюжетно» (not taken: the deer only for a player wit
    its yes; the kill's line loses «Стріла влучає.» (no arrow for a sword or a staff): «Олень падає в сніг, і світло на його рогах гасне.»
 4. Swift + data + Lingo: a build and a RESTART. `EventCubTests` pins the start and the notice's moment.
 
-## 8. Amended 2026-12-21 — «Піти» keeps the deer; one walk in eight; at most km 20 (NOT live)
+## 8. Amended 2026-12-21 — «Піти» keeps the deer; one walk in five, one in two once left; at most km 20 (1, 2 and 4 LIVE since the 20:02 restart, `86575c9`; the chances of 3 NOT live)
 
 The owner: «Треба зробити так, щоб, якщо гравець натискав "піти", олень залишався на тому ж кілометрі до наступного разу. Також треба,
 щоб олень з'являвся в 1 з 8 походів. Дальність появи для кожного гравця треба вираховувати так само, але обмежити максимальну дальність
@@ -239,7 +239,12 @@ The owner: «Треба зробити так, щоб, якщо гравець �
    `DeerOutcome.left` stays on the row (`endsDay` false) until the rollover, so the day's walk-aways are visible in `event_deer`.
 2. **One walk meets the deer once a day**: a km can be walked onto twice in one walk, so a walk that met this day's deer
    (`exploration_state.deer_day`) never meets it again — the next walk it is out on does.
-3. **One walk in eight** (`deer.walkChance` 0.125; 0.1 before), still never the game day's first active walk.
+3. **One walk in eight** (`deer.walkChance` 0.125; 0.1 before), still never the game day's first active walk. **The same evening, after
+   two players had left their deer and walked 6–7 walks without it** (the code read twice, no defect — (7/8)^7 ≈ 39% a player): the owner
+   «Зроби шанс 1 до 5, якщо гравець ще не бачив оленя і 1 до 2, якщо гравець вже проходив повз оленя» — `walkChance` **0.2**, and a
+   new `deer.leftWalkChance` **0.5** read once the day's deer is `left` (`DeerMath.walkChance(leftToday:deer:)`, one reading for the
+   game and `spec events`; hashed in the digest; the validator's `event.deer_walk_chance` covers both). Offered and not taken: the
+   next walk certain.
 4. **At most km 20** (`deer.maxTopKm` 20): the range is 2 … min(20, max(5, the deepest banked)). A row drawn above 20 before the cap is
    drawn again inside it at its next read.
 5. Read before the change: «Піти» on game day 21.12 by Teren (km 6, 13:25) and Beketko (km 5, 17:44); none by 22:58 on 20.12; the

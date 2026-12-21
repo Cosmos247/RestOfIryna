@@ -223,7 +223,7 @@ enum ContentDigest {
                 digest.combine("carols \(c.startsAt) bowl[\(bowl)]=\(c.bowlPortions) day\(c.windowDailyCarols)/\(c.carolerDailyCarols) h\(c.bonusHours) \(c.kutiaItemId) light\(c.carolerLight)+\(c.hostLight) road\(c.roadSeconds)s")
             }
             if let d = dto.deer {
-                digest.combine("deer \(d.startsAt) km\(d.minKm)/\(d.minTopKm)/\(d.maxTopKm.map(String.init) ?? "-") tracks\(d.trackChance)>\(d.farBeyond) walks\(d.walkChance) bow\(d.bowLight) \(d.antlerItemId)@\(d.antlerPrice)")
+                digest.combine("deer \(d.startsAt) km\(d.minKm)/\(d.minTopKm)/\(d.maxTopKm.map(String.init) ?? "-") tracks\(d.trackChance)>\(d.farBeyond) walks\(d.walkChance)/\(d.leftWalkChance.map { "\($0)" } ?? "-") bow\(d.bowLight) \(d.antlerItemId)@\(d.antlerPrice)")
             }
         }
 
