@@ -166,7 +166,7 @@ public enum OpeningLedger {
         // while there is one (`spec-ration.md`).
         let ration = tuning.vigor.ration.flatMap { $0.covers(estateTier: 1) ? $0 : nil }
         let stepVigor = Double(ration.map {
-            MealMath.discountedCost(Double(tuning.vigor.drain.walkRoom), percents: [$0.percentOff])
+            MealMath.discountedCost(Double(tuning.vigor.drain.walkRoom), percentOff: $0.percentOff)
         } ?? tuning.vigor.drain.walkRoom)
         let walkVigor = stepVigor * stepsPerEncounter
         let forageEvents = Double(fresh.loot) / Double(fresh.encounter)

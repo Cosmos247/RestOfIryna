@@ -1,0 +1,62 @@
+# Sparing Vigor is a chance (2026-12-22)
+
+**Status: DECIDED by the owner and BUILT 2026-12-22, NOT live.** §3's lines are his except the guide's paragraph, a draft for his look.
+
+## 1. What was asked
+
+The owner, 2026-12-22: the figure on a card should not lower the Vigor an action takes but be a chance that it takes none, which is easier
+to combine — a −50% card with the −50% tincture should leave 25%.
+
+**What was wrong with a multiplier.** Costs are 1–5 and round: a Defend at 1 never got cheaper, a flee at 3 lost a third, and a second
+saver on top of the first moved nothing, because no action costs less than 1. A Міцна drunk under the Chariot was thrown away.
+
+## 2. The rule
+
+- **Each saver is its own chance that an action takes no Vigor**: the Chariot and the Hanged Man 50%, Міцна настоянка чебрецю 50% for its
+  hour. Two of them leave 25% of the price on average.
+- **The Devil mirrors it**: 50% that an action takes twice as much — exactly +50% on average, where rounding made a Defend 2 instead of 1.5.
+- **The savers are asked first**, the Devil only about what they did not spare. The tincture under the Devil: 50% nothing, 25% the price,
+  25% twice; 1.5 on an attack at 2.
+- **One tap is one roll**: a step, an attack, a Defend, a technique, a flee (the mage's surcharge in the same spend), the sled.
+- **The King's ration stays a fixed price** (`spec-ration.md`): newcomers can count on it. The chance works on that price too.
+- **Worn ground finds less**: the third pass over a km finds 10 in 100, not 23 (`exploration.json` → `weightTiers`), because with two savers a
+  step costs 0.5 and pacing would have paid. Raw food there is worth 0.29–0.36 a step now. A walk out and home passes each km twice and never
+  sees it.
+
+| what works | an action at 2 | an 18 km walk (164) |
+|---|---|---|
+| nothing | 2 | 164 |
+| one saver | 1 | 82, nine times in ten above 70 and below 94 |
+| two savers | 0.5 | 41 (32–52) |
+| the Devil | 3 | 246 (234–258) |
+| the tincture and the Devil | 1.5 | 123 |
+
+(The ranges are the 10th and the 90th percentile.) Told to the owner: six unspared actions in a row come in about every second long walk, and
+about half the walks on one saver cost more than the fixed half did, never more than without it.
+
+## 3. On the screens
+
+- **What luck did stands by the pool**, on the fight's and the walk's status cards (the owner's form): «🍖 53/110 (−0)» when it spared the
+  action, «🍖 53/110 (−4)» when the Devil doubled it. An action at its plain price adds nothing.
+- **The card, the profile, the reveal**: «🍖 50% шанс не витратити снагу» and «🍖 50% шанс витратити вдвічі більше снаги»
+  (`vigor.chance.spare` / `.double`).
+- **The tincture**: «🍖 +30% Снаги · 50% шанс не витратити снагу · 1год».
+- **The guide**, «🍖 Снага» (a draft): «Деякі карти й Міцна настоянка чебрецю дають шанс не витратити снагу на дію, і разом вони діють обидві.
+  Коли пощастило, біля снаги стоїть (−0). Диявол навпаки: може забрати вдвічі більше.» The walk's page says a fifth of the finds.
+
+## 4. As built
+
+- `VigorMath` (ROISim): `charge` is the roll, `average` the design's number; the data did not move — a card's `vigorDrainMultiplier` is the
+  AVERAGE it costs (×0.5 → 50% to spare, ×1.5 → 50% to double; `fortune.vigor_chance_range` refuses more than 2), and `vigor_thrift` a percent
+  chance (`tincture.thrift_range`, 1–99). The schema stays v35.
+- `VigorService.cost` is the PRICE (a button prints it), `drain` rolls, `worstCost` is what the 🏕 governor eats
+  against before a stride, `roadCost` (the Devil's average, no saver's) what he plans the road home by.
+- `User.vigorLuck` carries the roll to the status card of the same tap; it is no column, and `RouterStore` clears it before every update.
+- **`fight_log.vigor_spent` = 0 no longer proves hunger**: a short fight can be spared whole (`.memory/live-ops.md`).
+- 898 tests (`VigorChanceTests`), `validate --strict` clean, `simulate` unmoved; of the digest only `tuning` moved.
+
+## 5. The hungry governor's hint (the same evening)
+
+At 0 Vigor, at home, with food that is eaten as it is: the estate's root says «🍖 У коморі пахне горіхами й ягодами, а ви ледь тримаєтесь на
+ногах. 🎒 Сумка → 🍖 Їжа.» — or «🏠 Дім → 📦 Склад.» when it lies in the warehouse alone, because the bag's card opens only on what the bag
+holds. The owner picked the text of three. Why: 25 of the 29 players at 0 Vigor that evening held a full pool of food.

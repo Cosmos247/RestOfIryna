@@ -689,9 +689,11 @@ public enum PassiveExpeditionService {
                   state.isPassive, state.reportJSON == nil else { return }
             try? await state.$user.load(on: db)
             let user = await liveUser(for: state)
-            // What the stride will really charge him, his ration, card and
-            // bottle included: the raw price sent him to the bag too early.
-            let walkCost = VigorService.cost(base: VigorService.cost(of: .walkRoom), for: user)
+            // The most the stride can charge him — his ration taken off, twice
+            // under the Devil: he must not start the next one at 0. The whole
+            // road home is planned on the average instead.
+            let walkCost = VigorService.worstCost(of: .walkRoom, for: user)
+            let roadCost = VigorService.roadCost(of: .walkRoom, for: user)
 
             // The door: from km 1 on the road home the last stride rolls
             // nothing and costs nothing, as the active walk's last step does.
@@ -768,12 +770,12 @@ public enum PassiveExpeditionService {
                     turn(&run, atKm: km, reason: .wounds)
                 } else {
                     do {
-                        try await eat(while: { PassiveRoute.onlyRoadHomeLeft(vigor: user.vigor, km: km, walkCost: walkCost) },
+                        try await eat(while: { PassiveRoute.onlyRoadHomeLeft(vigor: user.vigor, km: km, walkCost: roadCost) },
                                       user: user, run: &run, on: db)
                     } catch {
                         appState?.logger.warning("Passive meal at km \(km) threw: \(error)")
                     }
-                    if PassiveRoute.onlyRoadHomeLeft(vigor: user.vigor, km: km, walkCost: walkCost) {
+                    if PassiveRoute.onlyRoadHomeLeft(vigor: user.vigor, km: km, walkCost: roadCost) {
                         turn(&run, atKm: km, reason: .hunger)
                     }
                 }

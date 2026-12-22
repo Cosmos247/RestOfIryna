@@ -39,7 +39,7 @@ public struct FortuneEffect: Sendable {
     // Multipliers (active for the card's window). 1.0 = no-op.
     public let xpMultiplier: Double          // applied in User.grantXP
     public let lootChanceMultiplier: Double  // applied in ExplorationService.rollStep
-    public let vigorDrainMultiplier: Double  // applied in VigorService.drain
+    public let vigorDrainMultiplier: Double  // the average of a chance (`VigorMath`), rolled in VigorService.drain
 
     // One-shot effects applied immediately on draw. Don't depend on the
     // card's window — silver lands, HP restores, etc.

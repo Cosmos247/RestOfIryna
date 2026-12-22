@@ -295,8 +295,8 @@ extension ExplorationController {
         let user = context.session
         let lingo = context.lingo, locale = user.locale
         let cost = VigorService.cost(base: sled.vigorCost, for: user)
-        // The cost moved since the button was drawn (a card ran out, Міцна
-        // wore off): redraw the button, spend nothing.
+        // The price moved since the button was drawn (a `/reload`): redraw the
+        // button, spend nothing. A card's luck is rolled below and moves no price.
         guard cost == shown else {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             if let (text, markup) = try await winterOffer(.sled, km: state.stepsDeep, context: context) {

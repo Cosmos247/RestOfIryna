@@ -807,7 +807,7 @@ final class MainController: TGControllerBase, @unchecked Sendable {
            let item = ItemCatalog.all.first(where: { $0.vigorThrift != nil }) {
             text += "\n🌿 \(l.localize(item.nameKey, locale: loc)) · "
                 + Countdown.format(left, lingo: l, locale: loc)
-                + "\n🍖 \(l.localize("fortune.effect.vigor_drain", locale: loc)): −\(session.vigorThriftPercent)%"
+                + "\n🍖 " + VigorDisplay.spare(percent: session.vigorThriftPercent, lingo: l, locale: loc)
         }
         if session.sleepWard {
             text += "\n🌸 " + l.localize("profile.sleep_ward", locale: loc)

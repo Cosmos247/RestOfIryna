@@ -4432,11 +4432,6 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                     "remaining": Countdown.format(secondsLeft, lingo: lingo, locale: locale)
                 ]))
             }
-            // The Chariot or the Hanged Man on the King's ration (2026-12-22).
-            if card.effect.vigorDrainMultiplier < 1,
-               let noStack = RationDisplay.noStack(for: context.session, lingo: lingo) {
-                lines.append(noStack)
-            }
         }
 
         // A one-shot: the Wheel's odds first (the receipt alone would not say a

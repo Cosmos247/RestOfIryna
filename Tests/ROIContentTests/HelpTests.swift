@@ -202,10 +202,10 @@ final class HelpTests: XCTestCase {
         let fed = try vigor(GameContent(try bundle()))
         XCTAssertTrue(fed.contains("Доки маєток не виросте до 3-го рівня"), fed)
         XCTAssertTrue(fed.contains("крок — 1, атака — 1, втеча — 2, для Мага — 3."), fed)
-        XCTAssertTrue(fed.contains("не додають.\n\n<b>Звідки взяти</b>"), fed)
+        XCTAssertTrue(fed.contains("на цю ціну.\n\n<b>Звідки взяти</b>"), fed)
         let bare = try vigor(try edited("tuning/vigor.json") { $0["ration"] = nil })
         XCTAssertFalse(bare.contains("пайок"), bare)
-        XCTAssertTrue(bare.contains("не забирає.\n\n<b>Звідки взяти</b>"), bare)
+        XCTAssertTrue(bare.contains("вдвічі більше.\n\n<b>Звідки взяти</b>"), bare)
     }
 
     /// The rest at the estate (the owner's, 2026-12-22: 10 → 15 minutes). The
@@ -359,7 +359,7 @@ final class HelpTests: XCTestCase {
         XCTAssertGreaterThan(tiers[1].encounter, tiers[0].encounter)
         XCTAssertLessThan(tiers[1].loot, tiers[0].loot)
         XCTAssertEqual(tiers[2].encounter, 0)
-        XCTAssertEqual(Double(tiers[0].loot) / Double(tiers[2].loot), 2, accuracy: 0.2)
+        XCTAssertEqual(Double(tiers[0].loot) / Double(tiers[2].loot), 5, accuracy: 0.3)
     }
 
     /// «руди, глини, картоплі та яєць глибше більше. Глина рідкісна всюди, а з

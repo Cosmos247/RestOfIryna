@@ -608,13 +608,11 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         let player = context.session
         let cls = CharacterClass(rawValue: player.characterClass ?? "") ?? .warrior
         let mods = CombatService.stanceModifiers(for: state.combatStance)
-        var spent = VigorService.drain(player, action: .combatFlee, multiplier: mods.vigorMultiplier)
-        // Per-class extra vigor (mage teleport tax) layers on top, scaled by
-        // the same stance multiplier so Arcane Resonance still pays the toll.
-        let extra = CombatService.fleeVigorExtra(forClass: cls)
-        if extra > 0 {
-            spent += VigorService.drain(player, base: extra, multiplier: mods.vigorMultiplier)
-        }
+        // Per-class extra vigor (mage teleport tax) on top, scaled by the same
+        // stance multiplier so Arcane Resonance still pays the toll — ONE spend,
+        // because one tap is one roll of the card's or the tincture's chance.
+        let spent = VigorService.drain(player, base: VigorService.cost(of: .combatFlee) + CombatService.fleeVigorExtra(forClass: cls),
+                                       multiplier: mods.vigorMultiplier)
         state.tally {
             $0.actions += 1
             $0.vigorSpent += spent
@@ -837,8 +835,8 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         let cls = CharacterClass(rawValue: player.characterClass ?? "") ?? .warrior
         let stanceMods = CombatService.stanceModifiers(for: state.combatStance)
 
-        // Vigor drain — base special-defense cost × stance vigor multiplier ×
-        // the active card's. Skipped in training mode.
+        // Vigor drain — base special-defense cost × stance vigor multiplier, then
+        // the spend's luck. Skipped in training mode.
         if !isTraining {
             let baseVigor = CombatService.specialDefenseVigor(forClass: cls)
             let spent = VigorService.drain(player, base: baseVigor, multiplier: stanceMods.vigorMultiplier)
@@ -943,8 +941,8 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         let cls = CharacterClass(rawValue: player.characterClass ?? "") ?? .warrior
         let stanceMods = CombatService.stanceModifiers(for: state.combatStance)
 
-        // Vigor drain — base special-attack cost × stance vigor multiplier ×
-        // the active card's. Skipped in training mode (consequence-free practice).
+        // Vigor drain — base special-attack cost × stance vigor multiplier, then
+        // the spend's luck. Skipped in training mode (consequence-free practice).
         if !isTraining {
             let baseVigor = CombatService.specialAttackVigor(forClass: cls)
             let spent = VigorService.drain(player, base: baseVigor, multiplier: stanceMods.vigorMultiplier)
@@ -1507,7 +1505,7 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         }
         lines.append(contentsOf: [
             "\(enemyName) — ❤️ \(enemyHP)/\(enemy.hp)",
-            "\(you) — ❤️ \(user.hp)/\(user.effectiveMaxHp)  🍖 \(user.vigor)/\(user.maxVigor)\(starving)"
+            "\(you) — ❤️ \(user.hp)/\(user.effectiveMaxHp)  🍖 \(VigorDisplay.pool(user))\(starving)"
         ])
         if let rounds = state.combatStanceRoundsLeft, state.combatStance != nil, rounds > 0 {
             let label = lingo.localize(Self.superKeyPrefix + cls.rawValue, locale: locale)

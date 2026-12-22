@@ -236,16 +236,16 @@ final class ForestWinterTests: XCTestCase {
     }
 
     func testMeetingsThatOutweighTheFindsAreRefused() throws {
-        // The shipped table's smallest find weight is 23.
+        // The shipped table's smallest find weight is 10 (the worn ground's, 2026-12-22).
         let heavy = WinterTuningDTO(from: "12-01", to: "03-01",
-                                    campfire: CampfireTuningDTO(weight: 12, roastMax: 2,
+                                    campfire: CampfireTuningDTO(weight: 5, roastMax: 2,
                                                                 input: "food.raw_meat", output: "food.roasted_meat"),
-                                    sled: SledTuningDTO(weight: 12, vigorCost: 2, silver: 15, emptyPurseOneIn: 3))
+                                    sled: SledTuningDTO(weight: 6, vigorCost: 2, silver: 15, emptyPurseOneIn: 3))
         XCTAssertTrue(try winterRules(heavy).contains("tuning.exploration.winter_weight"))
         let fits = WinterTuningDTO(from: "12-01", to: "03-01",
-                                   campfire: CampfireTuningDTO(weight: 12, roastMax: 2,
+                                   campfire: CampfireTuningDTO(weight: 5, roastMax: 2,
                                                                input: "food.raw_meat", output: "food.roasted_meat"),
-                                   sled: SledTuningDTO(weight: 11, vigorCost: 2, silver: 15, emptyPurseOneIn: 3))
+                                   sled: SledTuningDTO(weight: 5, vigorCost: 2, silver: 15, emptyPurseOneIn: 3))
         XCTAssertFalse(try winterRules(fits).contains("tuning.exploration.winter_weight"))
     }
 

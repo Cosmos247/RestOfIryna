@@ -2771,8 +2771,17 @@ warrior stays dearest from L20: Bloodlust's ×1.5 on every blow, left as it is.
 **The smaller pool: advised against.** It does not limit the walks, because food refills it. It takes 25 at L10, 40 at L15, 100 at L40 in plain
 sight, and a job's Vigor (scaled by the pool) falls 19% at L15.
 
+**All of the 12-22 changes together, to level 16** (the live walks of 72 h replayed; active hours, breaks included): 94 now.
+- The rest alone 98–112. With the ration feeding every hungry walk of tiers 1–2: **92–104**. With the hint feeding half the hungry walks of
+  tier 3 as well: **86–98**.
+- By band, now → all but the hint: L4–6 12.9 → 8.6–9.7 h, L7–9 27.8 → 27–32, L10–15 49.9 → 53–60. So newcomers climb faster, the leaders a little slower, and the
+  road to 16 stays about as long; the brake is the markup, from 16 on.
+- Not in it: cheaper techniques (up to ~10% faster from L10), two savers at once (rare). The baseline to compare: `live-ops.md`.
+
 **The finding that matters most: hunger is mostly uneaten food.** 29 of 70 players with 20+ fights stood at 0 Vigor that evening, and 25 of
 them held at least a full pool of food (bag + warehouse, cooked value), 16 of them ready to eat; the median was 2.6 pools. A starving walk
 pays 4 times less XP an hour (L7–9: 424 against 1,904).
+- **Then picked the same evening:** a saving is a chance and not a lower price (`content/spec/spec-vigor-chance.md`), worn ground finds 10 in 100,
+  and the estate's hint at 0 Vigor.
 - **Offered, not picked:** the ration to estate tier 3 (`ration.maxEstateTier` 3 by `/reload`; the pace 162–179 days; 22% of tier-3 fights
-  are starving) after a week of the current one; a line on the estate at 0 Vigor naming the food in store.
+  are starving) after a week of the current one.

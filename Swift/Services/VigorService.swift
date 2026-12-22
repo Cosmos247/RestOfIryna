@@ -114,42 +114,69 @@ public enum VigorService {
     // MARK: - Drain
 
     /// Drain vigor on the user for a given action. Clamps to 0. Mutates — caller must save.
-    /// Returns the amount actually drained. The optional `multiplier` is used by
-    /// stance buffs (e.g. Bloodlust ×1.5) — the action's base cost is scaled and
-    /// rounded before the actual drain is applied.
+    /// Returns the amount actually drained — 0 when luck spared it. The optional
+    /// `multiplier` is used by stance buffs (e.g. Bloodlust ×1.5) — the action's
+    /// base cost is scaled and rounded before the actual drain is applied.
     @discardableResult
     public static func drain(_ user: User, action: VigorAction, multiplier: Double = 1.0) -> Int {
         return drain(user, base: cost(of: action), multiplier: multiplier)
     }
 
     /// Drain a cost that is not a `VigorAction` — a technique, a stance's
-    /// activation, the mage's flee tax — through the same multipliers.
+    /// activation, the mage's flee — by the same price and the same luck.
     ///
-    /// The active card's `vigorDrainMultiplier` (the Chariot and the Hanged Man
-    /// ×0.5, the Devil ×1.5) composes with the caller's stance multiplier, and
-    /// the product is rounded half away from zero. Every spend a card says it
-    /// touches comes through here: until 2026-10-04 the techniques, the stance
-    /// activation and the flee tax called `drain(_:amount:)` and the card never
-    /// saw them. `drain(_:amount:)` stays for a number that is already final
-    /// (the dev `/drain`).
+    /// One call is one action and one roll (`VigorMath.charge`): the active card
+    /// (the Chariot and the Hanged Man spare, the Devil doubles) and Міцна
+    /// настоянка чебрецю. Every spend a card says it touches comes through here:
+    /// until 2026-10-04 the techniques, the stance activation and the flee tax
+    /// called `drain(_:amount:)` and the card never saw them. `drain(_:amount:)`
+    /// stays for a number that is already final (the dev `/drain`).
+    ///
+    /// Luck is left on `user.vigorLuck` for the status card of this very tap.
     @discardableResult
     public static func drain(_ user: User, base: Int, multiplier: Double = 1.0) -> Int {
-        drain(user, amount: cost(base: base, multiplier: multiplier, for: user))
+        user.vigorLuck = nil
+        // An empty pool pays nothing, so there is nothing to spare.
+        guard !isStarving(user) else { return 0 }
+        let odds = odds(for: user)
+        var rng = SystemRandomNumberGenerator()
+        let charge = VigorMath.charge(price: cost(base: base, multiplier: multiplier, for: user),
+                                      spare: odds.spare, double: odds.double, using: &rng)
+        let taken = drain(user, amount: charge.amount)
+        if charge.luck != .plain { user.vigorLuck = VigorMath.Charge(amount: taken, luck: charge.luck) }
+        return taken
     }
 
-    /// What `drain(_:base:multiplier:)` would charge right now, before the
-    /// pool's clamp — the one arithmetic of a spend, so a button that prints a
-    /// cost (the sled's «💪 Підсобити · 🍖 2», 2026-12-01) prints the tap's.
+    /// The PRICE of a spend, before luck and the pool's clamp: the stance, then
+    /// the King's ration. A button that prints a cost (the sled's «💪 Підсобити ·
+    /// 🍖 2») prints this — a chance to pay less is the card's to announce.
     public static func cost(base: Int, multiplier: Double = 1.0, for user: User) -> Int {
-        let fortuneMult = user.activeFortuneEffect?.vigorDrainMultiplier ?? 1.0
-        let scaled = Double(base) * max(0.0, multiplier) * max(0.0, fortuneMult)
-        var discounts: [Int] = []
-        // The King's ration while the estate is young (2026-12-22).
-        if let ration = ration(for: user) { discounts.append(ration.percentOff) }
-        // Міцна настоянка чебрецю, last and on top of the rest (2026-11-07).
-        if user.vigorThriftSecondsRemaining() != nil { discounts.append(user.vigorThriftPercent) }
-        guard !discounts.isEmpty else { return Int(scaled.rounded()) }
-        return MealMath.discountedCost(scaled, percents: discounts)
+        let scaled = Double(base) * max(0.0, multiplier)
+        guard let ration = ration(for: user) else { return Int(scaled.rounded()) }
+        return MealMath.discountedCost(scaled, percentOff: ration.percentOff)
+    }
+
+    /// The most one action could take: the price, twice under the Devil. What
+    /// a caller that must not run dry on the NEXT action asks (the passive
+    /// governor's meal before a stride).
+    public static func worstCost(of action: VigorAction, for user: User) -> Int {
+        cost(base: cost(of: action), for: user) * (odds(for: user).double > 0 ? 2 : 1)
+    }
+
+    /// What an action costs over a long road: the Devil's average, and no
+    /// saver's — the passive governor does not count on luck to get home.
+    public static func roadCost(of action: VigorAction, for user: User) -> Int {
+        VigorMath.plannedCost(price: cost(base: cost(of: action), for: user), double: odds(for: user).double)
+    }
+
+    /// The chances working on this player right now (`spec-vigor-chance.md`).
+    static func odds(for user: User) -> (spare: [Int], double: Int) {
+        let card = user.activeFortuneEffect?.vigorDrainMultiplier ?? 1.0
+        var spare: [Int] = []
+        if user.vigorThriftSecondsRemaining() != nil { spare.append(user.vigorThriftPercent) }
+        let fromCard = VigorMath.spareChance(multiplier: card)
+        if fromCard > 0 { spare.append(fromCard) }
+        return (spare, VigorMath.doubleChance(multiplier: card))
     }
 
     /// The King's ration this player is on, or nil: the Crown feeds an estate

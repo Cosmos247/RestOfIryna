@@ -42,20 +42,14 @@ final class RationTests: XCTestCase {
         XCTAssertEqual((1...7).filter { ration.covers(estateTier: $0) }, [1, 2])
     }
 
-    /// Every price a young estate pays, and the discounts it can meet on top:
-    /// rounded once, half up, and never to nothing.
+    /// Every price a young estate pays: rounded half up, and never to nothing.
     func testWhatEachActionCosts() {
-        func cost(_ base: Double, _ percents: [Int] = [50]) -> Int { MealMath.discountedCost(base, percents: percents) }
-        XCTAssertEqual(cost(2), 1, "a step, an attack")
+        func cost(_ base: Double) -> Int { MealMath.discountedCost(base, percentOff: 50) }
+        XCTAssertEqual(cost(2), 1, "a step, an attack, a defensive technique")
         XCTAssertEqual(cost(1), 1, "a Defend")
-        XCTAssertEqual(cost(3), 2, "a flee")
-        XCTAssertEqual(cost(3) + cost(2), 3, "the mage's flee, two spends")
-        XCTAssertEqual(cost(2, [50, 50]), 1, "Міцна on top moves no step")
-        XCTAssertEqual(cost(3, [50, 50]), 1, "it does move a flee")
-        XCTAssertEqual(cost(2 * 0.5), 1, "the Chariot on top moves no step")
-        XCTAssertEqual(cost(2 * 1.5), 2, "the Devil still bites")
+        XCTAssertEqual(cost(3), 2, "a flee, an attack technique")
+        XCTAssertEqual(cost(3 + 2), 3, "the mage's flee, one spend")
         XCTAssertEqual(cost(0), 0, "a free action stays free")
-        XCTAssertEqual(cost(3, []), 3)
     }
 
     func testARationThatNeverEndsOrMovesNothingIsRefused() throws {

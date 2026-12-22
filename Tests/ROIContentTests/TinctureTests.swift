@@ -150,24 +150,6 @@ final class TinctureTests: XCTestCase {
         XCTAssertEqual(MealMath.share(percent: 0, of: 100), 0)
     }
 
-    // MARK: - The thrift
-
-    /// The table the owner was shown: only half moves a step and a blow.
-    func testHalfOffEveryCostTheGameCharges() {
-        XCTAssertEqual(MealMath.thriftedCost(2, percent: 50), 1, "a step, a blow")
-        XCTAssertEqual(MealMath.thriftedCost(1, percent: 50), 1, "a Defend")
-        XCTAssertEqual(MealMath.thriftedCost(3, percent: 50), 2, "a flee")
-        XCTAssertEqual(MealMath.thriftedCost(4, percent: 50), 2)
-        XCTAssertEqual(MealMath.thriftedCost(5, percent: 50), 3)
-    }
-
-    /// The Chariot's ×0.5 reaches here as 0.5 on a Defend. It must not go free.
-    func testACostNeverRoundsToNothingAndNothingStaysNothing() {
-        XCTAssertEqual(MealMath.thriftedCost(0.5, percent: 50), 1)
-        XCTAssertEqual(MealMath.thriftedCost(1, percent: 50), 1, "the Chariot's step adds nothing further")
-        XCTAssertEqual(MealMath.thriftedCost(0, percent: 50), 0, "a free action stays free")
-    }
-
     // MARK: - The rules, each shown failing
 
     func testATinctureWithNoFeeIsRefused() throws {
@@ -218,12 +200,13 @@ final class TinctureTests: XCTestCase {
         XCTAssertTrue(rules(bundle).contains("tincture.percent_range"))
     }
 
-    func testAThriftThatRoundsAStepBackIsRefused() throws {
+    /// A chance in percent since 2026-12-22: 100 would make an hour free.
+    func testAThriftOutsideAChanceIsRefused() throws {
         let bundle = try broken(items: { rows in
             let index = rows.firstIndex { $0["id"] as? String == "potion.thyme_strong" }!
-            rows[index]["effects"] = [["amount": 25, "kind": "vigor_thrift", "seconds": 3600]]
+            rows[index]["effects"] = [["amount": 100, "kind": "vigor_thrift", "seconds": 3600]]
         })
-        XCTAssertTrue(rules(bundle).contains("tincture.thrift_moves_nothing"))
+        XCTAssertTrue(rules(bundle).contains("tincture.thrift_range"))
     }
 
     func testAThriftWithNoDurationIsRefused() throws {

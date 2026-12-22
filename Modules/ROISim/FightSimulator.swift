@@ -102,7 +102,7 @@ public struct FightSimulator: Sendable {
     private func price(_ base: Int, multiplier: Double = 1) -> Int {
         let scaled = Double(base) * multiplier
         guard let ration else { return Int(scaled.rounded()) }
-        return MealMath.discountedCost(scaled, percents: [ration.percentOff])
+        return MealMath.discountedCost(scaled, percentOff: ration.percentOff)
     }
 
     public func fight<G: RandomNumberGenerator>(

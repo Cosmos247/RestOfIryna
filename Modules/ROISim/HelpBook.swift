@@ -258,15 +258,15 @@ public struct HelpBook {
         v["techMin"] = techniques.min().map(String.init)
         v["techMax"] = techniques.max().map(String.init)
         // «🍞 Королівський пайок» (2026-12-22), or nothing: the discounted prices
-        // by the game's own rounding, the mage's flee as its two spends.
+        // by the game's own rounding, the mage's flee and its surcharge one spend.
         v["ration"] = tuning.vigor.ration.map { ration in
-            func cost(_ base: Int) -> Int { MealMath.discountedCost(Double(base), percents: [ration.percentOff]) }
+            func cost(_ base: Int) -> Int { MealMath.discountedCost(Double(base), percentOff: ration.percentOff) }
             return row(.ration, [
                 "tier": "\(ration.maxEstateTier + 1)",
                 "step": "\(cost(drain.walkRoom))",
                 "attack": "\(cost(drain.combatAttack))",
                 "flee": "\(cost(drain.combatFlee))",
-                "fleeMage": "\(cost(drain.combatFlee) + cost(flee("mage")?.extraVigor ?? 0))"
+                "fleeMage": "\(cost(drain.combatFlee + (flee("mage")?.extraVigor ?? 0)))"
             ]) + "\n\n"
         } ?? ""
         v["hungerHp"] = percent(tuning.vigor.starvation.hpDrainPercent)
@@ -599,6 +599,11 @@ public struct HelpBook {
         return fill(voice.text("wagon.length.minutes"), ["n": "\(minutes)"])
     }
 
+    /// The locale line is Lingo's (`%{percent}`), shared with the bot's screens.
+    private func spareChance(_ percent: Int) -> String {
+        voice.text("vigor.chance.spare").replacingOccurrences(of: "%{percent}", with: "\(percent)")
+    }
+
     /// A tincture's effects as the bag's card phrases them.
     private func effects(of itemId: String) -> String {
         (content.itemsById[itemId]?.effects ?? []).map { effect in
@@ -609,7 +614,7 @@ public struct HelpBook {
             case .restoreHPPercent:    return "❤️ " + fill(voice.text("inventory.card.hp"), ["amount": "\(effect.amount)%"])
             case .sleepWard:           return "🌸 " + voice.text("inventory.card.sleep_ward")
             case .vigorThrift:
-                return "🍖 \(voice.text("fortune.effect.vigor_drain")): −\(effect.amount)% · \(voice.time(effect.seconds ?? 0))"
+                return spareChance(effect.amount) + " · \(voice.time(effect.seconds ?? 0))"
             }
         }.joined(separator: " · ")
     }

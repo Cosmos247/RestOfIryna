@@ -72,7 +72,7 @@ frost, blizzard, the frozen find, the refugee, «Морозе, ходи кутю
 |---|---|---|---|---|
 | 0 | 48 | 46 | 1 | 1 |
 | 1 | 33 | 31 | 1 | 1 |
-| 2 | 23 | 21 | 1 | 1 |
+| 2 | 10 | 8 | 1 | 1 |
 
 Out of 100; once a meeting has come its share goes back to the finds. In a walk of 50 steps the fire comes in 39.5% of walks, the sled in 39.5%. The 🏕 run's rows keep their finds.
 
@@ -141,7 +141,7 @@ The amount: 2 🪙 (59%), 5 (24%), 10 (12%), 20 (6%), about 4.7 🪙 on average.
 **Where it happens.** In an active walk only, in winter only, on any km (fresh or trodden), never in a
 holiday's manor, **at most once a walk**. Its chance is **2 of 100, taken from the finds** in every row of
 the walk's table; with the sled's 2 (§3.5) the finds go 48 → 44 on a fresh km, 33 → 29 on the way back,
-23 → 19 on a trodden km. Once the fire has come, its 2 go back to the finds for the rest of the walk. Out of
+23 → 19 on a trodden km (10 → 6 since 2026-12-22, `spec-vigor-chance.md`). Once the fire has come, its 2 go back to the finds for the rest of the walk. Out of
 winter the table is as today. In a walk of 50 steps (to km 25 and back) the fire comes in about 64% of
 walks (1 − 0.98⁵⁰).
 

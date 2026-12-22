@@ -4179,20 +4179,24 @@ unrelated commit on purpose.
   **Asked 2026-12-20, not answered:** start the test bot on the Pi again (down since its 03:53 reboot) and `pm2 save` it. Its checkout
   `da04499` carries the owner's test dates in `content/data/events.json` as a local edit, and `fdbb21b` changed that file — set the
   edit aside (`git stash`) before `git pull --ff-only`, then re-apply what the test still needs.
+- [x] **Sparing Vigor is a chance — built 2026-12-22** (`spec-vigor-chance.md`), with worn ground's finds at 10 and the estate's hint at 0 Vigor. NOT live.
+  - [ ] The owner's look at the guide's paragraph on the chance (§3).
+  - [ ] Walk: Міцна alone and under a card, «(−0)» in a fight and on a step; the Devil, «(−4)»; a redraw after it without the mark; a 🏕 run under
+    each; the sled; the estate at 0 Vigor with food in the bag, in the warehouse alone, with none.
 - [x] **The techniques at 3 / 2 / 3 Vigor — 2026-12-22** (`tuning/combat.json`; `.memory/rebalance.md` → "Vigor in the fight"). NOT live.
-  - [ ] **Offered 2026-12-22, not picked — build nothing:** a line on the estate at 0 Vigor naming the food in store (25 of 29 starving
-    players held a full pool of it); the ration to estate tier 3 by `/reload` after a week; Bloodlust's ×1.5 on the warrior's blows.
+  - [ ] **Offered 2026-12-22, not picked — build nothing:** the ration to estate tier 3 by `/reload` after a week; Bloodlust's ×1.5 on the
+    warrior's blows.
 - [x] **The King's ration — built 2026-12-22** (`spec-ration.md`): half the Vigor on estate tiers 1–2. NOT live.
-  - [ ] The owner's look at the draft lines: the «does not stack» line and the guide's paragraph (§3).
+  - [ ] The owner's look at the guide's paragraph (§3).
   - [ ] **The first ten minutes** — 33 of the 47 who left stopped at level 1 with Vigor left, 12 without a fight. Offered as work of its own,
     not picked.
-  - [ ] Walk: a new account's welcome; an attack and a step at T1 (1 each); the T2 → T3 card, the banner, the carter; Міцна's card at T1.
+  - [ ] Walk: a new account's welcome; an attack and a step at T1 (1 each); the T2 → T3 card, the banner, the carter.
 - [x] **The leaders' pace — DECIDED 2026-12-22: the XP curve and a slower rest.** `xpCurve.late` (+15% a level past 15, ×2 at most, from 22);
   levels 1–15 unmoved. **And the estate's rest 10 → 15 min** (`regenPerMinute` 0.0667), the owner's the same evening: the leaders lose
   2–20% of their XP by the 12-22 read (`.memory/rebalance.md` → "The late levels' markup"); levels 4–8, who fight hungry, feel it most.
   - [ ] **The restart must land before the first player reaches 16** (the top one, at 15 on 12-22, could on 12-23). If someone is past it,
     move `afterLevel` to that level first.
-  - [ ] **Re-read the leaders in a week** (~12-29). And the newcomers at levels 1–8: does the 15-min rest cost them walks or players.
+  - [ ] **Re-read the leaders in a week** (~12-29) against `.memory/live-ops.md` → "The baseline before the 12-22 changes". And the newcomers at levels 1–8: does the 15-min rest cost them walks or players.
 - [x] ~~**The Christmas event was never walked in Telegram; POSTPONED 2026-12-17.**~~ The dates set 12-20; OPEN on production since
   2026-12-20 12:00 (the owner's pick: no test-bot walk first). The test bot became the Pi (`@ROfIr_bot`, 12-19), not the Mac — stopped
   since the Pi's 12-20 03:53 reboot; the Mac's `.env` still holds production's token — never start a bot on the Mac.

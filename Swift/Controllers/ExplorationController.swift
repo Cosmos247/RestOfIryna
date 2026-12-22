@@ -1095,7 +1095,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             : ""
         return """
         🌲 <b>\(depth)</b>
-        ❤️ \(user.hp)/\(user.effectiveMaxHp)  🍖 \(user.vigor)/\(user.maxVigor)\(starving)
+        ❤️ \(user.hp)/\(user.effectiveMaxHp)  🍖 \(VigorDisplay.pool(user))\(starving)
         """
     }
 

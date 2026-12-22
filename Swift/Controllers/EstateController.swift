@@ -206,15 +206,38 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
     /// window's line and button while the carols run (2026-12-03).
     func rootScreen(context: Context) async throws -> (String, TGInlineKeyboardMarkup) {
         let session = context.session
+        let stock = try await CraftingService.stock(for: session, on: context.db)
         let text = renderRoot(session: session, lingo: context.lingo)
+            + (try await Self.hungerLine(for: session, stock: stock, context: context))
             + (await Self.rootHolidayLines(for: session, on: context.db, lingo: context.lingo))
-        let upgradeReady = ReadyChecks.estateUpgrade(session, held: try await ReadyChecks.held(for: session, on: context.db))
+        let upgradeReady = ReadyChecks.estateUpgrade(session, held: stock.mapValues(\.total))
         var inline = rootKeyboard(estateLevel: session.estateLevel, upgradeReady: upgradeReady, lingo: context.lingo,
                                   locale: session.locale)
         if let row = await Self.windowRow(for: session, on: context.db, lingo: context.lingo) {
             inline = TGInlineKeyboardMarkup(inlineKeyboard: inline.inlineKeyboard + [row])
         }
         return (text, inline)
+    }
+
+    /// The way to the food, for a governor who stands at 0 Vigor with some at
+    /// hand (2026-12-22, the owner's pick): on 12-22 25 of the 29 starving
+    /// players held a full pool of it. Only what is eaten as it is, and only at
+    /// home; the bag first, because a card opens only on what the bag holds —
+    /// food that lies in the warehouse alone has to be taken from there.
+    private static func hungerLine(for session: User, stock: [String: CraftingService.StockLine],
+                                   context: Context) async throws -> String {
+        guard VigorService.isStarving(session) else { return "" }
+        let food = stock.filter { id, _ in
+            ItemCatalog.find(id).map { $0.type == .food && VigorService.vigorPerPortion(of: $0) > 0 } ?? false
+        }
+        guard food.values.contains(where: { $0.total > 0 }),
+              try await HomeHaulScreen.atManor(session, on: context.db) else { return "" }
+        let lingo = context.lingo, locale = session.locale
+        func label(_ key: String) -> String { lingo.localize(key, locale: locale) }
+        let path = food.values.contains { $0.bag > 0 }
+            ? "\(label("commands.inventory")) → \(ItemType.food.icon) \(label("inventory.type.food"))"
+            : "\(label("estate.home")) → \(label("estate.warehouse"))"
+        return "\n\n🍖 " + lingo.localize("estate.hunger", locale: locale, interpolations: ["path": path])
     }
 
     fileprivate func renderRoot(session: User, lingo: Lingo) -> String {

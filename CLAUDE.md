@@ -295,16 +295,15 @@ forest edge (`ExplorationController.modePrompt`) is the one place hunger is expl
 names no food — both on the owner's word. Why: `.memory/game-core.md` §Vigor and §Rest and the
 road; auto-memory `project-starvation-tick-on-the-paying-step`.
 
-**Every Vigor spend goes through `VigorService.drain(_:base:multiplier:)` or its `action:`
-form**, which applies the active tarot card's `vigorDrainMultiplier` on top of the stance's and
-rounds half up, then Міцна настоянка чебрецю's thrift (`MealMath.thriftedCost`; only half moves a step, and a cost never rounds to nothing). `drain(_:amount:)` is only for a number already final (the dev `/drain`) — a
-spend routed there escapes the card. Base costs are 1–5, so a card multiplier must move a 2 by
-a whole point after rounding. Auto-memory `project-tarot-phrased-once`.
+**Every Vigor spend goes through `VigorService.drain(_:base:multiplier:)` or its `action:` form**: the price (`cost` — the stance, then the
+King's ration, rounded half up) and then ONE roll of luck. `drain(_:amount:)` is only for a number already final (the dev `/drain`) — a spend
+routed there escapes both. **Sparing Vigor is a CHANCE, never a lower price** (`spec-vigor-chance.md`, 2026-12-22): the Chariot, the Hanged Man and
+Міцна настоянка чебрецю are each 50% to spend nothing, asked before the Devil's 50% to spend twice; a card's `vigorDrainMultiplier` is the
+average. A new saver is another chance in `VigorService.odds`; one tap is one spend, or it rolls twice. Auto-memory `project-tarot-phrased-once`.
 
 **The King's ration** («🍞 Королівський пайок», `spec-ration.md`, 2026-12-22): on estate tiers 1–2 every Vigor cost is 50% off
-(`tuning/vigor.json` → `ration`), taken in `VigorService.cost` alone and ended by tier 3. **Halves do not stack** (a step is never below 1), so
-whatever else spares Vigor says so on its card (`RationDisplay.noStack`). **Never make a step of 1 permanent for everyone**: pacing over
-cleared km would refill the pool.
+(`tuning/vigor.json` → `ration`), a fixed price and not a chance, ended by tier 3. **Never make a step of 1 permanent for everyone, and never
+raise the finds of worn ground** (`weightTiers`, the third pass: 10): pacing over cleared km would refill the pool.
 
 **A Vigor reward that will not fit is asked about, never silently clamped.**
 `VigorRewardNotice` is the one phrasing of that loss:

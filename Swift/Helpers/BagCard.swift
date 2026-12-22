@@ -105,10 +105,6 @@ enum BagCard {
         let stored = edible ? try await storedAtHome(item, route: route, context: context) : 0
         if edible {
             lines.append(effectLine(item, lingo: lingo, locale: locale))
-            // The thrift on top of the King's ration (2026-12-22).
-            if item.vigorThrift != nil, let noStack = RationDisplay.noStack(for: user, lingo: lingo) {
-                lines.append(noStack)
-            }
         } else if consumable {
             lines.append("🔥 " + lingo.localize("inventory.card.ingredient", locale: locale))
         }
@@ -178,11 +174,12 @@ enum BagCard {
         }.joined(separator: " · ")
     }
 
-    /// «🍖 Витрата снаги: −50% · 1год» — the one phrasing of Міцна настоянка
-    /// чебрецю on a card, the card's own label for a drain.
+    /// «50% шанс не витратити снагу · 1год» — the one phrasing of Міцна
+    /// настоянка чебрецю on a card and in the drink's banner. No 🍖 of its own:
+    /// it follows the bottle's «🍖 +30% Снаги».
     static func thriftLine(percent: Int, seconds: Int, lingo: Lingo, locale: String) -> String {
-        "🍖 " + lingo.localize("fortune.effect.vigor_drain", locale: locale)
-            + ": −\(percent)% · " + Countdown.format(seconds, lingo: lingo, locale: locale)
+        VigorDisplay.spare(percent: percent, lingo: lingo, locale: locale)
+            + " · " + Countdown.format(seconds, lingo: lingo, locale: locale)
     }
 
     /// The many-portion button for this player and this stack, or nil.
@@ -343,10 +340,8 @@ enum BagCard {
             ]))
         }
         if result.thriftPercent > 0 {
-            parts.append(lingo.localize("tincture.thrift.raised", locale: locale, interpolations: [
-                "amount": "−\(result.thriftPercent)%",
-                "time": Countdown.format(result.thriftSeconds, lingo: lingo, locale: locale)
-            ]))
+            parts.append(thriftLine(percent: result.thriftPercent, seconds: result.thriftSeconds,
+                                    lingo: lingo, locale: locale))
         }
         if result.wardRaised {
             // Сонна настоянка restores nothing, so whether the pools are full

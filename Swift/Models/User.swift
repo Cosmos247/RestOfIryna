@@ -257,8 +257,13 @@ final public class User: Model, @unchecked Sendable {
     @Field(key: "sleep_ward")
     var sleepWard: Bool
 
-    /// Міцна настоянка чебрецю (2026-11-07): every Vigor cost is this percent
-    /// lower until `vigorThriftUntil`. Both stamped at the drink, as a tarot
+    /// What luck did to the last Vigor spend of THIS tap — spared or doubled —
+    /// for the status card (`VigorDisplay.pool`). Not a column: `RouterStore`
+    /// clears it before every update, so a redraw never repeats it.
+    var vigorLuck: VigorMath.Charge?
+
+    /// Міцна настоянка чебрецю (2026-11-07; a chance since 2026-12-22): each
+    /// Vigor spend has this percent chance to take nothing until `vigorThriftUntil`. Both stamped at the drink, as a tarot
     /// card's window is, so a `/reload` cannot change a running bottle. Read
     /// through `vigorThriftSecondsRemaining`.
     @Field(key: "vigor_thrift_percent")

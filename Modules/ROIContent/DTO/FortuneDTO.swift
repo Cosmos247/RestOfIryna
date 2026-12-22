@@ -39,6 +39,8 @@ public struct FortuneEffectDTO: Codable, Sendable, Equatable {
 
     public let xpMultiplier: Double
     public let lootChanceMultiplier: Double
+    /// What a Vigor spend costs ON AVERAGE, played as a chance since 2026-12-22:
+    /// 0.5 is 50% to spend nothing, 1.5 is 50% to spend twice (`VigorMath`).
     public let vigorDrainMultiplier: Double
 
     public let oneShotSilver: Int

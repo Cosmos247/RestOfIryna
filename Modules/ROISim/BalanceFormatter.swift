@@ -753,7 +753,7 @@ public enum BalanceFormatter {
                     // the plain blow's share for the fight, the step's for the walk.
                     func share(_ base: Int) -> Double {
                         guard let ration = tuning.vigor.ration, ration.covers(estateTier: tier), base > 0 else { return 1 }
-                        return Double(MealMath.discountedCost(Double(base), percents: [ration.percentOff])) / Double(base)
+                        return Double(MealMath.discountedCost(Double(base), percentOff: ration.percentOff)) / Double(base)
                     }
                     let vigorPerKill = vigorPerFight * lift.vigor * share(tuning.vigor.drain.combatRound)
                         + walkCost * share(tuning.vigor.drain.walkRoom)

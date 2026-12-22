@@ -34,14 +34,6 @@ enum RationDisplay {
         return lingo.localize(RationKeys.ended, locale: locale)
     }
 
-    /// Under anything else that spares Vigor — Міцна настоянка чебрецю, the
-    /// Chariot, the Hanged Man: on the ration a step and a blow already cost 1,
-    /// and nothing costs less.
-    static func noStack(for user: User, lingo: Lingo) -> String? {
-        guard VigorService.ration(for: user) != nil else { return nil }
-        return line(RationKeys.noStack, lingo: lingo, locale: user.locale)
-    }
-
     /// 🍞 is prepended here — the house rule for a leading emoji.
     private static func line(_ key: String, lingo: Lingo, locale: String) -> String {
         "🍞 " + lingo.localize(key, locale: locale)

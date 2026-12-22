@@ -57,8 +57,8 @@
     {
       "encounter" : 0,
       "herb" : 3,
-      "loot" : 23,
-      "nothing" : 72,
+      "loot" : 10,
+      "nothing" : 85,
       "priorVisits" : 2,
       "silver" : 2,
       "trip" : 0

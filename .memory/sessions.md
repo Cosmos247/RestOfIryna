@@ -11,6 +11,9 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- *(the fourth commit, 12-22 evening)* **sparing Vigor is a chance** — `VigorMath`, `VigorService.odds` / `cost` / `worstCost`, `User.vigorLuck`,
+  `VigorDisplay`; the Devil a mirror; the mage's flee one spend; worn ground's finds 23 → 10; the estate's hunger hint; `spec-vigor-chance.md`,
+  `VigorChanceTests` (898). `tuning` → `ebbb2db1e30ea291`, content hash → `afbba7bd`. NOT live.
 - *(the third commit, 12-22 evening)* **the techniques at 3 / 2 / 3 Vigor** for every class (`tuning/combat.json`); the Vigor report in
   `rebalance.md`. `tuning` → `45613859dda8d301`, content hash → `31007de1`. NOT live.
 - *(the commit after it, 12-22 evening)* **the King's ration** — half the Vigor on estate tiers 1–2: `RationTuningDTO`, `VigorService.ration(for:)`,

@@ -23,13 +23,12 @@ players often write that the game is hard.
   (120 → 300 Vigor a day in `simulate`'s table), so the price doubles as the income more than does.
 - **What it comes to**, rounded once and never below 1 (`MealMath.discountedCost`): a step 2 → 1, an attack 2 → 1, an autobattle round
   2 → 1, a flee 3 → 2 (the mage's 5 → 3), a Defend stays 1. About −40% on a real walk: km 5 and back 45 → 27.
-- **Halves do not stack.** Міцна настоянка чебрецю and the cards that spare Vigor (the Chariot, the Hanged Man) move no step and no blow
-  on top of it, only a flee. Their cards say so (§3). The Devil still bites: a step is 2.
+- **What else spares Vigor works on top of it** since the same evening: a card and Міцна настоянка чебрецю are chances to spend nothing
+  (`spec-vigor-chance.md`), so they halve a 1 as well. The Devil can make a step 2.
 - **Known and accepted: staying on tier 2 keeps the ration.** It also keeps the player out of the workshop (weapons, iron), of a third
   plot and of the King's chain past its tier-3 decree.
-- **Known and accepted: at a step of 1, pacing over cleared km about pays for itself** (0.84 Vigor of finds a step raw, ~1.2 cooked;
-  measured 2026-11-03). That is why the ration must end with a tier: **never give a step of 1 to everyone** without cutting the
-  third pass's finds first.
+- **At a step of 1, pacing over cleared km paid for itself** (0.84 Vigor of finds a step raw, ~1.2 cooked; measured 2026-11-03). The third
+  pass finds 10 in 100 since the same evening, not 23, which takes that away; the ration still ends with a tier.
 
 ## 3. The copy
 
@@ -41,20 +40,16 @@ Approved (each line on one screen, `RationKeys`; 🍞 is prepended in Swift):
 - **after that upgrade**, a message of its own: «Королівський обоз розвернувся біля ваших воріт. «Тут уже й самі когось нагодують», —
   усміхнувся візник і рушив до наступного маєтку.»
 
-A draft for the owner:
-- **what does not stack** — Міцна настоянка чебрецю's card at the fortune teller's and in the bag, and the reveal of a card that spares
-  Vigor: «🍞 На королівському пайку сили вже й так тануть повільно, тож ця ощадність майже нічого не додасть.»
-- **the guide**, «🍖 Снага», under the prices (`help.row.ration`; the numbers from the tuning): «🍞 Королівський пайок. Доки маєток не
-  виросте до 3-го рівня, Корона ділиться хлібом, і все коштує менше: крок — 1, атака — 1, втеча — 2, для Мага — 3. Настоянки й карти, що
-  бережуть снагу, з пайком майже нічого не додають.»
+A draft for the owner — **the guide**, «🍖 Снага», under the prices (`help.row.ration`; the numbers from the tuning): «🍞 Королівський пайок.
+Доки маєток не виросте до 3-го рівня, Корона ділиться хлібом, і все коштує менше: крок — 1, атака — 1, втеча — 2, для Мага — 3. Шанс не
+витратити снагу від карт і настоянки діє й на цю ціну.»
 
 The numbers stand in the guide alone. A player already on tier 1–2 gets no message at the deploy.
 
 ## 4. As built
 
-- **One place charges**: `VigorService.cost(base:multiplier:for:)` takes the ration off, then the tincture, and rounds once;
-  `VigorService.ration(for:)` is the one test of who is on it. The passive governor's «eat before this step» asks the same price now (it
-  asked the raw one and opened the bag a step early under a card or a bottle too).
+- **One place charges**: `VigorService.cost(base:multiplier:for:)` takes the ration off and rounds once;
+  `VigorService.ration(for:)` is the one test of who is on it.
 - **The simulator pays it too**: the opening ledger (tier 1) and the pace's first tiers; the bands stay at the full price.
 - **Rules**: `tuning.vigor.ration_tier` (it must end below the top tier), `tuning.vigor.ration_moves_nothing`; `RationKeys.required`.
   The key is optional, so the schema stays v35.

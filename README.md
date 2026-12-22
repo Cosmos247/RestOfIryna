@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 871 tests (2026-12-20); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 898 tests (2026-12-22); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -857,7 +857,7 @@ card, `266d28e`, went with it):
   flower at 4 : 3 : 2 : 1 (`spec-bestiary.md` §16).
 - the fortune teller brews **tinctures** from them for 10–40 silver: «🧪 Настоянки» on her screen, five recipes, a card that
   counts the bag and pins to the notebook. Two heals (+25% and +50% of the bar), thyme (+30% of the pool), strong thyme (the same,
-  and every Vigor cost halved for an hour) and the sleep tincture, which saves the bag from one death on the way home
+  and every Vigor cost halved for an hour; a 50% chance to spend nothing since the 2026-12-22 changes) and the sleep tincture, which saves the bag from one death on the way home
   (`content/spec/spec-tinctures.md`).
 - the Ukrainian copy says «настоянка», never «зілля», on the bag's 🧪 category and everywhere else.
 - every discard asks first, one unit and a lone unit included: «🥔 Картопля — викинути 1? Повернути не вийде.» (2026-11-07, the
@@ -1005,6 +1005,9 @@ buttons; the trader's «Мішок картоплі» from level 1, «Оптов
 the developer's `/silver`, `/give`, `/items`. **«Зимові знамення» opened at 12:00** with its 12-20 copy (the find told without naming
 the cub, the cub's path home, «куті» on the bowl, no count on a window's button) and the caroler paid at the carol (no host buttons).
 **2026-12-20 17:02** (`fdbb21b`): the deer from 20.12 17:00 with a notice of its own; «Вбити» with the class's attack icon.
+**Built 2026-12-22, NOT live** (one restart, no migration): levels past 15 cost more, up to twice from 22, and the estate's rest takes 15
+minutes; «🍞 Королівський пайок» — half the Vigor on estate tiers 1–2 (`spec-ration.md`); techniques at 3 / 2 / 3 Vigor; sparing Vigor is a
+chance, so a card and a tincture combine (`spec-vigor-chance.md`); a hint on the estate at 0 Vigor with food at hand.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

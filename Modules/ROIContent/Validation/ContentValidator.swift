@@ -117,15 +117,11 @@ public enum ContentValidator {
                                         message: "\(effect.kind.rawValue) is a percentage of a pool, found \(effect.amount)"))
                 }
                 if effect.kind == .vigorThrift {
-                    // Costs are small whole numbers: too gentle a share rounds
-                    // a step straight back, and the bottle does nothing on what
-                    // a walk is made of. `MealMath.thriftedCost` is the writer.
-                    let step = bundle.tuning?.vigor.drain.walkRoom ?? 2
-                    if !(1...99).contains(effect.amount)
-                        || Int((Double(step) * Double(100 - effect.amount) / 100).rounded()) >= step {
+                    // A chance in percent: at 100 an hour of the forest is free.
+                    if !(1...99).contains(effect.amount) {
                         issues.append(.init(severity: .error, file: "items.json", path: "\(path).effects[\(effectIndex)]", id: item.id,
-                                            rule: "tincture.thrift_moves_nothing",
-                                            message: "\(effect.amount)% off leaves a \(step)-point step at \(step) after rounding"))
+                                            rule: "tincture.thrift_range",
+                                            message: "vigor_thrift is a percent chance to spend nothing (1–99), found \(effect.amount)"))
                     }
                     if (effect.seconds ?? 0) <= 0 {
                         issues.append(.init(severity: .error, file: "items.json", path: "\(path).effects[\(effectIndex)]", id: item.id,
@@ -1453,6 +1449,13 @@ public enum ContentValidator {
                                         rule: "fortune.non_positive_multiplier",
                                         message: "\(name) is \(value) — a zero or negative multiplier zeroes or inverts the stat it scales"))
                 }
+                // The average cost of a spend, played as a chance to spare it
+                // (below 1) or to double it (above): twice is the most it can say.
+                if e.vigorDrainMultiplier > 2 {
+                    issues.append(.init(severity: .error, file: file, path: "\(path).effect.vigorDrainMultiplier", id: card.id,
+                                        rule: "fortune.vigor_chance_range",
+                                        message: "vigorDrainMultiplier is an average between 0 and 2 — a chance cannot cost \(e.vigorDrainMultiplier) times the price"))
+                }
                 // `FortuneService` rolls the wheel when EITHER side is set, so
                 // a half wheel is a 50/50 between one side and nothing —
                 // almost certainly an authoring slip. (This comment claimed the
@@ -1604,9 +1607,21 @@ public enum ContentValidator {
             }
         }
 
-        // The King's ration (2026-12-22): the welcome, the upgrade that ends it,
-        // the farewell after it and the cards it does not stack with
-        // (`RationDisplay`). Required only while the tuning carries one.
+        // A chance on a Vigor spend (2026-12-22, `VigorDisplay`), beside the
+        // tuning that prices the spends.
+        if bundle.tuning != nil {
+            for key in VigorChanceKeys.required {
+                for locale in locales.missing(key) {
+                    issues.append(.init(severity: .error, file: "\(locale).json", path: "vigor.chance", id: nil,
+                                        rule: "locale.key.missing",
+                                        message: "missing key \"\(key)\""))
+                }
+            }
+        }
+
+        // The King's ration (2026-12-22): the welcome, the upgrade that ends it
+        // and the farewell after it (`RationDisplay`). Required only while the
+        // tuning carries one.
         if bundle.tuning?.vigor.ration != nil {
             for key in RationKeys.required {
                 for locale in locales.missing(key) {
@@ -2726,8 +2741,8 @@ public enum ContentValidator {
                 require(ration.maxEstateTier >= 1 && ration.maxEstateTier < topTier, file, "ration.maxEstateTier",
                         "tuning.vigor.ration_tier",
                         "the ration must end on an estate tier below the top one (1..<\(topTier)), found \(ration.maxEstateTier)")
-                // The tincture's rule (`tincture.thrift_moves_nothing`): too
-                // gentle a share rounds a step straight back.
+                // Costs are small whole numbers: too gentle a share rounds a step
+                // straight back.
                 let step = drain.walkRoom
                 require((1...99).contains(ration.percentOff)
                             && Int((Double(step) * Double(100 - ration.percentOff) / 100).rounded()) < step,

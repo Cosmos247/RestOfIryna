@@ -54,6 +54,8 @@ actor RouterStore {
         var wereInExpedition: [User] = []
         for (k, v) in properties {
             let user = try await sessionCache.getOrFetch(tgId: v, db: db)
+            // A new tap: the last one's luck is not this screen's to print.
+            user.vigorLuck = nil
             // Query expedition presence once — HealingService decides whether
             // to pause HP regen, the Estate/Capital guards re-read it later in
             // their own flows. Cheap lookup: user_id is indexed on

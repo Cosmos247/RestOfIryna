@@ -41,21 +41,12 @@ public enum MealMath {
         return Swift.max(1, Int((Double(pool) * Double(percent) / 100).rounded()))
     }
 
-    /// A Vigor cost under Міцна настоянка чебрецю: `percent` off a cost already
-    /// multiplied by the stance and the card, rounded half up as every cost is.
-    /// A cost stays a cost: with the Chariot on top, a 1-point Defend would
-    /// otherwise round to nothing and be free.
-    public static func thriftedCost(_ cost: Double, percent: Int) -> Int {
-        discountedCost(cost, percents: [percent])
-    }
-
-    /// A cost with every discount off it — the King's ration, then the tincture
-    /// — rounded ONCE at the end, half up. A cost stays a cost: two halves of a
-    /// 2-point step are 1, never 0.
-    public static func discountedCost(_ cost: Double, percents: [Int]) -> Int {
+    /// A Vigor cost on the King's ration: `percentOff` a cost already
+    /// multiplied by the stance, rounded half up as every cost is. A cost stays
+    /// a cost: a 1-point Defend would otherwise round to nothing and be free.
+    public static func discountedCost(_ cost: Double, percentOff: Int) -> Int {
         guard cost > 0 else { return 0 }
-        let left = percents.reduce(cost) { $0 * Double(100 - $1) / 100 }
-        return Swift.max(1, Int(left.rounded()))
+        return Swift.max(1, Int((cost * Double(100 - percentOff) / 100).rounded()))
     }
 
     /// The many-portion button, and how many portions it eats.

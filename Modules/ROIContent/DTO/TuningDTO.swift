@@ -853,11 +853,15 @@ public enum RationKeys {
     public static let last = "ration.last"
     /// The message after that upgrade.
     public static let ended = "ration.ended"
-    /// The cards of what else spares Vigor: Міцна настоянка чебрецю at the
-    /// fortune teller's and in the bag, and a tarot card at its reveal.
-    public static let noStack = "ration.no_stack"
 
-    public static let required = [welcome, last, ended, noStack]
+    public static let required = [welcome, last, ended]
+}
+
+/// The two chances on a Vigor spend (`VigorDisplay`; `spec-vigor-chance.md`): a
+/// tarot card's line on its reveal, the fortune screen and the profile, and the
+/// tincture's on its cards, the drink's banner, the profile and in the guide.
+public enum VigorChanceKeys {
+    public static let required = ["vigor.chance.spare", "vigor.chance.double"]
 }
 
 // MARK: - exploration.json

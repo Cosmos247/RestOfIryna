@@ -233,6 +233,31 @@ Options laid out the same day (none built then): the XP curve ×N from level 12/
 `xpCurve`, code + restart), a slower estate rest (`regenPerMinute`, `/reload`, visible as «відновиться за N хв»), creature XP
 (visible; they farm shallow, so cutting the deep beasts does nothing yet). Food prices ruled out by the data.
 
+## The baseline before the 12-22 changes — compare a week after their restart (read 2026-12-22 evening, read-only)
+
+The late levels' markup, the 15-min rest, the King's ration, the techniques at 3 / 2 / 3, the chance to spare Vigor, worn ground and the hunger
+hint go out in one restart. They can still be told apart, because each reaches its own group:
+
+| change | who feels it | read it by |
+|---|---|---|
+| the ration | estate tiers 1–2 | `fight_log.estate_level` ≤ 2 against 3 |
+| the rest | everyone at home | the break between two walks (median ~10 min) |
+| the techniques | level 10 and up | `special_atk_uses` a fight (0.28 at L10–12, 0.47 at L13–15) |
+| the chance | whoever has a card or Міцна | 18 of 61 players had half-price fights in 72 h |
+| the hint | at 0 Vigor with food | players at 0 holding a pool of food: 25 of 29 |
+| the markup | level 16 and up | days a level, from 16 → 17 on |
+
+**Fights at 0 Vigor (72 h):** tier 1 37%, tier 2 23%, tier 3 22%, tier 4 6%. By level, all time: 37 / 39 / 47 / 43 / 36 / 32 / 34 / 16% at L2 … L9.
+**XP an active hour** (a walk and its break, breaks up to 30 min): L1–3 250, L4–6 592, L7–9 1,220, L10–12 4,311, L13–15 7,550. Walks begun hungry:
+42 / 52 / 47 / 10 / 2%.
+**Days from registration to the first fight at a level, median (players):** L4 0.65 (64), L5 1.24 (60), L7 2.89 (37), L10 3.78 (11), L13 5.72 (5),
+L15 6.98 (1). **Wins to pass:** L1–3 30, L4–6 221, L7–9 643.
+**Players:** 127 registered; of 106 older than two days 47 had been idle for 48 h, 33 of them at level 1. The top level 15.
+
+How to repeat it: `fight_log` of 72 h by player and time; a walk ends where the next fight is ≥ 60 s later with the depth back or the HP up by
+10%; XP from `enemies.json` × wins; the medians from the first `fight_log` row at each `player_level` less `users.created_at`. **After the restart
+`vigor_spent` = 0 is no clean sign of hunger** on a card or Міцна: read it off fights of 3 rounds and more.
+
 ## Is the bot alive?
 
 **Since the move: the Hetzner server** (`ssh artania@95.217.16.79`; pm2 `ROI`, logs `~/.pm2/logs/ROI-out.log` / `ROI-error.log`). The
@@ -322,7 +347,8 @@ The questions that paid off on the first evening:
 - `users.hunger` is the Vigor column.
 - `users.last_hp_tick_at` is NOT "last seen": the watchman writes it every minute for a damaged
   player at the estate. Use `fight_log.created_at` or the `[ROUTE]` lines for activity.
-- `fight_log.vigor_spent = 0` means the fight was fought starving. Passive autobattles, training
+- `fight_log.vigor_spent = 0` means the fight was fought starving — until savings became a chance (`spec-vigor-chance.md`, once live): a
+  short fight on a card or Міцна can be spared whole, so read hunger off fights of 3 rounds and more. Passive autobattles, training
   and the registration dog write no row; `fight_log` exists since 2026-09-28.
 - `vigor_spent / rounds` = 1 is a card or Міцна only from estate tier 3 up: on tiers 1–2 it is the King's ration
   (`spec-ration.md`, once live) — filter on `fight_log.estate_level`.
@@ -456,6 +482,7 @@ Every answer was read off the code and data, not recalled. Re-check the source a
 | «Is there a help / a guide?» *(built 2026-12-06, live since the 2026-12-15 move)* | `/help`, or ⚙️ Налаштування → «📖 Довідник»: sections and topics with the game's own numbers. Before the deploy `/help` prints the template's text. For a question a page answers, name the page. Ready reply after the deploy: «У грі є довідник: надішліть /help або відкрийте ⚙️ Налаштування → 📖 Довідник.» | `HelpScreen`, `HelpPages`, `content/spec/spec-help.md` |
 | The buttons under the input field vanished *(the fix live since 2026-10-23 22:46, built 2026-10-21)* | `/menu` (or `/buttons`) re-sends them; `/start` too (in the forest and in a fight it redraws that screen, with its buttons). Before that restart a training exit or the «🔢 Спершу оберіть дію…» hint could take them with the next banner, and a word typed at the estate or in the bag redrew the screen without them; now a word there gives them back. Ask whether the ⊞ icon sits in the input field: present = hidden (tap it), absent = removed. Ready reply: «Якщо зникли кнопки внизу — надішліть /menu, вони повернуться. Дві причини, через які вони пропадали, ми вже виправили.» | `GlobalCommandsController.handleButtons`, `postStatusBanner`, `EstateController.unmatched`, `InventoryController.unmatched` |
 | Hunger | 5% of max HP per step that begins at 0 Vigor, ATK and DEF −25%. Until 2026-10-09 01:30 the step that spent the last Vigor was charged too (the defect, fixed). The forest edge now says so | `ExplorationService.rollStep`, `ExplorationController.modePrompt` |
+| What an action costs, the ration, a card with Міцна *(built 2026-12-22, NOT live until the next restart)* | Now: a step 2, an attack 2, a Defend 1, a flee 3 (the mage 5), techniques 4 / 3 / 4 (the mage 5 / 4 / 5); a −50% card or Міцна halves a price, never below 1, so the second saver adds nothing. After the restart: techniques 3 / 2 / 3 for everyone; on estate tiers 1–2 «🍞 Королівський пайок» — a step 1, an attack 1, a flee 2 (the mage 3), a technique 2 / 1 / 2; the Chariot, the Hanged Man and Міцна are each a 50% chance to spend nothing, both together 75%; the Devil a 50% chance to spend twice. «(−0)» by the vigor is luck, not a fault. Ready reply: «Карта й настоянка дають шанс 50%, що дія не забере снаги. Якщо діють обидві, у середньому йде лише чверть. Буває, що кілька дій поспіль не щастить, це випадковість. Коли пощастило, біля снаги видно (−0).» | `VigorService.drain`, `VigorMath`, `tuning/vigor.json`, `tuning/combat.json`, `fortune.json` |
 | How the 🏕 Expedition walks *(live since 2026-10-13 18:54 — built 2026-10-12)* | There and back in the chosen time: half the 3-minute strides out, half home, the last one the manor door, so 30 min / 1 h / 1 h 30 turn at 5 / 10 / 15 km (the button says so). It used to walk only deeper (5/11/17 km) and be home at once. He turns early below half his HP, or when his Vigor only covers the road home (2 a km) and nothing is left to eat; then he is home sooner, and the minutes of the day are NOT given back. The 🌲 depth record counts only the km he walked back from. Ready reply: «Тепер намісник іде в експедицію туди й назад: половину часу вглиб, половину додому. На кнопці видно, як глибоко він зайде: 30 хв — 5 км, 1 год — 10 км, 1 год 30 хв — 15 км. Поранений нижче половини ОЗ або без Снаги на дорогу він повертає раніше.» | `PassiveRoute`, `PassiveExpeditionService.runLive`, `tuning/time.json` → `unitsPerStep`, `tuning/exploration.json` → `passive.retreatBelowHpPercent` |
 | «He ate my berries» / «I can't eat or change gear» *(live since 2026-10-13 18:54 — built 2026-10-12)* | While the governor is out the bag is his: the player can look but not eat, equip, unequip or learn a scroll (a modal says when he is back). He eats from the bag himself, only when he must — before a step that would leave him at 0 Vigor, and on the way out when his Vigor only covers the road home — one portion at a time, the smallest first (🥚 3, 🫐 4, 🌰 5, then dishes); food a TAKEN delivery job waits for goes last. The report lists «🍴 Дорогою з'їдено». Ready reply: «Поки намісник у поході, сумка з ним: дивитися можна, а їсти й перевдягатися — ні. Він їсть сам, лише коли без цього не дійде: спершу найменше (яйця, ягоди, горіхи), а те, що чекає взяте замовлення, — останнім. Що він з'їв, видно у звіті.» | `InventoryController.passiveRun(holding:)`, `PassiveRoute.nextRation`, `QuestService.acceptedDeliveryItemIds` |
 | How much silver do I have, at the Master *(live since 2026-10-13 18:54 — built 2026-10-11)* | The menu and the three lists always showed «🪙 Ваші срібники: N»; the confirm that replaces them did not. Now every question that spends silver — the Master's repair and buy, a market lot, «Відчарувати» — ends with «✅ 🪙 Срібло (є/треба)», ❌ when short. Ready reply: «Тепер під кожним питанням про оплату видно, скільки у вас срібла і чи вистачає: «✅ 🪙 Срібло (40/32)».» | `RequirementLine.silver` |

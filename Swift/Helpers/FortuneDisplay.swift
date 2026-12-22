@@ -55,9 +55,11 @@ enum FortuneDisplay {
         // 💰, the game's one mark for what a player gets — the journal's
         // rewards, the King's, the claim button (2026-10-04).
         multiplier(effect.lootChanceMultiplier, "💰", "fortune.effect.loot")
-        // Vigor's own glyph: the number is a change to how fast the pool
-        // drains, so "🍖 Vigor drain: −50%" reads as the good news it is.
-        multiplier(effect.vigorDrainMultiplier, "🍖", "fortune.effect.vigor_drain")
+        // A chance since 2026-12-22 (`spec-vigor-chance.md`), so it is said as one.
+        let spare = VigorMath.spareChance(multiplier: effect.vigorDrainMultiplier)
+        if spare > 0 { parts.append("🍖 " + VigorDisplay.spare(percent: spare, lingo: lingo, locale: locale)) }
+        let double = VigorMath.doubleChance(multiplier: effect.vigorDrainMultiplier)
+        if double > 0 { parts.append("🍖 " + VigorDisplay.double(percent: double, lingo: lingo, locale: locale)) }
 
         // Empty is exactly `hasDurationEffect == false` — the two are the same
         // question asked of the same fields.
