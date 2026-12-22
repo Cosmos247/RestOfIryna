@@ -353,7 +353,7 @@ restart (a new path is never cached, `PhotoCache`); a file REPLACED under the sa
 |---|---|---|---|
 | `cub_blind.jpg` | «🏠 Дім» → the cub's card, stage 1 | a LITTLE cub curled up in a basket by the fire, eyes open — not blind (the owner, 12-06) | slot since 12-03; **the owner's, IN since 12-06** (1280 × 720) |
 | `cub_pup.jpg` | the same card, stage 2 | the puppy sitting among its toys | slot since 12-03; **the owner's, IN since 12-06** (1280 × 720) |
-| `cub_teen.jpg` | stage 3 | the teen, playing | slot since 12-03; **the owner's, IN since 12-06** (1280 × 720) |
+| `cub_teen.jpg` | stage 3 | the teen, playing | slot since 12-03; **the owner's, IN since 12-06**, replaced by his new one 2026-12-23 (1280 × 720, 247 KB; a restart drops the old `file_id`) |
 | `cub_wolf.jpg` | stage 4 | the young wolf, playing | slot since 12-03; **the owner's, IN since 12-06** (1280 × 720) |
 | `cub_find.jpg` | the forest, km 1–5: the find with «🐾 Забрати додому» | the frozen she-wolf under a fir and the live cub beside her | **slot built 12-06; the owner's picture IN since 12-06** (1280 × 853, 234 KB) |
 | `deer.jpg` | a walk's step: the deer's choice (bow / shoot / leave) | the golden-antlered deer in a snowy clearing | **slot built 12-06; the owner's picture IN since 12-06** (1280 × 720, 284 KB) |
