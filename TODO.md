@@ -4179,14 +4179,12 @@ unrelated commit on purpose.
   **Asked 2026-12-20, not answered:** start the test bot on the Pi again (down since its 03:53 reboot) and `pm2 save` it. Its checkout
   `da04499` carries the owner's test dates in `content/data/events.json` as a local edit, and `fdbb21b` changed that file — set the
   edit aside (`git stash`) before `git pull --ff-only`, then re-apply what the test still needs.
-- **The leaders' pace — options laid out 2026-12-19, the owner returns to them THE SAME DAY** (the read: `.memory/live-ops.md` →
-  "Day four of the new game"; auto-memory `project-leaders-pace-options`). Teren L11 on day four: the pace is hours played, and
-  the estate's rest (`regenPerMinute` 0.1, full in 10 min) makes both HP and Vigor nearly free (39% of fights starving).
-  **Recommended:** (1) the rest 10 → 25 min (`regenPerMinute` 0.04; alternatives 0.05 = 20 min, 0.02 = 50 min) — one number,
-  `/reload`, the guide prints it itself; (2) the XP curve left as it is, a knob built INERT (`xpCurve` + a threshold level and a
-  multiplier 1.0, code + the next restart), raised later by `/reload` from a level nobody has reached, after re-reading the
-  leaders in a week; if the owner wants it now: ×1.25 from level 13 alongside (1). (3) Not touched: cards, Міцна, creature XP,
-  food prices, levels 1–12. Nothing built; the owner has not picked.
+- [x] **The leaders' pace — DECIDED 2026-12-22: the XP curve and a slower rest.** `xpCurve.late` (+15% a level past 15, ×2 at most, from 22);
+  levels 1–15 unmoved. **And the estate's rest 10 → 15 min** (`regenPerMinute` 0.0667), the owner's the same evening: the leaders lose
+  2–20% of their XP by the 12-22 read (`.memory/rebalance.md` → "The late levels' markup"); levels 4–8, who fight hungry, feel it most.
+  - [ ] **The restart must land before the first player reaches 16** (the top one, at 15 on 12-22, could on 12-23). If someone is past it,
+    move `afterLevel` to that level first.
+  - [ ] **Re-read the leaders in a week** (~12-29). And the newcomers at levels 1–8: does the 15-min rest cost them walks or players.
 - [x] ~~**The Christmas event was never walked in Telegram; POSTPONED 2026-12-17.**~~ The dates set 12-20; OPEN on production since
   2026-12-20 12:00 (the owner's pick: no test-bot walk first). The test bot became the Pi (`@ROfIr_bot`, 12-19), not the Mac — stopped
   since the Pi's 12-20 03:53 reboot; the Mac's `.env` still holds production's token — never start a bot on the Mac.

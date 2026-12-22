@@ -2853,6 +2853,16 @@ public enum ContentValidator {
             require(curve.exponent > 1.0, file, "xpCurve.exponent",
                     "tuning.progression.xp_curve_flat",
                     "an exponent at or below 1.0 makes late levels cost no more than early ones, found \(curve.exponent)")
+            // The late markup only ever raises a cost: a negative step or a
+            // ceiling below 1 would make a level cheaper than the one before.
+            if let late = curve.late {
+                require(late.afterLevel >= 1 && late.afterLevel < progression.maxLevel, file, "xpCurve.late.afterLevel",
+                        "tuning.progression.xp_late_level",
+                        "the markup must start inside the ladder (1..<\(progression.maxLevel)), found \(late.afterLevel)")
+                require(late.perLevel >= 0 && late.max >= 1, file, "xpCurve.late",
+                        "tuning.progression.xp_late_cheaper",
+                        "expected perLevel >= 0 and max >= 1, found \(late.perLevel) / \(late.max) — a late level would cost less than the curve")
+            }
 
             let mob = progression.mobXP
             require(mob.coefficient > 0, file, "mobXP.coefficient",

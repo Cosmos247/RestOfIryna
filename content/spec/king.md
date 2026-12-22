@@ -130,7 +130,7 @@ to 72 Vigor, so a portion count cannot be added to anything — the design draft
 | level decrees | 330 | | | | 1050 | 116960 |
 | **total** | **1675** | 6× `food.hunters_stew`, 14× `food.roasted_meat` | 448 | **2123** | **3560** | **191460** |
 
-43 decrees · 7 of them ask for a level · the chain pays 7.7% of the XP from level 1 to 25 (2491517)
+43 decrees · 7 of them ask for a level · the chain pays 4.6% of the XP from level 1 to 25 (4207507)
 <!-- /generated -->
 
 ## 4. What is deliberately not here

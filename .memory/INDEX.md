@@ -80,7 +80,8 @@ index — one line per entry.** Narrative belongs in `sessions.md` (what happene
   the parry across a level gap (2026-11-16, kept as built), and the rest's lost fraction (2026-11-22: tapping healed up to 1.94×
   slower, the carry, the timer, the rebuild recipe), the arena riposte's level gap (2026-12-05, left), and the techniques at
   10 / 15 / 20 (2026-12-16: what the kit saves at levels 15–19 before and after, the rebuild recipe), and the leaders'
-  pace read off production (2026-12-19: hours played and the 10-minute rest, not the curve; the options, nothing picked).
+  pace read off production (2026-12-19: hours played and the 10-minute rest, not the curve), and the late levels' markup (2026-12-22: the second read, the
+  options in days, the rest 10 → 15 min with it).
 - **The rules all of it produced: `CLAUDE.md`** — the rule and the trap; the story lives here or in
   the auto-memory bank, and every "never do X" guard stays in the repo doc
   (`feedback-docs-keep-the-rule`).

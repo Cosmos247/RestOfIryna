@@ -11,7 +11,10 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-22)* **the market only deletes posts without a tag** (the repeat and the no-numbers advice out). NOT live yet (the chat bot alone).
+- *(next commit, 12-22 evening)* **the late levels' markup and the 15-min rest** — `xpCurve.late` (`XPLateDTO`): +15% a level past 15, ×2 at
+  most; the validator's `xp_late_level` / `xp_late_cheaper`, the digest's anchors; `regenPerMinute` 0.1 → 0.0667; 6 tests (885); specs,
+  records. `tuning` `43709637b98cd9b8` → `b4b3305db85d0f27`, content hash `d39a6de3` → `b9000d22`. NOT live (code: a restart, before anyone reaches 16).
+- `7b7eb32` (12-22) **the market only deletes posts without a tag** (the repeat and the no-numbers advice out). LIVE (the chat bot restarted 20:05).
 - `c92bbd5` (12-22) **the market's notice stands 30 seconds**. LIVE (19:57).
 - `58741ef` (12-22) **`/card` as an answer** to a player's message shows that player's card. LIVE (19:41; the names, the greeting and the market on since 19:46).
 - `0cb78e8` (12-22) **the chat bot's names and greeting** — `NameTags` (member tags, hourly sweep, no way to hide), `ChatTag`, the welcome, the «Базар» topic (`MarketRules`, `MarketWatch`). NOT live.

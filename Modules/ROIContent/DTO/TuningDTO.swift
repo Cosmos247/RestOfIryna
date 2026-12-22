@@ -1121,24 +1121,55 @@ public struct ExplorationTuningDTO: Codable, Sendable {
 ///
 /// `floorPerLevel` only bites on levels 1–3, where the power term is still
 /// smaller than a single kill.
+///
+/// `late` raises the power term from a level on (2026-12-22); without it the
+/// curve is the bare power law.
 public struct XPCurveDTO: Codable, Sendable, Equatable {
     public let coefficient: Double
     public let exponent: Double
     public let floorPerLevel: Int
+    public let late: XPLateDTO?
 
-    public init(coefficient: Double, exponent: Double, floorPerLevel: Int) {
+    public init(coefficient: Double, exponent: Double, floorPerLevel: Int, late: XPLateDTO? = nil) {
         self.coefficient = coefficient
         self.exponent = exponent
         self.floorPerLevel = floorPerLevel
+        self.late = late
     }
 
-    private enum CodingKeys: String, CodingKey { case coefficient, exponent, floorPerLevel }
+    private enum CodingKeys: String, CodingKey { case coefficient, exponent, floorPerLevel, late }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         coefficient   = try c.decode(Double.self, forKey: .coefficient)
         exponent      = try c.decode(Double.self, forKey: .exponent)
         floorPerLevel = try c.decode(Int.self, forKey: .floorPerLevel)
+        late          = try c.decodeIfPresent(XPLateDTO.self, forKey: .late)
+    }
+}
+
+/// The markup on the late levels (2026-12-22, the owner: the leaders climbed
+/// too fast): leaving level L costs `min(max, 1 + perLevel · (L − afterLevel))`
+/// times the power law, and nothing at or below `afterLevel` moves.
+///
+/// A ramp and not a flat ×2, so the first dearer level is not a wall. Raise it
+/// only above the highest level a player stands on: the cost of the level being
+/// climbed is on the profile and must not move halfway through it.
+public struct XPLateDTO: Codable, Sendable, Equatable {
+    public let afterLevel: Int
+    public let perLevel: Double
+    public let max: Double
+
+    public init(afterLevel: Int, perLevel: Double, max: Double) {
+        self.afterLevel = afterLevel
+        self.perLevel = perLevel
+        self.max = max
+    }
+
+    /// The factor on the cost of leaving `level`; 1 at or below `afterLevel`.
+    public func multiplier(leaving level: Int) -> Double {
+        guard level > afterLevel else { return 1 }
+        return Swift.min(max, 1 + perLevel * Double(level - afterLevel))
     }
 }
 

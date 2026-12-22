@@ -146,7 +146,7 @@ final class TuningTests: XCTestCase {
     }
 
     private func progression(maxLevel: Int = 40, coefficient: Double = 11.4,
-                             exponent: Double = 3.30, floorPerLevel: Int = 120,
+                             exponent: Double = 3.30, floorPerLevel: Int = 120, late: XPLateDTO? = nil,
                              mobExponent: Double = 1.55, xpGapPerLevel: Double = 0.08,
                              hpRate: Double = 0.056, atkRate: Double = 0.100,
                              ratingRate: Double = 0.085,
@@ -156,7 +156,7 @@ final class TuningTests: XCTestCase {
         ProgressionTuningDTO(
             maxLevel: maxLevel,
             xpCurve: XPCurveDTO(coefficient: coefficient, exponent: exponent,
-                                floorPerLevel: floorPerLevel),
+                                floorPerLevel: floorPerLevel, late: late),
             mobXP: MobXPDTO(coefficient: 26, exponent: mobExponent),
             xpLevelDiff: XPLevelDiffDTO(perLevel: xpGapPerLevel, min: 0.10, max: 1.00),
             statGrowth: StatGrowthDTO(hpPerLevel: hpRate, attackPerLevel: atkRate,
@@ -713,6 +713,43 @@ final class TuningTests: XCTestCase {
     func testFlatXPCurveIsAnError() {
         assertRule("tuning.progression.xp_curve_flat",
                    bundle(progression: progression(exponent: 1.0)))
+    }
+
+    /// The late markup (2026-12-22) only raises a cost: a negative step or a
+    /// ceiling below 1 would make a late level cheaper than the curve.
+    func testALateMarkupThatCheapensIsAnError() {
+        assertRule("tuning.progression.xp_late_cheaper",
+                   bundle(progression: progression(late: XPLateDTO(afterLevel: 15, perLevel: -0.1, max: 2))))
+        assertRule("tuning.progression.xp_late_cheaper",
+                   bundle(progression: progression(late: XPLateDTO(afterLevel: 15, perLevel: 0.15, max: 0.9))))
+    }
+
+    func testALateMarkupOutsideTheLadderIsAnError() {
+        for level in [0, 40] {
+            assertRule("tuning.progression.xp_late_level",
+                       bundle(progression: progression(late: XPLateDTO(afterLevel: level, perLevel: 0.15, max: 2))))
+        }
+    }
+
+    /// Step 0 is the inert markup, and the shipped one is clean.
+    func testAnInertAndTheShippedLateMarkupAreLegal() {
+        for late in [XPLateDTO(afterLevel: 15, perLevel: 0, max: 1), XPLateDTO(afterLevel: 15, perLevel: 0.15, max: 2)] {
+            let report = ContentValidator.validate(bundle(progression: progression(late: late)))
+            XCTAssertFalse(report.errors.contains { $0.rule.hasPrefix("tuning.progression.xp_late") },
+                           "refused: \(report.errors.map(\.rule))")
+        }
+    }
+
+    /// The shipped numbers (the owner's, 2026-12-22), and the key optional: an
+    /// older binary and an older bundle both read the bare power law.
+    func testTheLateMarkupIsShippedAndOptional() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("content/data/tuning/progression.json")
+        let shipped = try JSONDecoder().decode(ProgressionTuningDTO.self, from: Data(contentsOf: url)).xpCurve
+        XCTAssertEqual(shipped.late, XPLateDTO(afterLevel: 15, perLevel: 0.15, max: 2))
+        let bare = Data(#"{"coefficient":11.4,"exponent":3.3,"floorPerLevel":120}"#.utf8)
+        XCTAssertNil(try JSONDecoder().decode(XPCurveDTO.self, from: bare).late)
     }
 
     func testZeroCurveCoefficientIsAnError() {

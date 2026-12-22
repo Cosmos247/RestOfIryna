@@ -57,7 +57,12 @@
   "xpCurve" : {
     "coefficient" : 11.4,
     "exponent" : 3.3,
-    "floorPerLevel" : 120
+    "floorPerLevel" : 120,
+    "late" : {
+      "afterLevel" : 15,
+      "max" : 2.0,
+      "perLevel" : 0.15
+    }
   },
   "xpLevelDiff" : {
     "max" : 1.0,

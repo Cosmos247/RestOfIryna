@@ -44,6 +44,15 @@ the rest of the document leans on them.
 > (`spec-bestiary.md` §10.2, §10.4). The table above is the state this spec was approved
 > in.
 
+> *Amended 2026-12-22 (the owner).* The late levels cost more. Leaving level L costs
+> `max(round(11.4 · L^3.30 · late), 120 · L)`, where `late = min(2, 1 + 0.15 · (L − 15))` above
+> level 15 and 1 up to it (`tuning/progression.json` → `xpCurve.late`): ×1.15 at 16, ×1.30 at 17,
+> … ×1.90 at 21, ×2 from 22. Levels 1–15 did not move, because the top player stood at 15 that
+> day and the profile prints the cost of the level being climbed. A ramp and not a flat ×2: the
+> step 15 → 16 goes from +24% to +42%, where ×2 at once would have been +147%. The key is
+> optional; without it the curve is the bare power law. Why, and the leaders' numbers:
+> `.memory/rebalance.md` → "The late levels' markup".
+
 ---
 
 ## 2. The ladder
@@ -58,26 +67,26 @@ the rest of the document leans on them.
 | 5 | 2,309 | 1,894 | 0.0% | 125 | 147/17/16 | 110/20/11 | 98/21/8 |
 | 6 | 4,215 | 4,203 | 0.0% | 130 | 154/18/17 | 115/21/11 | 102/23/9 |
 | 7 | 7,010 | 8,418 | 0.0% | 135 | 160/19/18 | 120/22/12 | 107/24/9 |
-| 8 | 10,892 | 15,428 | 0.1% | 140 | 167/20/19 | 125/24/13 | 111/26/10 |
+| 8 | 10,892 | 15,428 | 0.0% | 140 | 167/20/19 | 125/24/13 | 111/26/10 |
 | 9 | 16,066 | 26,320 | 0.1% | 145 | 174/22/20 | 130/25/13 | 116/27/10 |
-| 10 | 22,746 | 42,386 | 0.2% | 150 | 180/23/21 | 135/27/14 | 120/29/11 |
-| 11 | 31,153 | 65,132 | 0.3% | 155 | 187/24/22 | 140/28/15 | 125/30/11 |
-| 12 | 41,515 | 96,285 | 0.5% | 160 | 194/25/23 | 145/29/15 | 129/32/12 |
-| 13 | 54,065 | 137,800 | 0.7% | 165 | 201/26/24 | 150/31/16 | 134/33/12 |
-| 14 | 69,044 | 191,865 | 1.0% | 170 | 207/28/25 | 156/32/17 | 138/35/13 |
-| 15 | 86,697 | 260,909 | 1.3% | 175 | 214/29/26 | 161/34/18 | 143/36/13 |
-| 20 | 224,029 | 933,297 | 4.8% | 200 | 248/35/31 | 186/41/21 | 165/44/16 |
-| 25 | 467,850 | 2,491,517 | 12.8% | 225 | 281/41/36 | 211/48/24 | 188/51/18 |
-| 30 | 853,896 | 5,538,529 | 28.5% | 250 | 315/47/42 | 236/55/28 | 210/59/21 |
-| 35 | 1,420,134 | 10,860,559 | 55.9% | 275 | 348/53/47 | 261/62/31 | 232/66/23 |
-| 40 | — | 19,437,688 | 100.0% | 300 | 382/59/52 | 287/69/35 | 255/74/26 |
+| 10 | 22,746 | 42,386 | 0.1% | 150 | 180/23/21 | 135/27/14 | 120/29/11 |
+| 11 | 31,153 | 65,132 | 0.2% | 155 | 187/24/22 | 140/28/15 | 125/30/11 |
+| 12 | 41,515 | 96,285 | 0.3% | 160 | 194/25/23 | 145/29/15 | 129/32/12 |
+| 13 | 54,065 | 137,800 | 0.4% | 165 | 201/26/24 | 150/31/16 | 134/33/12 |
+| 14 | 69,044 | 191,865 | 0.5% | 170 | 207/28/25 | 156/32/17 | 138/35/13 |
+| 15 | 86,697 | 260,909 | 0.7% | 175 | 214/29/26 | 161/34/18 | 143/36/13 |
+| 20 | 392,050 | 1,173,390 | 3.1% | 200 | 248/35/31 | 186/41/21 | 165/44/16 |
+| 25 | 935,701 | 4,207,507 | 11.0% | 225 | 281/41/36 | 211/48/24 | 188/51/18 |
+| 30 | 1,707,792 | 10,301,532 | 27.0% | 250 | 315/47/42 | 236/55/28 | 210/59/21 |
+| 35 | 2,840,268 | 20,945,591 | 55.0% | 275 | 348/53/47 | 261/62/31 | 232/66/23 |
+| 40 | — | 38,099,846 | 100.0% | 300 | 382/59/52 | 287/69/35 | 255/74/26 |
 
-Total to the cap: **19,437,688 XP**.
+Total to the cap: **38,099,846 XP**.
 <!-- /generated -->
 
 **The shape of that table is the first thing to look at.** Levels 1–15 — the band
-the plan says to author in full — are **1.3% of the whole climb**. Levels 30–40
-are 71.5% of it. The authored content therefore covers the part every player
+the plan says to author in full — are **0.7% of the whole climb** (1.3% before 2026-12-22). Levels 30–40
+are 73.0% of it. The authored content therefore covers the part every player
 sees and almost none of the time they spend; the generated draft above 15 carries
 the rest. That is not an argument against authoring 1–15 first. It is an argument
 for being honest that "levels 16–40 generated as a draft" means *most of the

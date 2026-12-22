@@ -163,6 +163,10 @@ output (auto-memory `feedback-generated-blocks-are-excerpts`). It protects table
 `feedback-content-spec-before-authoring`,
 `feedback-printed-numbers-protect-tables-not-prose`.
 
+**The late levels cost more** (`progression.json` → `xpCurve.late`, 2026-12-22: +15% a level past 15, ×2 at most). It is a `/reload` knob,
+but **raise it only above the highest level a player stands on** — the profile prints the cost of the level being climbed, and that number
+must not move under a player halfway through it: read `max(level)` first. Auto-memory `project-leaders-pace-options`.
+
 Full rules, the migration pattern and the verification discipline: `.memory/content-pipeline.md`.
 Run `swift run roi-content validate --strict` before committing content, and
 `swift run -c release roi-content simulate` after touching `tuning/combat.json`,

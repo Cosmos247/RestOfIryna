@@ -817,8 +817,11 @@ enum ContentDigest {
             }
         }
 
-        // XP curve — the design's published costs at four levels.
-        for (level, want) in [(2, 120.0), (6, 2309.0), (11, 22746.0), (21, 224029.0)] {
+        // XP curve — the design's published costs. Past level 15 they carry the
+        // late markup (2026-12-22): L15 is the last untouched one, L16 the
+        // first step, L20 inside the ramp, L22 the first at the ×2 ceiling.
+        for (level, want) in [(2, 120.0), (6, 2309.0), (11, 22746.0), (16, 86697.0),
+                              (17, 123367.0), (21, 392050.0), (23, 613663.0)] {
             let got = Double(User.xpRequiredToReach(level))
             // 0.5% — the design table rounded its exponent for print.
             if abs(got - want) / want > 0.005 {

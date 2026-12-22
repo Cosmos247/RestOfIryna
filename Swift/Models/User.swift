@@ -466,7 +466,7 @@ final public class User: Model, @unchecked Sendable {
     public static var maxLevel: Int { Catalogs.current.tuningProgression.maxLevel }
 
     /// XP required to advance from `nextLevel - 1` → `nextLevel`:
-    /// `max(round(c · L^e), floor · L)` where L is the level being left.
+    /// `max(round(c · L^e · late), floor · L)` where L is the level being left.
     ///
     /// Returns `Int.max` past `maxLevel` so callers can treat "no more XP
     /// needed" uniformly.

@@ -2704,7 +2704,7 @@ left, offered. No decree moved (#27–28 ask for the Training Ground and the fir
 
 ## The leaders' pace, read off production — 2026-12-19 (options laid out, nothing picked)
 
-The owner: «гравець 11 рівня на 4 день гри — дуже швидко»; his own idea, a steeper XP curve from level 12 «щоб гравці не бачили».
+The owner: «гравець 11 рівня на 4 день гри — дуже швидко»; his own idea, a steeper XP curve from level 12.
 The read (read-only, on the owner's word; the per-player numbers in `.memory/live-ops.md` → "Day four of the new game"):
 - **The curve is not the cause.** L11 is 65,132 XP — 0.3% of the 19.4 M to L40; from L15 the top beast's 780 XP makes a level cost
   111 → 287 (L20) → 600 (L25) → 1,095 (L30) kills of it.
@@ -2718,3 +2718,34 @@ The read (read-only, on the owner's word; the per-player numbers in `.memory/liv
   (the simulator's 99–110 days → ~124–137). Left alone: cards, Міцна, creature XP, food prices, levels 1–12.
 - Rebuild: the SQL in `live-ops.md` (top five by level and XP; wins by enemy and player level; `vigor_spent / rounds` per fight —
   1 half cost, 2 full, 0 starving, 3 the Devil), the forest XP from `enemies.json` → `xpReward` × wins.
+
+## The late levels' markup — 2026-12-22 (the owner's pick)
+
+The owner: the players climb too fast; his two levers were a slower rest at the estate and dearer levels from 16.
+**Picked:** `xpCurve.late` = `{afterLevel 15, perLevel 0.15, max 2}`, and the same evening, over my advice to wait a week, the rest
+10 → 15 min: `tuning/vigor.json` → `regenPerMinute` 0.0667 (0.067 would print «14хв 56сек» in the guide; `HelpTests` pins 15).
+
+**The read** (read-only, on his word, 12-22 20:30; 127 registered): one player at L15, one at 14, three at 13;
+110 of 127 at levels 1–8. The top eight's fights over 72 hours, cut into walks:
+- The top player's forest XP: 45k → 52k → 62k a game day; the others' full days 7–83k.
+- In seven of the eight 65–81% of session time is the break at home. The break's median is ~10 min and the HP it heals needs 4–7, so
+  the rest binds them only in part (26–71% of breaks).
+- Hunger is no longer free play for them: 0–13% of their fights that day at 0 Vigor (39% server-wide on 12-19).
+**So I advised the curve alone, reversing the 12-19 advice (the rest first, the curve inert).** A slower rest, as the XP the leaders would lose — the low end if
+the rest only fills their break, the high end if they keep their delay on top: 15 min 2–20%, 20 min 8–33%, 25 min 14–43%. It costs
+levels 4–8 most: most of today's leaders fought 30–60% of their fights hungry there, paying each step in HP. And it shows on the profile and in the guide.
+
+**The curve, in days for the top player from 12-22** (58k XP a day held, or growing with the level):
+
+| | 16 → 17 | L20 | L25 | L30 |
+|---|---|---|---|---|
+| before | 107,276 | 10–12 | 28–38 | 57–91 |
+| ×1.5 at once | 160,914 | 14–17 | 42–57 | 85–136 |
+| ×2 at once | 214,552 | 19–22 | 55–75 | 113–181 |
+| **+15% a level to ×2** | 123,367 | 14–16 | 49–68 | 107–173 |
+| +25% a level to ×2 (offered) | 134,095 | 16–18 | — | — |
+
+- `simulate --strict`: 0 broken bands, the findings unchanged; the pace to 40 **169–188 days** (187.6 / 179.0 / 169.3; 99–110 before),
+  under the report's 200; every plot at level 1 431–477, at level 6 157–175. The climb is 38,099,846 XP (19,437,688).
+- The decrees' XP is a flat number, so #42 pays 7.5% of its level (15% before) and #43 12.5% (25%).
+- Rebuild: `fight_log` of the top eight, a walk ending where the next fight is ≥ 60 s later with the depth back or the HP up by 10%.

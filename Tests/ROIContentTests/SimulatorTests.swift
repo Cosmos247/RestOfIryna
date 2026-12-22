@@ -353,6 +353,32 @@ final class SimulatorTests: XCTestCase {
         XCTAssertEqual(total, byHand)
     }
 
+    /// The late markup (the owner's, 2026-12-22): +15% a level past 15, ×2 at
+    /// most. Levels 1–15 do not move — the top player stood at 15 that day —
+    /// and no step past it is a wall.
+    func testTheLateMarkupRampsFromLevelSixteen() {
+        let bare = XPCurveDTO(coefficient: 11.4, exponent: 3.30, floorPerLevel: 120)
+        let late = XPCurveDTO(coefficient: 11.4, exponent: 3.30, floorPerLevel: 120,
+                              late: XPLateDTO(afterLevel: 15, perLevel: 0.15, max: 2))
+        func leave(_ level: Int, _ curve: XPCurveDTO) -> Int {
+            ProgressionMath.xpRequiredToReach(level + 1, curve: curve, maxLevel: 40)
+        }
+        for level in 1...15 { XCTAssertEqual(leave(level, late), leave(level, bare), "L\(level) moved") }
+        for (level, want) in [(15, 86_697), (16, 123_367), (17, 170_345), (18, 229_442), (19, 302_630),
+                              (20, 392_050), (21, 500_014), (22, 613_663), (39, 4_059_271)] {
+            XCTAssertEqual(leave(level, late), want, "L\(level)")
+        }
+        for level in 22...39 {
+            XCTAssertEqual(Double(leave(level, late)) / Double(leave(level, bare)), 2, accuracy: 0.0001, "L\(level) is at the ceiling")
+        }
+        for level in 15...38 {
+            let step = Double(leave(level + 1, late)) / Double(leave(level, late))
+            XCTAssertGreaterThan(step, 1, "L\(level + 1) is cheaper than L\(level)")
+            XCTAssertLessThan(step, 1.45, "L\(level + 1) is a wall")
+        }
+        XCTAssertEqual(ProgressionMath.xpRequiredToReach(41, curve: late, maxLevel: 40), Int.max)
+    }
+
     /// Proportional growth: a rating must keep pace with its own denominator,
     /// which is what the flat +1/level model failed to do.
     func testStatGrowthIsProportional() {

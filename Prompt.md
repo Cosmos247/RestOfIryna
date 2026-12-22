@@ -32,7 +32,7 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 | players | **108 registered at 2026-12-20 11:47** (the pre-deploy read; 94 at 12-19 23:22, the leaders then L12 / L11 / L10); the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **871 tests**, `validate --strict` clean. **Everything committed is LIVE** (the 2026-12-20 restarts: 11:47 `2496b2a`, 17:02 `fdbb21b`), most of it unwalked — `TODO.md` → Walk list, the 12-19 and 12-20 blocks. The digest equals production's (below) |
+| the tree | **885 tests** (12-22), `validate --strict` clean. **Everything committed is LIVE** (the 2026-12-20 restarts: 11:47 `2496b2a`, 17:02 `fdbb21b`), most of it unwalked — `TODO.md` → Walk list, the 12-19 and 12-20 blocks. The digest equals production's (below) |
 
 ### Where the last sessions stopped
 
@@ -60,9 +60,13 @@ log right after. **Before the finale (8.01 12:00)** the 🌟 thresholds and a pr
 **0 — The players' post by `/news`**, after the owner's look on a phone at the widened screens (`TODO.md` → Walk list, the 2026-12-19
 block; tune `ScreenWidth`'s knobs if a label is still cut). The text: `.memory/live-ops.md` → "The players' post of the 12-19/20 changes".
 
-**0a — Waiting on the owner's pick; build nothing before it** (auto-memory `feedback-unanswered-means-nothing`): the cub's feeding
-reminder (three options) and its care twice a day (the forks) — auto-memory `project-cub-second-feeding-options`; the leaders' pace
-(`project-leaders-pace-options`: the rest 10 → 25 min, an inert XP-curve knob, or ×1.25 from 13); starting the Pi's test bot again
+**0a — The late levels' markup and the 15-min rest** (12-22, the owner's picks: +15% a level past 15, ×2 at most — `xpCurve.late`;
+`regenPerMinute` 0.1 → 0.0667): **the restart must land
+before the first player reaches 16** — read `max(level)` just before it; if someone is past 15, move `afterLevel` up first. Then re-read
+the leaders in a week (~12-29; `.memory/rebalance.md` → "The late levels' markup").
+
+**0a′ — Waiting on the owner's pick; build nothing before it** (auto-memory `feedback-unanswered-means-nothing`): the cub's feeding
+reminder (three options) and its care twice a day (the forks) — auto-memory `project-cub-second-feeding-options`; starting the Pi's test bot again
 (with `pm2 save`; `git stash` its `events.json` before the pull).
 
 **0b — The registration funnel** (live since 12-16 23:24): watch `[REG]` in the log — where newcomers stop now.
@@ -94,14 +98,17 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 
 **Production since 2026-12-20 17:02 (`fdbb21b`, schema v35):** `records d75285da61e3bf49` · `tuning 43709637b98cd9b8` ·
 `spawns 4f775c420e668ab1` · `quests 6d21077acd388ca1` · `king 274b31695b6c84f1`, content hash `38153418`, COMBINED
-`b5e20f8df4ee3904` — the tree equals it.
+`b5e20f8df4ee3904`. The game restarted 2026-12-22 19:27 (built 19:24; its digest not read there — the tree's that day was `records
+9d3b452267fbe7b9` · `tuning 43709637b98cd9b8`, spawns / quests / king as above, content hash `d39a6de3`, COMBINED `e9bdef8eea0168d4`).
+**The tree since the late markup and the 15-min rest (12-22, NOT live):** `tuning b4b3305db85d0f27`, the rest as that day's, content hash
+`b9000d22`, COMBINED `4b7216d385a453cb`.
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).
 
 `simulate --strict`: 0 broken bands, 15 warnings, all deliberate (`TODO.md` → the standing deferrals). Pace to L40 with plots raised
-in step with the estate: **99–110 days** (109.9 / 105.1 / 99.3; taps/day ~1,100), every plot at level 1 238–264, every plot at the top
-88–97. The technique kit's ~20% off an elite fight holds from level 20 since 12-16 (9–11% at 15–19; `.memory/rebalance.md`). It sees
+in step with the estate: **169–188 days** (187.6 / 179.0 / 169.3; taps/day ~1,220; 99–110 before the late markup), every plot at level 1
+431–477, every plot at the top 157–175. The technique kit's ~20% off an elite fight holds from level 20 since 12-16 (9–11% at 15–19; `.memory/rebalance.md`). It sees
 no tincture, and the pace cannot see depth: the expedition model puts real play at ~600–640 days (auto-memory
 `project-expedition-model`).
 
@@ -113,7 +120,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 871 tests, ~15s
+swift test                                   # 885 tests, ~15s
 ```
 
 A `<!-- generated: … -->` block often quotes PART of its command's output — refresh the rows that moved, never paste the whole

@@ -81,14 +81,16 @@ public enum ProgressionMath {
     }
 
     /// XP required to advance from `nextLevel - 1` → `nextLevel`:
-    /// `max(round(c · L^e), floor · L)` where L is the level being left.
+    /// `max(round(c · L^e · late), floor · L)` where L is the level being left
+    /// and `late` is the late levels' markup (`XPLateDTO`), 1 without one.
     ///
     /// Returns `Int.max` past `maxLevel` so callers can treat "no more XP
     /// needed" uniformly.
     public static func xpRequiredToReach(_ nextLevel: Int, curve: XPCurveDTO, maxLevel: Int) -> Int {
         guard nextLevel >= 2, nextLevel <= maxLevel else { return Int.max }
         let from = Double(nextLevel - 1)
-        let power = (curve.coefficient * pow(from, curve.exponent)).rounded()
+        let late = curve.late?.multiplier(leaving: nextLevel - 1) ?? 1
+        let power = (curve.coefficient * pow(from, curve.exponent) * late).rounded()
         return Swift.max(Int(power), curve.floorPerLevel * (nextLevel - 1))
     }
 

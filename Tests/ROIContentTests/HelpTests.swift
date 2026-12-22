@@ -192,6 +192,20 @@ final class HelpTests: XCTestCase {
         XCTAssertTrue(wear.contains("перемога — 1 очко з шансом 50%, втеча — 1, смерть — 2"), wear)
     }
 
+    /// The rest at the estate (the owner's, 2026-12-22: 10 → 15 minutes). The
+    /// guide prints the whole time from the rate, so a rate rounded carelessly
+    /// (0.067) reads «14хв 56сек» there while the profile says 15. The reader
+    /// here prints seconds; `Countdown` reads 900 as «15хв».
+    func testTheRestReadsFifteenWholeMinutes() throws {
+        let content = GameContent(try bundle())
+        let reader = Reader(try table("uk"), locale: "uk")
+        let page = try XCTUnwrap(pages(try book(reader, content)).first { $0.path == "character:health" }?.text)
+        XCTAssertTrue(page.contains("7% щохвилини, з нуля до повного за ⏱900."), page)
+        let rate = try XCTUnwrap(content.tuning).vigor.healing.regenPerMinute
+        let seconds = try XCTUnwrap(HealingMath.secondsToFull(hp: 0, maxHp: 271, regenPerMinute: rate, elapsedSeconds: 0))
+        XCTAssertEqual(HealingMath.minutesToFull(seconds: seconds), 15)
+    }
+
     // MARK: - Lists on several pages (2026-12-19, the owner's picks)
 
     /// «🐾 Звірі» by the forest's bands: a beast on the page of the band its
