@@ -185,21 +185,35 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
         }))
     }
 
-    /// The sender's own card: found by the Telegram account, so nobody can open another's.
+    /// The sender's own card, or — when the command answers a player's message —
+    /// that player's (the owner, 2026-12-22).
     private func card(for message: TGMessage) async -> String {
+        let answered = Self.answered(by: message)
+        let author = answered ?? message
+        let missing = answered == nil ? "chatbot.card.unknown" : "chatbot.card.unknown_other"
         // An administrator writing as the group, or a channel: Telegram hides who it is.
-        guard message.senderChat == nil, let sender = message.from, !sender.isBot else {
-            return lingo.localize("chatbot.card.anonymous", locale: Self.locale)
+        guard author.senderChat == nil, let sender = author.from, !sender.isBot else {
+            return lingo.localize(answered == nil ? "chatbot.card.anonymous" : missing, locale: Self.locale)
         }
         do {
             guard let card = try await cards.card(telegramId: sender.id) else {
-                return lingo.localize("chatbot.card.unknown", locale: Self.locale)
+                return lingo.localize(missing, locale: Self.locale)
             }
             return card.text { self.lingo.localize($0, locale: Self.locale, interpolations: $1) }
         } catch {
             logger.error("[CHAT] could not read a card: \(String(reflecting: error))")
             return lingo.localize("chatbot.card.failed", locale: Self.locale)
         }
+    }
+
+    /// The message a person answered. In a topic Telegram marks EVERY plain
+    /// message as an answer to the one that opened the topic; that is no answer.
+    /// An answer to a bot (its card, its greeting) asks for one's own card.
+    private static func answered(by message: TGMessage) -> TGMessage? {
+        guard let target = message.replyToMessage, target.forumTopicCreated == nil,
+              target.messageId != message.messageThreadId else { return nil }
+        if target.senderChat == nil, target.from?.isBot == true { return nil }
+        return target
     }
 
     // MARK: - Newcomers

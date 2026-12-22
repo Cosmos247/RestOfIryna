@@ -46,6 +46,7 @@
   "chatbot.card.dice": "Dice: %{count} won · streak %{streak}",
   "chatbot.card.silver": "Won: %{won} · lost: %{lost}",
   "chatbot.card.unknown": "The scribe cannot find you in the royal register. Start the game here: @artania_gamebot",
+  "chatbot.card.unknown_other": "The scribe cannot find the author of this message in the royal register.",
   "chatbot.card.anonymous": "The scribe cannot see who is asking: you are not writing under your own name.",
   "chatbot.card.failed": "The scribe has spilled ink over the register. Try again a little later.",
   "chatbot.welcome": "Welcome to the Artania chat, <b>%{name}</b>! Governors meet here to talk, trade and boast of their finds.",

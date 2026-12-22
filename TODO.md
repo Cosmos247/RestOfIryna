@@ -5419,6 +5419,7 @@ retry.)*
       without the stake.
 - [ ] `/card` in the group's topic: the owner's card as a reply in the same topic; an unregistered account and an anonymous administrator
       each get their line; `/card@artania_gamebot` is not answered.
+- [ ] `/card` as an answer to another player's message: their card; a plain `/card` in a topic: one's own.
 - [ ] The names: a player gets the game's name beside theirs, an administrator and a non-player nothing; a rename in the game
       changes it within the hour.
 - [ ] The greeting: a player and a stranger join — the same text, in the right topic.

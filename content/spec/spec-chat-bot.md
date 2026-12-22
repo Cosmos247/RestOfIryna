@@ -1,7 +1,9 @@
 # The chat bot — a second bot for the players' group (2026-12-22)
 
-**Status: the CARD (§3.1–3.2, `bd96772`), the NAMES, the GREETING and the MARKET (§3.4, §3.6–3.7) BUILT 2026-12-22 on the owner's word («поки робимо
-імена, картки та привітання тих хто заходить в чат»); NOT live, never run.** Updates and phrases (§3.3, §3.5) are not built; §4 is open.
+**Status: BUILT 2026-12-22 and LIVE since 19:28 that evening** as `@pysar_artanii_bot` (pm2 `ArtaniaChat` on the Hetzner server; the game
+restarted 19:27 with `CreateTavernRecords` and `CreateChatCards`). Until `CHAT_GROUP_ID`, `CHAT_WELCOME_TOPIC` and `CHAT_MARKET_TOPIC` are in the
+server's `.env` it answers `/card` alone: the names, the greeting and the market (§3.4, §3.6–3.7) are off. `/card` as an answer (§3.2) came
+later the same evening. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
 
 ## 1. What was asked
 
@@ -48,7 +50,11 @@ card's line; a list of all players was not asked about.
 **What the build decided, to be confirmed by the owner:** the command is `/card`; «серія» is the BEST streak (the running one is stored
 too, so the other choice is one line); a tie touches no streak; a woman's title is «Картка намісниці» (his sample said «намісника» — the
 gendered-noun rule); a player never at the arena shows the honor it opens with; the card is Ukrainian for everyone. The player is found by
-the Telegram id, so nobody opens another's card. A command older than ten minutes (the bot was stopped) is not answered.
+the Telegram id. A command older than ten minutes (the bot was stopped) is not answered.
+
+**Another player's card** (the owner, 2026-12-22): `/card` as an answer to a player's message shows that player's card, the silver won and
+lost with it; anybody may ask. An answer to a bot's message shows one's own. In a topic Telegram marks every plain message as an answer
+to the one that opened the topic — `ChatBotDispatcher.answered(by:)` tells the two apart.
 
 ### 3.3 Updates
 Telegram does not let one bot read another bot's private messages, so nothing can be literally forwarded. Instead a confirmed `/news`
