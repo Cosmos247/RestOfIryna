@@ -28,7 +28,7 @@ public struct EventCubDTO: Codable, Sendable, Equatable {
     /// heading home brings it regardless (the guarantee).
     public let findChance: Double
     /// The game days, counted from the holiday's first, on which a cub found
-    /// on that first day becomes a puppy, a teen and a young wolf (2, 9, 17 of
+    /// on that first day becomes a puppy, a teen and a young wolf (2, 5, 17 of
     /// 19). A later find gets the same shape compressed (`CubMath.schedule`).
     public let stageStarts: [Int]
     /// The meat a feeding takes at each stage: blind, puppy, teen, young wolf.
@@ -36,9 +36,13 @@ public struct EventCubDTO: Codable, Sendable, Equatable {
     /// The chance of the cub's line under a step of an active walk, from the
     /// puppy stage (0.2 — about one step in five).
     public let stepLineChance: Double
+    /// What a beast the cub chased off pays, as a share of its kill's XP
+    /// (0.25 — 2026-12-22, the owner: so the chase-off's use is plain). Absent,
+    /// nothing, as before.
+    public let chaseXpShare: Double?
 
     public init(itemId: String, minKm: Int, maxKm: Int, findChance: Double, stageStarts: [Int], portions: [Int],
-                stepLineChance: Double) {
+                stepLineChance: Double, chaseXpShare: Double? = nil) {
         self.itemId = itemId
         self.minKm = minKm
         self.maxKm = maxKm
@@ -46,6 +50,7 @@ public struct EventCubDTO: Codable, Sendable, Equatable {
         self.stageStarts = stageStarts
         self.portions = portions
         self.stepLineChance = stepLineChance
+        self.chaseXpShare = chaseXpShare
     }
 
     /// A feeding's meat at `stage`.
@@ -140,6 +145,13 @@ public enum CubMath {
             offsets[i] = min(offsets[i], cap)
         }
         return CubSchedule(foundDay: foundDay, starts: offsets.map { foundDay + $0 })
+    }
+
+    /// The XP of a beast the cub chased off, out of what its kill would pay:
+    /// rounded half up, nothing without a share.
+    public static func chaseXP(ofKill xp: Int, cub: EventCubDTO) -> Int {
+        guard xp > 0, let share = cub.chaseXpShare, share > 0 else { return 0 }
+        return Int((Double(xp) * share).rounded())
     }
 
     /// Whether a step of an active walk that lands on `km` brings the cub.

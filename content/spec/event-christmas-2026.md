@@ -16,7 +16,9 @@ Not shown: the whole shift (part 2 on 26.12 under «Святвечір») and a 
 derived, so cubs already found move with it. Data only (`/reload`), NOT live; it must be in before 25.12 12:00, or the first teens miss their
 12:00 line. The chase-off comes with the teen, so it runs 14 days for a first-day cub (10 before). What one chase is worth, on the live walks of
 72 h, spent on the walk's costliest beast: 11–17% of a bar and a fifth to two fifths of the HP a walk loses, for 12–34% of its XP; a player
-who walks on with that HP gains about 11–17% XP, one who goes home loses it.
+who walks on with that HP gains about 11–17% XP, one who goes home loses it. **It pays 25% of the kill's XP** (`cub.chaseXpShare`, the owner: so its use is plain —
+«📖 +40 досвіду» under «Бій скінчено.»; Swift, a restart), 3–9% on top of a walk. Shown and not taken: 50%, which gives a newcomer 80–105 XP
+for walking deep; the whole, which beats fighting; words alone.
 
 **POSTPONED 2026-12-17 23:5x on the owner's word** («Відміняємо старт івенту на завтра, дату та час я напишу пізніше»): every date of the event moved one year on as a PLACEHOLDER (opens 2027-12-18 12:00, part 2 2027-12-24 17:00, closes 2028-01-06 12:00) so nothing starts; the owner names the real dates later, and every date is set anew then — part 2's «Святвечір» copy and the 6.01 farewell are tied to the calendar.
 
@@ -158,8 +160,8 @@ added. No other message is sent.
 - **From the puppy stage** the cub walks with the player on **active** walks: a line at the forest edge (В14) and,
   on about **one step in five**, a line under the step (В15). Lines only; nothing changes.
 - **From the teen stage: the chase-off.** In a forest fight, while it has not been used on this walk, the fight's
-  keyboard carries «🐺 Прожени!». The tap is free and **ends the fight**: the beast runs (В16). **No XP, no loot, no
-  wear** (as shown in the quiz). The HP and Vigor already spent stay spent. It is not a kill: no job, decree or board
+  keyboard carries «🐺 Прожени!». The tap is free and **ends the fight**: the beast runs (В16). **A quarter of the
+  kill's XP since 2026-12-22** (`cub.chaseXpShare` 0.25; none before), no loot, no wear. The HP and Vigor already spent stay spent. It is not a kill: no job, decree or board
   counter ticks. It works on any round, once a walk. In the deer's fight (part 2) it saves the deer.
 - **Not** in the registration fight, the training dummy, the arena, or a holiday manor.
 
@@ -214,6 +216,8 @@ schedule. Days are game days (12:00 Kyiv); a stage starts at 12:00 of its day.
 | 7.01 | 1 | wolf | — | — | found |
 
 **Care** — a feeding takes `food.raw_meat`: blind 1 · pup 2 · teen 2 · wolf 3; a feeding and a stroke a game day, 1 🤍 each. Found on day 0 and cared for daily: 38 🤍 for 38 of `food.raw_meat`.
+
+**The chase-off** — from the teen stage, once a walk: the beast runs and pays 25% of its kill's XP, nothing else.
 
 **The carols** — from 2026-12-24T17:00:00+02:00. A window: 3× `food.forest_nuts` + 3× `food.forest_berries` → 3 × `food.kutia`; it takes 3 carols a game day, a caroler makes 3. The road takes 30 s each way, on any mount. A carol lifts a plot 2 h of its production above capacity and pays 1 🌟 to the host at once, 1 🌟 + 1 kutia to the caroler at the carol too.
 
@@ -273,7 +277,7 @@ stage the noun is «Вовк» and a past tense is masculine; those lines are li
    (`LeaderboardService`), the capital's two holiday lines in `CapitalController` — asks for an open event WITH a manor.
    A new optional `cub` block carries the cub's numbers. **Content schema v35**: the content and the binary ship together.
 2. **The cub's numbers are data** in the event's `cub` block: the km range (1–5), the chance (0.13), the stage starts in
-   the full window's days (2, 5, 17 of 19), the portions (1, 2, 2, 3) and the meat's item id. The digest names them (a
+   the full window's days (2, 5, 17 of 19), the portions (1, 2, 2, 3), what a chased beast pays and the meat's item id. The digest names them (a
    knob nothing hashes is invisible).
 3. **One reading of the stage**: a pure function of the find day, today and the window (§4.3), in ROIContent/ROISim, the
    one implementation for the card, the 12:00 line, the forest, the validator and `spec events`.
@@ -289,7 +293,7 @@ stage the noun is «Вовк» and a past tense is masculine; those lines are li
 8. **The 12:00 line rides on the new-day message** (`RestNotificationService.questRolloverLine`'s message), never a push of
    its own.
 9. **The chase-off ends the fight through the funnel a flee uses** — with no flee roll and no failed-flee blow — and
-   writes no XP, loot, wear or kill counter. `fight_log` records it with an outcome of its own (`chased`), so the log
+   writes no loot, wear or kill counter (a quarter of the XP since 2026-12-22). `fight_log` records it with an outcome of its own (`chased`), so the log
    does not miss it.
 10. **The art**: four pictures, `Assets/events/<event>/cub_blind|cub_pup|cub_teen|cub_wolf.jpg`, the owner's; the
     card is a caption, so it is measured under 1,024 UTF-16 units in Ukrainian.

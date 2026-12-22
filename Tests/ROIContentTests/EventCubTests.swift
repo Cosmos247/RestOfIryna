@@ -64,10 +64,11 @@ final class EventCubTests: XCTestCase {
 
     private func cub(_ base: EventCubDTO, itemId: String? = nil, minKm: Int? = nil, maxKm: Int? = nil,
                      findChance: Double? = nil, stageStarts: [Int]? = nil, portions: [Int]? = nil,
-                     stepLineChance: Double? = nil) -> EventCubDTO {
+                     stepLineChance: Double? = nil, chaseXpShare: Double? = nil) -> EventCubDTO {
         EventCubDTO(itemId: itemId ?? base.itemId, minKm: minKm ?? base.minKm, maxKm: maxKm ?? base.maxKm,
                     findChance: findChance ?? base.findChance, stageStarts: stageStarts ?? base.stageStarts,
-                    portions: portions ?? base.portions, stepLineChance: stepLineChance ?? base.stepLineChance)
+                    portions: portions ?? base.portions, stepLineChance: stepLineChance ?? base.stepLineChance,
+                    chaseXpShare: chaseXpShare ?? base.chaseXpShare)
     }
 
     // MARK: - The shipped holiday
@@ -86,6 +87,7 @@ final class EventCubTests: XCTestCase {
         XCTAssertEqual(cub.stageStarts, [2, 5, 17], "the owner, 2026-12-22: a teen on 25.12 (29.12 before)")
         XCTAssertEqual(cub.portions, [1, 2, 2, 3])
         XCTAssertEqual(cub.stepLineChance, 0.2)
+        XCTAssertEqual(cub.chaseXpShare, 0.25)
         XCTAssertEqual(event.notices.map(\.id), ["snow", "deer", "star", "farewell"])
         XCTAssertEqual(event.notices.last?.kind, EventNoticeKind.farewell.rawValue)
     }
@@ -312,6 +314,22 @@ final class EventCubTests: XCTestCase {
             let starts = CubMath.schedule(foundDay: found, windowDays: 19, fullStarts: cub.stageStarts).starts.compactMap { $0 }
             XCTAssertEqual(starts, Array(Set(starts)).sorted(), "day \(found)")
             XCTAssertLessThan(try XCTUnwrap(starts.last), 19, "day \(found)")
+        }
+    }
+
+    /// A quarter of the kill's XP (the owner, 2026-12-22), as he was shown it, and
+    /// never the whole: fighting must stay the better pay.
+    func testAChasedBeastPaysAQuarterOfItsKill() throws {
+        let block = try XCTUnwrap(try christmas().cub)
+        for (full, want) in [(13, 3), (110, 28), (160, 40), (210, 53), (270, 68), (330, 83), (0, 0)] {
+            XCTAssertEqual(CubMath.chaseXP(ofKill: full, cub: block), want, "\(full)")
+        }
+        let silent = EventCubDTO(itemId: block.itemId, minKm: 1, maxKm: 5, findChance: 0.13, stageStarts: [2, 5, 17],
+                                 portions: [1, 2, 2, 3], stepLineChance: 0.2)
+        XCTAssertEqual(CubMath.chaseXP(ofKill: 160, cub: silent), 0, "no share, no XP")
+        let base = try christmas()
+        for share in [1.0, 1.5, -0.1] {
+            XCTAssertTrue(try rules([with(cub(block, chaseXpShare: share), base: base)]).contains("event.cub_chase_xp"), "\(share)")
         }
     }
 

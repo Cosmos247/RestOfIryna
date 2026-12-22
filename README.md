@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 898 tests (2026-12-22); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 900 tests (2026-12-22); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -147,7 +147,7 @@ RestOfIryna/
 │   │   ├── ExplorationController+Winter.swift # 2026-12-01 — winter on the walk (`content/spec/spec-winter-forest.md`): the ice and the silver's winter lines, the hunter's fire (roasts raw meat) and the trader's sled (a hand for silver), each once a walk
 │   │   ├── ExplorationController+Cub.swift # 2026-12-03 — the Christmas wolf cub on the walk (`content/spec/event-christmas-2026.md`): the find on km 1–5 with «🐾 Забрати додому» under the step, the cub's lines at the edge, under a step and on the death screen
 │   │   ├── ExplorationController+Deer.swift # 2026-12-03 — the wondrous deer (`event-christmas-2026-part2.md`): a km a day per player, the tracks, the meeting without a fight (2026-12-06), «🙇 Вклонитися» / «Вбити» with the class's attack icon (`killIcon`, 2026-12-20; «🏹 Стріляти» before) / «🚶 Піти», the golden antler sold at the winter sled
-│   │   ├── CombatController+Cub.swift # 2026-12-03 — the cub's chase-off «🐺 Прожени!», once a walk from the teen stage: the fight ends with no kill (`fight_log` outcome `chased`)
+│   │   ├── CombatController+Cub.swift # 2026-12-03 — the cub's chase-off «🐺 Прожени!», once a walk from the teen stage: the fight ends with no kill (`fight_log` outcome `chased`), a quarter of the XP since 2026-12-22
 │   │   ├── EstateController+Cub.swift # 2026-12-03 — the cub's card in «🏠 Дім»: its stage, «🤍 Турбота», feed (raw meat, bag then warehouse, one transaction) and stroke once a game day
 │   │   ├── EstateController+Carols.swift # 2026-12-03 — the host's window: «🕯 Засвітити вікно» (a bowl of kutia), its status line on the manor's screen, the antler's note
 │   │   ├── CapitalController+Carols.swift # 2026-12-03 — «🌟 Колядувати» at the palace: the lit windows, a nick search, the plot picked before the road
@@ -399,7 +399,6 @@ RestOfIryna/
 │   │   └── <class>_estate_<m|f>.jpg # Rabid-dog encounter (player's first look at the estate). 6 files: warrior/archer/mage × m/f. Path from CharacterClass.journeyImageName(gender:); replaced 2026-10-06 (1280×699 JPG)
 │   ├── events/veles_night_2026/     # 2026-10-30 — Велесова ніч's own art, from its `artFrom` (Saturday 12:00) to the close (`EventArt`): capital.jpg (the map — square and both streets), palace.jpg (the empty throne), manor.jpg (the manor's first screen)
 │   ├── events/christmas_2026/       # 2026-12-06 — «Зимові знамення»'s eight pictures, the owner's (`event-christmas-2026.md` §10): cub_blind / cub_pup / cub_teen / cub_wolf (the cub's card by stage), cub_find, deer, deer_bow, farewell_deer (only when the deer takes the wolf)
-│   ├── events/christmas_2026/       # 2026-12-03 — AWAITED, the owner's: cub_blind.jpg · cub_pup.jpg · cub_teen.jpg · cub_wolf.jpg, the cub's card by stage (the house's picture until a file is there)
 │   ├── travel/
 │   │   └── road.jpg                 # 2026-10-08 — the road card (first-person from the saddle; the winter forest since 2026-12-02, the autumn one 10-31 → 12-01): setting out, turning back and the countdown are this picture with a new caption, ONE card per trip (`CapitalController.sendRoadCard` replaces the last)
 │   ├── estate/                      # Per-tier estate artwork — level_<N>.jpg, N = estateLevel 1…7 (all tiers present)
@@ -1007,7 +1006,8 @@ the cub, the cub's path home, «куті» on the bowl, no count on a window's b
 **2026-12-20 17:02** (`fdbb21b`): the deer from 20.12 17:00 with a notice of its own; «Вбити» with the class's attack icon.
 **Built 2026-12-22, NOT live** (one restart, no migration): levels past 15 cost more, up to twice from 22, and the estate's rest takes 15
 minutes; «🍞 Королівський пайок» — half the Vigor on estate tiers 1–2 (`spec-ration.md`); techniques at 3 / 2 / 3 Vigor; sparing Vigor is a
-chance, so a card and a tincture combine (`spec-vigor-chance.md`); a hint on the estate at 0 Vigor with food at hand.
+chance, so a card and a tincture combine (`spec-vigor-chance.md`); a hint on the estate at 0 Vigor with food at hand. The holiday: the
+deer's first meeting on one walk in four; the cub a teen from 25.12, fed 1 / 2 / 2 / 3, its chase-off paying a quarter of the beast's XP.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

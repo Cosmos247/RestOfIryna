@@ -3682,6 +3682,12 @@ public enum ContentValidator {
                     fail(cpath + ".stepLineChance", "event.cub_step_line_chance",
                          "stepLineChance \(cub.stepLineChance) is not a chance (0…1)", id: id)
                 }
+                // Below the whole: a beast chased off for a kill's full XP would
+                // beat fighting it.
+                if let share = cub.chaseXpShare, !(share >= 0 && share < 1) {
+                    fail(cpath + ".chaseXpShare", "event.cub_chase_xp",
+                         "chaseXpShare \(share) is outside 0 ≤ share < 1 — a chased beast may pay only a part of its kill", id: id)
+                }
                 if cub.portions.count != CubStage.allCases.count || cub.portions.contains(where: { $0 < 1 }) {
                     fail(cpath + ".portions", "event.cub_portions",
                          "one portion of at least 1 for each of the \(CubStage.allCases.count) stages (blind, puppy, teen, young wolf)",

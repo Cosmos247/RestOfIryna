@@ -215,7 +215,7 @@ enum ContentDigest {
             // what a feeding takes. A holiday without one adds nothing, so
             // Велесова ніч's lines read as they did.
             if let cub = dto.cub {
-                digest.combine("cub \(cub.itemId) km\(cub.minKm)-\(cub.maxKm) p\(cub.findChance) starts\(cub.stageStarts) portions\(cub.portions) line\(cub.stepLineChance)")
+                digest.combine("cub \(cub.itemId) km\(cub.minKm)-\(cub.maxKm) p\(cub.findChance) starts\(cub.stageStarts) portions\(cub.portions) line\(cub.stepLineChance) chase\(cub.chaseXpShare.map { "\($0)" } ?? "-")")
             }
             // Part 2 (2026-12-03): the carols' and the deer's numbers.
             if let c = dto.carols {

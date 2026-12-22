@@ -6,9 +6,11 @@
 //
 //  The wolf cub's chase-off (`content/spec/event-christmas-2026.md` §4.6): from
 //  the teen stage, once a walk, «🐺 Прожени!» ends a forest fight. The beast
-//  runs; there is no kill — no XP, no loot, no wear, no job, decree or board
-//  counter — and the HP and Vigor already spent stay spent. The player keeps the
-//  km (it is the beast that runs). `fight_log` records it as `chased`.
+//  runs; there is no kill — no loot, no wear, no job, decree or board counter —
+//  and the HP and Vigor already spent stay spent. It pays a share of the kill's
+//  XP (`cub.chaseXpShare`, 2026-12-22, the owner), so its use is plain. The
+//  player keeps the km (it is the beast that runs). `fight_log` records it as
+//  `chased`.
 //
 //  The fight's keyboard is built synchronously with no database, so whether the
 //  cub can chase in the fight standing now is stamped on the walk's row when the
@@ -71,13 +73,27 @@ extension CombatController {
         let enemyName = "\(enemy.icon) " + lingo.localize(enemy.nameKey, locale: locale)
         // Before `endCombat`, which clears the tally the row is built from.
         try? await FightLog.record(.chased, state: state, enemy: enemy, user: player, on: context.db)
+        let full = User.xpFromKill(enemy, playerLevel: player.level)
+        let xp = player.grantXP(event.dto.cub.map { CubMath.chaseXP(ofKill: full, cub: $0) } ?? 0)
+        // The walk's XP, named at the door like a kill's.
+        state.recordHaul { $0.gainXP(xp.xpAwarded) }
         state.endCombat()
         state.cubChased = true
         try await state.save(on: context.db)
         try await player.saveAndCache(in: context.db)
-        let line = "🐺 " + lingo.localize(event.keys.cubChaseDone(wolf: stage == .wolf), locale: locale,
+        var line = "🐺 " + lingo.localize(event.keys.cubChaseDone(wolf: stage == .wolf), locale: locale,
                                          interpolations: ["enemy": enemyName])
+        if xp.xpAwarded > 0 {
+            line += "\n📖 " + lingo.localize("combat.victory.xp", locale: locale, interpolations: ["xp": "\(xp.xpAwarded)"])
+        }
         try await handBackToExploration(context: context, prefix: line)
+        // Its own bubble under the result, as after a kill.
+        if xp.levelsGained > 0 {
+            try await context.bot.sendMessage(session: player,
+                                              text: LevelUpBanner.text(for: player, newLevel: xp.newLevel, growth: xp.growth,
+                                                                       lingo: lingo, locale: locale),
+                                              parseMode: .html)
+        }
         return true
     }
 }

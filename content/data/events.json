@@ -204,6 +204,7 @@
         "windowDailyCarols" : 3
       },
       "cub" : {
+        "chaseXpShare" : 0.25,
         "findChance" : 0.13,
         "itemId" : "food.raw_meat",
         "maxKm" : 5,

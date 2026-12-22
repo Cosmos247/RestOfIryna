@@ -398,6 +398,10 @@ public enum SpecTables {
         let portions = CubStage.allCases.map { "\($0.key) \(cub.portion($0))" }.joined(separator: " · ")
         out.append("**Care** — a feeding takes `\(cub.itemId)`: \(portions); a feeding and a stroke a game day, 1 🤍 each. Found on day 0 and cared for daily: \(window.days * 2) 🤍 for \(meat) of `\(cub.itemId)`.")
         out.append("")
+        if let share = cub.chaseXpShare {
+            out.append("**The chase-off** — from the teen stage, once a walk: the beast runs and pays \(percent(share)) of its kill's XP, nothing else.")
+            out.append("")
+        }
         return out
     }
 
