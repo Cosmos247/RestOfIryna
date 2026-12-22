@@ -21,6 +21,7 @@ import SwiftTelegramBot
 // If this ever stops propagating, the fallback is a mechanical per-file import.
 @_exported import ROIContent
 @_exported import ROISim
+@_exported import ROITelegram
 
 let store = RouterStore()
 
@@ -393,6 +394,10 @@ public func configure(logger: Logger) async throws {
     migrations.add(AddTripStreak())
     // «📦 Викласти на склад» (2026-12-19): the list under a return's button.
     migrations.add(CreateHomeHauls())
+    // The chat bot's card (2026-12-22): wins, streaks and silver at the tavern's games.
+    migrations.add(CreateTavernRecords())
+    // The view the chat bot reads its cards from — the only thing it may read.
+    migrations.add(CreateChatCards())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

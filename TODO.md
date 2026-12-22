@@ -5413,3 +5413,10 @@ counts, and six functions dead since April (removed 2026-10-12). All of them are
 above. (The "three innkeeper lines missing from `uk.json`" that led this list on 09-22 were a
 false alarm, corrected 2026-09-27: `.m`/`.f` pairs since `536fbf6`, read through a gendered
 retry.)*
+
+**Added 2026-12-22 — the chat bot's card (`spec-chat-bot.md` §5; NOT live, never run; the game first, then the bot):**
+- [ ] 🍺 Шинок: a win, a tie, a loss at «Кості» and «Влучанка» — `tavern_records` counts the win, keeps the streak on a tie, ends it on a loss; the silver won and lost
+      without the stake.
+- [ ] `/card` in the group's topic: the owner's card as a reply in the same topic; an unregistered account and an anonymous administrator
+      each get their line; `/card@artania_gamebot` is not answered.
+- [ ] Open: updates into the topic, titles, phrases (§4).

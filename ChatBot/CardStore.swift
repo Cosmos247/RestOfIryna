@@ -1,0 +1,70 @@
+//
+//  CardStore.swift
+//  ArtaniaChat
+//
+//  Created by Dmytro Ihnatyuhin on 22.12.2026.
+//
+//  Reads a player's card from the game's `chat_cards` view — the one thing the
+//  chat bot's database role may read (`CreateChatCards`).
+//
+
+import Fluent
+import FluentPostgresDriver
+import Foundation
+import ROIContent
+import SQLKit
+
+struct CardStore: Sendable {
+    let db: any Database
+    /// `arena.json`: the leagues, and the honor of a player never at the arena.
+    /// That file alone and not the whole bundle, whose schema check would stop
+    /// this bot whenever the game's content moved ahead of it.
+    let arena: ArenaFileDTO
+
+    private struct Row: Decodable {
+        let nickname: String?
+        let gender: String?
+        let character_class: String?
+        let level: Int
+        let estate_name: String?
+        let estate_level: Int
+        let deepest_km: Int
+        let guild_emblem: String?
+        let guild_name: String?
+        let honor: Int?
+        let place: Int
+        let darts_wins: Int
+        let darts_best_streak: Int
+        let darts_silver_won: Int
+        let darts_silver_lost: Int
+        let dice_wins: Int
+        let dice_best_streak: Int
+        let dice_silver_won: Int
+        let dice_silver_lost: Int
+    }
+
+    /// nil when this Telegram account has not finished registration.
+    func card(telegramId: Int64) async throws -> GovernorCard? {
+        guard let sql = db as? any SQLDatabase else { return nil }
+        guard let row = try await sql.raw("SELECT * FROM chat_cards WHERE telegram_id = \(bind: telegramId)")
+            .first(decoding: Row.self) else { return nil }
+        let honor = row.honor ?? arena.startingHonor
+        return GovernorCard(
+            nickname: row.nickname ?? "—",
+            gender: row.gender,
+            characterClass: row.character_class,
+            level: row.level,
+            estateName: row.estate_name ?? "—",
+            estateLevel: row.estate_level,
+            guild: row.guild_name.map { name in [row.guild_emblem, name].compactMap { $0 }.joined(separator: " ") },
+            deepestKm: row.deepest_km,
+            honor: honor,
+            leagueKey: (arena.leagues.last { honor >= $0.fromHonor } ?? arena.leagues.first)?.key ?? "",
+            place: row.place,
+            darts: TavernTally(wins: row.darts_wins, bestStreak: row.darts_best_streak,
+                               silverWon: row.darts_silver_won, silverLost: row.darts_silver_lost),
+            dice: TavernTally(wins: row.dice_wins, bestStreak: row.dice_best_streak,
+                              silverWon: row.dice_silver_won, silverLost: row.dice_silver_lost)
+        )
+    }
+}

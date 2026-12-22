@@ -49,6 +49,36 @@ let package = Package(
             dependencies: ["ROIContent"],
             path: "Modules/ROISim", swiftSettings: swiftSettings
         ),
+        // ✈ What both bots talk to Telegram through: the HTTP client, its typed
+        // refusals, the poll watchdog and the `.env` reader.
+        .target(
+            name: "ROITelegram",
+            dependencies: [
+                .product(name: "NIOCore", package: "swift-nio"),
+                .product(name: "NIOFoundationCompat", package: "swift-nio"),
+                .product(name: "AsyncHTTPClient", package: "async-http-client"),
+                .product(name: "SwiftTelegramBot", package: "swift-telegram-sdk"),
+                .product(name: "SwiftDotenv", package: "swift-dotenv"),
+            ],
+            path: "Modules/ROITelegram", swiftSettings: swiftSettings
+        ),
+        // 💬 The bot of the players' group (`spec-chat-bot.md`): a program of its
+        // own, so that building it never touches the game's binary.
+        .executableTarget(
+            name: "ArtaniaChat",
+            dependencies: [
+                "ROIContent",
+                "ROITelegram",
+                .product(name: "Fluent", package: "fluent"),
+                .product(name: "FluentPostgresDriver", package: "fluent-postgres-driver"),
+                .product(name: "NIOPosix", package: "swift-nio"),
+                .product(name: "AsyncHTTPClient", package: "async-http-client"),
+                .product(name: "SwiftTelegramBot", package: "swift-telegram-sdk"),
+                .product(name: "SwiftDotenv", package: "swift-dotenv"),
+                .product(name: "Lingo", package: "Lingo"),
+            ],
+            path: "ChatBot", swiftSettings: swiftSettings
+        ),
         // 🛠 Content pipeline CLI: validate / simulate.
         .executableTarget(
             name: "roi-content",
@@ -60,6 +90,7 @@ let package = Package(
             dependencies: [
                 "ROIContent",
                 "ROISim",
+                "ROITelegram",
                 .product(name: "Hummingbird", package: "hummingbird"),
                 .product(name: "Fluent", package: "fluent"),
                 .product(name: "FluentPostgresDriver", package: "fluent-postgres-driver"),

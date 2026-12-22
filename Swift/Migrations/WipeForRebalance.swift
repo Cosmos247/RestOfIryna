@@ -69,6 +69,8 @@ struct WipeForRebalance: AsyncMigration {
         "death_stashes", "death_stash_items",
         // The list under a return's «📦 Викласти на склад» (2026-12-19).
         "home_hauls",
+        // Wins, streaks and silver at the tavern (2026-12-22, the chat bot's card).
+        "tavern_records",
         // The invite-a-friend programme (2026-12-05): who invited whom and what
         // they are owed is game state; the codes are not (below).
         "referrals", "referral_rewards",

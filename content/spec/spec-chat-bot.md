@@ -1,0 +1,79 @@
+# The chat bot — a second bot for the players' group (2026-12-22)
+
+**Status: the CARD (§3.1–3.2) BUILT 2026-12-22 on the owner's word («давай почнемо з картки намісника»), not committed, NOT live, never
+run.** Updates, titles and phrases (§3.3–3.5) are proposed and not built; §4 is open.
+
+## 1. What was asked
+
+The owner, 2026-12-22: the players' group has topics (Спілкування · Базар · Баги та пропозиції · Оновлення у грі); he wants a bot there
+that answers commands, publishes the game's updates and has various fun things for the players.
+
+## 2. Answered (the owner, 2026-12-22, one quiz)
+
+1. **A separate bot**, with its own token — picked over the game's `@artania_gamebot`.
+2. **Updates**: «може новий бот просто пересилатиме інформацію про оновлення з гри?» — the new bot carries them over from the game.
+3. **Commands**: the player's card, by the owner's own sample (§3.2). The ratings, `/day` and `/bug` were offered and not picked.
+4. **Fun**: «можливо видавати звання за щось або реагувати на якісь окремі фрази» — titles and reactions to phrases.
+
+## 3. How it works (proposed)
+
+### 3.1 Where it lives
+**A program of its own** (the owner, 2026-12-22: «щоб він не був в одній збірці»): the `ArtaniaChat` product in `ChatBot/`, a second pm2
+app, a token of its own (`CHAT_BOT_TOKEN`; the game's is refused). Building it does not touch the game's binary. Shared with the game:
+`ROIContent` (the card's drawing, the commands), `ROITelegram` (the HTTP client, the watchdog, `.env`), `Localizations/`, `arena.json`.
+It reads ONE thing from the database, the view `chat_cards` (`CreateChatCards`), through a role that may read nothing else
+(`CHAT_DB_USER` / `CHAT_DB_PASSWORD`, no fallback to the game's role), and writes nothing. The view holds the level board's rule for the
+place: change `LevelStanding` and the view changes with it, in a migration. Postgres refuses to drop or retype a column the view reads:
+such a migration drops the view first and creates it again.
+**`@artania_gamebot` must never be added to the group**: its dispatcher does not tell a group from a
+private chat, so a command there would run as a move in the game, and with the open door it would admit a stranger.
+
+### 3.2 The card
+The owner's sample. What the database holds today (read from the models, 2026-12-22):
+
+| Line | Source | Stored today |
+|---|---|---|
+| nickname, class, level | `users` | yes |
+| estate's name and level | `users.estate_name`, `estate_level` | yes |
+| guild | `users.guild_id` → `guilds` | yes |
+| deepest walk | `users.deepest_km` | yes |
+| honor and league | `arena_profiles.honor`, `arena.json` → `leagues` | yes, once the player has opened the arena |
+| place in the rating | the level board's rule (level, then XP) | computed |
+| darts and dice: wins, streak, silver won and lost | `tavern_records` | since this build; everyone starts from 0 |
+
+**Silver won and lost** (the owner, 2026-12-22: «я б ще додав інформацію хто скільки виграв чи програв»): one line under the two games, both
+games together, net of the stake («🪙 Виграно: 450 · програно: 300»). Each game's own sums and the lost rounds are stored too. Read as the
+card's line; a list of all players was not asked about.
+
+**What the build decided, to be confirmed by the owner:** the command is `/card`; «серія» is the BEST streak (the running one is stored
+too, so the other choice is one line); a tie touches no streak; a woman's title is «Картка намісниці» (his sample said «намісника» — the
+gendered-noun rule); a player never at the arena shows the honor it opens with; the card is Ukrainian for everyone. The player is found by
+the Telegram id, so nobody opens another's card. A command older than ten minutes (the bot was stopped) is not answered.
+
+### 3.3 Updates
+Telegram does not let one bot read another bot's private messages, so nothing can be literally forwarded. Instead a confirmed `/news`
+also leaves its post in a table, and the chat bot publishes it into the topic. Needs a change in the game and one restart.
+
+### 3.4 Titles
+Telegram's member tag (`setChatMemberTag`, in the SDK already): the title stands beside the player's name in the group. The bot must be an
+administrator with the right to manage tags; the method is for regular members, not administrators.
+
+### 3.5 Phrases
+A list of phrase → answers in data. The bot must see every message of the group (privacy mode off in @BotFather, or administrator). It
+stores no messages. One answer per topic in a set time, so it does not flood; silent in Базар and Оновлення.
+
+## 4. Open
+- Which post of `/news` reaches the topic: every one, or asked each time.
+- The titles and what earns them.
+- The phrases and their answers.
+- The streak on the tavern lines: built as the best one, not confirmed.
+
+## 5. Turning it on
+1. The owner: a new bot in @BotFather, added to the group. The card needs no administrator rights and no privacy change.
+2. The game: push, pull, build, `pm2 restart ROI` — `CreateTavernRecords` and `CreateChatCards` run, the counting starts.
+3. The role, as the Postgres admin in `ArtaniaDB`:
+   `CREATE ROLE artania_chat LOGIN PASSWORD '…'; GRANT SELECT ON chat_cards TO artania_chat;`
+   (a migration that re-creates the view must grant again).
+4. The server's `.env`: `CHAT_BOT_TOKEN`, `CHAT_DB_USER`, `CHAT_DB_PASSWORD` — pasted by the owner, never into a chat.
+5. `swift build --product ArtaniaChat`, then a second pm2 app over `.build/debug/ArtaniaChat` with the same `ROI_PROJECT_PATH`.
+Every start is the owner's word, like the game's.

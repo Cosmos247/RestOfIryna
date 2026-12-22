@@ -54,9 +54,14 @@ Game code lives in `Swift/` (not `Sources/`). The content pipeline lives in `Mod
 Modules/
 ├── ROIContent/          # Foundation-only: content DTOs, loader, validator, live snapshot, EquipmentSlot
 ├── ROISim/              # The balance math itself + deterministic RNG + the simulator
+├── ROITelegram/         # Shared by both bots: the HTTP client, `TelegramAPIError`, `PollWatchdog`, the `.env` reader
 └── roi-content/         # CLI: `validate [--strict]` · `simulate [--runs N] [--seed S] [--strict]` · `spec <table>`
 Tests/ROIContentTests/   # Fast tests — no Fluent/Postgres/Telegram in this graph
 ```
+
+**The players' group has a bot of its own** (`spec-chat-bot.md`): `ChatBot/`, the product `ArtaniaChat`, its own token and process. It
+reads only the view `chat_cards` and writes nothing. **Never add `@artania_gamebot` to a group** (a command there runs as a move in the
+game). A migration that drops or retypes a column the view reads re-creates the view and its GRANT; so does a change to `LevelStanding`.
 
 **The combat, progression and budget math lives in `ROISim`, not in the services.**
 `CombatService`, `User`, `ItemBudget` and `VigorService` keep their whole public API and

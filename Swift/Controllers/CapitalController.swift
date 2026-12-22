@@ -4945,6 +4945,20 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             outcomeText = lingo.localize("capital.tavern.gamble.outcome_tie", locale: locale)
         }
 
+        // The record the chat bot's card shows. Best-effort: the silver is
+        // already settled, and a hiccup here must not cost the player the result.
+        let played: TavernTally.Round
+        switch outcome {
+        case .win:  played = .win
+        case .lose: played = .lose
+        case .tie:  played = .tie
+        }
+        do {
+            try await TavernRecord.note(played, wager: wager, game: emoji == "🎲" ? .dice : .darts, for: context.session, on: context.db)
+        } catch {
+            appState?.logger.error("[TAVERN] a round was not recorded: \(String(reflecting: error))")
+        }
+
         // Score line — different template for 2-throw (dice) vs 1-throw
         // (darts) so the readout matches the game format.
         let scoreLine: String

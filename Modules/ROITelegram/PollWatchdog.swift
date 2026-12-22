@@ -32,7 +32,7 @@
 import Foundation
 import Logging
 
-enum PollWatchdog {
+public enum PollWatchdog {
 
     /// Silence after which the poll counts as dead. The SDK long-polls with a
     /// 10 s hold and the client's read timeout is 60 s (`configure`), so a
@@ -67,7 +67,7 @@ enum PollWatchdog {
 
     /// Call once, after `bot.start()`. The clock starts now, so the first poll
     /// has the whole window to arrive.
-    static func start(logger: Logger) {
+    public static func start(logger: Logger) {
         recordPoll()
         Thread.detachNewThread {
             while true {

@@ -77,6 +77,7 @@ ROI is built on a router–controller state machine. Each controller represents 
 ```
 Modules/                          # Content pipeline (Foundation-only — no Fluent, no Telegram)
 ├── ROIContent/                   # DTOs · ContentLoader · ContentValidator · GameData snapshot · LocaleIndex · pure rules the tests reach (`QuestCarryOver`, `WeaponLadderRules`, `KingChainReseat`, `EnchantLadderRules`, `FortuneStage`, `PlayerNameRules`, `LeaderboardPaging`, `TelegramHTML`, `ForestHorizon`, `DeathWipe`, `ExpeditionHaul`, `HomeHaulMath`, `GiftCommand`, `FriendPaging`, `PlotBuildCost`, `PlotLevels`, `ScreenWidth` (inline buttons as wide as their text), the Christmas event's `EventCub` / `EventCarolsDeer`)
+├── ROITelegram/                  # 2026-12-22 — both bots' way to Telegram: HummingbirdTGClient · TelegramAPIError · PollWatchdog · DotEnv+Env
 ├── ROISim/                       # The combat/progression/budget MATHS (CombatMath · ProgressionMath · BudgetMath)
 │                                 #   + DuelMath (the arena round) · PassiveRoute (the governor's walk) · WearMath (a fight's wear) · HealingMath (the rest at the estate and its timer) · TripStreak (no third trip in a row) · EnemyGenerator · FightSimulator · the balance report · SplitMix64
 └── roi-content/                  # CLI — `swift run roi-content validate [--strict]`
@@ -172,6 +173,7 @@ RestOfIryna/
 │   │   ├── HorseCatalog.swift # 2026-11-09 — façade over `stable.json`'s horse: its crossing and its lengths
 │   │   ├── SkakunCatalog.swift # 2026-12-17 — façade over `stable.json`'s Skakun: its crossing and its lengths in zlatnyks
 │   │   ├── HomeHaul.swift # 2026-12-19 — the list under the latest return's «📦 Викласти на склад», one a player, with the message's text and id
+│   │   ├── TavernRecord.swift # 2026-12-22 — wins and streaks at dice and darts, for the chat bot's card
 │   │   ├── DeathStash.swift # 2026-12-17 — the last death's bag on its km and its rows (`spec-compass.md`)
 │   │   ├── TreasuryCatalog.swift # 2026-10-11 — façade over `treasury.json`: what zlatnyks buy, in list order; a `TreasuryKind` is the code that carries an entry out
 │   │   ├── ZlatnykPurchase.swift # 2026-10-11 — one row per Treasury purchase, written in the purchase's own transaction; history, not in `LiveReferenceQuery`
@@ -212,6 +214,8 @@ RestOfIryna/
 │   │   ├── AddFortuneStage.swift # 2026-10-10 — `users.fortune_stage` (default `free`): where a player stands between two free tarot cards; one column, no row rewritten
 │   │   ├── AddZlatnyks.swift # 2026-10-11 — `users.zlatnyks` (the premium currency, «златник»; NOT NULL, default 0, CHECK ≥ 0) and `users.zlatnyks_announced` (the watchman's marker); two columns, no row rewritten
 │   │   ├── CreateHomeHauls.swift # 2026-12-19 — `home_hauls` (one a player, cascading); a new table only
+│   │   ├── CreateTavernRecords.swift # 2026-12-22 — `tavern_records`; a new table only
+│   │   ├── CreateChatCards.swift # 2026-12-22 — the view the chat bot reads
 │   │   ├── AddExplorationHaul.swift # 2026-10-23 — nullable `haul` on `exploration_state`: what an active walk put in the bag (`ExpeditionHaul` JSON), named at the manor door; no row touched
 │   │   ├── AddTravelCrossing.swift # 2026-11-08 — each trip stamps its crossing (3 min with a hired wagon), which a turn-back reads
 │   │   ├── AddWagonCargoGear.swift # 2026-11-08 — the wagon's cargo carries a piece's tier, wear and enchant; one row per copy
@@ -357,8 +361,7 @@ RestOfIryna/
 │   │   │   ├── Arguments.swift
 │   │   │   └── Router+Helpers.swift
 │   │   └── TGBot/
-│   │       ├── TGDispatcher.swift        # the access gate ahead of routing: an invite redeemed, or since 2026-10-07 the open door (`admitThroughOpenDoor`); since 2026-12-06 `ROI_MOVED_TO` points a refused account to the new bot (`pointToNewBot`)
-│   │       └── HummingbirdTGClient.swift # AsyncHTTPClient-backed TG client; stamps every completed `getUpdates` for `PollWatchdog` (2026-10-08)
+│   │       └── TGDispatcher.swift        # the access gate ahead of routing: an invite redeemed, or since 2026-10-07 the open door (`admitThroughOpenDoor`); since 2026-12-06 `ROI_MOVED_TO` points a refused account to the new bot (`pointToNewBot`)
 │   │
 │   ├── Helpers/
 │   │   ├── TGBot+Extensions.swift  # `TGControllerBase`: the reply keyboard of the current router (`/menu`), opening and cancelling a typed question, the status banner, the stray-number hint, and (2026-12-06) `removeStaleButtons` — delete an old inline message, else strip its buttons
@@ -375,13 +378,11 @@ RestOfIryna/
 │   │   ├── Countdown.swift           # 2026-09-09 (days since 2026-11-08) — the one "time left" format: `2год 5хв` · `1хв 22сек` · `5хв` · `42сек` (two most significant units; 2026-09-11 extended that rule to minutes+seconds, which had printed minutes alone). Replaced an MM:SS / HH:MM pair no screen could tell apart; every countdown and every authored duration now prints from here
 │   │   ├── ItemCard.swift            # 2026-09-09 — the "what am I buying" card shown between a shop listing and the purchase question (Trader · Master · Tavern · Market). Name, lore and what it grants, read from the item's own effects / ladder rung
 │   │   ├── FortuneDisplay.swift      # 2026-09-09 — what the drawn tarot card is doing, GENERATED from its `FortuneEffect`; `oneShotLine` reads the stamped record instead, because only that knows which way the Wheel fell. Since 2026-10-04 the reveal prints through it too — no locale key carries a card's numbers
-│   │   ├── PollWatchdog.swift        # 2026-10-08 — exits the process when no `getUpdates` has completed for 120 s, so pm2 restarts a frozen poll loop; a plain Thread, not a Task. Born of four freezes caused by the SDK's rate limiter (now off); **2026-11-22:** measured on `ContinuousClock`, never `Date()` (a boot's NTP step read as a freeze)
 │   │   ├── PhotoCache.swift          # Phase 6.3 (+ 2026-05-20 rework) — `[assetPath: fileId]` cache + `sendCachedPhoto(...)` helper (file_id reuse only — no deletion). Default photo path for ALL player-visible art (location backdrops, registration/lore scenes); photos stay in chat history (players keep a scrollable record; file_id dedup makes accumulation free). Was `sendScenicPhoto` with prev-photo auto-delete until the rework dropped the deletion.
 │   │   ├── GearStatLines.swift       # 2026-10-04 — a weapon rung's stat lines and the "+N → +M (↑+K)" preview, shared by the workshop and the Master's weapon lesson; since 2026-10-06 the enchant's card and banner too (`gains`)
 │   │   ├── RequirementLine.swift     # 2026-09-17 — the one rendering of "what it costs / what you have": `✅ 1× 🪵 Соснова дошка  (12/1)`. Twelve call sites had said it four ways (a recipe in words, three upgrade screens in a fraction, a modal in both, and two gate lines that disagreed about the word for the estate level). Marker, count, label, fraction in brackets — the count rides on `item` only, since a gate has none; ⛔ retired; current-against-maximum (durability, bag, plots) is a DIFFERENT sentence and is not rendered here
 │   │   ├── RecipeNoteDisplay.swift   # 2026-10-10 — how a recipe note reads: the card's «📌» row and its tap's answer (a toast, the modal when full — answered on every path), the journal's «📌 Рецепти (N)», and each note priced afresh from the card's own catalog step and store (the Master's in the bag, the estate's in bag + warehouse) through `RequirementLine`: title · place, the card's subject line, gate → materials → silver
 │   │   ├── ScreenEdit.swift          # 2026-09-10 — `editScreen(...)`, the one sanctioned way to redraw a screen in place (the mirror of `sendCachedPhoto` for edits) + `TelegramAPIError` + `widenedForButtons` (2026-12-19: a text under inline buttons carried out to their width, `ScreenWidth`). Telegram edits a message's TEXT or its CAPTION and never either, so `editMessageText` against artwork fails — 310 times in a day and a half of Pi log, every one swallowed by `try?`, which is what "the tap did nothing" was. `isPhoto` is the caller's expectation and the fast path; a wrong one falls back to the other field and logs the recovery with `#function`. All 20 edit call sites go through it
-│   │   ├── DotEnv+Env.swift
 │   │   └── GameDay.swift             # the shared daily-reset boundary — rolls at 12:00 Kyiv, not midnight. `GameDay.stamp(date)` is the key every daily system counts against (Arena fight budget, quest of the day) `nextRollover(after:)` (2026-10-09) is the next 12:00 as a Date, which the fortune teller's next card also waits for.
 │   │
 │   ├── entrypoint.swift
