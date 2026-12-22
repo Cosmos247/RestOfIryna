@@ -71,7 +71,7 @@
         "rounds" : 3
       },
       "hitChanceModifier" : -10,
-      "vigor" : 4,
+      "vigor" : 3,
       "zeroesDodge" : false
     },
     {
@@ -82,7 +82,7 @@
         "kind" : "guaranteed_crit"
       },
       "hitChanceModifier" : 0,
-      "vigor" : 4,
+      "vigor" : 3,
       "zeroesDodge" : true
     },
     {
@@ -94,7 +94,7 @@
         "rounds" : 3
       },
       "hitChanceModifier" : 0,
-      "vigor" : 5,
+      "vigor" : 3,
       "zeroesDodge" : false
     }
   ],
@@ -102,15 +102,15 @@
     "byClass" : [
       {
         "class" : "warrior",
-        "vigor" : 3
+        "vigor" : 2
       },
       {
         "class" : "archer",
-        "vigor" : 3
+        "vigor" : 2
       },
       {
         "class" : "mage",
-        "vigor" : 4
+        "vigor" : 2
       }
     ],
     "effectPersistRounds" : 1,
@@ -123,7 +123,7 @@
     "byId" : [
       {
         "accuracyMultiplier" : 1.0,
-        "activationVigor" : 4,
+        "activationVigor" : 3,
         "attackMultiplier" : 1.25,
         "class" : "warrior",
         "critMultiplier" : 1.0,
@@ -134,7 +134,7 @@
       },
       {
         "accuracyMultiplier" : 1.15,
-        "activationVigor" : 4,
+        "activationVigor" : 3,
         "attackMultiplier" : 1.15,
         "class" : "archer",
         "critMultiplier" : 1.6,
@@ -145,7 +145,7 @@
       },
       {
         "accuracyMultiplier" : 1.0,
-        "activationVigor" : 5,
+        "activationVigor" : 3,
         "attackMultiplier" : 1.15,
         "class" : "mage",
         "critMultiplier" : 1.0,
@@ -155,7 +155,7 @@
         "vigorMultiplier" : 1.0
       }
     ],
-    "defaultActivationVigor" : 4,
+    "defaultActivationVigor" : 3,
     "durationRounds" : 3
   },
   "techniques" : [

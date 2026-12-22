@@ -11,6 +11,8 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- *(the third commit, 12-22 evening)* **the techniques at 3 / 2 / 3 Vigor** for every class (`tuning/combat.json`); the Vigor report in
+  `rebalance.md`. `tuning` → `45613859dda8d301`, content hash → `31007de1`. NOT live.
 - *(the commit after it, 12-22 evening)* **the King's ration** — half the Vigor on estate tiers 1–2: `RationTuningDTO`, `VigorService.ration(for:)`,
   `MealMath.discountedCost`, `RationDisplay`, the guide's row, the simulator's first tiers; `spec-ration.md`; `RationTests` (892). `tuning` →
   `3bcfab8f8d00f9cf`, content hash → `9df214c8`. NOT live.

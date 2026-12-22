@@ -4179,6 +4179,9 @@ unrelated commit on purpose.
   **Asked 2026-12-20, not answered:** start the test bot on the Pi again (down since its 03:53 reboot) and `pm2 save` it. Its checkout
   `da04499` carries the owner's test dates in `content/data/events.json` as a local edit, and `fdbb21b` changed that file — set the
   edit aside (`git stash`) before `git pull --ff-only`, then re-apply what the test still needs.
+- [x] **The techniques at 3 / 2 / 3 Vigor — 2026-12-22** (`tuning/combat.json`; `.memory/rebalance.md` → "Vigor in the fight"). NOT live.
+  - [ ] **Offered 2026-12-22, not picked — build nothing:** a line on the estate at 0 Vigor naming the food in store (25 of 29 starving
+    players held a full pool of it); the ration to estate tier 3 by `/reload` after a week; Bloodlust's ×1.5 on the warrior's blows.
 - [x] **The King's ration — built 2026-12-22** (`spec-ration.md`): half the Vigor on estate tiers 1–2. NOT live.
   - [ ] The owner's look at the draft lines: the «does not stack» line and the guide's paragraph (§3).
   - [ ] **The first ten minutes** — 33 of the 47 who left stopped at level 1 with Vigor left, 12 without a fight. Offered as work of its own,

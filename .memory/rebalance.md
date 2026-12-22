@@ -2749,3 +2749,30 @@ levels 4–8 most: most of today's leaders fought 30–60% of their fights hungr
   under the report's 200; every plot at level 1 431–477, at level 6 157–175. The climb is 38,099,846 XP (19,437,688).
 - The decrees' XP is a flat number, so #42 pays 7.5% of its level (15% before) and #43 12.5% (25%).
 - Rebuild: `fight_log` of the top eight, a walk ending where the next fight is ≥ 60 s later with the depth back or the HP up by 10%.
+
+## Vigor in the fight — 2026-12-22 (techniques 3 / 2 / 3 picked; attack 1 and a smaller pool computed, not picked)
+
+The owner asked what «attack 1, Defend 1, techniques 2» would do with a pool that grows every second level (100 + 5 · ⌊L/2⌋), then what
+techniques at 3 / 2 / 3 would. **Picked:** techniques at 3 (attack) / 2 (defence) / 3 (Super) for every class, from 4 / 3 / 4 and the
+mage's 5 / 4 / 5 (`tuning/combat.json`); the plain attack stays 2, the pool stays 100 + 5L.
+
+**Why 3 / 2 / 3 is a good price.** A fight with techniques cost more Vigor than one without, for a kit that shortens it by 10–18%. Simulated,
+a normal beast at L21, plain → with techniques: warrior 11.8 → 19.1, now 16.1; archer 11.4 → 14.0, now 11.0; mage 10.3 → 16.9, now 10.9. The
+warrior stays dearest from L20: Bloodlust's ×1.5 on every blow, left as it is.
+- On the live fights of L10–15 (tier 3 up, full price, wins): 4.86–5.06 → 4.38–4.62 a fight, −9–10%, about −5% a walk. Uses a fight:
+  archer 0.44–0.71, mage 0.33, warrior 0.02–0.18; nobody had yet used a defensive technique or a Super.
+- `simulate`'s pace is unmoved — it prices plain fights. 0 broken bands, 14 warnings.
+
+**Attack 1 with techniques 2: advised against.** −36–49% a fight, −27% a walk (the step stays 2).
+- The pace on the estate's food: 164–182 → 100–110 days, taps a day ~1,250 → ~1,820. The live leaders would not walk more: 64–85% of
+  walks end below half HP and they hold 7–11 pools of food.
+- Tiers 1–2 already pay 1 on the ration; Міцна and the ×0.5 cards would move no blow for anyone; a Defend loses its price edge.
+
+**The smaller pool: advised against.** It does not limit the walks, because food refills it. It takes 25 at L10, 40 at L15, 100 at L40 in plain
+sight, and a job's Vigor (scaled by the pool) falls 19% at L15.
+
+**The finding that matters most: hunger is mostly uneaten food.** 29 of 70 players with 20+ fights stood at 0 Vigor that evening, and 25 of
+them held at least a full pool of food (bag + warehouse, cooked value), 16 of them ready to eat; the median was 2.6 pools. A starving walk
+pays 4 times less XP an hour (L7–9: 424 against 1,904).
+- **Offered, not picked:** the ration to estate tier 3 (`ration.maxEstateTier` 3 by `/reload`; the pace 162–179 days; 22% of tier-3 fights
+  are starving) after a week of the current one; a line on the estate at 0 Vigor naming the food in store.

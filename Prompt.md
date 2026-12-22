@@ -104,7 +104,8 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 `b5e20f8df4ee3904`. The game restarted 2026-12-22 19:27 (built 19:24; its digest not read there — the tree's that day was `records
 9d3b452267fbe7b9` · `tuning 43709637b98cd9b8`, spawns / quests / king as above, content hash `d39a6de3`, COMBINED `e9bdef8eea0168d4`).
 **The tree since the late markup and the 15-min rest (12-22, NOT live):** `tuning b4b3305db85d0f27`, the rest as that day's, content hash
-`b9000d22`, COMBINED `4b7216d385a453cb`; **with the King's ration on top** `tuning 3bcfab8f8d00f9cf`, `9df214c8`, COMBINED `c25157bebfc8192f`.
+`b9000d22`, COMBINED `4b7216d385a453cb`; **with the King's ration on top** `tuning 3bcfab8f8d00f9cf`, `9df214c8`, COMBINED `c25157bebfc8192f`;
+**with the techniques at 3 / 2 / 3 — the tree now** `tuning 45613859dda8d301`, `31007de1`, COMBINED `8619a69a00ec8e8a`.
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).
