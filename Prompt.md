@@ -66,8 +66,8 @@ before the first player reaches 16** — read `max(level)` just before it; if so
 the leaders in a week (~12-29; `.memory/rebalance.md` → "The late levels' markup").
 
 **0a″ — The King's ration** (12-22, built, NOT live: `spec-ration.md`) — half the Vigor on estate tiers 1–2, a commit of its own after the
-curve's; then the techniques at 3 / 2 / 3 and **sparing Vigor as a chance** (`spec-vigor-chance.md`). All of it uncommitted on the owner's word
-(«Усе разом пізніше»): four commits, one restart, no migration. Offered, not picked: the first ten minutes, where most of the leavers stop.
+curve's; then the techniques at 3 / 2 / 3 and **sparing Vigor as a chance** (`spec-vigor-chance.md`). All committed 12-22
+(`e46a0ce` · `b59ba53` · `a35ece2` · `0e463f7`), NOT pushed, NOT live: one restart, no migration, before anyone reaches 16. Offered, not picked: the first ten minutes, where most of the leavers stop.
 
 **0a′ — Waiting on the owner's pick; build nothing before it** (auto-memory `feedback-unanswered-means-nothing`): the cub's feeding
 reminder (three options) and its care twice a day (the forks) — auto-memory `project-cub-second-feeding-options`; starting the Pi's test bot again
