@@ -11,7 +11,8 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-22)* **the market's notice stands 30 seconds**. NOT live yet (the chat bot alone).
+- *(next commit, 12-22)* **the market only deletes posts without a tag** (the repeat and the no-numbers advice out). NOT live yet (the chat bot alone).
+- `c92bbd5` (12-22) **the market's notice stands 30 seconds**. LIVE (19:57).
 - `58741ef` (12-22) **`/card` as an answer** to a player's message shows that player's card. LIVE (19:41; the names, the greeting and the market on since 19:46).
 - `0cb78e8` (12-22) **the chat bot's names and greeting** — `NameTags` (member tags, hourly sweep, no way to hide), `ChatTag`, the welcome, the «Базар» topic (`MarketRules`, `MarketWatch`). NOT live.
 - `bd96772` (12-22) **the chat bot's card** — a program of its own (`ArtaniaChat`, `ChatBot/`), `/card`, `tavern_records` + the view `chat_cards`; the Telegram client, `.env` reader and watchdog moved to `Modules/ROITelegram`; `spec-chat-bot.md`. NOT live, never run.

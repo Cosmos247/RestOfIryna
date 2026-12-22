@@ -89,34 +89,15 @@ final class ChatBotTests: XCTestCase {
         XCTAssertNil(ChatTag.from(nickname: ""))
     }
 
-    func testTheMarketKeepsListingsAlone() {
-        let now = Date(timeIntervalSince1970: 1_800_000_000)
-        func judge(_ text: String?) -> MarketRules.Verdict {
-            var rules = MarketRules()
-            return rules.judge(text, by: 1, at: now)
+    func testAMarketPostNeedsOneOfThreeTags() {
+        for text in ["#продам глину, 10 шт по 5 срібла", "Доброго дня!\n#Куплю 3 шкури", "ПРОДАНО #продам шолом",
+                     "#обмін дошки на глину", "#продам", "#терміново#куплю залізо"] {
+            XCTAssertTrue(MarketRules.isListing(text), text)
         }
-        XCTAssertEqual(judge("#продам глину, 10 шт по 5 срібла"), .listing)
-        XCTAssertEqual(judge("Доброго дня!\n#Куплю 3 шкури, 20 срібла"), .listing)
-        XCTAssertEqual(judge("ПРОДАНО #продам шолом, 1 шт, 90"), .listing)
-        XCTAssertEqual(judge("#обмін дошки на глину"), .listing)
-        XCTAssertEqual(judge("#продам шолом"), .listingWithoutNumbers)
-        XCTAssertEqual(judge("а скільки за шолом?"), .notAListing)
-        XCTAssertEqual(judge("продам шолом за 90"), .notAListing)
-        XCTAssertEqual(judge("#продамся 1"), .notAListing)
-        XCTAssertEqual(judge("/card"), .notAListing)
-        XCTAssertEqual(judge(nil), .notAListing)
-    }
-
-    func testAListingIsRepeatedOnceInTwelveHours() {
-        let now = Date(timeIntervalSince1970: 1_800_000_000)
-        var rules = MarketRules()
-        XCTAssertEqual(rules.judge("#продам глину, 10 по 5", by: 1, at: now), .listing)
-        XCTAssertEqual(rules.judge("#Продам  глину 10 по 5!!! 🔥", by: 1, at: now + 60), .duplicate)
-        XCTAssertEqual(rules.judge("#продам глину, 9 по 5", by: 1, at: now + 60), .listing)      // another amount
-        XCTAssertEqual(rules.judge("#продам глину, 10 по 5", by: 2, at: now + 60), .listing)     // another player
-        XCTAssertEqual(rules.judge("#продам глину, 10 по 5", by: 1, at: now + 12 * 3600 - 1), .duplicate)
-        // A refused repeat does not push the time back.
-        XCTAssertEqual(rules.judge("#продам глину, 10 по 5", by: 1, at: now + 12 * 3600), .listing)
+        for text in ["а скільки за шолом?", "продам шолом за 90", "#продамся 1", "# продам", "/card", ""] {
+            XCTAssertFalse(MarketRules.isListing(text), text)
+        }
+        XCTAssertFalse(MarketRules.isListing(nil))
     }
 
     /// Every key the bot's sources name is in both languages.

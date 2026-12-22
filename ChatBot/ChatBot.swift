@@ -168,7 +168,10 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
                 for member in joined where !member.isBot { await self.welcome(member) }
                 return
             }
-            if let market = self.market, await market.judges(message) { return }
+            if let market = self.market, market.holds(message) {
+                await market.watch(message)
+                return
+            }
             guard let command = ChatCommand.parse(message.text, botUsername: self.username) else { return }
             // How the owner finds the numbers for `.env`.
             if self.group == nil || self.welcomeTopic == nil || self.market == nil, message.chat.type != .private {

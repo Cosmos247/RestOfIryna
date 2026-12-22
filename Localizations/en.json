@@ -51,8 +51,6 @@
   "chatbot.card.failed": "The scribe has spilled ink over the register. Try again a little later.",
   "chatbot.welcome": "Welcome to the Artania chat, <b>%{name}</b>! Governors meet here to talk, trade and boast of their finds.",
   "chatbot.market.not_listing": "%{name}, only listings stay in the market. Start with #куплю, #продам or #обмін; for talk there is «Спілкування».",
-  "chatbot.market.duplicate": "%{name}, this listing already stands in the market. It may be repeated once in %{hours} hours.",
-  "chatbot.market.no_numbers": "%{name}, add the amount and the price to your listing — you will strike a deal sooner.",
   "rules.url": "https://telegra.ph/PRAVYLA-SVITU-ARTANIYA-12-06",
   "commands.profile": "👤 Profile",
   "profile.level": "Level",

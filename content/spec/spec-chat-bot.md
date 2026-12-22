@@ -80,13 +80,14 @@ One text for every newcomer, the owner's words (2026-12-22), with their Telegram
 
 ### 3.7 The market topic (`MarketRules`, `MarketWatch`)
 The owner's rules for «Базар» (2026-12-22): on topic only, one post = a tag (#куплю, #продам, #обмін), the goods, the amount and the price;
-no spam; bargaining in private; honesty. What the bot holds, agreed the same day:
-- a post without one of the three tags is deleted, replies, stickers and commands too;
-- the same listing of the same player again within 12 hours is deleted (a restart forgets what stood);
-- a #куплю or #продам with no number in it stays, with a word of advice;
-- each notice names the player and is deleted after 30 seconds (the owner, 2026-12-22; a minute before); one a minute a player;
-- never touched: administrators, posts made while the bot was not running, edits («продано»), the photos of a tagged album.
-**Real money is not looked for** (the owner: «не потрібно слідкувати за реальними грошима»); fraud and private bargaining are people's.
+no spam; bargaining in private; honesty. **What the bot holds is one thing**
+(the owner, the same evening: «в базарі бот має тільки видаляти дописи без хештегів даючи підказку, чому видалено»):
+- a post without one of the three tags is deleted — replies, stickers and commands too — and a notice naming the player says why; the
+  notice is deleted after 30 seconds, and a player has one at a time;
+- never touched: administrators, posts made while the bot was not running, edits, the photos of a tagged album;
+- nothing else happens there: no command is answered, an administrator's `/card` neither. The 12-hour repeat and the word about an amount
+  and a price were built and removed on that word; real money is not looked for. Do not bring them back unasked.
+
 Needs the right to delete messages and `CHAT_MARKET_TOPIC`; without the number nothing is ever deleted.
 
 ## 4. Open
