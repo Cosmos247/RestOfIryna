@@ -211,12 +211,12 @@
         "portions" : [
           1,
           2,
-          3,
+          2,
           3
         ],
         "stageStarts" : [
           2,
-          9,
+          5,
           17
         ],
         "stepLineChance" : 0.2
@@ -232,7 +232,7 @@
         "minTopKm" : 5,
         "startsAt" : "2026-12-20T17:00:00+02:00",
         "trackChance" : 0.25,
-        "walkChance" : 0.2
+        "walkChance" : 0.25
       },
       "endsAt" : "2027-01-08T12:00:00+02:00",
       "id" : "christmas_2026",

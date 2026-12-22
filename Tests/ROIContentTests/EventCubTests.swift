@@ -83,8 +83,8 @@ final class EventCubTests: XCTestCase {
         XCTAssertEqual(cub.itemId, "food.raw_meat")
         XCTAssertEqual([cub.minKm, cub.maxKm], [1, 5])
         XCTAssertEqual(cub.findChance, 0.13)
-        XCTAssertEqual(cub.stageStarts, [2, 9, 17])
-        XCTAssertEqual(cub.portions, [1, 2, 3, 3])
+        XCTAssertEqual(cub.stageStarts, [2, 5, 17], "the owner, 2026-12-22: a teen on 25.12 (29.12 before)")
+        XCTAssertEqual(cub.portions, [1, 2, 2, 3])
         XCTAssertEqual(cub.stepLineChance, 0.2)
         XCTAssertEqual(event.notices.map(\.id), ["snow", "deer", "star", "farewell"])
         XCTAssertEqual(event.notices.last?.kind, EventNoticeKind.farewell.rawValue)
@@ -108,10 +108,10 @@ final class EventCubTests: XCTestCase {
         XCTAssertEqual(notices["deer"], deer.startsAt, "the deer is announced the moment it starts")
         XCTAssertEqual([deer.minKm, deer.minTopKm, deer.farBeyond, deer.bowLight, deer.antlerPrice], [2, 5, 5, 5, 100])
         XCTAssertEqual(deer.trackChance, 0.25)
-        XCTAssertEqual(deer.walkChance, 0.2, "the owner, 2026-12-21: one walk in five (1 in 8, 1 in 10 before), never the day's first")
+        XCTAssertEqual(deer.walkChance, 0.25, "the owner, 2026-12-22: one walk in four (1 in 5, 1 in 8, 1 in 10 before), never the day's first")
         XCTAssertEqual(deer.leftWalkChance, 0.5, "the owner, 2026-12-21: one walk in two once it was left standing")
         XCTAssertEqual(DeerMath.walkChance(leftToday: true, deer: deer), 0.5)
-        XCTAssertEqual(DeerMath.walkChance(leftToday: false, deer: deer), 0.2)
+        XCTAssertEqual(DeerMath.walkChance(leftToday: false, deer: deer), 0.25)
         XCTAssertEqual(deer.maxTopKm, 20, "the owner, 2026-12-21: the deer no deeper than km 20")
         XCTAssertFalse(DeerOutcome.left.endsDay, "a deer left standing stays out on its km (2026-12-21)")
         XCTAssertTrue(DeerOutcome.bowed.endsDay && DeerOutcome.shot.endsDay)
@@ -294,13 +294,25 @@ final class EventCubTests: XCTestCase {
         XCTAssertNil(late.stageStarting(onDay: 16), "the find's own day is the find's news")
     }
 
-    /// 46 of raw meat and 38 🤍 for a cub found on the first day and fed daily.
+    /// 38 of raw meat (46 before 2026-12-22) and 38 🤍 for a cub found on the first day and fed daily.
     func testTheCareOfTheFullHoliday() throws {
         let cub = try XCTUnwrap(try christmas().cub)
         let plan = CubMath.schedule(foundDay: 0, windowDays: 19, fullStarts: cub.stageStarts)
         let meat = (0..<19).reduce(0) { $0 + cub.portion(plan.stage(onDay: $1)) }
-        XCTAssertEqual(meat, 46)
+        XCTAssertEqual(meat, 38)
         XCTAssertEqual(19 * 2, 38)
+    }
+
+    /// Found on the first day it is a teen on Christmas morning, 25.12, and every
+    /// later find still gives each stage a day of its own.
+    func testTheShippedCubIsATeenOnChristmasDay() throws {
+        let cub = try XCTUnwrap(try christmas().cub)
+        XCTAssertEqual(GameDayIndex.label("2026-12-20", plus: cub.stageStarts[1]), "25.12")
+        for found in 0..<19 {
+            let starts = CubMath.schedule(foundDay: found, windowDays: 19, fullStarts: cub.stageStarts).starts.compactMap { $0 }
+            XCTAssertEqual(starts, Array(Set(starts)).sorted(), "day \(found)")
+            XCTAssertLessThan(try XCTUnwrap(starts.last), 19, "day \(found)")
+        }
     }
 
     // MARK: - The find

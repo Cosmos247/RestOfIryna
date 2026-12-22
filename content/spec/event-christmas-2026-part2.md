@@ -11,7 +11,7 @@ Swift + Lingo, a restart).
 
 **DATES SET 2026-12-20 on the owner's word** (the start moved to «20.12 на 12:00», then «всі дати здвинути на 2 дні, включно з
 закінченням», with «Святвечір» kept on its evening — a quiz of three): opens **Sun 20.12 12:00**, part 2 **Thu 24.12 17:00** as designed,
-closes **Fri 8.01 12:00**. The holiday keeps its **19 game days** (20.12 … 7.01), so `cub.stageStarts` [2, 9, 17] stand and every cub day
+closes **Fri 8.01 12:00**. The holiday keeps its **19 game days** (20.12 … 7.01), so `cub.stageStarts` [2, 9, 17] stood (the teen on day 5 since 2026-12-22) and every cub day
 below is **two later** than the prose that follows was written with (a cub found on the first day: puppy 22.12, teen 29.12, young wolf
 6.01); part 2 runs **15 game days** (24.12 … 7.01), not 13. No copy names 6.01; «Святвечір» stays true. `/reload`, no restart.
 Not shown: the whole shift (part 2 on 26.12 under «Святвечір») and a 17-day holiday to 6.01 with the cub squeezed to [2, 8, 15].
@@ -227,7 +227,7 @@ of three, «Лише сюжетно» (not taken: the deer only for a player wit
    its yes; the kill's line loses «Стріла влучає.» (no arrow for a sword or a staff): «Олень падає в сніг, і світло на його рогах гасне.»
 4. Swift + data + Lingo: a build and a RESTART. `EventCubTests` pins the start and the notice's moment.
 
-## 8. Amended 2026-12-21 — «Піти» keeps the deer; one walk in five, one in two once left; at most km 20 (1, 2 and 4 LIVE since the 20:02 restart, `86575c9`; the chances of 3 NOT live)
+## 8. Amended 2026-12-21 — «Піти» keeps the deer; one walk in five (in four since 2026-12-22), one in two once left; at most km 20 (1, 2 and 4 LIVE since the 20:02 restart, `86575c9`; the chances of 3 NOT live)
 
 The owner: «Треба зробити так, щоб, якщо гравець натискав "піти", олень залишався на тому ж кілометрі до наступного разу. Також треба,
 щоб олень з'являвся в 1 з 8 походів. Дальність появи для кожного гравця треба вираховувати так само, але обмежити максимальну дальність
@@ -244,7 +244,8 @@ The owner: «Треба зробити так, щоб, якщо гравець �
    «Зроби шанс 1 до 5, якщо гравець ще не бачив оленя і 1 до 2, якщо гравець вже проходив повз оленя» — `walkChance` **0.2**, and a
    new `deer.leftWalkChance` **0.5** read once the day's deer is `left` (`DeerMath.walkChance(leftToday:deer:)`, one reading for the
    game and `spec events`; hashed in the digest; the validator's `event.deer_walk_chance` covers both). Offered and not taken: the
-   next walk certain.
+   next walk certain. **2026-12-22 (the owner): the first meeting of a day is one walk in FOUR** — `walkChance` **0.25**, the 0.5 after a
+   «Піти» unmoved; data only (`/reload`), NOT live. Four walks without it: 32% of players (41% at 0.2).
 4. **At most km 20** (`deer.maxTopKm` 20): the range is 2 … min(20, max(5, the deepest banked)). A row drawn above 20 before the cap is
    drawn again inside it at its next read.
 5. Read before the change: «Піти» on game day 21.12 by Teren (km 6, 13:25) and Beketko (km 5, 17:44); none by 22:58 on 20.12; the

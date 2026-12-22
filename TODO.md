@@ -2295,7 +2295,7 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] The host: «… колядує під вашим вікном …» and «🌟 Світло: +1 (усього 🌟 N). У мисці лишилось куті: 🥣 N.» — no question, no buttons.
 - [ ] The next 12:00: the caroler gets no second «Світло з маєтку «…» дійшло…» (paid once); the light board counts 1 🌟 each side.
 
-**Added 2026-12-21 — «Піти» keeps the deer; one walk in five, one in two once left; at most km 20 (the owner; part 2 §8; the keep, the
+**Added 2026-12-21 — «Піти» keeps the deer; one walk in five (in four since 2026-12-22, NOT live), one in two once left; at most km 20 (the owner; part 2 §8; the keep, the
 once-a-walk and the cap LIVE since the 20:02 restart; the two chances Swift + data — a build and a RESTART):**
 - [ ] Meet the deer, «🚶 Піти»: the rest of that walk never meets it again; a later walk it is out on (1 in 2 once left; 1 in 5 before
       meeting it, never the day's first) meets

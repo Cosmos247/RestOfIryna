@@ -580,7 +580,7 @@ next tap, not by the watchman.
 
 What moves with `events.json` + `/reload` (the test bot's checkout only, never production's): every window — `opensAt` /
 `preludeAt`, `carols.startsAt` / `deer.startsAt`, `endsAt`, each notice's `at` / `until` — within the validator's order (parts inside
-`opensAt ..< endsAt`, a cub window of ≥ 18 game days for `stageStarts` [2, 9, 17], a notice's `at < until`). Testing knobs:
+`opensAt ..< endsAt`, a cub window of ≥ 18 game days for `stageStarts` [2, 5, 17], a notice's `at < until`). Testing knobs:
 `cub.findChance` must stay < 1 (0.99), `deer.walkChance` ≤ 1, `deer.trackChance` 0…1.
 - **A cub stage is derived** (`EventCatalog.cubStage`): from `event_cubs.found_day` and TODAY's game day, both counted from the
   window's first game day. To see day N: `opensAt` = today − N at 12:00, `endsAt` = +19 days, and `found_day` = the window's first
