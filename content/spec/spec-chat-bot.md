@@ -1,9 +1,8 @@
 # The chat bot — a second bot for the players' group (2026-12-22)
 
 **Status: BUILT 2026-12-22 and LIVE since 19:28 that evening** as `@pysar_artanii_bot` (pm2 `ArtaniaChat` on the Hetzner server; the game
-restarted 19:27 with `CreateTavernRecords` and `CreateChatCards`). Until `CHAT_GROUP_ID`, `CHAT_WELCOME_TOPIC` and `CHAT_MARKET_TOPIC` are in the
-server's `.env` it answers `/card` alone: the names, the greeting and the market (§3.4, §3.6–3.7) are off. `/card` as an answer (§3.2) came
-later the same evening. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
+restarted 19:27 with `CreateTavernRecords` and `CreateChatCards`). `/card` as an answer (§3.2) since 19:41; the names, the greeting (the
+general topic) and the market (topic 8032) (§3.4, §3.6–3.7) since 19:46, when the group's number went into the server's `.env`. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
 
 ## 1. What was asked
 
@@ -85,7 +84,7 @@ no spam; bargaining in private; honesty. What the bot holds, agreed the same day
 - a post without one of the three tags is deleted, replies, stickers and commands too;
 - the same listing of the same player again within 12 hours is deleted (a restart forgets what stood);
 - a #куплю or #продам with no number in it stays, with a word of advice;
-- each notice names the player and is deleted after a minute; one a minute a player;
+- each notice names the player and is deleted after 30 seconds (the owner, 2026-12-22; a minute before); one a minute a player;
 - never touched: administrators, posts made while the bot was not running, edits («продано»), the photos of a tagged album.
 **Real money is not looked for** (the owner: «не потрібно слідкувати за реальними грошима»); fraud and private bargaining are people's.
 Needs the right to delete messages and `CHAT_MARKET_TOPIC`; without the number nothing is ever deleted.

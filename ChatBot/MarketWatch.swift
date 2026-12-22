@@ -6,7 +6,7 @@
 //
 //  Keeps the group's «Базар» topic to listings (`spec-chat-bot.md` §3.7,
 //  `MarketRules`): what is not one is deleted, and a word of explanation stands
-//  in its place for a minute. Administrators are never touched, nor anything
+//  in its place for half a minute. Administrators are never touched, nor anything
 //  posted while the bot was not running. In doubt the post stays: without the
 //  list of administrators nothing is judged.
 //
@@ -18,7 +18,7 @@ import ROITelegram
 import SwiftTelegramBot
 
 actor MarketWatch {
-    private static let noticeStands: Duration = .seconds(60)
+    private static let noticeStands: Duration = .seconds(30)
     private static let administratorsKnownFor: TimeInterval = 10 * 60
     /// An album is several messages and its caption sits on one of them.
     private static let albumGathers: Duration = .seconds(3)
@@ -118,7 +118,7 @@ actor MarketWatch {
         await tell(author, key)
     }
 
-    /// Names the author with a link, so Telegram tells them; gone in a minute.
+    /// Names the author with a link, so Telegram tells them; gone in `noticeStands`.
     private func tell(_ author: TGUser, _ key: String) async {
         let now = Date()
         told = told.filter { now.timeIntervalSince($0.value) < 60 }

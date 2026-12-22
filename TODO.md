@@ -5423,6 +5423,6 @@ retry.)*
 - [ ] The names: a player gets the game's name beside theirs, an administrator and a non-player nothing; a rename in the game
       changes it within the hour.
 - [ ] The greeting: a player and a stranger join — the same text, in the right topic.
-- [ ] «Базар», from an account that is not an administrator: talk, a sticker and a reply go, with a notice gone in a minute; a tagged post and a
+- [ ] «Базар», from an account that is not an administrator: talk, a sticker and a reply go, with a notice gone in 30 seconds; a tagged post and a
       tagged album stay; the same listing again goes; an administrator's word stays.
 - [ ] Open: updates into the topic, titles, phrases (§4).
