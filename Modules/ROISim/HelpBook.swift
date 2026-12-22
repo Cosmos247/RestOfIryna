@@ -257,6 +257,18 @@ public struct HelpBook {
             + tuning.combat.stances.byId.map(\.activationVigor)
         v["techMin"] = techniques.min().map(String.init)
         v["techMax"] = techniques.max().map(String.init)
+        // «🍞 Королівський пайок» (2026-12-22), or nothing: the discounted prices
+        // by the game's own rounding, the mage's flee as its two spends.
+        v["ration"] = tuning.vigor.ration.map { ration in
+            func cost(_ base: Int) -> Int { MealMath.discountedCost(Double(base), percents: [ration.percentOff]) }
+            return row(.ration, [
+                "tier": "\(ration.maxEstateTier + 1)",
+                "step": "\(cost(drain.walkRoom))",
+                "attack": "\(cost(drain.combatAttack))",
+                "flee": "\(cost(drain.combatFlee))",
+                "fleeMage": "\(cost(drain.combatFlee) + cost(flee("mage")?.extraVigor ?? 0))"
+            ]) + "\n\n"
+        } ?? ""
         v["hungerHp"] = percent(tuning.vigor.starvation.hpDrainPercent)
         v["hungerStats"] = percent(tuning.vigor.starvation.statPenalty)
         let regen = tuning.vigor.healing.regenPerMinute

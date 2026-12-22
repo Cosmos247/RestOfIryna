@@ -4179,6 +4179,11 @@ unrelated commit on purpose.
   **Asked 2026-12-20, not answered:** start the test bot on the Pi again (down since its 03:53 reboot) and `pm2 save` it. Its checkout
   `da04499` carries the owner's test dates in `content/data/events.json` as a local edit, and `fdbb21b` changed that file — set the
   edit aside (`git stash`) before `git pull --ff-only`, then re-apply what the test still needs.
+- [x] **The King's ration — built 2026-12-22** (`spec-ration.md`): half the Vigor on estate tiers 1–2. NOT live.
+  - [ ] The owner's look at the draft lines: the «does not stack» line and the guide's paragraph (§3).
+  - [ ] **The first ten minutes** — 33 of the 47 who left stopped at level 1 with Vigor left, 12 without a fight. Offered as work of its own,
+    not picked.
+  - [ ] Walk: a new account's welcome; an attack and a step at T1 (1 each); the T2 → T3 card, the banner, the carter; Міцна's card at T1.
 - [x] **The leaders' pace — DECIDED 2026-12-22: the XP curve and a slower rest.** `xpCurve.late` (+15% a level past 15, ×2 at most, from 22);
   levels 1–15 unmoved. **And the estate's rest 10 → 15 min** (`regenPerMinute` 0.0667), the owner's the same evening: the leaders lose
   2–20% of their XP by the 12-22 read (`.memory/rebalance.md` → "The late levels' markup"); levels 4–8, who fight hungry, feel it most.

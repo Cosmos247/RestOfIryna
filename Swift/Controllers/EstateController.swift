@@ -282,6 +282,10 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
             "tier": "\(nextStep.toTier)",
             "name": nextName
         ]))
+        // The King's ration ends with this step (2026-12-22): said before the tap.
+        if let last = RationDisplay.last(for: session, nextTier: nextStep.toTier, lingo: lingo) {
+            lines.append(last)
+        }
 
         // Player-level requirement.
         lines.append("")
@@ -3982,6 +3986,12 @@ extension EstateController {
             // expensive thing a player buys, and `postStatusBanner` would have
             // deleted it on the next toast.
             try await context.bot.sendMessage(session: context.session, text: banner, parseMode: .html)
+            // The King's carter speaks for himself, so his is a message of its
+            // own. Best-effort: the upgrade is done and its receipt is above.
+            if let farewell = RationDisplay.ended(previousTier: previousTier, newTier: newTier,
+                                                  lingo: context.lingo, locale: locale) {
+                _ = try? await context.bot.sendMessage(session: context.session, text: farewell, parseMode: .html)
+            }
             return true
         }
     }

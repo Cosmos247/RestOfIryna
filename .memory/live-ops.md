@@ -324,6 +324,8 @@ The questions that paid off on the first evening:
   player at the estate. Use `fight_log.created_at` or the `[ROUTE]` lines for activity.
 - `fight_log.vigor_spent = 0` means the fight was fought starving. Passive autobattles, training
   and the registration dog write no row; `fight_log` exists since 2026-09-28.
+- `vigor_spent / rounds` = 1 is a card or Міцна only from estate tier 3 up: on tiers 1–2 it is the King's ration
+  (`spec-ration.md`, once live) — filter on `fight_log.estate_level`.
 - `registration_step` 5 is the rabid dog, 6 the estate-name prompt (a plain message must answer
   it), 7 is done.
 - `exploration_state.returning` is an SQL reserved word — quote it.

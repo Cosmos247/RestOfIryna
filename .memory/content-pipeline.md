@@ -103,7 +103,7 @@ rules of their own:
 | File | Owns |
 |---|---|
 | `combat.json` | hit/crit/variance, technique gates, 3 stances, 3 special attacks, 3 special defenses, flee (per-class chance + the per-fight `maxFailures` ceiling), per-class Defend, the training-dummy id |
-| `vigor.json` | 7 action costs, starvation, idle HP regen |
+| `vigor.json` | 7 action costs, starvation, idle HP regen, and (2026-12-22, optional) `ration` — the King's ration: 50% off every cost up to estate tier 2 |
 | `exploration.json` | the three-tier revisit weight table (six buckets since the plants' `herb`, 2026-11-05 — its pool is `zones.json` → `herbs`, schema v31), trip damage and (2026-12-19) `tripMaxInARow` — never three trips in a row, optional like `winter`, loose silver's denominations, and the passive block: its weights, XP and loot multipliers, the daily budget and (2026-10-12) the HP share the governor turns at |
 | `progression.json` | `maxLevel`, XP curve with (2026-12-22) its optional `late` markup — +15% a level past 15, ×2 at most —, stat-growth levels, per-class starting stats + starter weapon, warehouse caps |
 | `economy.json` | repair shave, salvage share (2026-09-27), per-fight wear budget — fractions since 2026-10-24 (schema v27), a fraction being a chance per fight (`WearMath`). The durability start left on 2026-10-05 (schema v18): a piece's durability is its item's `maxDurability`, a laddered weapon's its `durabilityByTier` — `GearConditionService.startingDurability(for:)` |

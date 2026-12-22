@@ -143,11 +143,21 @@ public enum VigorService {
     public static func cost(base: Int, multiplier: Double = 1.0, for user: User) -> Int {
         let fortuneMult = user.activeFortuneEffect?.vigorDrainMultiplier ?? 1.0
         let scaled = Double(base) * max(0.0, multiplier) * max(0.0, fortuneMult)
-        // Міцна настоянка чебрецю, last and on top of both (2026-11-07).
-        if user.vigorThriftSecondsRemaining() != nil {
-            return MealMath.thriftedCost(scaled, percent: user.vigorThriftPercent)
-        }
-        return Int(scaled.rounded())
+        var discounts: [Int] = []
+        // The King's ration while the estate is young (2026-12-22).
+        if let ration = ration(for: user) { discounts.append(ration.percentOff) }
+        // Міцна настоянка чебрецю, last and on top of the rest (2026-11-07).
+        if user.vigorThriftSecondsRemaining() != nil { discounts.append(user.vigorThriftPercent) }
+        guard !discounts.isEmpty else { return Int(scaled.rounded()) }
+        return MealMath.discountedCost(scaled, percents: discounts)
+    }
+
+    /// The King's ration this player is on, or nil: the Crown feeds an estate
+    /// up to `ration.maxEstateTier` (`spec-ration.md`). Read live off the tier,
+    /// which nothing can raise while an expedition row stands.
+    public static func ration(for user: User) -> RationTuningDTO? {
+        guard let ration = Catalogs.current.tuningVigor.ration, ration.covers(estateTier: user.estateLevel) else { return nil }
+        return ration
     }
 
     /// How much of an `amount` of Vigor would NOT fit the pool right now — the

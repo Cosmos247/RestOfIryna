@@ -192,6 +192,22 @@ final class HelpTests: XCTestCase {
         XCTAssertTrue(wear.contains("перемога — 1 очко з шансом 50%, втеча — 1, смерть — 2"), wear)
     }
 
+    /// The King's ration (2026-12-22) under the full prices, in the game's own
+    /// rounding — and no trace of it once the tuning carries none.
+    func testTheRationStandsUnderThePrices() throws {
+        let reader = Reader(try table("uk"), locale: "uk")
+        func vigor(_ content: GameContent) throws -> String {
+            try XCTUnwrap(pages(try book(reader, content)).first { $0.path == "character:vigor" }?.text)
+        }
+        let fed = try vigor(GameContent(try bundle()))
+        XCTAssertTrue(fed.contains("Доки маєток не виросте до 3-го рівня"), fed)
+        XCTAssertTrue(fed.contains("крок — 1, атака — 1, втеча — 2, для Мага — 3."), fed)
+        XCTAssertTrue(fed.contains("не додають.\n\n<b>Звідки взяти</b>"), fed)
+        let bare = try vigor(try edited("tuning/vigor.json") { $0["ration"] = nil })
+        XCTAssertFalse(bare.contains("пайок"), bare)
+        XCTAssertTrue(bare.contains("не забирає.\n\n<b>Звідки взяти</b>"), bare)
+    }
+
     /// The rest at the estate (the owner's, 2026-12-22: 10 → 15 minutes). The
     /// guide prints the whole time from the rate, so a rate rounded carelessly
     /// (0.067) reads «14хв 56сек» there while the profile says 15. The reader

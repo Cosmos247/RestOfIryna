@@ -986,6 +986,8 @@ enum ContentDigest {
         }
         d.combine("\(HealingService.regenPerMinute)")
         d.combine("\(HealingService.maxIdleMinutes)")
+        let ration = Catalogs.current.tuningVigor.ration
+        d.combine("ration \(ration.map { "T\($0.maxEstateTier) -\($0.percentOff)%" } ?? "none")")
 
         // MARK: exploration.json
         d.combine("exploration")

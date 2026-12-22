@@ -68,12 +68,17 @@ public struct FightSimulator: Sendable {
     public let drain: VigorDrainDTO
     /// Matches `ExplorationService.resolveAutobattle`'s safety cap.
     public let maxRounds: Int
+    /// The King's ration when the fighter's estate is on it (`spec-ration.md`).
+    /// Nil is the full price: every band is measured without it.
+    public let ration: RationTuningDTO?
 
     private let techniques: [String: TechniqueTuningDTO]
     private let stanceByClass: [String: StanceTuningDTO]
     private let specialByClass: [String: SpecialAttackTuningDTO]
 
-    public init(combat: CombatTuningDTO, vigor: VigorTuningDTO, maxRounds: Int = 50) {
+    public init(combat: CombatTuningDTO, vigor: VigorTuningDTO, maxRounds: Int = 50,
+                ration: RationTuningDTO? = nil) {
+        self.ration = ration
         self.rules = CombatRules(combat)
         self.combat = combat
         self.drain = vigor.drain
@@ -91,6 +96,13 @@ public struct FightSimulator: Sendable {
     private func uses(_ kind: String, level: Int) -> Int {
         guard let row = techniques[kind], level >= row.requiredLevel else { return 0 }
         return level >= row.secondUseAtLevel ? 2 : 1
+    }
+
+    /// `VigorService.cost`'s rounding: the ration and the stance, rounded once.
+    private func price(_ base: Int, multiplier: Double = 1) -> Int {
+        let scaled = Double(base) * multiplier
+        guard let ration else { return Int(scaled.rounded()) }
+        return MealMath.discountedCost(scaled, percents: [ration.percentOff])
     }
 
     public func fight<G: RandomNumberGenerator>(
@@ -120,7 +132,7 @@ public struct FightSimulator: Sendable {
            let row = stanceByClass[characterClass] {
             stance = row
             stanceRoundsLeft = combat.stances.durationRounds
-            vigorSpent += row.activationVigor
+            vigorSpent += price(row.activationVigor)
             stanceStrike = true
         }
 
@@ -141,7 +153,7 @@ public struct FightSimulator: Sendable {
                 special = row
                 specialUses -= 1
                 swingMods = CombatMath.modifiers(forSpecialAttack: row)
-                vigorSpent += Int((Double(row.vigor) * mods.vigorMultiplier).rounded())
+                vigorSpent += price(row.vigor, multiplier: mods.vigorMultiplier)
                 // The effect lands BEFORE the swing, so armour break also
                 // sunders for this blow — applying it afterwards would make the
                 // first hit of an armour-breaking technique the one hit armour
@@ -159,7 +171,7 @@ public struct FightSimulator: Sendable {
                 }
             } else {
                 let cost = profile == .basic ? drain.combatRound : drain.combatAttack
-                vigorSpent += Int((Double(cost) * mods.vigorMultiplier).rounded())
+                vigorSpent += price(cost, multiplier: mods.vigorMultiplier)
             }
 
             // Player swing.

@@ -105,6 +105,10 @@ enum BagCard {
         let stored = edible ? try await storedAtHome(item, route: route, context: context) : 0
         if edible {
             lines.append(effectLine(item, lingo: lingo, locale: locale))
+            // The thrift on top of the King's ration (2026-12-22).
+            if item.vigorThrift != nil, let noStack = RationDisplay.noStack(for: user, lingo: lingo) {
+                lines.append(noStack)
+            }
         } else if consumable {
             lines.append("🔥 " + lingo.localize("inventory.card.ingredient", locale: locale))
         }

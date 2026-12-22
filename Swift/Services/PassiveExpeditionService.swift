@@ -689,7 +689,9 @@ public enum PassiveExpeditionService {
                   state.isPassive, state.reportJSON == nil else { return }
             try? await state.$user.load(on: db)
             let user = await liveUser(for: state)
-            let walkCost = VigorService.cost(of: .walkRoom)
+            // What the stride will really charge him, his ration, card and
+            // bottle included: the raw price sent him to the bag too early.
+            let walkCost = VigorService.cost(base: VigorService.cost(of: .walkRoom), for: user)
 
             // The door: from km 1 on the road home the last stride rolls
             // nothing and costs nothing, as the active walk's last step does.

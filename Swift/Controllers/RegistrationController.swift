@@ -507,6 +507,10 @@ final class Registration: TGControllerBase, @unchecked Sendable {
             ])
             welcome += "\n\n\(PlotCatalog.icon(for: .hazel)) \(line)"
         }
+        // The Crown feeds the young estate (2026-12-22, `spec-ration.md`).
+        if let ration = RationDisplay.welcome(for: context.session, lingo: context.lingo) {
+            welcome += "\n\n" + ration
+        }
 
         // Phase 5.2.1: starter Kitchen recipes (Baked Potato + Roasted Meat)
         // are always-available — gated through `RecipeCatalog.starterRecipeIds`

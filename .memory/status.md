@@ -37,6 +37,9 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
+**2026-12-22 — the King's ration** (`content/spec/spec-ration.md`; built, NOT live — a restart): every Vigor cost 50% off on estate tiers 1–2
+(`tuning/vigor.json` → `ration`), «🍞 Королівський пайок» on the welcome, the tier-3 upgrade and after it, the guide; no migration. 892 tests.
+
 **2026-12-22 — the late levels cost more** (`tuning/progression.json` → `xpCurve.late`, `XPLateDTO`; built, NOT live — a restart): +15% a level
 past 15, ×2 at most from 22; levels 1–15 unmoved. 38,099,846 XP to 40 (19,437,688); the pace 169–188 days (99–110). **With it the
 estate's rest 10 → 15 min** (`tuning/vigor.json` → `regenPerMinute` 0.0667). Why: `rebalance.md` → "The late levels' markup".

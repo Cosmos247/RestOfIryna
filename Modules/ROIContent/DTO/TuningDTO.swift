@@ -804,21 +804,60 @@ public struct VigorTuningDTO: Codable, Sendable {
     public let drain: VigorDrainDTO
     public let starvation: StarvationDTO
     public let healing: HealingTuningDTO
+    /// The King's ration (2026-12-22, `spec-ration.md`); absent, everyone pays
+    /// the full price.
+    public let ration: RationTuningDTO?
 
-    public init(drain: VigorDrainDTO, starvation: StarvationDTO, healing: HealingTuningDTO) {
+    public init(drain: VigorDrainDTO, starvation: StarvationDTO, healing: HealingTuningDTO,
+                ration: RationTuningDTO? = nil) {
         self.drain = drain
         self.starvation = starvation
         self.healing = healing
+        self.ration = ration
     }
 
-    private enum CodingKeys: String, CodingKey { case drain, starvation, healing }
+    private enum CodingKeys: String, CodingKey { case drain, starvation, healing, ration }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         drain      = try c.decode(VigorDrainDTO.self, forKey: .drain)
         starvation = try c.decode(StarvationDTO.self, forKey: .starvation)
         healing    = try c.decode(HealingTuningDTO.self, forKey: .healing)
+        ration     = try c.decodeIfPresent(RationTuningDTO.self, forKey: .ration)
     }
+}
+
+/// «🍞 Королівський пайок» (2026-12-22, the owner): while the estate is young
+/// the Crown feeds it, and every Vigor cost is `percentOff` cheaper. It ends
+/// with the estate's tier, not the player's level: tier 3 is where the plots
+/// take over (120 → 300 Vigor a day in the simulator's table).
+public struct RationTuningDTO: Codable, Sendable, Equatable {
+    /// The last estate tier the Crown feeds.
+    public let maxEstateTier: Int
+    public let percentOff: Int
+
+    public init(maxEstateTier: Int, percentOff: Int) {
+        self.maxEstateTier = maxEstateTier
+        self.percentOff = percentOff
+    }
+
+    public func covers(estateTier: Int) -> Bool { estateTier <= maxEstateTier }
+}
+
+/// The lines the ration prints; the screens are `RationDisplay`'s in the bot.
+/// The guide's paragraph is `HelpPages.Row.ration`.
+public enum RationKeys {
+    /// The welcome that closes the registration.
+    public static let welcome = "ration.welcome"
+    /// The card of the upgrade that ends it.
+    public static let last = "ration.last"
+    /// The message after that upgrade.
+    public static let ended = "ration.ended"
+    /// The cards of what else spares Vigor: Міцна настоянка чебрецю at the
+    /// fortune teller's and in the bag, and a tarot card at its reveal.
+    public static let noStack = "ration.no_stack"
+
+    public static let required = [welcome, last, ended, noStack]
 }
 
 // MARK: - exploration.json

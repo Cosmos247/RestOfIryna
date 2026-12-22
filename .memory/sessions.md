@@ -11,6 +11,9 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- *(the commit after it, 12-22 evening)* **the King's ration** — half the Vigor on estate tiers 1–2: `RationTuningDTO`, `VigorService.ration(for:)`,
+  `MealMath.discountedCost`, `RationDisplay`, the guide's row, the simulator's first tiers; `spec-ration.md`; `RationTests` (892). `tuning` →
+  `3bcfab8f8d00f9cf`, content hash → `9df214c8`. NOT live.
 - *(next commit, 12-22 evening)* **the late levels' markup and the 15-min rest** — `xpCurve.late` (`XPLateDTO`): +15% a level past 15, ×2 at
   most; the validator's `xp_late_level` / `xp_late_cheaper`, the digest's anchors; `regenPerMinute` 0.1 → 0.0667; 6 tests (885); specs,
   records. `tuning` `43709637b98cd9b8` → `b4b3305db85d0f27`, content hash `d39a6de3` → `b9000d22`. NOT live (code: a restart, before anyone reaches 16).

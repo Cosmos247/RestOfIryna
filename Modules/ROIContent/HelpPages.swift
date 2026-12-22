@@ -70,6 +70,8 @@ public enum HelpPages {
         case kmFrom = "km_from"
         case estateFirst = "estate_first"
         case plotLater = "plot_later"
+        /// The King's ration under the Vigor prices, while there is one.
+        case ration
         /// What a page of the estate's levels is called — in its title and on
         /// the arrows that lead to it (2026-12-19): «рівні 1–5», «рівень 6».
         case partLevels = "part_levels"

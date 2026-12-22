@@ -1604,6 +1604,19 @@ public enum ContentValidator {
             }
         }
 
+        // The King's ration (2026-12-22): the welcome, the upgrade that ends it,
+        // the farewell after it and the cards it does not stack with
+        // (`RationDisplay`). Required only while the tuning carries one.
+        if bundle.tuning?.vigor.ration != nil {
+            for key in RationKeys.required {
+                for locale in locales.missing(key) {
+                    issues.append(.init(severity: .error, file: "\(locale).json", path: "ration", id: nil,
+                                        rule: "locale.key.missing",
+                                        message: "missing key \"\(key)\""))
+                }
+            }
+        }
+
         // The palace card prints both of these for the ONE decree the player
         // is carrying (`CapitalController.renderPalaceBody`), so a missing key
         // is a raw `king.first_blood.name` shown to the player. Required only
@@ -2706,6 +2719,21 @@ public enum ContentValidator {
                           "tuning.vigor.regen_range")
             require(tuning.vigor.healing.maxIdleMinutes > 0, file, "healing.maxIdleMinutes",
                     "tuning.vigor.regen_window", "idle credit window must be positive")
+            if let ration = tuning.vigor.ration {
+                // It must end somewhere: a ration to the last tier is a price
+                // cut for everyone under another name.
+                let topTier = bundle.estateUpgrades.progression.map(\.toTier).max() ?? 1
+                require(ration.maxEstateTier >= 1 && ration.maxEstateTier < topTier, file, "ration.maxEstateTier",
+                        "tuning.vigor.ration_tier",
+                        "the ration must end on an estate tier below the top one (1..<\(topTier)), found \(ration.maxEstateTier)")
+                // The tincture's rule (`tincture.thrift_moves_nothing`): too
+                // gentle a share rounds a step straight back.
+                let step = drain.walkRoom
+                require((1...99).contains(ration.percentOff)
+                            && Int((Double(step) * Double(100 - ration.percentOff) / 100).rounded()) < step,
+                        file, "ration.percentOff", "tuning.vigor.ration_moves_nothing",
+                        "\(ration.percentOff)% off leaves a \(step)-point step at \(step) after rounding")
+            }
         }
 
         // MARK: exploration.json

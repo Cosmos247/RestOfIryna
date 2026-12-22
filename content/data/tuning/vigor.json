@@ -12,6 +12,10 @@
     "maxIdleMinutes" : 1440.0,
     "regenPerMinute" : 0.0667
   },
+  "ration" : {
+    "maxEstateTier" : 2,
+    "percentOff" : 50
+  },
   "starvation" : {
     "hpDrainPercent" : 0.05,
     "statPenalty" : 0.25

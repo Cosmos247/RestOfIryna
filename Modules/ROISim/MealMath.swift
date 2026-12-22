@@ -46,8 +46,16 @@ public enum MealMath {
     /// A cost stays a cost: with the Chariot on top, a 1-point Defend would
     /// otherwise round to nothing and be free.
     public static func thriftedCost(_ cost: Double, percent: Int) -> Int {
+        discountedCost(cost, percents: [percent])
+    }
+
+    /// A cost with every discount off it — the King's ration, then the tincture
+    /// — rounded ONCE at the end, half up. A cost stays a cost: two halves of a
+    /// 2-point step are 1, never 0.
+    public static func discountedCost(_ cost: Double, percents: [Int]) -> Int {
         guard cost > 0 else { return 0 }
-        return Swift.max(1, Int((cost * Double(100 - percent) / 100).rounded()))
+        let left = percents.reduce(cost) { $0 * Double(100 - $1) / 100 }
+        return Swift.max(1, Int(left.rounded()))
     }
 
     /// The many-portion button, and how many portions it eats.

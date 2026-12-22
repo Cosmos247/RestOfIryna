@@ -749,7 +749,14 @@ public enum BalanceFormatter {
                     let killsHere = Double(needed) / xpPerKill
                     let tier = FoodBudget.estateTier(playerLevel: level, upgrades: content.estateUpgrades)
                     let lift = lifts[tier] ?? (vigor: 1, rounds: 1)
-                    let vigorPerKill = vigorPerFight * lift.vigor + walkCost
+                    // The King's ration on the first tiers (`spec-ration.md`):
+                    // the plain blow's share for the fight, the step's for the walk.
+                    func share(_ base: Int) -> Double {
+                        guard let ration = tuning.vigor.ration, ration.covers(estateTier: tier), base > 0 else { return 1 }
+                        return Double(MealMath.discountedCost(Double(base), percents: [ration.percentOff])) / Double(base)
+                    }
+                    let vigorPerKill = vigorPerFight * lift.vigor * share(tuning.vigor.drain.combatRound)
+                        + walkCost * share(tuning.vigor.drain.walkRoom)
                     kills += killsHere
                     spent += killsHere * vigorPerKill
                     taps += killsHere * (roundsPerFight * lift.rounds + stepsPerEncounter)

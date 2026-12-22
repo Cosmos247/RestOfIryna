@@ -162,7 +162,13 @@ public enum OpeningLedger {
         // charges, so a real route beats the table — which is what "floor"
         // means. Do not "fix" the mismatch by making them agree.
         let stepsPerEncounter = Double(exploration.eventWeightTotal) / Double(fresh.encounter)
-        let walkVigor = Double(tuning.vigor.drain.walkRoom) * stepsPerEncounter
+        // The opening is lived on the first estate tier, so on the King's ration
+        // while there is one (`spec-ration.md`).
+        let ration = tuning.vigor.ration.flatMap { $0.covers(estateTier: 1) ? $0 : nil }
+        let stepVigor = Double(ration.map {
+            MealMath.discountedCost(Double(tuning.vigor.drain.walkRoom), percents: [$0.percentOff])
+        } ?? tuning.vigor.drain.walkRoom)
+        let walkVigor = stepVigor * stepsPerEncounter
         let forageEvents = Double(fresh.loot) / Double(fresh.encounter)
 
         // What a unit of an item is worth in Vigor. Its own restore effect if it
@@ -206,7 +212,7 @@ public enum OpeningLedger {
             return perFind * forageEvents
         }
 
-        let simulator = FightSimulator(combat: tuning.combat, vigor: tuning.vigor)
+        let simulator = FightSimulator(combat: tuning.combat, vigor: tuning.vigor, ration: ration)
         let classes = progression.classes.map(\.characterClass)
         let archetypeWeight = Dictionary(content.enemyArchetypes.map { ($0.id, $0.spawnWeight) },
                                          uniquingKeysWith: { first, _ in first })
@@ -322,7 +328,7 @@ public enum OpeningLedger {
                 xpPerKill: xpWeighted / kills, vigorPerKill: spent / kills,
                 winRate: winWeighted / kills, kills: kills, spent: spent,
                 foraged: foraged, killFood: food,
-                approach: Double(km) * Double(tuning.vigor.drain.walkRoom),
+                approach: Double(km) * stepVigor,
                 meatLocked: meat, stock: stock))
         }
         guard !depths.isEmpty else { return nil }

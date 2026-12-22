@@ -301,6 +301,11 @@ rounds half up, then Міцна настоянка чебрецю's thrift (`Mea
 spend routed there escapes the card. Base costs are 1–5, so a card multiplier must move a 2 by
 a whole point after rounding. Auto-memory `project-tarot-phrased-once`.
 
+**The King's ration** («🍞 Королівський пайок», `spec-ration.md`, 2026-12-22): on estate tiers 1–2 every Vigor cost is 50% off
+(`tuning/vigor.json` → `ration`), taken in `VigorService.cost` alone and ended by tier 3. **Halves do not stack** (a step is never below 1), so
+whatever else spares Vigor says so on its card (`RationDisplay.noStack`). **Never make a step of 1 permanent for everyone**: pacing over
+cleared km would refill the pool.
+
 **A Vigor reward that will not fit is asked about, never silently clamped.**
 `VigorRewardNotice` is the one phrasing of that loss:
 - a warning on the card once the decree is done or the job is ready;

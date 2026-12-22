@@ -98,8 +98,14 @@ extension CapitalController {
         // Her own jobs wait for the venom, the feather and the herbs her
         // cauldron takes (2026-11-22, the owner's pick): the card says so
         // before the tap, as the bag's card and the trader do.
-        let warnings = await QuestWarning.lines(itemIds: recipe.inputs.map(\.itemId), for: context.session,
+        var warnings = await QuestWarning.lines(itemIds: recipe.inputs.map(\.itemId), for: context.session,
                                                 on: context.db, lingo: context.lingo, locale: context.session.locale)
+        // On the King's ration the thrift adds next to nothing (2026-12-22):
+        // said before the silver is spent.
+        if ItemCatalog.find(recipe.output.itemId)?.vigorThrift != nil,
+           let noStack = RationDisplay.noStack(for: context.session, lingo: context.lingo) {
+            warnings.append(noStack)
+        }
         guard let card = tinctureCard(recipe, held: held, silver: context.session.silver, pinned: pinned,
                                       warnings: warnings,
                                       lingo: context.lingo, locale: context.session.locale) else {
@@ -111,7 +117,7 @@ extension CapitalController {
 
     /// A card's text and buttons for what the bag holds and what the purse
     /// holds, with a `⚠️` line under the price for each taken job one of the
-    /// ingredients feeds (`QuestWarning`). Nil when the recipe's output left
+    /// ingredients feeds (`QuestWarning`) and the ration's 🍞 line. Nil when the recipe's output left
     /// the content.
     func tinctureCard(_ recipe: Recipe, held: [String: Int], silver: Int, pinned: Bool,
                       warnings: [String] = [],
