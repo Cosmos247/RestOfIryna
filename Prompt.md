@@ -32,7 +32,7 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 | players | **108 registered at 2026-12-20 11:47** (the pre-deploy read; 94 at 12-19 23:22, the leaders then L12 / L11 / L10); the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **898 tests** (12-22), `validate --strict` clean. **Everything committed is LIVE** (the 2026-12-20 restarts: 11:47 `2496b2a`, 17:02 `fdbb21b`), most of it unwalked — `TODO.md` → Walk list, the 12-19 and 12-20 blocks. The digest equals production's (below) |
+| the tree | **900 tests** (12-22), `validate --strict` clean. **Everything committed is LIVE** (the 2026-12-20 restarts: 11:47 `2496b2a`, 17:02 `fdbb21b`), most of it unwalked — `TODO.md` → Walk list, the 12-19 and 12-20 blocks. The digest equals production's (below) |
 
 ### Where the last sessions stopped
 
@@ -67,7 +67,8 @@ the leaders in a week (~12-29; `.memory/rebalance.md` → "The late levels' mark
 
 **0a″ — The King's ration** (12-22, built, NOT live: `spec-ration.md`) — half the Vigor on estate tiers 1–2, a commit of its own after the
 curve's; then the techniques at 3 / 2 / 3 and **sparing Vigor as a chance** (`spec-vigor-chance.md`). All committed 12-22
-(`e46a0ce` · `b59ba53` · `a35ece2` · `0e463f7`), NOT pushed, NOT live: one restart, no migration, before anyone reaches 16. Offered, not picked: the first ten minutes, where most of the leavers stop.
+(`e46a0ce` · `b59ba53` · `a35ece2` · `0e463f7`), then the holiday's (`72a9dfc` · `1316e1b` · `7064fed`: the deer, the cub, its picture), NOT pushed, NOT live: one restart, no migration, before
+anyone reaches 16 and **before 25.12 12:00**, when the first cubs turn teen. Offered, not picked: the first ten minutes, where most of the leavers stop.
 
 **0a′ — Waiting on the owner's pick; build nothing before it** (auto-memory `feedback-unanswered-means-nothing`): the cub's feeding
 reminder (three options) and its care twice a day (the forks) — auto-memory `project-cub-second-feeding-options`; starting the Pi's test bot again
@@ -107,7 +108,8 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 **The tree since the late markup and the 15-min rest (12-22, NOT live):** `tuning b4b3305db85d0f27`, the rest as that day's, content hash
 `b9000d22`, COMBINED `4b7216d385a453cb`; **with the King's ration on top** `tuning 3bcfab8f8d00f9cf`, `9df214c8`, COMBINED `c25157bebfc8192f`;
 with the techniques at 3 / 2 / 3 `tuning 45613859dda8d301`, `31007de1`, COMBINED
-`8619a69a00ec8e8a`; **with the chance to spare Vigor — the tree now** `tuning ebbb2db1e30ea291`, `afbba7bd`, COMBINED `72e46251af88efb0`.
+`8619a69a00ec8e8a`; with the chance to spare Vigor `tuning ebbb2db1e30ea291`, `afbba7bd`,
+COMBINED `72e46251af88efb0`; **with the holiday's numbers of 12-22 — the tree now** `records dd5968289f14a110`, `470821af`, COMBINED `04ac3f72f0940421`.
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).
@@ -126,7 +128,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 898 tests, ~15s
+swift test                                   # 900 tests, ~15s
 ```
 
 A `<!-- generated: … -->` block often quotes PART of its command's output — refresh the rows that moved, never paste the whole

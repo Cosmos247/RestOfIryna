@@ -11,6 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- `7064fed` (12-23) **the teen cub's new picture** (`cub_teen.jpg`, the owner's). NOT live.
+- `1316e1b` (12-22) **the cub's chase-off pays a quarter of the kill's XP** (`cub.chaseXpShare`, `CubMath.chaseXP`, `event.cub_chase_xp`); 900
+  tests. `records` → `dd5968289f14a110`, content hash → `470821af`. NOT live (code: a restart).
+- `72a9dfc` (12-22) **the holiday's numbers** — the deer's first meeting at one walk in four (`deer.walkChance` 0.25; the 0.5 after a «Піти»
+  unmoved; part 2 §8.3); the cub a teen on 25.12 (`cub.stageStarts` [2, 5, 17]) and fed 1 / 2 / 2 / 3. `records` → `dd0b3b88d37405c1`,
+  content hash → `4c0f63bf`. NOT live; before 25.12 12:00, or the first teens miss their line.
 - `0e463f7` (12-22) **sparing Vigor is a chance** — `VigorMath`, `VigorService.odds` / `cost` / `worstCost`, `User.vigorLuck`,
   `VigorDisplay`; the Devil a mirror; the mage's flee one spend; worn ground's finds 23 → 10; the estate's hunger hint; `spec-vigor-chance.md`,
   `VigorChanceTests` (898). `tuning` → `ebbb2db1e30ea291`, content hash → `afbba7bd`. NOT live.
