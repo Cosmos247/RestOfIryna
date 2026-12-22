@@ -1,7 +1,7 @@
 # The chat bot — a second bot for the players' group (2026-12-22)
 
-**Status: the CARD (§3.1–3.2) BUILT 2026-12-22 on the owner's word («давай почнемо з картки намісника»), not committed, NOT live, never
-run.** Updates, titles and phrases (§3.3–3.5) are proposed and not built; §4 is open.
+**Status: the CARD (§3.1–3.2, `bd96772`), the NAMES, the GREETING and the MARKET (§3.4, §3.6–3.7) BUILT 2026-12-22 on the owner's word («поки робимо
+імена, картки та привітання тих хто заходить в чат»); NOT live, never run.** Updates and phrases (§3.3, §3.5) are not built; §4 is open.
 
 ## 1. What was asked
 
@@ -54,26 +54,50 @@ the Telegram id, so nobody opens another's card. A command older than ten minute
 Telegram does not let one bot read another bot's private messages, so nothing can be literally forwarded. Instead a confirmed `/news`
 also leaves its post in a table, and the chat bot publishes it into the topic. Needs a change in the game and one restart.
 
-### 3.4 Titles
-Telegram's member tag (`setChatMemberTag`, in the SDK already): the title stands beside the player's name in the group. The bot must be an
-administrator with the right to manage tags; the method is for regular members, not administrators.
+### 3.4 Names beside the players (`NameTags`)
+The owner, 2026-12-22: «може хай змінить всі позначки учасників чату на справжні імена у грі?» Telegram's member tag
+(`setChatMemberTag`): one a member, at most 16 characters, no emoji, never on an administrator, and the bot must be an administrator with
+the right to manage tags. So the name holds the only tag, and a title (not built) can live only in the card and in a message.
+- A sweep over every registered player at boot and hourly (a rename or a new registration lands within the hour); a join is tagged at once.
+- `ChatTag`: the edge emoji off, a long name loses whole words, a long single word is cut.
+- **No way to hide the name, and none is offered** (the owner, 2026-12-22: «ми не будемо давати можливість ховати імʼя»). `/hidename` and
+  `/showname` were built the same day and removed on that word; do not bring them back unasked.
+- A tag a player set by hand is replaced; somebody who does not play is not touched. Nothing is stored: Telegram says what a member wears.
 
 ### 3.5 Phrases
 A list of phrase → answers in data. The bot must see every message of the group (privacy mode off in @BotFather, or administrator). It
 stores no messages. One answer per topic in a set time, so it does not flood; silent in Базар and Оновлення.
 
+### 3.6 The greeting
+One text for every newcomer, the owner's words (2026-12-22), with their Telegram name and no command in it: «👋 Вітаємо в чаті Артанії,
+Олег! Тут гомонять намісники: радяться, торгуються й хваляться здобиччю.» Only in the group of `CHAT_GROUP_ID`; in the topic of
+`CHAT_WELCOME_TOPIC`, or the general one.
+
+### 3.7 The market topic (`MarketRules`, `MarketWatch`)
+The owner's rules for «Базар» (2026-12-22): on topic only, one post = a tag (#куплю, #продам, #обмін), the goods, the amount and the price;
+no spam; bargaining in private; honesty. What the bot holds, agreed the same day:
+- a post without one of the three tags is deleted, replies, stickers and commands too;
+- the same listing of the same player again within 12 hours is deleted (a restart forgets what stood);
+- a #куплю or #продам with no number in it stays, with a word of advice;
+- each notice names the player and is deleted after a minute; one a minute a player;
+- never touched: administrators, posts made while the bot was not running, edits («продано»), the photos of a tagged album.
+**Real money is not looked for** (the owner: «не потрібно слідкувати за реальними грошима»); fraud and private bargaining are people's.
+Needs the right to delete messages and `CHAT_MARKET_TOPIC`; without the number nothing is ever deleted.
+
 ## 4. Open
 - Which post of `/news` reaches the topic: every one, or asked each time.
-- The titles and what earns them.
+- The titles, what earns them and where they show (the tag holds the name).
 - The phrases and their answers.
 - The streak on the tavern lines: built as the best one, not confirmed.
 
 ## 5. Turning it on
-1. The owner: a new bot in @BotFather, added to the group. The card needs no administrator rights and no privacy change.
+1. The owner: a new bot in @BotFather, added to the group as an administrator with TWO rights:
+   managing the members' tags (the names) and deleting messages (the market).
 2. The game: push, pull, build, `pm2 restart ROI` — `CreateTavernRecords` and `CreateChatCards` run, the counting starts.
 3. The role, as the Postgres admin in `ArtaniaDB`:
    `CREATE ROLE artania_chat LOGIN PASSWORD '…'; GRANT SELECT ON chat_cards TO artania_chat;`
    (a migration that re-creates the view must grant again).
-4. The server's `.env`: `CHAT_BOT_TOKEN`, `CHAT_DB_USER`, `CHAT_DB_PASSWORD` — pasted by the owner, never into a chat.
+4. The server's `.env`: `CHAT_BOT_TOKEN` (pasted by the owner, never into a chat), `CHAT_DB_USER`, `CHAT_DB_PASSWORD`, `CHAT_GROUP_ID` and,
+   if wanted, `CHAT_WELCOME_TOPIC` and `CHAT_MARKET_TOPIC` — while any is unset, the bot logs the group and the topic of every command.
 5. `swift build --product ArtaniaChat`, then a second pm2 app over `.build/debug/ArtaniaChat` with the same `ROI_PROJECT_PATH`.
 Every start is the owner's word, like the game's.

@@ -11,7 +11,8 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(uncommitted, 12-22)* **the chat bot's card** — a program of its own (`ArtaniaChat`, `ChatBot/`), `/card`, `tavern_records` + the view `chat_cards`; the Telegram client, `.env` reader and watchdog moved to `Modules/ROITelegram`; `spec-chat-bot.md`. NOT live, never run.
+- *(next commit, 12-22)* **the chat bot's names and greeting** — `NameTags` (member tags, hourly sweep, no way to hide), `ChatTag`, the welcome, the «Базар» topic (`MarketRules`, `MarketWatch`). NOT live.
+- `bd96772` (12-22) **the chat bot's card** — a program of its own (`ArtaniaChat`, `ChatBot/`), `/card`, `tavern_records` + the view `chat_cards`; the Telegram client, `.env` reader and watchdog moved to `Modules/ROITelegram`; `spec-chat-bot.md`. NOT live, never run.
 - *(next commit, 12-20 evening)* **records + the docs' sync** — the two deploy entries, the session's afternoon, the baselines; `Prompt.md`
   reoriented; README's roadmap through 12-20 (the 12-16 23:24, 12-17, 12-18 and 12-20 deploys were missing); `CLAUDE.md`'s test bot on the
   Pi; INDEX, the status, the file map, both specs, `TODO.md`; `live-ops.md` — the holiday's opening read and the players' `/news` post.

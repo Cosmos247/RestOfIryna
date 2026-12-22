@@ -87,11 +87,39 @@ enum ChatBot {
         )
         // Without its name the bot could not tell «/card@itself» from another bot's.
         let username = try await bot.getMe().username
-        try await bot.add(dispatcher: ChatBotDispatcher(bot: bot, username: username,
-                                                         cards: CardStore(db: db, arena: arena), lingo: lingo, logger: logger))
+        let cards = CardStore(db: db, arena: arena)
+
+        // The one group whose members are named and greeted. Never learned from an
+        // update: anybody can add a bot to a group of theirs.
+        let groupRaw = try Env.get("CHAT_GROUP_ID", default: "")
+        let group = Int64(groupRaw)
+        guard group != nil || groupRaw.isEmpty else { throw EnvError(message: "CHAT_GROUP_ID is not a number.") }
+        func topicNumber(_ key: String) throws -> Int? {
+            let raw = try Env.get(key, default: "")
+            guard let number = Int(raw) else {
+                guard raw.isEmpty else { throw EnvError(message: "\(key) is not a number.") }
+                return nil
+            }
+            return number
+        }
+        let topic = try topicNumber("CHAT_WELCOME_TOPIC")
+        let marketTopic = try topicNumber("CHAT_MARKET_TOPIC")
+        let tags = group.map { NameTags(bot: bot, group: $0, cards: cards, logger: logger) }
+        var market: MarketWatch?
+        if let group, let marketTopic {
+            market = MarketWatch(bot: bot, group: group, topic: marketTopic, logger: logger) {
+                lingo.localize($0, locale: ChatBotDispatcher.locale, interpolations: $1)
+            }
+        }
+        if group == nil { logger.warning("[CHAT] CHAT_GROUP_ID is not set: /card alone, no names and no greetings") }
+
+        try await bot.add(dispatcher: ChatBotDispatcher(bot: bot, username: username, group: group, welcomeTopic: topic,
+                                                         cards: cards, tags: tags, market: market, lingo: lingo, logger: logger))
         try await bot.start()
         PollWatchdog.start(logger: logger)
         logger.info("[CHAT] running as @\(username ?? "unknown")")
+
+        if let tags { Task.detached { await tags.sweepForever() } }
 
         let commands = [TGBotCommand(command: ChatCommand.card.rawValue,
                                      description: lingo.localize("chatbot.cmd.card", locale: ChatBotDispatcher.locale))]
@@ -111,13 +139,22 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
     private static let staleAfter: TimeInterval = 10 * 60
 
     private let username: String?
+    private let group: Int64?
+    private let welcomeTopic: Int?
     private let cards: CardStore
+    private let tags: NameTags?
+    private let market: MarketWatch?
     private let lingo: Lingo
     private let logger: Logger
 
-    init(bot: TGBot, username: String?, cards: CardStore, lingo: Lingo, logger: Logger) {
+    init(bot: TGBot, username: String?, group: Int64?, welcomeTopic: Int?, cards: CardStore, tags: NameTags?,
+         market: MarketWatch?, lingo: Lingo, logger: Logger) {
         self.username = username
+        self.group = group
+        self.welcomeTopic = welcomeTopic
         self.cards = cards
+        self.tags = tags
+        self.market = market
         self.lingo = lingo
         self.logger = logger
         super.init(bot: bot, logger: logger)
@@ -126,8 +163,17 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
     override func handle() async {
         await add(TGBaseHandler({ [weak self] update in
             guard let self, let message = update.message,
-                  let command = ChatCommand.parse(message.text, botUsername: self.username),
                   Date().timeIntervalSince1970 - Double(message.date) < Self.staleAfter else { return }
+            if let joined = message.newChatMembers, message.chat.id == self.group {
+                for member in joined where !member.isBot { await self.welcome(member) }
+                return
+            }
+            if let market = self.market, await market.judges(message) { return }
+            guard let command = ChatCommand.parse(message.text, botUsername: self.username) else { return }
+            // How the owner finds the numbers for `.env`.
+            if self.group == nil || self.welcomeTopic == nil || self.market == nil, message.chat.type != .private {
+                self.logger.info("[CHAT] a command from group \(message.chat.id), topic \(message.messageThreadId ?? 0)")
+            }
             switch command {
             case .start:
                 // The greeting is for a private chat; in the group it would be noise.
@@ -154,6 +200,23 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
             logger.error("[CHAT] could not read a card: \(String(reflecting: error))")
             return lingo.localize("chatbot.card.failed", locale: Self.locale)
         }
+    }
+
+    // MARK: - Newcomers
+
+    /// One greeting for everybody, by their Telegram name (the owner's words,
+    /// 2026-12-22); a player gets the game's name beside theirs as well.
+    private func welcome(_ member: TGUser) async {
+        guard let group else { return }
+        let text = "👋 " + lingo.localize("chatbot.welcome", locale: Self.locale,
+                                         interpolations: ["name": TelegramHTML.escaped(member.firstName)])
+        do {
+            _ = try await bot.sendMessage(params: TGSendMessageParams(
+                chatId: .chat(group), messageThreadId: welcomeTopic, text: text, parseMode: .html))
+        } catch {
+            logger.error("[CHAT] could not greet a newcomer: \(error)")
+        }
+        await tags?.joined(member.id)
     }
 
     /// Under the command itself, in the topic it was written in.

@@ -79,6 +79,64 @@ final class ChatBotTests: XCTestCase {
         return text
     }
 
+    func testATagHoldsNoEmojiAndAtMostSixteenCharacters() {
+        XCTAssertEqual(ChatTag.from(nickname: "Мур"), "Мур")
+        XCTAssertEqual(ChatTag.from(nickname: "🐺 Вовк"), "Вовк")
+        XCTAssertEqual(ChatTag.from(nickname: "Ірина Чемерис"), "Ірина Чемерис")
+        XCTAssertEqual(ChatTag.from(nickname: "Абвгдежзиклмнопр"), "Абвгдежзиклмнопр")          // 16
+        XCTAssertEqual(ChatTag.from(nickname: "Лицар Північного Лісу"), "Лицар Північного")     // 21 → a word off
+        XCTAssertEqual(ChatTag.from(nickname: "Абвгдежзиклмнопрстуф"), "Абвгдежзиклмнопр")      // one word, 20 → cut
+        XCTAssertNil(ChatTag.from(nickname: ""))
+    }
+
+    func testTheMarketKeepsListingsAlone() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        func judge(_ text: String?) -> MarketRules.Verdict {
+            var rules = MarketRules()
+            return rules.judge(text, by: 1, at: now)
+        }
+        XCTAssertEqual(judge("#продам глину, 10 шт по 5 срібла"), .listing)
+        XCTAssertEqual(judge("Доброго дня!\n#Куплю 3 шкури, 20 срібла"), .listing)
+        XCTAssertEqual(judge("ПРОДАНО #продам шолом, 1 шт, 90"), .listing)
+        XCTAssertEqual(judge("#обмін дошки на глину"), .listing)
+        XCTAssertEqual(judge("#продам шолом"), .listingWithoutNumbers)
+        XCTAssertEqual(judge("а скільки за шолом?"), .notAListing)
+        XCTAssertEqual(judge("продам шолом за 90"), .notAListing)
+        XCTAssertEqual(judge("#продамся 1"), .notAListing)
+        XCTAssertEqual(judge("/card"), .notAListing)
+        XCTAssertEqual(judge(nil), .notAListing)
+    }
+
+    func testAListingIsRepeatedOnceInTwelveHours() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var rules = MarketRules()
+        XCTAssertEqual(rules.judge("#продам глину, 10 по 5", by: 1, at: now), .listing)
+        XCTAssertEqual(rules.judge("#Продам  глину 10 по 5!!! 🔥", by: 1, at: now + 60), .duplicate)
+        XCTAssertEqual(rules.judge("#продам глину, 9 по 5", by: 1, at: now + 60), .listing)      // another amount
+        XCTAssertEqual(rules.judge("#продам глину, 10 по 5", by: 2, at: now + 60), .listing)     // another player
+        XCTAssertEqual(rules.judge("#продам глину, 10 по 5", by: 1, at: now + 12 * 3600 - 1), .duplicate)
+        // A refused repeat does not push the time back.
+        XCTAssertEqual(rules.judge("#продам глину, 10 по 5", by: 1, at: now + 12 * 3600), .listing)
+    }
+
+    /// Every key the bot's sources name is in both languages.
+    func testEveryKeyTheBotNamesExists() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let folder = root.appendingPathComponent("ChatBot")
+        var keys: Set<String> = []
+        for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            for match in source.matches(of: /"(chatbot\.[a-z_.]*[a-z])"/) { keys.insert(String(match.1)) }
+        }
+        XCTAssertTrue(keys.isSuperset(of: ["chatbot.welcome", "chatbot.start", "chatbot.cmd.card", "chatbot.card.unknown"]))
+        for language in ["uk", "en"] {
+            let copy = try JSONDecoder().decode([String: String].self, from: Data(
+                contentsOf: root.appendingPathComponent("Localizations/\(language).json")))
+            for key in keys { XCTAssertNotNil(copy[key], "\(key) is not in \(language).json") }
+        }
+    }
+
     func testACommandIsReadWithAndWithoutTheBotsName() {
         XCTAssertEqual(ChatCommand.parse("/card", botUsername: "ArtaniaChatBot"), .card)
         XCTAssertEqual(ChatCommand.parse("/card@artaniachatbot", botUsername: "ArtaniaChatBot"), .card)

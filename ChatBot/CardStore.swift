@@ -43,6 +43,20 @@ struct CardStore: Sendable {
         let dice_silver_lost: Int
     }
 
+    struct Player: Sendable {
+        let telegramId: Int64
+        let nickname: String
+    }
+
+    /// Every registered player's account and name, for the tags.
+    func players() async throws -> [Player] {
+        guard let sql = db as? any SQLDatabase else { return [] }
+        return try await sql.raw("SELECT telegram_id, nickname FROM chat_cards WHERE nickname IS NOT NULL").all().map {
+            Player(telegramId: try $0.decode(column: "telegram_id", as: Int64.self),
+                   nickname: try $0.decode(column: "nickname", as: String.self))
+        }
+    }
+
     /// nil when this Telegram account has not finished registration.
     func card(telegramId: Int64) async throws -> GovernorCard? {
         guard let sql = db as? any SQLDatabase else { return nil }
