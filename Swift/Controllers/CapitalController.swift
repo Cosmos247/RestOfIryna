@@ -1011,21 +1011,25 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
 
     // MARK: Sell — items in category
 
+    /// A row of a sell list, the trader's or the fortune teller's: «🌿 Чебрець ·
+    /// 🎒 6 · 🪙 5». The bag quantity stands there so the player sees how much
+    /// they can dump without opening the prompt; the tap opens the "How many?"
+    /// question. With the wagon in town the row shows where the units lie,
+    /// «🎒 4 · 🫏 100» (2026-11-08), a store holding none left out.
+    func sellRowLabel(_ item: Item, bag: Int, wagon: Int, price: Int, lingo: Lingo, locale: String) -> String {
+        let iconPrefix = item.icon.map { "\($0) " } ?? ""
+        let name = lingo.localize(item.nameKey, locale: locale)
+        let stores = wagon > 0
+            ? (bag > 0 ? "🎒 \(bag) · " : "") + "\(WagonDisplay.icon) \(wagon)"
+            : "🎒 \(bag)"
+        return "\(iconPrefix)\(name) · \(stores) · 🪙 \(price)"
+    }
+
     private func sellItemsKeyboard(category: ItemType, lingo: Lingo, locale: String, sellable: [(TraderListing, Int, Int)]) -> TGInlineKeyboardMarkup {
         var rows: [[TGInlineKeyboardButton]] = []
         for (listing, qty, onWagon) in sellable {
             guard let item = ItemCatalog.find(listing.itemId), item.type == category else { continue }
-            let iconPrefix = item.icon.map { "\($0) " } ?? ""
-            let name = lingo.localize(item.nameKey, locale: locale)
-            // Single button per listing — bag quantity stays so the player sees
-            // how much they can dump without opening the prompt; tap opens the
-            // "How many?" prompt directly. With the wagon in town the row shows
-            // where the units lie, «🎒 4 · 🫏 100» (2026-11-08), a store holding
-            // none left out.
-            let stores = onWagon > 0
-                ? (qty > 0 ? "🎒 \(qty) · " : "") + "\(WagonDisplay.icon) \(onWagon)"
-                : "🎒 \(qty)"
-            let label = "\(iconPrefix)\(name) · \(stores) · 🪙 \(listing.sellPacketSilver)"
+            let label = sellRowLabel(item, bag: qty, wagon: onWagon, price: listing.sellPacketSilver, lingo: lingo, locale: locale)
             rows.append([TGInlineKeyboardButton(text: label, callbackData: "trader:sellN:\(listing.itemId)")])
         }
         let back = lingo.localize("capital.trader.button.back_to_categories", locale: locale)
@@ -2130,7 +2134,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             let rest = data.dropFirst("trader:sellall:".count)
             guard let split = rest.lastIndex(of: ":"), let count = Int(rest[rest.index(after: split)...]) else { return true }
-            try await ctrl.handleTraderSellAll(itemId: String(rest[..<split]), count: count,
+            try await ctrl.handleTraderSellAll(itemId: String(rest[..<split]), count: count, buyer: .trader,
                                                promptMessageId: message.messageId, context: context)
             return true
         }
@@ -2264,6 +2268,12 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         if data.hasPrefix("tincture:") {
             try await Self.onTinctureCallback(data, query: query, messageId: message.messageId, isPhoto: isPhoto,
                                               context: context)
+            return true
+        }
+        // What the fortune teller buys (2026-12-23, `CapitalController+TellerBuys`).
+        if data.hasPrefix("teller:") {
+            try await Self.onTellerCallback(data, query: query, messageId: message.messageId, isPhoto: isPhoto,
+                                            context: context)
             return true
         }
         // Universal "back to capital" — used by fortune, trader, tavern
@@ -2601,7 +2611,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             try await openTraderBulkPrompt(direction: .sell, itemId: itemId, traderScreenMessageId: traderScreenMessageId, isPhoto: isPhoto, context: context)
             return
         }
-        let result = try await TraderService.sell(itemId: itemId, quantity: 1, for: context.session, on: context.db)
+        let result = try await TraderService.sell(itemId: itemId, quantity: 1, to: .trader, for: context.session, on: context.db)
         await postTraderResultBanner(forSell: result, itemId: itemId, context: context)
         let category = ItemCatalog.find(itemId)?.type ?? .material
         try await editToSellItems(category: category, messageId: traderScreenMessageId, isPhoto: isPhoto, context: context)
@@ -2614,11 +2624,14 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// quote theirs. Buying says how much room the bag has, «(у 🎒 вільно 30)»
     /// (the players' ask), from the same `InventoryEntry.freeSlots` as the
     /// trader's «bag full» refusal.
-    fileprivate func traderPromptText(direction: EphemeralChatState.PendingTraderTransfer.Direction,
+    fileprivate func traderPromptText(direction: EphemeralChatState.PendingTraderTransfer.Direction, buyer: TownBuyer,
                                       itemId: String, context: Context) async throws -> String {
         let lingo = context.lingo
         let locale = context.session.locale
         let itemName = ItemCatalog.find(itemId).map { lingo.localize($0.nameKey, locale: locale) } ?? itemId
+        if let price = try await tellerPriceOfLoneUnit(direction: direction, buyer: buyer, itemId: itemId, context: context) {
+            return lingo.localize("teller.ask_one", locale: locale, interpolations: ["item": itemName, "silver": "🪙 \(price)"])
+        }
         guard direction == .buy else {
             return lingo.localize("capital.trader.bulkN.sell_prompt", locale: locale, interpolations: ["item": itemName])
         }
@@ -2644,23 +2657,37 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         ])
     }
 
+    /// What the fortune teller pays for the ONE unit the player holds — nil for
+    /// more units and for the trader. A number then has one answer, so her
+    /// question is a yes or no: «Продати «Сон-трава» за 🪙 20? Назад Ворожка не
+    /// продає.» with «✅ Продати» (2026-12-23, the owner). Read afresh on every
+    /// draw, like the count itself.
+    private func tellerPriceOfLoneUnit(direction: EphemeralChatState.PendingTraderTransfer.Direction, buyer: TownBuyer,
+                                       itemId: String, context: Context) async throws -> Int? {
+        guard direction == .sell, buyer == .teller, let price = buyer.price(of: itemId),
+              try await WagonService.townTotal(of: itemId, for: context.session, on: context.db) == 1 else { return nil }
+        return price
+    }
+
     /// Send the "Скільки X?" prompt + cancel button, stash pending state
     /// so the next text update from this user is treated as the typed
     /// quantity. Direction (sell/buy) controls both the prompt wording
-    /// and which TraderService method runs on submit.
-    fileprivate func openTraderBulkPrompt(direction: EphemeralChatState.PendingTraderTransfer.Direction, itemId: String, traderScreenMessageId: Int, isPhoto: Bool, context: Context) async throws {
+    /// and which TraderService method runs on submit; `buyer` is who the units
+    /// go to on the sell side — the trader, or the fortune teller, whose list
+    /// (`CapitalController+TellerBuys`) asks the same question.
+    func openTraderBulkPrompt(direction: EphemeralChatState.PendingTraderTransfer.Direction, buyer: TownBuyer = .trader, itemId: String, traderScreenMessageId: Int, isPhoto: Bool, context: Context) async throws {
         // An old «Купити» for a row he only buys (2026-11-12: the ingot) asks
         // nothing: the buy list is redrawn without it.
         if direction == .buy, TraderCatalog.find(itemId)?.isSold != true {
             try await editToBuyList(messageId: traderScreenMessageId, isPhoto: isPhoto, context: context)
             return
         }
-        var promptText = try await traderPromptText(direction: direction, itemId: itemId, context: context)
+        var promptText = try await traderPromptText(direction: direction, buyer: buyer, itemId: itemId, context: context)
 
         if direction == .sell {
             promptText += await questWarningSuffix(itemId: itemId, context: context)
         }
-        let kb = try await traderPromptKeyboard(direction: direction, itemId: itemId, context: context)
+        let kb = try await traderPromptKeyboard(direction: direction, buyer: buyer, itemId: itemId, context: context)
 
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(context.session.telegramId),
@@ -2675,6 +2702,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             transfer: EphemeralChatState.PendingTraderTransfer(
                 itemId: itemId,
                 direction: direction,
+                buyer: buyer,
                 promptMessageId: sent.messageId,
                 traderScreenMessageId: traderScreenMessageId,
                 isPhoto: isPhoto
@@ -2689,12 +2717,16 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// is what the sale itself can take — the bag and, in town, the wagon —
     /// and the button carries that count: a tap that finds another number
     /// sells nothing and asks again (`handleTraderSellAll`).
-    fileprivate func traderPromptKeyboard(direction: EphemeralChatState.PendingTraderTransfer.Direction,
+    fileprivate func traderPromptKeyboard(direction: EphemeralChatState.PendingTraderTransfer.Direction, buyer: TownBuyer,
                                           itemId: String, context: Context) async throws -> TGInlineKeyboardMarkup {
         let lingo = context.lingo
         let locale = context.session.locale
         var rows: [[TGInlineKeyboardButton]] = []
-        if direction == .sell, let listing = TraderCatalog.find(itemId) {
+        if try await tellerPriceOfLoneUnit(direction: direction, buyer: buyer, itemId: itemId, context: context) != nil {
+            // The same callback as «Продати всі»: it carries the count, 1.
+            rows.append([TGInlineKeyboardButton(text: lingo.localize("teller.button.sell_one", locale: locale),
+                                                callbackData: "\(buyer.rawValue):sellall:\(itemId):1")])
+        } else if direction == .sell, let price = buyer.price(of: itemId) {
             let stock = try await WagonService.townStock(of: itemId, for: context.session, on: context.db)
             let all = stock.bag + stock.wagon
             if all > 0 {
@@ -2708,17 +2740,30 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                     ? (stock.bag > 0 ? "🎒 \(stock.bag) · " : "") + "\(WagonDisplay.icon) \(stock.wagon)"
                     : "\(all)"
                 let label = "💰 " + lingo.localize("capital.trader.bulkN.sell_all", locale: locale, interpolations: [
-                    "qty": qty, "silver": "🪙 \(all * listing.sellPacketSilver)"
+                    "qty": qty, "silver": "🪙 \(all * price)"
                 ])
-                rows.append([TGInlineKeyboardButton(text: label, callbackData: "trader:sellall:\(itemId):\(all)")])
+                rows.append([TGInlineKeyboardButton(text: label, callbackData: "\(buyer.rawValue):sellall:\(itemId):\(all)")])
             }
         }
         rows.append([TGInlineKeyboardButton(text: lingo.localize("capital.trader.bulkN.cancel", locale: locale),
-                                            callbackData: "trader:cancelN")])
+                                            callbackData: "\(buyer.rawValue):cancelN")])
         return TGInlineKeyboardMarkup(inlineKeyboard: rows)
     }
 
-    /// `trader:sellall:<item>:<count>` — sell everything the question counted.
+    /// The list a sale goes back to: the trader's category of the item, or the
+    /// fortune teller's one list.
+    private func editToSellList(of buyer: TownBuyer, itemId: String, messageId: Int, isPhoto: Bool, context: Context) async throws {
+        switch buyer {
+        case .trader:
+            try await editToSellItems(category: ItemCatalog.find(itemId)?.type ?? .material,
+                                      messageId: messageId, isPhoto: isPhoto, context: context)
+        case .teller:
+            try await editToTellerBuys(messageId: messageId, isPhoto: isPhoto, context: context)
+        }
+    }
+
+    /// `trader:sellall:<item>:<count>`, or the fortune teller's
+    /// `teller:sellall:…` — sell everything the question counted.
     /// The count is the question's: when the stock no longer matches (a double
     /// tap, a sale elsewhere, the wagon gone home) nothing is sold — the pending
     /// question is asked again with the new number, or taken away with the list
@@ -2726,7 +2771,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// matching count sells without the pending question too — a restart
     /// forgets that, and the bubble stays in chat — it only cannot redraw the
     /// trader's list then.
-    fileprivate func handleTraderSellAll(itemId: String, count: Int, promptMessageId: Int, context: Context) async throws {
+    func handleTraderSellAll(itemId: String, count: Int, buyer: TownBuyer, promptMessageId: Int, context: Context) async throws {
         let telegramId = context.session.telegramId
         let stock = try await WagonService.townStock(of: itemId, for: context.session, on: context.db)
         let all = stock.bag + stock.wagon
@@ -2746,12 +2791,11 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 // question goes and the list is redrawn without the row.
                 _ = await EphemeralChatState.shared.takePendingTraderTransfer(telegramId: telegramId)
                 _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(chatId: .chat(telegramId), messageId: promptMessageId))
-                let category = ItemCatalog.find(itemId)?.type ?? .material
-                try await editToSellItems(category: category, messageId: ours.traderScreenMessageId, isPhoto: ours.isPhoto, context: context)
+                try await editToSellList(of: buyer, itemId: itemId, messageId: ours.traderScreenMessageId, isPhoto: ours.isPhoto, context: context)
             } else {
-                let text = try await traderPromptText(direction: .sell, itemId: itemId, context: context)
+                let text = try await traderPromptText(direction: .sell, buyer: buyer, itemId: itemId, context: context)
                     + (await questWarningSuffix(itemId: itemId, context: context))
-                let kb = try await traderPromptKeyboard(direction: .sell, itemId: itemId, context: context)
+                let kb = try await traderPromptKeyboard(direction: .sell, buyer: buyer, itemId: itemId, context: context)
                 await editScreen(chatId: .chat(telegramId), messageId: promptMessageId, isPhoto: false,
                                  text: text, replyMarkup: kb, bot: context.bot)
             }
@@ -2759,11 +2803,10 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         }
         if ours != nil { _ = await EphemeralChatState.shared.takePendingTraderTransfer(telegramId: telegramId) }
         _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(chatId: .chat(telegramId), messageId: promptMessageId))
-        let result = try await TraderService.sell(itemId: itemId, quantity: count, for: context.session, on: context.db)
+        let result = try await TraderService.sell(itemId: itemId, quantity: count, to: buyer, for: context.session, on: context.db)
         await postTraderResultBanner(forSell: result, itemId: itemId, context: context)
         if let ours {
-            let category = ItemCatalog.find(itemId)?.type ?? .material
-            try await editToSellItems(category: category, messageId: ours.traderScreenMessageId, isPhoto: ours.isPhoto, context: context)
+            try await editToSellList(of: buyer, itemId: itemId, messageId: ours.traderScreenMessageId, isPhoto: ours.isPhoto, context: context)
         }
     }
 
@@ -2786,12 +2829,15 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             // The job warning stays on the redraw: «💰 Продати всі» sits under
             // it, and the owner showed the button with a taken job only because
             // the warning stands above it (the review of 2026-11-23).
-            var promptText = try await traderPromptText(direction: pending.direction, itemId: pending.itemId, context: context)
+            var promptText = try await traderPromptText(direction: pending.direction, buyer: pending.buyer, itemId: pending.itemId, context: context)
             if pending.direction == .sell {
                 promptText += await questWarningSuffix(itemId: pending.itemId, context: context)
             }
-            let invalidText = lingo.localize("capital.trader.bulkN.invalid_number", locale: locale)
-            let kb = try await traderPromptKeyboard(direction: pending.direction, itemId: pending.itemId, context: context)
+            // Her question about one unit asks for no number.
+            let yesOrNo = try await tellerPriceOfLoneUnit(direction: pending.direction, buyer: pending.buyer,
+                                                          itemId: pending.itemId, context: context) != nil
+            let invalidText = lingo.localize(yesOrNo ? "teller.ask_one.tap" : "capital.trader.bulkN.invalid_number", locale: locale)
+            let kb = try await traderPromptKeyboard(direction: pending.direction, buyer: pending.buyer, itemId: pending.itemId, context: context)
             await editScreen(
                 chatId: .chat(telegramId),
                 messageId: pending.promptMessageId,
@@ -2818,9 +2864,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
 
         switch pending.direction {
         case .sell:
-            let result = try await TraderService.sell(itemId: pending.itemId, quantity: quantity, for: context.session, on: context.db)
+            let result = try await TraderService.sell(itemId: pending.itemId, quantity: quantity, to: pending.buyer, for: context.session, on: context.db)
             await postTraderResultBanner(forSell: result, itemId: pending.itemId, context: context)
-            try await editToSellItems(category: refreshCategory, messageId: pending.traderScreenMessageId, isPhoto: pending.isPhoto, context: context)
+            try await editToSellList(of: pending.buyer, itemId: pending.itemId, messageId: pending.traderScreenMessageId, isPhoto: pending.isPhoto, context: context)
         case .buy:
             let result = try await TraderService.buy(itemId: pending.itemId, quantity: quantity, for: context.session, on: context.db)
             await postTraderResultBanner(forBuy: result, itemId: pending.itemId, context: context)
@@ -4363,6 +4409,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         // on this screen alone — not the reveal, whose photo stays in chat.
         let tincturesRow = [TGInlineKeyboardButton(text: lingo.localize("tincture.button.open", locale: locale),
                                                    callbackData: "tincture:open")]
+        // What she buys (2026-12-23), under the tinctures in both states too.
+        let sellRow = [TGInlineKeyboardButton(text: lingo.localize("capital.trader.button.sell_section", locale: locale),
+                                              callbackData: "teller:list")]
         // Her job board (2026-11-14, `spec-tinctures.md` §7) — the fourth, under
         // the same «📜 Замовлення» the trader, the Master and the tavern carry.
         let questRow = [TGInlineKeyboardButton(text: lingo.localize("quest.button.open", locale: locale),
@@ -4384,6 +4433,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                                                     callbackData: "fortune:second")])
             }
             rows.append(tincturesRow)
+            rows.append(sellRow)
             rows.append(questRow)
             rows.append(backRow)
             return TGInlineKeyboardMarkup(inlineKeyboard: rows)
@@ -4392,6 +4442,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         return TGInlineKeyboardMarkup(inlineKeyboard: [
             [TGInlineKeyboardButton(text: drawLabel, callbackData: "fortune:draw")],
             tincturesRow,
+            sellRow,
             questRow,
             backRow
         ])

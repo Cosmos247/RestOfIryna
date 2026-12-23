@@ -50,6 +50,20 @@ final class TellerBuysTests: XCTestCase {
         XCTAssertTrue(hers.isDisjoint(with: Set((bundle.trader?.listings ?? []).map(\.itemId))))
     }
 
+    /// Her screens' lines stand in both languages, and the question about one
+    /// unit names the thing and the price.
+    func testHerLinesStandInBothLanguages() throws {
+        for locale in ["uk", "en"] {
+            let url = Self.repoRoot.appendingPathComponent("Localizations/\(locale).json")
+            let table = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: url))
+            for key in ["title", "body", "quote", "empty", "ask_one", "ask_one.tap", "button.sell_one"] {
+                XCTAssertFalse((table["teller.\(key)"] ?? "").isEmpty, "\(locale) teller.\(key)")
+            }
+            let ask = try XCTUnwrap(table["teller.ask_one"])
+            XCTAssertTrue(ask.contains("%{item}") && ask.contains("%{silver}"), locale)
+        }
+    }
+
     /// The shipped file with another list, through the real validator.
     private func rules(_ buys: [FortuneBuyDTO]) throws -> [String] {
         let s = try shipped()

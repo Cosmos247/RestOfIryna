@@ -44,12 +44,14 @@ public enum TraderService {
 
     // MARK: - Sell
 
-    /// Sell `quantity` units of `itemId` at the trader's listed per-unit
-    /// price. Atomic — drain only happens after the in-bag check, silver
-    /// credited only after the drain succeeds.
-    public static func sell(itemId: String, quantity: Int, for user: User, on db: any Database) async throws -> SellResult {
+    /// Sell `quantity` units of `itemId` at `buyer`'s per-unit price: the
+    /// trader's, or the fortune teller's (2026-12-23). Atomic — drain only
+    /// happens after the in-bag check, silver credited only after the drain
+    /// succeeds.
+    public static func sell(itemId: String, quantity: Int, to buyer: TownBuyer, for user: User,
+                            on db: any Database) async throws -> SellResult {
         guard quantity > 0 else { return .notEnoughInBag(have: 0, need: max(1, quantity)) }
-        guard let listing = TraderCatalog.find(itemId) else { return .unknownListing }
+        guard let price = buyer.price(of: itemId) else { return .unknownListing }
         guard user.id != nil else { return .unknownListing }
 
         let wagonInTown = try await WagonService.inTown(for: user, on: db)
@@ -66,13 +68,17 @@ public enum TraderService {
             return .notEnoughInBag(have: have, need: quantity)
         }
 
-        let totalSilver = quantity * listing.sellPacketSilver
+        let totalSilver = quantity * price
         user.silver += totalSilver
         try await user.saveAndCache(in: db)
         // Phase 9.2 — feeds the trader's "Оптовий день" job (sell 300🪙 worth in
-        // a day). Best-effort: a quest hiccup must never fail a sale.
-        try? await QuestService.record(.traderSilver, amount: totalSilver, for: user, on: db)
-        try? await KingService.record(.traderSale, for: user, on: db)
+        // a day). Best-effort: a quest hiccup must never fail a sale. The job
+        // and the decree name the trader, so a sale to the fortune teller feeds
+        // neither.
+        if buyer == .trader {
+            try? await QuestService.record(.traderSilver, amount: totalSilver, for: user, on: db)
+            try? await KingService.record(.traderSale, for: user, on: db)
+        }
         return .success(itemId: itemId, soldQty: quantity, silverGained: totalSilver)
     }
 

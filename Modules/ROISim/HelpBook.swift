@@ -545,6 +545,7 @@ public struct HelpBook {
             v["dispelPrice"] = "\(fortune.dispelPrice)"
             v["secondPrice"] = "\(fortune.secondDrawPrice)"
             v["cardTime"] = voice.time(Int(fortune.buffDurationSeconds))
+            v["tellerBuys"] = rows(fortune.buys) { "\(label($0.itemId)) — 🪙 \($0.silver)" }
         }
         v["tinctures"] = rows(content.recipes.filter { $0.category == "tincture" }, separator: "\n\n") { recipe in
             let inputs = recipe.inputs.map { "\($0.quantity)× \(label($0.itemId))" }.joined(separator: " + ")

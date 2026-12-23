@@ -675,6 +675,9 @@ a Vigor tincture is a SHARE of the drinker's own pool (`MealMath.share`), never 
 share or a ward: the many-portion button and the 🏕 governor read a food's flat restores, and **the governor never drinks one**.
 **The list stays in buttons** — it is a caption under her photo, already near 1,024. A tincture's icon is
 🧪 + its plant's (`TinctureTests`). Auto-memory `project-tinctures-at-the-teller`.
+**She also buys** herbs and trophies (`spec-teller-buys.md`; `fortune.json` → `buys`, a `/reload` knob): the question, «Продати всі» and the
+sale are the trader's own with `TownBuyer.teller`, and feed neither his job nor his decree. **A lone unit IS asked there**, by a yes or
+no of its own (the owner: she sells nothing back) — do not "fix" it to the lone-unit rule. Auto-memory `project-teller-buys-ingredients`.
 
 **A plot costs materials**: the player's Nth plot — the plots they
 BUILT plus one (`PlotBuildCost.nextPlotNumber`), never the slot index — pays N of its type's
@@ -912,8 +915,8 @@ estate, the bag) cannot repair a keyboard by redrawing, so a word there gets `sh
 
 **A quantity whose only answer is 1 is not asked**: when the
 side the units come from holds exactly one, the tap acts on it. The exception is a taken job that
-needs the item (`loneUnitWithoutJob`), which keeps the prompt and its ⚠️. Buying always asks. A new
-quantity prompt follows the same rule. Auto-memory `project-lone-unit-no-prompt`. The trader's sell question
+needs the item (`loneUnitWithoutJob`), which keeps the prompt and its ⚠️;
+the fortune teller asks about one as well. Buying always asks. A new quantity prompt follows the same rule. Auto-memory `project-lone-unit-no-prompt`. The trader's sell question
 also offers «💰 Продати всі (N)», N carried by the button, so a tap that finds another number sells nothing. Auto-memory
 `project-trader-sell-all`.
 

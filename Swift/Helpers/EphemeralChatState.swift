@@ -223,6 +223,9 @@ public actor EphemeralChatState {
         public enum Direction: String, Sendable { case buy, sell }
         public let itemId: String
         public let direction: Direction
+        /// Who the units go to on the sell side: the trader, or the fortune
+        /// teller (2026-12-23). A purchase is always the trader's.
+        public let buyer: TownBuyer
         public let promptMessageId: Int
         public let traderScreenMessageId: Int
         public let isPhoto: Bool
