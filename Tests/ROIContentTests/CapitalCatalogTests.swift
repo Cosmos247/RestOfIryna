@@ -234,6 +234,25 @@ final class CapitalCatalogTests: XCTestCase {
         XCTAssertTrue(rules(bundle(arena: bad)).contains("arena.leagues_gap_at_floor"))
     }
 
+    /// The owner's ladder of 2026-12-23. The start stands inside the second
+    /// league by more than one duel can cost, so a first defeat never drops a
+    /// newcomer into the lowest one.
+    func testTheShippedLeaguesAndWhereAFighterStarts() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let arena = try XCTUnwrap(try ContentLoader.load(from: root.appendingPathComponent("content/data")).arena)
+        XCTAssertEqual(arena.leagues.map(\.fromHonor), [0, 900, 1100, 1300, 1500])
+        let uk = try JSONDecoder().decode([String: String].self, from: Data(
+            contentsOf: root.appendingPathComponent("Localizations/uk.json")))
+        XCTAssertEqual(arena.leagues.map { uk[$0.key] }, ["Новак", "Боєць", "Вартовий", "Гвардієць", "Воєвода"])
+
+        func league(_ honor: Double) -> Int? { arena.leagues.lastIndex { honor >= Double($0.fromHonor) } }
+        let start = Double(arena.startingHonor)
+        XCTAssertEqual(league(start), 1)
+        XCTAssertEqual(league(start - arena.honorKFactor), 1, "one defeat drops a newcomer a league")
+        XCTAssertEqual(league(start + arena.honorKFactor), 1, "one win lifts a newcomer a league")
+    }
+
     func testArenaEmptyLeagueTableIsAnError() {
         XCTAssertTrue(rules(bundle(arena: validArena(leagues: [])))
             .contains("arena.leagues_empty"))

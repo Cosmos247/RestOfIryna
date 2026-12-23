@@ -37,7 +37,9 @@ public enum ArenaCatalog {
 
     // MARK: - Honor (Честь) rating
 
-    /// Rating everyone starts at (also the pivot for the league ladder).
+    /// Rating everyone starts at — the middle of the SECOND league, so a first
+    /// defeat drops nobody into the lowest one (until 2026-12-23 the start stood
+    /// on a league's own threshold, and it did).
     public static var startingHonor: Int { Catalogs.current.arena.startingHonor }
 
     /// ELO K-factor — how far a single result can move the rating.

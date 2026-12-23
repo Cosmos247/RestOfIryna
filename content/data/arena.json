@@ -13,16 +13,20 @@
       "key" : "arena.league.novice"
     },
     {
-      "fromHonor" : 1000,
+      "fromHonor" : 900,
       "key" : "arena.league.fighter"
     },
     {
-      "fromHonor" : 1150,
-      "key" : "arena.league.veteran"
+      "fromHonor" : 1100,
+      "key" : "arena.league.sentinel"
     },
     {
-      "fromHonor" : 1350,
-      "key" : "arena.league.champion"
+      "fromHonor" : 1300,
+      "key" : "arena.league.guardsman"
+    },
+    {
+      "fromHonor" : 1500,
+      "key" : "arena.league.voivode"
     }
   ],
   "lobbyTTL" : 180,
