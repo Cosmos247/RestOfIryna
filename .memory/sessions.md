@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-23 evening)* **records of the fortune teller's purchases**. No restart.
+- *(next commit, 12-23 evening)* **records of the Master's smelt**. No restart.
+- `b8f4130` (12-23) **the Master smelts a player's ore** — `MasterSmeltService`, `CapitalController+Smelt`, the ⚠️ / ℹ️ lines, the guide; 911 tests. NOT live
+  (a restart).
+- `630382f` (12-23) **what his smelt takes** — `master.json` → `smelt`, the four `master.smelt_*` rules, `spec economy`'s iron table, `spec-master-smelts.md`,
+  `MasterSmeltTests`. `records` → `17947dc515619c8c`, content hash → `5b774ce4`, COMBINED → `79855ddabe123985`. NOT live (a restart).
+- `236871b` (12-23) **records of the fortune teller's purchases**. No restart.
 - `1ca0fe3` (12-23) **selling to the fortune teller** — `TownBuyer`, `CapitalController+TellerBuys`, `TraderService.sell(…to:…)`, a yes or no for one
   unit, the guide; 905 tests. NOT live (a restart).
 - `18014b1` (12-23) **what she buys** — `fortune.json` → `buys` (schema v36), `fortune.buy_price` / `fortune.buy_arbitrage`, `spec-teller-buys.md`,
@@ -1490,6 +1495,16 @@ free at once, nothing free, the guild's later; the copy П1–П5), and the owne
   a minute). On a stage day the stage's line stays.
 - Checks: the build, 901 tests (+1, `testTheButtonMarksWhatTodaysCareStillWaitsFor`), `validate --strict` clean, the digest and the content hash
   equal to production's. No migration, no `events.json` change; Swift + Lingo, so a restart.
+
+## Session — 2026-12-23, evening (the Master smelts ore) — `630382f` · `b8f4130`
+
+- **The ask**, before the push: the Master smelts players' ore for silver, no board. It reverses the owner's 11-13 «Так, купувати» (iron before T3 only bought)
+  and answers the open «Iron before the workshop».
+- **The price:** 12 🪙 recommended (the first at which neither the iron nor an ingot turns ore into silver), **10 picked**: plain iron breaks even, an ingot makes
+  about 12 🪙 of 40 🟤. Counted neither by «Руки майстра» nor by «Виплавка»; the ℹ️ line and the menu's «✅» offered with the draft and approved.
+- **Built** as `spec-master-smelts.md` §7. Not walked: the card and the smelt live in the bot target; no run against a database.
+- **A side agent's note, passed on by the owner:** the card kept silent about «Камінь і залізо», which wants 8 🟤 on the shelf — a ⚠️ line for it.
+- Checks: 911 tests (+6), `validate --strict` clean, `records` alone moved in the digest.
 
 ## Session — 2026-12-23, evening (the fortune teller buys) — `18014b1` · `1ca0fe3`
 

@@ -2237,13 +2237,23 @@ Moved here from `Prompt.md` on 2026-09-20: it had reached 261 lines, 53% of the 
 primer, and a QA checklist read at the start of every session is not a primer. Grouped by
 what shipped when, newest first.
 
+**Added 2026-12-23, evening — the Master smelts ore (`spec-master-smelts.md`; NOT live, the same restart):**
+- [ ] «🛠 Майстер» → «🔥 Виплавити залізо» for everyone, «✅» after it with 4 🟤 and 10 🪙 at hand; the card on his photo: his words, the two lines, «🔥 Виплавити»,
+      «🔥 Усі (N) · 🪙 M» from two pieces, «🔙 До майстра».
+- [ ] One piece, then «Усі»: the banner «✅ Виплавлено 4× 🔩 Шматок заліза — у сумку 🎒 · −🪙 40», the card with what is left; a double tap smelts once; short of
+      ore or silver — the modal. With the wagon in town its ore counts; with a full bag the iron goes to the bag's freed places.
+- [ ] With «Виплавка» taken or «Руки майстра» open — the ℹ️ line, and neither moves after a smelt; with «Ковальська руда» taken — the ⚠️ line; with «Камінь і залізо» open and under
+      8 🟤 in the warehouse — «⚠️ Відкритий указ: Камінь і залізо — на складі 3/8 🟤», gone once 8 lie there. The workshop's own
+      smelt still counts for both.
+- [ ] The guide: «🛠 Майстер», «Майстерня», «Де взяти залізо?». `/content`: schema v36, hash `5b774ce4`.
+
 **Added 2026-12-23, evening — the fortune teller buys (`spec-teller-buys.md`; NOT live: schema v36, Swift and Lingo, a restart; no migration):**
 - [ ] «🔮 Ворожка» → «💸 Продати» under «🧪 Настоянки», with a card to draw and while one waits; the list on her photo: only what is in the bag (and
       on the wagon in town), «🌿 Чебрець · 🎒 6 · 🪙 5»; with nothing — «При вас немає ні трав, ні трофеїв для казана.»; «🔙 Назад» → her screen.
 - [ ] A row → «Скільки «Чебрець» продати?», «💰 Продати всі (6) · 🪙 30», a typed number, «❌ Скасувати»; the banner, the list
       redrawn with the new balance. ONE unit: «Продати «Сон-трава» за 🪙 20? Назад Ворожка не продає.» → «✅ Продати»; a word typed → «❌ Оберіть кнопку». A double tap on «Продати всі» sells once. With «Гадюча отрута» taken, 💧 shows the ⚠️ line.
 - [ ] A sale to her does not move «Оптовий день» nor the decree that asks for a sale to the trader; the trader himself sells as before, his too.
-- [ ] The guide: «🧪 Настоянки» lists the nine prices, «💼 Крамар» and «🐾 Звірі» name her. `/content`: schema v36, hash `674735c6`.
+- [ ] The guide: «🧪 Настоянки» lists the nine prices, «💼 Крамар» and «🐾 Звірі» name her.
 
 **Added 2026-12-23, evening — the cub's reminder (NOT live: Swift and Lingo, a restart; no migration):**
 - [ ] «🏠 Дім»: «🐺 Вовченя 🥩» before the feeding (without meat too), «🐺 Вовченя 🤍» after it, «🐺 Вовченя» once stroked; stroked first — still 🥩.
@@ -4229,7 +4239,8 @@ unrelated commit on purpose.
   word or a digit» when a name is taken, ONE reminder after 1 h (the 30 included), `[REG]` log lines. Not picked: a fight hint, ready
   estate names. Copy to the owner, then the build.
 - **Iron before the workshop**: the estate's T3 asks 8 🔩 at level 7, smelted only in the workshop that T3 opens — 160 🪙 at the trader
-  (by design, `CLAUDE.md`). Offered: 4 instead of 8, the furnace at T2, or iron as a decree's reward.
+  (by design, `CLAUDE.md`). Offered: 4 instead of 8, the furnace at T2, or iron as a decree's reward. **Answered 2026-12-23 another way:** the
+  Master smelts ore for 10 🪙 a piece from level 1 (`spec-master-smelts.md`, built, not live) — the 8 🔩 cost 80 🪙 + 32 🟤.
 - **A defect: registration leaves the Vigor ceiling at 100**, not `User.maxVigor(at: 1)` = 105 — `applyStartingStats` sets the class
   line and not the pool; the boot's `backfillLevelDerivedStats` and the first level-up repair it (the 12-15 00:29 and 12-16 19:25 boots
   each touched the fresh registrations). A one-line fix offered, not asked.

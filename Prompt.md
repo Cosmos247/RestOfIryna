@@ -26,15 +26,18 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 
 | | |
 |---|---|
-| HEAD | `main` at `1ca0fe3` + its records (production stands at `5f6db9c`). Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is `5f6db9c` (the owner, 2026-12-23); the deploy records, the cub's reminder, the fortune teller's purchases and their records wait. Push is the owner's |
+| HEAD | `main` at `b8f4130` + its records (production stands at `5f6db9c`). Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is `5f6db9c` (the owner, 2026-12-23); the deploy records, the cub's reminder, the fortune teller's purchases, the Master's smelt and their records wait (the owner wants more changes first). Push is the owner's |
 | production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI` (the game) and `ArtaniaChat` (the players' chat bot), checkout and the game's binary at **`5f6db9c`** (restarted 2026-12-23 11:34:02 on the owner's word). `ArtaniaDB` fresh since 2026-12-15 19:58: **113 migrations**, content schema **v35**, hash **`470821af`**. Auto-memory `project-hetzner-server` |
 | players | **128 registered at 2026-12-23 11:33** (108 at 12-20 11:47), the top level 15 (two players), 94 on estate tiers 1–2, 78 cubs; the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to two players on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **905 tests**, `validate --strict` clean. **NOT live: the cub's reminder** (`c648ec5` · `f53ce7e`) **and the fortune teller's purchases** (`18014b1` · `1ca0fe3`; content schema **v36**, hash `674735c6`) — 12-23 evening, one restart, no migration; everything before it is LIVE (the 2026-12-23 11:34 restart), most of it unwalked — `TODO.md` → Walk list, the 12-19, 12-20 and 12-23 blocks. The digest's `records` is ahead of production's (below) |
+| the tree | **911 tests**, `validate --strict` clean. **NOT live: the cub's reminder** (`c648ec5` · `f53ce7e`) **and the fortune teller's purchases** (`18014b1` · `1ca0fe3`) **and the Master's smelt** (`630382f` · `b8f4130`) — content schema **v36**, hash `5b774ce4`; 12-23 evening, one restart, no migration; everything before it is LIVE (the 2026-12-23 11:34 restart), most of it unwalked — `TODO.md` → Walk list, the 12-19, 12-20 and 12-23 blocks. The digest's `records` is ahead of production's (below) |
 
 ### Where the last sessions stopped
+
+**12-23 evening — the Master smelts ore** (`630382f` · `b8f4130`, `spec-master-smelts.md`, NOT live): 4 🟤 → 1 🔩 for 10 🪙, no board, no gate; «Руки майстра» and
+«Виплавка» do not count it. The owner wants more changes before the push.
 
 **12-23 evening — the fortune teller buys** (`18014b1` · `1ca0fe3`, `spec-teller-buys.md`, NOT live): four herbs and five trophies at 5–20 🪙, a lone unit asked
 too. Schema v36: the content and the binary go out together, a `/reload` between the pull and the restart is refused.
@@ -76,7 +79,7 @@ care twice a day (the forks; its portions are 1 / 2 / 2 / 3 now) — auto-memory
 **0c — The pictures for the Market and the Stable** — the owner's (`Assets/capital/market.jpg`, `stable.jpg`); until then both go out as text.
 
 **1 — The owner's open questions** — `TODO.md` → Open → "After the move": decree #8 «Ліс годує», decrees #1–2, the estate-name step,
-iron before T3, the two defects, newcomers at km 14, the Super's second use, Revoke + the bot's name, the five testers in the
+the two defects, newcomers at km 14, the Super's second use, Revoke + the bot's name, the five testers in the
 carry-over, the KIBER UA ads, the rest of the donation menu's options (12-16 items 4–7, the six of 12-17), the U+2800 run off a
 first line with a link (offered 12-19, not answered). Build none unasked (auto-memory `feedback-unanswered-means-nothing`).
 
@@ -101,7 +104,7 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 **Production since 2026-12-23 11:34 (`5f6db9c`, schema v35):** `records dd5968289f14a110` · `tuning ebbb2db1e30ea291` ·
 `spawns 4f775c420e668ab1` · `quests 6d21077acd388ca1` · `king 274b31695b6c84f1`, content hash `470821af`, COMBINED
 `04ac3f72f0940421` — the tree's `records` is
-`2d738e33c49d67c9`, content hash `674735c6`, COMBINED `80345cb4ab283180` since the fortune teller's purchases (schema v36, not live).
+`17947dc515619c8c`, content hash `5b774ce4`, COMBINED `79855ddabe123985` since the Master's smelt (schema v36, not live).
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).
@@ -120,7 +123,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 905 tests, ~15s
+swift test                                   # 911 tests, ~15s
 ```
 
 A `<!-- generated: … -->` block often quotes PART of its command's output — refresh the rows that moved, never paste the whole

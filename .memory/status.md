@@ -37,6 +37,9 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
+**2026-12-23 — the Master smelts ore** (`content/spec/spec-master-smelts.md`; `630382f` · `b8f4130`, NOT live — the same restart): 4 🟤 → 1 🔩 for 10 🪙, no board, no
+gate, from the bag and the wagon; «Усі (N)»; counted neither by «Руки майстра» nor by «Виплавка», and the card says so.
+
 **2026-12-23 — the fortune teller buys** (`content/spec/spec-teller-buys.md`; `18014b1` · `1ca0fe3`, NOT live — schema v36, a restart, no migration): four herbs and
 five trophies at 5–20 🪙 (`fortune.json` → `buys`), «💸 Продати» on her screen, the trader's question and sale (`TownBuyer`), a lone unit asked too.
 
@@ -209,8 +212,8 @@ Later on 2026-11-12 (the owner): the ingot is 10 🔩 + 2 🪵, the furnace has 
 and the trader buys ingots at 120 🪙 and sells none (a `trader.json` row without a buy side; `trader.recipe_arbitrage` keeps any
 such price under what the parts cost from him, 208). What stands on the plots at the restart is the players' to harvest: a
 `/news` some hours before it (§9.2.20, decided 2026-11-12). **On 2026-11-13 (the owner) the forest yields ore, never iron** —
-2–4 a find in iron's row at its weights, the rest 1–2 (`zones.json` → `quantity`) — so before the workshop iron is only
-bought — the trader's or another player's at the Базар (`spec-bestiary.md` §13.6, §9.2.21–22). Separately (`f511fdf`), the walk's status card reads «Глибина: 7 км» from
+2–4 a find in iron's row at its weights, the rest 1–2 (`zones.json` → `quantity`) — so before the workshop iron was only
+bought until 2026-12-23 — the trader's or another player's at the Базар (`spec-bestiary.md` §13.6, §9.2.21–22). Separately (`f511fdf`), the walk's status card reads «Глибина: 7 км» from
 `exploration.depth_line`, one card for the step and the fight's hand-back, where Swift printed a Latin «km». 665 tests; the harvest, the step, the furnace, the ingot and the trader rehearsed on
 a scratch Postgres on 2026-11-12 (63 of 63), nothing walked in Telegram.
 
