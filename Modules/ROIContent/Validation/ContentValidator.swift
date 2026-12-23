@@ -1058,6 +1058,28 @@ public enum ContentValidator {
             // lesson); below zero the Master would pay the player to learn.
             require(master.weaponLessonSilver >= 0, file: file, path: "weaponLessonSilver",
                     rule: "master.lesson_silver", "weaponLessonSilver must be >= 0, found \(master.weaponLessonSilver)")
+            // The smelt (`spec-master-smelts.md`): the furnace's recipe less
+            // what he brings, and never cheaper than what the trader pays for
+            // the iron, or found ore would turn into silver at his fire.
+            if let smelt = master.smelt {
+                if let recipe = bundle.recipes.first(where: { $0.id == smelt.recipeId && $0.category == "furnace" }) {
+                    let inputs = recipe.inputs.map(\.itemId)
+                    require(smelt.leavesOut.allSatisfy(inputs.contains), file: file, path: "smelt.leavesOut", id: smelt.recipeId,
+                            rule: "master.smelt_leaves_out", "leaves out \(smelt.leavesOut), and the recipe takes \(inputs)")
+                    require(inputs.contains(where: smelt.asks(for:)), file: file, path: "smelt.leavesOut", id: smelt.recipeId,
+                            rule: "master.smelt_leaves_out", "leaves every input out — iron out of silver alone")
+                    if let row = bundle.trader?.listings.first(where: { $0.itemId == recipe.output.itemId }) {
+                        require(smelt.silver * row.sellPacketQty >= row.sellPacketSilver * recipe.output.quantity,
+                                file: file, path: "smelt.silver", id: smelt.recipeId, rule: "master.smelt_arbitrage",
+                                "\(smelt.silver) a piece, and the trader pays \(row.sellPacketSilver) — ore would turn into silver")
+                    }
+                } else {
+                    require(false, file: file, path: "smelt.recipeId", id: smelt.recipeId,
+                            rule: "master.smelt_recipe", "no furnace recipe \"\(smelt.recipeId)\"")
+                }
+                require(smelt.silver >= 1, file: file, path: "smelt.silver", id: smelt.recipeId,
+                        rule: "master.smelt_silver", "the smelt's fee must be >= 1, found \(smelt.silver)")
+            }
             // The enchant is the armour's ladder (`spec-items.md` §11): a level
             // carries a share of the budget curve's growth. At 0 the bench
             // charges for nothing; above 1 an enchanted piece outgrows the

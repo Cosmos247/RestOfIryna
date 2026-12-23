@@ -1249,7 +1249,8 @@ content schema v34.**
    or from another player at the Базар, which lists anything stackable. Not taken: some iron kept in
    the forest beside the ore. The decree «Камінь і залізо» (level 5) wants
    10 🔩 in the warehouse. That is 200 🪙, and the decree pays back 120 🪙 and 3 roasted meat. At
-   level 7 the step to T3 takes 8 of those 10. Ore found before T3 waits in the warehouse.
+   level 7 the step to T3 takes 8 of those 10. Ore found before T3 waits in the warehouse. *Since
+   2026-12-23 the Master smelts it for 10 🪙 a piece (`spec-master-smelts.md`).*
 
 **What a walk brings.** There and back, one step a km, finding on 48% of fresh steps and 33% of the
 steps home. In brackets, the iron the ore smelts into:

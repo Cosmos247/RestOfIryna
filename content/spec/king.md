@@ -183,7 +183,8 @@ until `king.json` changes; every number typed below is an owner's pick, and the 
 ### 6.1 What reads wrong after the plot-levels deploy
 
 Before estate T3 iron is only bought (`spec-progression.md` §9.2.22), and the forest yields 🟤 ore that
-nothing before T3 can smelt and the trader does not take.
+nothing before T3 can smelt and the trader does not take. *(Since 2026-12-23 the Master smelts it for silver, and that smelt counts neither here nor
+for «Виплавка»: `spec-master-smelts.md`.)*
 
 - **«Камінь і залізо»** (`king.stone_and_iron`, L5) asks 10 🔩 on the warehouse shelf: 200 🪙 at the
   trader against 120 🪙 + 3 🍗 paid back. The ore the player finds does not count, and nothing says where

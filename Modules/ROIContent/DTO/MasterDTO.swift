@@ -96,6 +96,28 @@ public struct EnchantStepDTO: Codable, Sendable, Equatable {
     }
 }
 
+/// The Master smelts a player's ore for silver (2026-12-23,
+/// `content/spec/spec-master-smelts.md`): the furnace's own recipe, less what
+/// he puts in himself, for a fee a piece. The recipe is named, not copied, so
+/// how much ore a piece takes is written once.
+public struct MasterSmeltDTO: Codable, Sendable, Equatable {
+    /// A `furnace` recipe of `recipes.json`.
+    public let recipeId: String
+    /// The inputs of it he does not ask for: the boards.
+    public let leavesOut: [String]
+    /// His fee for one run of the recipe.
+    public let silver: Int
+
+    public init(recipeId: String, leavesOut: [String], silver: Int) {
+        self.recipeId = recipeId
+        self.leavesOut = leavesOut
+        self.silver = silver
+    }
+
+    /// Whether he asks the player for this input.
+    public func asks(for itemId: String) -> Bool { !leavesOut.contains(itemId) }
+}
+
 /// Top-level shape of `master.json`.
 public struct MasterFileDTO: Codable, Sendable {
     /// Shop order, preserved verbatim — ascending by price.
@@ -124,21 +146,25 @@ public struct MasterFileDTO: Codable, Sendable {
     /// on top of that rung's own materials (`spec-items.md` §9.4). A TUNING
     /// SCALAR beside `repairCostFraction`, hashed by the digest.
     public let weaponLessonSilver: Int
+    /// Nil only in a hand-built fixture: the file must carry it.
+    public let smelt: MasterSmeltDTO?
 
     public init(armorForSale: [MasterArmorListingDTO], repairCostFraction: Double,
                 enchantCap: Int, enchantGrowthShare: Double,
-                enchantSteps: [EnchantStepDTO], weaponLessonSilver: Int = 30) {
+                enchantSteps: [EnchantStepDTO], weaponLessonSilver: Int = 30,
+                smelt: MasterSmeltDTO? = nil) {
         self.armorForSale = armorForSale
         self.repairCostFraction = repairCostFraction
         self.enchantCap = enchantCap
         self.enchantGrowthShare = enchantGrowthShare
         self.enchantSteps = enchantSteps
         self.weaponLessonSilver = weaponLessonSilver
+        self.smelt = smelt
     }
 
     private enum CodingKeys: String, CodingKey {
         case armorForSale, repairCostFraction, enchantCap
-        case enchantGrowthShare, enchantSteps, weaponLessonSilver
+        case enchantGrowthShare, enchantSteps, weaponLessonSilver, smelt
     }
 
     public init(from decoder: any Decoder) throws {
@@ -149,5 +175,6 @@ public struct MasterFileDTO: Codable, Sendable {
         enchantGrowthShare    = try c.decode(Double.self, forKey: .enchantGrowthShare)
         enchantSteps          = try c.decode([EnchantStepDTO].self, forKey: .enchantSteps)
         weaponLessonSilver    = try c.decode(Int.self, forKey: .weaponLessonSilver)
+        smelt                 = try c.decode(MasterSmeltDTO.self, forKey: .smelt)
     }
 }

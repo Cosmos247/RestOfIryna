@@ -57,5 +57,12 @@
     }
   ],
   "repairCostFraction" : 0.5,
+  "smelt" : {
+    "leavesOut" : [
+      "mat.pine_lumber"
+    ],
+    "recipeId" : "recipe.smelt_iron",
+    "silver" : 10
+  },
   "weaponLessonSilver" : 30
 }

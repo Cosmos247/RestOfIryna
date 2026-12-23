@@ -1235,6 +1235,9 @@ public enum SpecTables {
                 .filter(\.isArmor)).count
             out.append("| enchant one armour piece to +\(m.enchantCap) | \(ench) | ×\(armourSlots) armour slots = \(ench * armourSlots) |")
             out.append("| the Master's armour | \(m.armorForSale.reduce(0) { $0 + $1.priceSilver }) | one-off |")
+            if let smelt = m.smelt {
+                out.append("| the Master's smelt | \(smelt.silver) | a piece of iron, the player's ore, no board |")
+            }
             out.append(String(format: "| repair | %.0f%% of value | per repair, ongoing |",
                               m.repairCostFraction * 100))
         }
@@ -1421,6 +1424,27 @@ public enum SpecTables {
             out.append("rounding a quantity of 1 collapses ×0.5/×1.0/×1.2/×1.7 into 1 or 2.")
             out.append("`trophy` is every other row (`spec-bestiary.md` §15) with what a kill")
             out.append("returns of it on average.")
+        }
+
+        // Where iron comes from (2026-12-23, `spec-master-smelts.md` §5), with
+        // what the step to the workshop's tier asks of it.
+        if let smelt = content.master?.smelt, let recipe = content.recipes.first(where: { $0.id == smelt.recipeId }) {
+            let iron = recipe.output.itemId
+            let asked = content.estateUpgrades.progression.first { $0.toTier == EstateTierGates.workshop }?
+                .inputs.first { $0.itemId == iron }?.quantity ?? 0
+            func cell(_ silver: Double, _ inputs: [RecipeIngredientDTO], times: Int) -> String {
+                ([silver > 0 ? String(format: "%.0f 🪙", silver * Double(times)) : nil]
+                    + inputs.map { "\($0.quantity * times) `\($0.itemId)`" }).compactMap { $0 }.joined(separator: " + ")
+            }
+            let his = recipe.inputs.filter { smelt.asks(for: $0.itemId) }
+            out.append("")
+            out.append("**Where a piece of iron comes from** — and the \(asked) of the step to T\(EstateTierGates.workshop)")
+            out.append("")
+            out.append("| from | a piece | the step's \(asked) |")
+            out.append("|---|---|---|")
+            if let price = buy[iron] { out.append("| the trader | \(cell(price, [], times: 1)) | \(cell(price, [], times: asked)) |") }
+            out.append("| the Master | \(cell(Double(smelt.silver), his, times: 1)) | \(cell(Double(smelt.silver), his, times: asked)) |")
+            out.append("| the player's workshop, from T\(EstateTierGates.workshop) | \(cell(0, recipe.inputs, times: 1)) | — |")
         }
 
         // The Treasury (2026-10-11): the second currency's only sink. Zlatnyks

@@ -226,6 +226,8 @@ public enum ContentSchema {
     /// v36 (2026-12-23): the fortune teller buys (`spec-teller-buys.md`).
     /// `fortune.json` gains a required `buys`; a v35 binary would read the file
     /// and never offer the sale, a v35 bundle on a v36 binary would stop on the
-    /// missing key.
+    /// missing key. The Master's smelt (`master.json` → `smelt`, required,
+    /// `spec-master-smelts.md`) joined it the same evening, before any binary
+    /// that reads v36 was deployed.
     public static let current: Int = 36
 }

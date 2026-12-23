@@ -116,6 +116,7 @@ final class DomainContent: Sendable {
     let masterEnchantGrowthShare: Double
     let masterEnchantSteps: [MasterCatalog.EnchantStep]
     let masterWeaponLessonSilver: Int
+    let masterSmelt: MasterSmeltDTO?
 
     let plotIcons: [PlotType: String]
     /// Each type's row as the content file holds it — its levels, recipes and
@@ -329,6 +330,7 @@ final class DomainContent: Sendable {
         // Sorted once here: every reader walks the ladder bottom to top.
         self.masterEnchantSteps = master.enchantSteps.map(\.domain).sorted { $0.level < $1.level }
         self.masterWeaponLessonSilver = master.weaponLessonSilver
+        self.masterSmelt = master.smelt
 
         // Built by parsing each row's `type`. A raw value the enum cannot
         // represent throws — a validator error too, so unreachable on install.

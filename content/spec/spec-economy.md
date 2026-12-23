@@ -405,6 +405,7 @@ the draft band lives and where content arrives after the rebalance.
 |---|---|---|
 | enchant one armour piece to +5 | 2750 | ×4 armour slots = 11000 |
 | the Master's armour | 810 | one-off |
+| the Master's smelt | 10 | a piece of iron, the player's ore, no board |
 | repair | 50% of value | per repair, ongoing |
 | raise one plot to its top level | 2750 | ×6 built plots = 16500; materials 2472–3772 a plot at buy prices; `hazel` 550 + 900 |
 | found a guild | 500 | one-off, level 30 |
@@ -680,6 +681,8 @@ they are the same first week.
 > 2026-11-13 the forest yields ore too, never iron (§13.6). So before T3 iron is only bought: from the
 > trader at 20 🪙 a piece, or from another player at the Базар. The decree «Камінь і залізо» (level 5) wants 10 in the warehouse: 200 🪙 against
 > the 120 it pays. The step to T3 then takes 8 of them.
+>
+> *Amended 2026-12-23 (`spec-master-smelts.md`).* No longer only bought: the Master smelts a player's ore for 10 🪙 a piece, from level 1.
 
 ---
 

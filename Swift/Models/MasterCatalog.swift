@@ -85,6 +85,13 @@ public enum MasterCatalog {
         return max(0, missing)
     }
 
+    // MARK: - Smelt
+
+    /// What he takes to smelt a player's ore (2026-12-23,
+    /// `spec-master-smelts.md`); `MasterSmeltService` reads it beside the
+    /// furnace's recipe.
+    public static var smelt: MasterSmeltDTO? { Catalogs.current.masterSmelt }
+
     // MARK: - Enchant
     //
     // The enchant is the ARMOUR'S LADDER since 2026-10-06 (`spec-items.md`

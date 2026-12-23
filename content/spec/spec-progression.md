@@ -606,7 +606,7 @@ build:* the trader does not deal in ore, and the furnace is a screen of the work
 migration (`AddPlotSecondClock`). *Amended later that day (§9.2.16–19):* the ingot is 10 🔩 + 2 🪵, the
 furnace has no screen of its own (the smelt is on the workshop's list), and the trader buys ingots at
 120 🪙 and sells none. *Amended 2026-11-13 (§9.2.21–22):* the forest yields ore in iron's place, 2–4 a
-find (`spec-bestiary.md` §13.6), so before the workshop iron is only bought — from the trader or at the Базар.
+find (`spec-bestiary.md` §13.6), so before the workshop iron is only bought — from the trader or at the Базар *(or smelted by the Master since 2026-12-23, `spec-master-smelts.md`)*.
 
 ### 9.1 What was asked
 
@@ -685,6 +685,7 @@ In the order they were made, each with what it was picked over:
     20 🪙, or from another player at the Базар. The
     10 🔩 for «Камінь і залізо» (level 5) cost 200 🪙, against the 120 🪙 the decree pays back; the step
     to T3 then takes 8 of them. Not taken: some iron kept in the forest beside the ore.
+    *Replaced 2026-12-23 (`spec-master-smelts.md`): the Master in the capital smelts 4 🟤 into 1 🔩 for 10 🪙, no board, for everyone.*
 
 ### 9.3 The ladder
 
