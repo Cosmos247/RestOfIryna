@@ -2237,6 +2237,18 @@ Moved here from `Prompt.md` on 2026-09-20: it had reached 261 lines, 53% of the 
 primer, and a QA checklist read at the start of every session is not a primer. Grouped by
 what shipped when, newest first.
 
+**Added 2026-12-23, night — «💬 Чат гри» in five more places (NOT live: Swift, the same restart):**
+- [ ] The last line, a link that opens the chat: «👑 Замкова», «🏘 Поділ», «🍺 Шинок» and «🛒 Базар» (their first screens, after «🔙» from an inner one too), the restart
+      notice. No chat card under the Market (it goes as text) nor under the notice. Not on the inner screens, the estate or the registration's welcome.
+
+**Added 2026-12-23, night — «🏃 Звіт розвідки» (NOT live: Swift and Lingo, the same restart, no migration):**
+- [ ] Home from a walk: the arrival line, then «🏃 Звіт розвідки» — depth, ОЗ and Снага before → after, 📖, 🪙, «Події в поході (N)», 🍴, «Принесено:» last with
+      «📦 Викласти на склад», whose result still lands under the list. A flee is «🏃 втеча», the cub's chase «🐺 прогнано», a meeting its own icon.
+- [ ] A tincture drunk on the walk: «🧪 Дорогою випито: 🌿 …», not «з'їдено». Hunger: «🥀 Голод точив вас …».
+- [ ] A death: the round, the loss, then the report without ОЗ and without «Принесено», the lost fight in the events («💀 поразка × 1»), the cub's line last; a death by
+      a root or by hunger — no «поразка». Under Сонна настоянка — «Принесено:» and the button.
+- [ ] A walk begun before the restart comes home with the older «Принесено:»; turning round at the gate prints none. The 🏕 report reads as it did.
+
 **Added 2026-12-23, evening — the Master smelts ore (`spec-master-smelts.md`; NOT live, the same restart):**
 - [ ] «🛠 Майстер» → «🔥 Виплавити залізо» for everyone, «✅» after it with 4 🟤 and 10 🪙 at hand; the card on his photo: his words, the two lines, «🔥 Виплавити»,
       «🔥 Усі (N) · 🪙 M» from two pieces, «🔙 До майстра».

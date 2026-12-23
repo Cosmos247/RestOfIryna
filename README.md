@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 911 tests (2026-12-23); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 914 tests (2026-12-23); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -377,6 +377,8 @@ RestOfIryna/
 │   │   ├── Lingo+Locales.swift
 │   │   ├── EphemeralChatState.swift  # in-memory actor — one open question a player (2026-12-08); the trip's road card id (2026-10-08), exploration mode-picker IDs, pending warehouse transfer-N state, pending trader transfer-N state (Phase 6.1), pending Market-listing (qty→price, Phase 6.5) + Trade-input (silver/qty, Phase 6.5) state, latest status-banner message ID per user
 │   │   ├── WagonDisplay.swift        # 2026-11-08 — the wagon phrased once: its lengths, «🫏 Віз: 150/200 · ще 2год 41хв», its button
+│   │   ├── ChatLink.swift            # 2026-12-23 — «💬 Чат гри» as a screen's last line: the square, both streets, the tavern, the market, the restart notice
+│   │   ├── WalkReport.swift          # 2026-12-23 — «🏃 Звіт розвідки»: the active walk's report at the manor door and under a death, in the 🏕 report's shape and its shared lines
 │   │   ├── HorseDisplay.swift        # 2026-11-09 — the Rysak's icon and «🐴 Рисак: ще 2год 58хв»
 │   │   ├── ReadyChecks.swift         # 2026-11-09 — whether a button earns its «✅»: what its card prints, from where that card counts
 │   │   ├── Countdown.swift           # 2026-09-09 (days since 2026-11-08) — the one "time left" format: `2год 5хв` · `1хв 22сек` · `5хв` · `42сек` (two most significant units; 2026-09-11 extended that rule to minutes+seconds, which had printed minutes alone). Replaced an MM:SS / HH:MM pair no screen could tell apart; every countdown and every authored duration now prints from here
@@ -989,7 +991,8 @@ Shipped with the move itself:
 - **a class's card at registration** (`b7d314d`, 2026-12-15): the starting stats, the weapon and the flee chance, from the data.
 - **«💛 Донат» and «👥 Запросити друзів»** (`d2a5cff`, 2026-12-15): the support screen sells only; the invitations on a screen of their own;
   Settings reads [📖 Довідник] [💛 Донат] / [👥 Запросити друзів] [🌐 Мова].
-- **«Чат гри»** (`a607b0a`, 2026-12-15): a link to the game's chat under the capital's square and on the guide's «report» page.
+- **«Чат гри»** (`a607b0a`, 2026-12-15): a link to the game's chat under the capital's square and on the guide's «report» page; since 2026-12-23 (not live yet) on both streets, the tavern,
+  the market and the restart notice too.
 - **«⚖️ Правила гри»** (`3a735c4`, 2026-12-15): a link button under the guide's menu to the owner's telegra.ph rules.
 
 **Live since 2026-12-16 19:25** (`dc17dfb`, content only): the techniques open at levels 10 / 15 / 20 (were 10 / 11 / 14).
@@ -1016,7 +1019,8 @@ chance, so a card and a tincture combine (`spec-vigor-chance.md`); a hint on the
 deer's first meeting on one walk in four; the cub a teen from 25.12, fed 1 / 2 / 2 / 3, its chase-off paying a quarter of the beast's XP.
 **Built 2026-12-23, not live yet** (no migration): the cub's button in «🏠 Дім» shows what today's care still waits for, 🥩 then 🤍; the
 12:00 message says the cub is hungry; the fortune teller buys herbs and trophies (`content/spec/spec-teller-buys.md`, content schema v36);
-the Master smelts ore into iron for silver (`content/spec/spec-master-smelts.md`).
+the Master smelts ore into iron for silver (`content/spec/spec-master-smelts.md`); the active walk comes home with a report
+in the expedition's shape, after a death too.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

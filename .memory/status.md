@@ -37,6 +37,12 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
+**2026-12-23 — «💬 Чат гри»** on both streets, the tavern's and the market's first screens and the restart notice (`1e37ba6`, `ChatLink`, Swift, NOT live — the same
+restart); offered and not picked: the estate, the registration's welcome, the settings, the profile.
+
+**2026-12-23 — «🏃 Звіт розвідки»** (`fac7161`, Swift + uk/en, NOT live — the same restart, no migration): the active walk's report in the 🏕 one's shape, at the door
+and under a death (`WalkReport` off `ExpeditionHaul`); a walk begun before the restart keeps the older «Принесено:».
+
 **2026-12-23 — the Master smelts ore** (`content/spec/spec-master-smelts.md`; `630382f` · `b8f4130`, NOT live — the same restart): 4 🟤 → 1 🔩 for 10 🪙, no board, no
 gate, from the bag and the wagon; «Усі (N)»; counted neither by «Руки майстра» nor by «Виплавка», and the card says so.
 

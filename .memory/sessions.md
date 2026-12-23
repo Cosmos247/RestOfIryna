@@ -11,7 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-23 evening)* **records of the Master's smelt**. No restart.
+- *(next commit, 12-23 night)* **records of the two below**. No restart.
+- `1e37ba6` (12-23) **«💬 Чат гри» in five more places** — `ChatLink`; the photo's text stand-in and the restart notice without a link preview. NOT live.
+- `fac7161` (12-23) **«🏃 Звіт розвідки»** — `WalkReport`, `WalkEvent`, `ExpeditionHaul.start` / `events`; the door and the death; 914 tests; the digest
+  unmoved. NOT live (a restart, no migration).
+- `44b7856` (12-23) **records of the Master's smelt**. No restart.
 - `b8f4130` (12-23) **the Master smelts a player's ore** — `MasterSmeltService`, `CapitalController+Smelt`, the ⚠️ / ℹ️ lines, the guide; 911 tests. NOT live
   (a restart).
 - `630382f` (12-23) **what his smelt takes** — `master.json` → `smelt`, the four `master.smelt_*` rules, `spec economy`'s iron table, `spec-master-smelts.md`,
@@ -1495,6 +1499,18 @@ free at once, nothing free, the guild's later; the copy П1–П5), and the owne
   a minute). On a stage day the stage's line stays.
 - Checks: the build, 901 tests (+1, `testTheButtonMarksWhatTodaysCareStillWaitsFor`), `validate --strict` clean, the digest and the content hash
   equal to production's. No migration, no `events.json` change; Swift + Lingo, so a restart.
+
+## Session — 2026-12-23, night («🏃 Звіт розвідки»; «💬 Чат гри») — `fac7161` · `1e37ba6`
+
+- **«💬 Чат гри»**, the owner's ask for more links: five places offered (the estate, the tavern, the market, the registration's welcome, the restart notice); the owner took
+  the last but the estate and the welcome, and added both streets. Shown as five samples first. The Market has no picture, so it goes as text: its preview is off.
+
+- **The players' ask**, relayed: the active walk's report like the expedition's. Two played samples (home, a death), approved. It moves the XP and the silver above
+  the events, as in the 🏕 report — over the owner's 12-17 pick, which had closed «Принесено» with them; the sample said so.
+- **Built:** the counts ride in the walk's own JSON (`exploration_state.haul`), every new key optional, so no migration; a step is counted by `recordStep`, a fight
+  at its end (win, flee, the cub's chase, the death — saved before `handleDeath` reads the row). The 🏕 report's blocks became shared functions.
+- **Decided by the build:** a tincture drunk on the walk gets «🧪 Дорогою випито» (the haul counts it as eaten); a holiday's manor keeps its own death screen.
+- Checks: 914 tests (+3), `validate --strict` clean, the digest equal to the tree's. Not walked.
 
 ## Session — 2026-12-23, evening (the Master smelts ore) — `630382f` · `b8f4130`
 
