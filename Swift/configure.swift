@@ -398,6 +398,9 @@ public func configure(logger: Logger) async throws {
     migrations.add(CreateTavernRecords())
     // The view the chat bot reads its cards from — the only thing it may read.
     migrations.add(CreateChatCards())
+    // The workshop's smelt is taught by the Master (2026-12-23): whoever has the
+    // workshop already counts as taught.
+    migrations.add(TeachSmeltToWorkshopOwners())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

@@ -1,7 +1,8 @@
 # The Master smelts ore for silver (2026-12-23)
 
 **Status: SIGNED OFF («Затверджую разом із підказкою та галочкою») and BUILT 2026-12-23; NOT live — it goes out with the restart that ships
-`spec-teller-buys.md`** (content schema v36, Swift and Lingo; no migration). §2 holds the owner's decisions, §7 what the build did.
+`spec-teller-buys.md`** (content schema v36, Swift and Lingo). §2 holds the owner's decisions, §7 what the build did. **§8 (the same night): his smelting
+lesson, which the player's own workshop now waits for** — with a migration.
 
 ## 1. What was asked
 
@@ -36,7 +37,7 @@ replaces it; it also answers `TODO.md`'s open item «Iron before the workshop».
   passed on): he takes from the bag and the wagon, never from the shelf, so ore not put by yet would go into the fire, and the chain waits for it.
 - **The player is told that it does not count** (§2.2): while «Виплавка» is taken or «Руки майстра» is the open decree, the card carries one line more
   (§4). Without it the player would pay for a smelt that moves nothing.
-- **The workshop does not change**: 4 🟤 + 2 🪵, from T3, and both the decree and the job count it.
+- **The workshop's price does not change**: 4 🟤 + 2 🪵, from T3, and both the decree and the job count it. Since §8 it waits for his lesson.
 
 ## 4. Copy
 
@@ -96,3 +97,34 @@ Not built, not asked: the card's «📌» for the journal; «×5» between one a
   split of its own.
 - **His words name the 4 : 1** («Чотири грудки — один шматок»), and the guide says «брус не потрібен»: `MasterSmeltTests` holds both to the recipe.
 - **No migration.**
+
+## 8. The lesson: the workshop's smelt is taught (2026-12-23, the owner)
+
+«Квест для 3 рівнів, де майстер вчить переплавляти, і після цього відкривається можливість переплавляти в майстерні маєтка» — the weapon lesson's shape, read as
+estate level 3, where the workshop opens. **Status: decided and BUILT the same night, NOT live** (the same restart; a migration). An errand that would have opened the
+Master's own paid smelt was offered first, on a misreading, and dropped.
+
+**Picked (1А, 2А):**
+1. **Whoever already has a workshop counts as taught** (34 of 128 that noon) — nothing is taken from anyone. Not taken: the lesson for all.
+2. **The price is one ordinary smelt and 30 🪙**: 4 🟤 + 2 🪵, and the piece is the player's. Not taken: 12 🟤 + 6 🪵 + 50 🪙 for three.
+
+The texts were shown with both questions and not commented on; they are built as shown.
+
+**How it plays**
+- «🔥 Урок: плавити руду» stands in his menu from estate level 3 until it is taken, with «✅» when the ore, the boards and the silver are there. No player level is asked.
+- The card: his words, «📜 Ціна уроку» with the three lines, [🔥 Плавити], [🔙 До майстра]. He draws on the bag, and the wagon while it is in town. «⚠️» stands under the
+  price when a taken job or the open decree waits for the same ore or boards — the house rule of every recipe card, beyond the sample.
+- After it: the smelt's banner, then his words and «🔥 Ви навчилися плавити залізо. Тепер руду можна переплавляти в 🛠 Майстерні маєтку.» as a message of its own.
+- Before it the workshop still lists «🔩 Шматок заліза», never with «✅»; the tap answers «Ви ще не вмієте плавити руду. Майстер на Подолі покаже — зазирніть до нього.»
+- **His own smelt for 10 🪙 stays, for everyone, before the lesson and after it.** The lesson's piece counts neither for «Руки майстра» nor for «Виплавка», like every
+  smelt in his shop.
+
+**As built**
+- The smelt is a **learned recipe**, as the innkeeper's dishes are: a `learned_recipes` row for `recipe.smelt_iron`. `RecipeCategory.requiresLearning` is true for the
+  furnace, so every card and tap that asked it for a dish asks it for the smelt; `LearnedRecipe.knows` is the one question.
+- `master.json` → `smelt.lessonSilver` (required, ≥ 1: `master.smelt_lesson`; joined v36). `MasterSmeltService.lesson` shares the bench and the transaction with the paid
+  smelt; the ore, the boards, the silver, the iron and the row move together. A lesson already taken is stale, so a double tap pays once.
+- **A furnace recipe the Master does not name is reported** (`reachability.recipe.unreachable`): nobody could learn it.
+- `TeachSmeltToWorkshopOwners` writes the row for every account at estate level 3 or above. The check for the table is in its header.
+
+Not asked, not built: the card's «📌»; a line about the lesson on the decree «Руки майстра», which comes two decrees after the workshop.

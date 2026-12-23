@@ -315,7 +315,7 @@ enum ContentDigest {
         digest.combine(MasterCatalog.enchantCap)
         digest.combine("growth \(MasterCatalog.enchantGrowthShare)")
         digest.combine("lesson \(MasterCatalog.weaponLessonSilver)")
-        digest.combine(MasterCatalog.smelt.map { "smelt \($0.recipeId) -\($0.leavesOut.joined(separator: ",")) @\($0.silver)" } ?? "smelt -")
+        digest.combine(MasterCatalog.smelt.map { "smelt \($0.recipeId) -\($0.leavesOut.joined(separator: ",")) @\($0.silver) lesson@\($0.lessonSilver)" } ?? "smelt -")
         for listing in MasterCatalog.armorForSale {
             digest.combine("\(listing.itemId)@\(listing.priceSilver)")
         }

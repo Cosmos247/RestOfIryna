@@ -61,6 +61,7 @@
     "leavesOut" : [
       "mat.pine_lumber"
     ],
+    "lessonSilver" : 30,
     "recipeId" : "recipe.smelt_iron",
     "silver" : 10
   },

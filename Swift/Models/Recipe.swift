@@ -75,12 +75,19 @@ public enum RecipeCategory: String, Codable, CaseIterable, Sendable {
     }
 
     /// Recipes in this category require the player to learn them first — from
-    /// the starter set or from an NPC — before they show up in the cooking UI.
+    /// the starter set or from an NPC. An unlearned dish is not listed; the
+    /// smelt is (2026-12-23), and its button says who teaches it: the Master,
+    /// once the workshop stands (`MasterSmeltService.lesson`).
     public var requiresLearning: Bool {
         switch self {
-        case .forge, .tannery, .tincture, .furnace: return false
-        case .kitchen:                              return true
+        case .forge, .tannery, .tincture: return false
+        case .kitchen, .furnace:          return true
         }
+    }
+
+    /// The modal of a tap on a recipe not learned yet.
+    public var notLearnedAlertKey: String {
+        self == .furnace ? "furnace.alert.not_learned" : "kitchen.alert.not_learned"
     }
 
     /// Callback data for the "Back" button on a recipe-detail screen — sends

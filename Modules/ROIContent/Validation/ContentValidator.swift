@@ -334,10 +334,11 @@ public enum ContentValidator {
             let reachable = taughtRecipes.contains(recipe.id)
                 || unlockedRecipes.contains(recipe.id)
                 || bundle.starterRecipeIds.contains(recipe.id)
-            if !reachable && recipe.category == "kitchen" {
+                || bundle.master?.smelt?.recipeId == recipe.id   // the Master's lesson (2026-12-23)
+            if !reachable && ["kitchen", "furnace"].contains(recipe.category) {
                 issues.append(.init(severity: .warning, file: "recipes.json", path: "recipes[\(index)]", id: recipe.id,
                                     rule: "reachability.recipe.unreachable",
-                                    message: "kitchen recipe is not a starter, sits on no NPC's unlock ladder, and no obtainable scroll teaches it"))
+                                    message: "\(recipe.category) recipe is not a starter, no NPC teaches it, and no obtainable scroll does"))
             }
         }
 
@@ -1083,6 +1084,8 @@ public enum ContentValidator {
                 }
                 require(smelt.silver >= 1, file: file, path: "smelt.silver", id: smelt.recipeId,
                         rule: "master.smelt_silver", "the smelt's fee must be >= 1, found \(smelt.silver)")
+                require(smelt.lessonSilver >= 1, file: file, path: "smelt.lessonSilver", id: smelt.recipeId,
+                        rule: "master.smelt_lesson", "the smelting lesson's fee must be >= 1, found \(smelt.lessonSilver)")
             }
             // The enchant is the armour's ladder (`spec-items.md` §11): a level
             // carries a share of the budget curve's growth. At 0 the bench

@@ -6,11 +6,13 @@
 //
 //  Phase 5.2.1: per-user known-recipe set. One row per (user, recipe) pair.
 //  Forge and Tannery recipes are always available; Kitchen recipes only
-//  appear in the cooking UI if the player has a row in this table.
+//  appear in the cooking UI if the player has a row in this table, and the
+//  workshop's smelt works only with one (2026-12-23).
 //
-//  A row gets here one way only: an NPC taught the recipe, paid out with that
+//  A row gets here when an NPC teaches the recipe: a dish is paid out with that
 //  NPC's daily job (`recipes.json` → `unlocks`, resolved by
-//  `RecipeUnlockDTO.next`, written by `QuestService.payOut`). The starter
+//  `RecipeUnlockDTO.next`, written by `QuestService.payOut`), the smelt by the
+//  Master's lesson (`MasterSmeltService.lesson`). The starter
 //  recipes are NOT rows — they live in `RecipeCatalog.starterRecipeIds` and the
 //  Kitchen unions the two sets, which is why a fresh account needs no seeding.
 //
@@ -58,6 +60,13 @@ extension LearnedRecipe {
             .filter(\.$recipeId, .equal, recipeId)
             .count()
         return count > 0
+    }
+
+    /// Whether the player may make `recipe`: its kind asks for no learning, it is
+    /// a starter, or somebody taught it.
+    static func knows(_ recipe: Recipe, for user: User, on db: any Database) async throws -> Bool {
+        guard recipe.category.requiresLearning, !RecipeCatalog.starterRecipeIds.contains(recipe.id) else { return true }
+        return try await has(recipe.id, for: user, on: db)
     }
 
     /// Add a recipe to the user's known set. Idempotent — returns `false` if

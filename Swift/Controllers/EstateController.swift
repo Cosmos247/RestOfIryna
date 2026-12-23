@@ -967,7 +967,7 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
     /// Kitchen recipes never appear here (they live in the Kitchen view, gated
     /// by the room's T2 unlock).
     fileprivate func workshopKeyboard(held: [String: Int], silver: Int, weaponReady: Bool, bagReady: Bool,
-                                      lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
+                                      learned: Set<String>, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
         var rows: [[TGInlineKeyboardButton]] = []
         // Phase 5.2.2 weapon-upgrade entry. One universal button at the top —
         // the player has only one upgradable weapon (their class starter),
@@ -1000,7 +1000,11 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
             let outputIcon = outputItem?.icon ?? ""
             let outputName = outputItem.map { lingo.localize($0.nameKey, locale: locale) } ?? recipe.output.itemId
             let iconSegment = outputIcon.isEmpty ? "" : "\(outputIcon) "
-            let label = ReadyMark.label("\(iconSegment)\(outputName)", ready: ReadyChecks.recipe(recipe, held: held, silver: silver))
+            // The smelt is listed before it is learned — its tap says who teaches
+            // it — but never as ready.
+            let known = !recipe.category.requiresLearning || learned.contains(recipe.id)
+            let label = ReadyMark.label("\(iconSegment)\(outputName)",
+                                        ready: known && ReadyChecks.recipe(recipe, held: held, silver: silver))
             rows.append([TGInlineKeyboardButton(text: label, callbackData: "craft:detail:\(recipe.id)")])
         }
         let back = lingo.localize("estate.back_home", locale: locale)
@@ -1453,6 +1457,7 @@ extension EstateController {
                 inline = ctrl.workshopKeyboard(held: held, silver: context.session.silver,
                                                weaponReady: try await ReadyChecks.weaponUpgrade(context.session, held: held, on: context.db),
                                                bagReady: ReadyChecks.bagUpgrade(context.session, held: held),
+                                               learned: try await LearnedRecipe.allIds(for: context.session, on: context.db),
                                                lingo: context.lingo, locale: locale)
             case "estate:home:kitchen":
                 let learnedIds = try await LearnedRecipe.allIds(for: context.session, on: context.db)
@@ -3241,9 +3246,9 @@ extension EstateController {
     // MARK: - Workshop crafting (Phase 5.2)
 
     /// `craft:detail:<recipe.id>` — opens the recipe detail screen (description,
-    /// recipe ingredients, stats / effects, action + Back buttons). Kitchen
-    /// recipes are gated by `LearnedRecipe` — opening a stale-callback detail
-    /// for an unlearned dish surfaces a modal alert and stays put.
+    /// recipe ingredients, stats / effects, action + Back buttons). A dish and the
+    /// smelt are gated by `LearnedRecipe`: an unlearned dish (a stale button) or
+    /// the smelt before the Master's lesson answers with a modal and stays put.
     static func handleCraftDetail(data: String, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage, context: Context) async throws -> Bool {
         let recipeId = String(data.dropFirst("craft:detail:".count))
         let locale = context.session.locale
@@ -3266,7 +3271,7 @@ extension EstateController {
         if recipe.category.requiresLearning, !RecipeCatalog.starterRecipeIds.contains(recipeId) {
             let known = try await LearnedRecipe.has(recipeId, for: context.session, on: context.db)
             if !known {
-                let toast = context.lingo.localize("kitchen.alert.not_learned", locale: locale)
+                let toast = context.lingo.localize(recipe.category.notLearnedAlertKey, locale: locale)
                 _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
                 return true
             }
@@ -3329,7 +3334,7 @@ extension EstateController {
                 throw error
             }
             if !known {
-                let toast = context.lingo.localize("kitchen.alert.not_learned", locale: locale)
+                let toast = context.lingo.localize(recipe.category.notLearnedAlertKey, locale: locale)
                 _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
                 return true
             }
@@ -3356,11 +3361,10 @@ extension EstateController {
         return true
     }
 
-    /// Whether `recipe` is a dish the player has not learned yet — the kitchen's
-    /// gate, refused before anything is drawn. Starters are always known.
+    /// Whether `recipe` is one the player has not learned yet — a dish, or the
+    /// smelt before the Master's lesson — refused before anything is drawn.
     private static func isUnlearned(_ recipe: Recipe, context: Context) async throws -> Bool {
-        guard recipe.category.requiresLearning, !RecipeCatalog.starterRecipeIds.contains(recipe.id) else { return false }
-        return try await !LearnedRecipe.has(recipe.id, for: context.session, on: context.db)
+        try await !LearnedRecipe.knows(recipe, for: context.session, on: context.db)
     }
 
     /// `craft:<recipe.id>` — performs the craft and refreshes the detail screen
@@ -3390,11 +3394,11 @@ extension EstateController {
         // A refusal here is a modal, so the tap is answered late — and answered
         // in the `catch` too, or a throw ahead of the answer spins the button.
         do {
-            // Kitchen-recipe gate: refuse if the recipe hasn't been learned and
-            // isn't an always-available starter. Defense against stale callbacks
-            // left in chat after a wipe.
+            // The learning gate, a dish's and the smelt's: refuse if the recipe
+            // hasn't been learned and isn't an always-available starter. Defense
+            // against stale callbacks left in chat after a wipe.
             if try await isUnlearned(recipe, context: context) {
-                let toast = context.lingo.localize("kitchen.alert.not_learned", locale: locale)
+                let toast = context.lingo.localize(recipe.category.notLearnedAlertKey, locale: locale)
                 _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
                 return true
             }
@@ -3436,7 +3440,7 @@ extension EstateController {
 
         do {
             if try await isUnlearned(recipe, context: context) {
-                let toast = context.lingo.localize("kitchen.alert.not_learned", locale: locale)
+                let toast = context.lingo.localize(recipe.category.notLearnedAlertKey, locale: locale)
                 _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: toast, showAlert: true))
                 return true
             }

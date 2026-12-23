@@ -106,11 +106,15 @@ public struct MasterSmeltDTO: Codable, Sendable, Equatable {
     public let leavesOut: [String]
     /// His fee for one run of the recipe.
     public let silver: Int
+    /// What he takes for teaching it (§8): the whole recipe, boards and all,
+    /// smelted once by the player's own hands, and this on top.
+    public let lessonSilver: Int
 
-    public init(recipeId: String, leavesOut: [String], silver: Int) {
+    public init(recipeId: String, leavesOut: [String], silver: Int, lessonSilver: Int = 30) {
         self.recipeId = recipeId
         self.leavesOut = leavesOut
         self.silver = silver
+        self.lessonSilver = lessonSilver
     }
 
     /// Whether he asks the player for this input.

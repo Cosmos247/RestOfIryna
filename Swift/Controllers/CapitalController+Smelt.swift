@@ -6,7 +6,8 @@
 //
 //  «🔥 Виплавити залізо» at the Master (`content/spec/spec-master-smelts.md`):
 //  the card — his words, the ore and the silver, one piece or «Усі (N)» — and the
-//  tap. A caption edit of his photo, as every screen of his is. The smelt itself
+//  tap; and his smelting lesson, which opens the player's own workshop to it.
+//  A caption edit of his photo, as every screen of his is. The smelt itself
 //  is `MasterSmeltService`.
 //
 
@@ -44,27 +45,128 @@ extension CapitalController {
         case .stale:
             await answer()
             try await ctrl.editToSmelt(messageId: messageId, isPhoto: isPhoto, context: context)
-        case .smelted(let itemId, let quantity, let toBag, let toWagon, let fee):
+        case .smelted:
             await answer()
-            let item = ItemCatalog.find(itemId)
-            // Every emoji rides in as a value: Lingo drops a `%{}` that follows
-            // one in its template.
-            let key = toWagon == 0 ? "furnace.alert.smelted"
-                : (toBag == 0 ? "capital.master.smelt.done_wagon" : "capital.master.smelt.done_split")
-            let line = lingo.localize(key, locale: locale, interpolations: [
-                "qty": "\(quantity)", "icon": item?.icon ?? "",
-                "name": item.map { lingo.localize($0.nameKey, locale: locale) } ?? itemId,
-                "bag": "\(toBag)", "bag_icon": "🎒", "wagon": "\(toWagon)", "wagon_icon": WagonDisplay.icon
-            ])
-            await ctrl.postStatusBanner("✅ \(line) · \(FortuneDisplay.silver(-fee))", context: context)
+            await ctrl.postStatusBanner(smeltedBanner(result, lingo: lingo, locale: locale), context: context)
             try await ctrl.editToSmelt(messageId: messageId, isPhoto: isPhoto, context: context)
+        case .missingMaterials, .notEnoughSilver, .noRoom:
+            await answer(smeltRefusal(result, lingo: lingo, locale: locale))
+        }
+    }
+
+    /// «✅ Виплавлено N× 🔩 … — у сумку 🎒 · −🪙 M», the smelt's and the lesson's.
+    private static func smeltedBanner(_ result: MasterSmeltService.SmeltResult, lingo: Lingo, locale: String) -> String {
+        guard case .smelted(let itemId, let quantity, let toBag, let toWagon, let fee) = result else { return "" }
+        let item = ItemCatalog.find(itemId)
+        // Every emoji rides in as a value: Lingo drops a `%{}` that follows
+        // one in its template.
+        let key = toWagon == 0 ? "furnace.alert.smelted"
+            : (toBag == 0 ? "capital.master.smelt.done_wagon" : "capital.master.smelt.done_split")
+        let line = lingo.localize(key, locale: locale, interpolations: [
+            "qty": "\(quantity)", "icon": item?.icon ?? "",
+            "name": item.map { lingo.localize($0.nameKey, locale: locale) } ?? itemId,
+            "bag": "\(toBag)", "bag_icon": "🎒", "wagon": "\(toWagon)", "wagon_icon": WagonDisplay.icon
+        ])
+        return "✅ \(line) · \(FortuneDisplay.silver(-fee))"
+    }
+
+    /// The modal of a smelt or a lesson that moved nothing; nil when it is none.
+    private static func smeltRefusal(_ result: MasterSmeltService.SmeltResult, lingo: Lingo, locale: String) -> String? {
+        switch result {
         case .missingMaterials(let shortages):
-            await answer(RequirementLine.shortageModal(shortages, lingo: lingo, locale: locale))
+            return RequirementLine.shortageModal(shortages, lingo: lingo, locale: locale)
         case .notEnoughSilver(let have, let need):
-            await answer(lingo.localize("capital.trader.not_enough_silver", locale: locale,
-                                        interpolations: ["have": "\(have)", "need": "\(need)"]))
+            return lingo.localize("capital.trader.not_enough_silver", locale: locale,
+                                  interpolations: ["have": "\(have)", "need": "\(need)"])
         case .noRoom:
-            await answer("🎒 " + lingo.localize("capital.master.smelt.no_room", locale: locale))
+            return "🎒 " + lingo.localize("capital.master.smelt.no_room", locale: locale)
+        case .smelted, .stale:
+            return nil
+        }
+    }
+
+    // MARK: - The lesson (2026-12-23, `spec-master-smelts.md` §8)
+
+    /// `master:learnsmelt` — the card; `master:learnsmeltok` — the lesson. The
+    /// yes carries no stamp: a lesson already taken is `.stale` by itself.
+    static func onSmeltLessonCallback(_ data: String, query: TGCallbackQuery, messageId: Int, isPhoto: Bool,
+                                      context: Context) async throws {
+        let ctrl = Controllers.capitalController
+        func answer(_ alert: String? = nil) async {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(
+                callbackQueryId: query.id, text: alert, showAlert: alert != nil))
+        }
+        guard data == "master:learnsmeltok" else {
+            await answer()
+            try await ctrl.editToSmeltLesson(messageId: messageId, isPhoto: isPhoto, context: context)
+            return
+        }
+        let lingo = context.lingo, locale = context.session.locale
+        let result: MasterSmeltService.SmeltResult
+        do {
+            result = try await MasterSmeltService.lesson(for: context.session, on: context.db)
+        } catch {
+            await answer()
+            throw error
+        }
+        switch result {
+        case .smelted:
+            await answer()
+            await ctrl.postStatusBanner(smeltedBanner(result, lingo: lingo, locale: locale), context: context)
+            // His words and what was learned are a message of their own, as the
+            // weapon lesson's are: the next banner deletes the last one.
+            let learned = "🔥 " + lingo.localize("capital.master.smelt_lesson.learned", locale: locale, interpolations: [
+                "workshop": lingo.localize("capital.master.lesson.workshop", locale: locale)
+            ])
+            _ = try? await context.bot.sendMessage(
+                session: context.session,
+                text: lingo.localize("capital.master.smelt_lesson.done", locale: locale) + "\n\n" + learned, parseMode: .html)
+            await ctrl.editToMasterMenu(messageId: messageId, isPhoto: isPhoto, context: context)
+        case .stale:
+            await answer()
+            await ctrl.editToMasterMenu(messageId: messageId, isPhoto: isPhoto, context: context)
+        case .missingMaterials, .notEnoughSilver, .noRoom:
+            await answer(smeltRefusal(result, lingo: lingo, locale: locale))
+        }
+    }
+
+    /// His words, the price of the lesson — the workshop's own recipe and his
+    /// fee, counted in the bag and the wagon in town — and the ⚠️ of a taken job
+    /// or the open decree that waits for the same ore or boards. A card with
+    /// nothing left to teach goes back to the menu, which no longer offers it.
+    private func editToSmeltLesson(messageId: Int, isPhoto: Bool, context: Context) async throws {
+        let lingo = context.lingo, locale = context.session.locale
+        guard let card = try await MasterSmeltService.lessonCard(for: context.session, on: context.db) else {
+            await editToMasterMenu(messageId: messageId, isPhoto: isPhoto, context: context)
+            return
+        }
+        var lines = ["<b>\(lingo.localize("capital.master.smelt_lesson.title", locale: locale))</b>", "",
+                     lingo.localize("capital.master.smelt_lesson.intro", locale: locale), "",
+                     "<b>\(lingo.localize("capital.master.lesson.price", locale: locale))</b>"]
+        lines += card.inputs.map {
+            RequirementLine.item($0.itemId, have: $0.have, need: $0.need, lingo: lingo, locale: locale, indent: "")
+        }
+        lines.append(RequirementLine.silver(have: context.session.silver, need: card.silver, lingo: lingo, locale: locale, indent: ""))
+        lines += await QuestWarning.lines(itemIds: card.inputs.map(\.itemId), for: context.session, on: context.db,
+                                          lingo: lingo, locale: locale)
+        lines += shelfLines(await MasterSmeltService.notes(for: context.session, on: context.db), lingo: lingo, locale: locale)
+        await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: isPhoto,
+                         text: lines.joined(separator: "\n"),
+                         replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [
+                             [TGInlineKeyboardButton(text: lingo.localize("capital.master.smelt_lesson.button", locale: locale),
+                                                     callbackData: "master:learnsmeltok")],
+                             [TGInlineKeyboardButton(text: lingo.localize("capital.master.button.back", locale: locale),
+                                                     callbackData: "master:menu")]
+                         ]), bot: context.bot)
+    }
+
+    /// «⚠️ Відкритий указ» for ore the open decree wants on the shelf.
+    private func shelfLines(_ notes: MasterSmeltService.Notes, lingo: Lingo, locale: String) -> [String] {
+        notes.shelf.map { row in
+            "⚠️ " + lingo.localize("capital.master.smelt.decree_shelf", locale: locale, interpolations: [
+                "name": lingo.localize(row.decreeKey, locale: locale), "have": "\(row.have)", "need": "\(row.need)",
+                "icon": ItemCatalog.find(row.itemId)?.icon ?? ""
+            ])
         }
     }
 
@@ -95,12 +197,7 @@ extension CapitalController {
         }
         lines.append(RequirementLine.silver(have: silver, need: card.silver, lingo: lingo, locale: locale, indent: ""))
         lines += warnings
-        lines += notes.shelf.map { row in
-            "⚠️ " + lingo.localize("capital.master.smelt.decree_shelf", locale: locale, interpolations: [
-                "name": lingo.localize(row.decreeKey, locale: locale), "have": "\(row.have)", "need": "\(row.need)",
-                "icon": ItemCatalog.find(row.itemId)?.icon ?? ""
-            ])
-        }
+        lines += shelfLines(notes, lingo: lingo, locale: locale)
         var uncounted = notes.jobKeys.map { ("capital.master.smelt.not_the_job", $0) }
         if let decreeKey = notes.decreeKey { uncounted.append(("capital.master.smelt.not_the_decree", decreeKey)) }
         if !uncounted.isEmpty { lines.append("") }

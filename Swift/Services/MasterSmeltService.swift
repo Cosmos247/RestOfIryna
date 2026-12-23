@@ -13,6 +13,9 @@
 //  one: neither «Руки майстра» nor «Виплавка» hears of it, so nothing here calls
 //  `record(.ironSmelted)` — `CraftingService` does.
 //
+//  His LESSON is the second half (§8): one smelt by the workshop's own recipe and
+//  a fee, and the player's workshop smelts from then on. It asks for estate level 3.
+//
 
 import Fluent
 import Foundation
@@ -57,11 +60,12 @@ enum MasterSmeltService {
         func covered(silver purse: Int) -> Int { CraftMath.covered(inputs: inputs, silver: purse, fee: silver) }
     }
 
-    /// Nil when the content names no recipe for him.
-    private static func bench(for user: User, on db: any Database) async throws -> Bench? {
+    /// Nil when the content names no recipe for him. `lesson` is the player at
+    /// the bellows: the whole recipe, boards and all, and the lesson's fee.
+    private static func bench(for user: User, lesson: Bool = false, on db: any Database) async throws -> Bench? {
         guard let smelt = MasterCatalog.smelt, let recipe = RecipeCatalog.find(smelt.recipeId) else { return nil }
         let userId = try user.requireID()
-        let asked = recipe.inputs.filter { smelt.asks(for: $0.itemId) }
+        let asked = lesson ? recipe.inputs : recipe.inputs.filter { smelt.asks(for: $0.itemId) }
         var inputs: [CraftMath.Input] = []
         for input in asked {
             let stock = try await WagonService.townStock(of: input.itemId, for: user, on: db)
@@ -76,12 +80,16 @@ enum MasterSmeltService {
                                   bagUnbounded: user.isDeveloper,
                                   warehouseUsed: onWagon ? try await WagonService.used(for: userId, on: db) : 0,
                                   warehouseCap: onWagon ? WagonCatalog.capacity : 0)
-        return Bench(recipe: recipe, asked: asked, inputs: inputs, silver: smelt.silver, wagonInTown: wagonInTown, room: room)
+        return Bench(recipe: recipe, asked: asked, inputs: inputs, silver: lesson ? smelt.lessonSilver : smelt.silver,
+                     wagonInTown: wagonInTown, room: room)
     }
 
     static func card(for user: User, on db: any Database) async throws -> Card? {
-        guard let bench = try await bench(for: user, on: db) else { return nil }
-        let covered = bench.covered(silver: user.silver)
+        try await bench(for: user, on: db).map { card($0, silver: user.silver) }
+    }
+
+    private static func card(_ bench: Bench, silver purse: Int) -> Card {
+        let covered = bench.covered(silver: purse)
         let most = min(covered, CraftMath.limit(inputs: bench.inputs, outputQuantity: bench.recipe.output.quantity, room: bench.room))
         return Card(inputs: zip(bench.asked, bench.inputs).map { ($0.itemId, $0.quantity, $1.bag + $1.warehouse) },
                     silver: bench.silver, covered: covered, all: most >= 2 ? most : nil)
@@ -94,6 +102,13 @@ enum MasterSmeltService {
     static func smelt(times: Int, seen: Int, for user: User, on db: any Database) async throws -> SmeltResult {
         guard times >= 1, let bench = try await bench(for: user, on: db),
               bench.covered(silver: user.silver) == seen else { return .stale }
+        return try await make(times, at: bench, teaches: false, for: user, on: db)
+    }
+
+    /// `times` pieces out of `bench`, all or nothing; `teaches` writes the
+    /// learned recipe in the same transaction.
+    private static func make(_ times: Int, at bench: Bench, teaches: Bool, for user: User,
+                             on db: any Database) async throws -> SmeltResult {
         let userId = try user.requireID()
         let output = bench.recipe.output
         let fee = bench.silver * times
@@ -127,6 +142,7 @@ enum MasterSmeltService {
             }
             let put = try await WagonService.put(output.itemId, quantity: output.quantity * times, to: user,
                                                  wagonInTown: bench.wagonInTown, on: tx)
+            if teaches { try await LearnedRecipe(userID: userId, recipeId: bench.recipe.id).create(on: tx) }
             guard let row = try await User.find(userId, on: tx) else { throw SmeltError.missingRow }
             row.silver -= fee
             try await row.save(on: tx)
@@ -135,6 +151,31 @@ enum MasterSmeltService {
         user.silver = done.left
         try await user.saveAndCache(in: db)
         return .smelted(itemId: output.itemId, quantity: output.quantity * times, toBag: done.toBag, toWagon: done.toWagon, fee: fee)
+    }
+
+    // MARK: - The lesson (2026-12-23, `spec-master-smelts.md` §8)
+
+    /// Whether he offers it: the workshop stands and the player cannot smelt in
+    /// it yet. He names no player level — the workshop is the gate.
+    static func lessonAvailable(for user: User, on db: any Database) async throws -> Bool {
+        guard let smelt = MasterCatalog.smelt, let recipe = RecipeCatalog.find(smelt.recipeId),
+              user.estateLevel >= EstateTierGates.workshop else { return false }
+        return try await !LearnedRecipe.knows(recipe, for: user, on: db)
+    }
+
+    /// Nil when there is nothing to teach.
+    static func lessonCard(for user: User, on db: any Database) async throws -> Card? {
+        guard try await lessonAvailable(for: user, on: db) else { return nil }
+        return try await bench(for: user, lesson: true, on: db).map { card($0, silver: user.silver) }
+    }
+
+    /// One piece by the player's own hands, and the workshop opens to it. A
+    /// lesson already taken is `.stale`, so a double tap pays once. The piece
+    /// counts for no decree and no job, like every smelt in his shop.
+    static func lesson(for user: User, on db: any Database) async throws -> SmeltResult {
+        guard try await lessonAvailable(for: user, on: db),
+              let bench = try await bench(for: user, lesson: true, on: db) else { return .stale }
+        return try await make(1, at: bench, teaches: true, for: user, on: db)
     }
 
     // MARK: - What the card says before the player pays

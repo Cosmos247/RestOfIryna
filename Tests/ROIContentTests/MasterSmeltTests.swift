@@ -80,6 +80,55 @@ final class MasterSmeltTests: XCTestCase {
         XCTAssertEqual(try rules(dto("recipe.smelt_iron", ["mat.pine_lumber", "mat.iron_ore"])), ["master.smelt_leaves_out"])
         XCTAssertEqual(try rules(dto("recipe.smelt_iron", ["mat.pine_lumber"], 9)), ["master.smelt_arbitrage"])
         XCTAssertEqual(Set(try rules(dto("recipe.smelt_iron", ["mat.pine_lumber"], 0))), ["master.smelt_arbitrage", "master.smelt_silver"])
+        XCTAssertEqual(try rules(MasterSmeltDTO(recipeId: "recipe.smelt_iron", leavesOut: ["mat.pine_lumber"], silver: 10, lessonSilver: 0)),
+                       ["master.smelt_lesson"])
+    }
+
+    // MARK: - The lesson (§8)
+
+    /// One smelt by the workshop's own recipe, and 30 silver on top, the weapon
+    /// lesson's fee.
+    func testTheLessonIsOneSmeltAndHisFee() throws {
+        let bundle = try shipped()
+        let (dto, recipe) = try smelt(bundle)
+        XCTAssertEqual(dto.lessonSilver, 30)
+        XCTAssertEqual(dto.lessonSilver, bundle.master?.weaponLessonSilver)
+        XCTAssertEqual(recipe.inputs.map { "\($0.itemId)×\($0.quantity)" }, ["mat.iron_ore×4", "mat.pine_lumber×2"])
+        // The sample the owner approved, and the second tap of a double tap.
+        let held = [CraftMath.Input(need: 4, bag: 18, warehouse: 0), CraftMath.Input(need: 2, bag: 6, warehouse: 0)]
+        XCTAssertGreaterThanOrEqual(CraftMath.covered(inputs: held, silver: 140, fee: dto.lessonSilver), 1)
+        XCTAssertEqual(CraftMath.covered(inputs: held, silver: 29, fee: dto.lessonSilver), 0)
+    }
+
+    /// The workshop smelts only what somebody teaches: a furnace recipe he does
+    /// not name would stand locked for good.
+    func testAFurnaceRecipeNobodyTeachesIsReported() throws {
+        let s = try shipped()
+        func unreachable(_ master: MasterFileDTO?) -> [String?] {
+            let bundle = ContentBundle(
+                manifest: s.manifest, items: s.items, enemies: s.enemies, enemyArchetypes: s.enemyArchetypes,
+                recipes: s.recipes, rarities: s.rarities, budget: s.budget, starterRecipeIds: s.starterRecipeIds,
+                recipeUnlocks: s.recipeUnlocks, weaponLadders: s.weaponLadders, bags: s.bags,
+                estateUpgrades: s.estateUpgrades, master: master, tuning: s.tuning, contentHash: "test")
+            return ContentValidator.validate(bundle, localizations: nil).issues
+                .filter { $0.rule == "reachability.recipe.unreachable" }.map(\.id)
+        }
+        XCTAssertEqual(unreachable(s.master), [])
+        XCTAssertEqual(unreachable(nil), ["recipe.smelt_iron"])
+    }
+
+    func testTheLessonsLinesStandInBothLanguages() throws {
+        for locale in ["uk", "en"] {
+            let url = Self.repoRoot.appendingPathComponent("Localizations/\(locale).json")
+            let table = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: url))
+            for key in ["capital.master.button.smelt_lesson", "capital.master.smelt_lesson.title", "capital.master.smelt_lesson.intro",
+                        "capital.master.smelt_lesson.button", "capital.master.smelt_lesson.done", "furnace.alert.not_learned"] {
+                XCTAssertFalse((table[key] ?? "").isEmpty, "\(locale) \(key)")
+            }
+            XCTAssertTrue(try XCTUnwrap(table["capital.master.smelt_lesson.learned"]).contains("%{workshop}"), locale)
+            // The modal's cap, in the units Telegram counts.
+            XCTAssertLessThanOrEqual(try XCTUnwrap(table["furnace.alert.not_learned"]).utf16.count, 200, locale)
+        }
     }
 
     /// The sample the owner approved: 18 ore and 140 silver make four pieces,

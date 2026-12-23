@@ -86,4 +86,9 @@ enum ReadyChecks {
     static func smelt(_ user: User, on db: any Database) async throws -> Bool {
         try await (MasterSmeltService.card(for: user, on: db)?.covered ?? 0) >= 1
     }
+
+    /// The Master's smelting lesson: the ore, the boards and his fee.
+    static func smeltLesson(_ user: User, on db: any Database) async throws -> Bool {
+        try await (MasterSmeltService.lessonCard(for: user, on: db)?.covered ?? 0) >= 1
+    }
 }
