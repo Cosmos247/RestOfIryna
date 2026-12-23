@@ -428,6 +428,11 @@ public enum SpecTables {
             }.joined(separator: " · ")
             out.append("| `\(recipe.id)` | `\(recipe.output.itemId)` | \(inputs) | \(recipe.silverFee ?? 0) | \(effects) |")
         }
+        // What she buys (2026-12-23, `spec-teller-buys.md` §2).
+        if let buys = content.fortune?.buys, !buys.isEmpty {
+            out += ["", "| she buys | a unit 🪙 |", "|---|---|"]
+            out += buys.map { "| \(content.itemsById[$0.itemId]?.icon ?? "") `\($0.itemId)` | \($0.silver) |" }
+        }
         return out.joined(separator: "\n")
     }
 

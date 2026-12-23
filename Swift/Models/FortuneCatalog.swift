@@ -133,6 +133,10 @@ public enum FortuneCatalog {
     /// 2026-10-09.
     public static var buffDurationSeconds: TimeInterval { Catalogs.current.fortuneBuffDurationSeconds }
 
+    /// What she buys from the player and what she pays for a unit, in her list's
+    /// order (2026-12-23, `spec-teller-buys.md`). Read through `TownBuyer`.
+    public static var buys: [FortuneBuyDTO] { Catalogs.current.fortuneBuys }
+
     /// All 22 Major Arcana, in traditional numbering (Fool = 0 through
     /// World = 21). `FortuneService.draw` picks with `randomElement()`, so the
     /// deck's ORDER decides which card a given roll returns — the loader never

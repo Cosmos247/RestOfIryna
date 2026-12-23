@@ -1450,7 +1450,9 @@ only, and the viper and the eagle nothing at all (§3's amendment of 2026-09-14,
    quoted in `spec-economy.md` §3.
 4. **The trader buys none of them until they have a use.** Selling would be the only thing
    to do with one, and a sale that is the only thing to do with a drop is silver paid for a
-   kill — the faucet Phase 8C removed (`spec-economy.md` §4b's test).
+   kill — the faucet Phase 8C removed (`spec-economy.md` §4b's test). *Amended 2026-12-23
+   (`spec-teller-buys.md`): the fortune teller buys all five; the claw, still without a use,
+   on the owner's word.*
 5. **Not in this step.** Offered and left for later, kept on 2026-11-07 as ideas for future
    events (`TODO.md` → Open): foam of the Blight from every rabid creature, the wild bear's fat, sinew
    from the big wild grazers, and rare second trophies (the eagle's talon, the viper's shed

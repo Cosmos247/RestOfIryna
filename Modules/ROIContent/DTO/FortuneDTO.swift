@@ -145,6 +145,18 @@ public struct FortuneCardDTO: Codable, Sendable, Equatable {
     }
 }
 
+/// One thing the fortune teller buys from the player, and the silver she pays
+/// for a unit (2026-12-23, `content/spec/spec-teller-buys.md`).
+public struct FortuneBuyDTO: Codable, Sendable, Equatable {
+    public let itemId: String
+    public let silver: Int
+
+    public init(itemId: String, silver: Int) {
+        self.itemId = itemId
+        self.silver = silver
+    }
+}
+
 /// Top-level shape of `fortune.json`.
 public struct FortuneFileDTO: Codable, Sendable {
     /// Draw price in silvers.
@@ -165,18 +177,22 @@ public struct FortuneFileDTO: Codable, Sendable {
     /// Traditional numbering, Fool (0) through World (21). Order is preserved
     /// because the draw indexes into this array.
     public let cards: [FortuneCardDTO]
+    /// What she buys, in the order her list shows it: the herbs and the trophies
+    /// of her tinctures, and the claw.
+    public let buys: [FortuneBuyDTO]
 
     public init(drawPrice: Int, dispelPrice: Int, secondDrawPrice: Int,
-                buffDurationSeconds: Double, cards: [FortuneCardDTO]) {
+                buffDurationSeconds: Double, cards: [FortuneCardDTO], buys: [FortuneBuyDTO] = []) {
         self.drawPrice = drawPrice
         self.dispelPrice = dispelPrice
         self.secondDrawPrice = secondDrawPrice
         self.buffDurationSeconds = buffDurationSeconds
         self.cards = cards
+        self.buys = buys
     }
 
     private enum CodingKeys: String, CodingKey {
-        case drawPrice, dispelPrice, secondDrawPrice, buffDurationSeconds, cards
+        case drawPrice, dispelPrice, secondDrawPrice, buffDurationSeconds, cards, buys
     }
 
     public init(from decoder: any Decoder) throws {
@@ -188,5 +204,7 @@ public struct FortuneFileDTO: Codable, Sendable {
         secondDrawPrice     = try c.decode(Int.self, forKey: .secondDrawPrice)
         buffDurationSeconds = try c.decode(Double.self, forKey: .buffDurationSeconds)
         cards               = try c.decode([FortuneCardDTO].self, forKey: .cards)
+        // Required: a file without it would quietly close her purse.
+        buys                = try c.decode([FortuneBuyDTO].self, forKey: .buys)
     }
 }

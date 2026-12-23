@@ -104,7 +104,8 @@ where its feather is the bottleneck) and, from km 12, 8 at km 20 and 6 at km 30 
 
 ## 5. Left open
 
-- 🐾 Кіготь has no recipe; the trader still buys no plant and no trophy.
+- 🐾 Кіготь has no recipe; the trader still buys no plant and no trophy. *(Since 2026-12-23 the fortune teller buys them all, the claw too:
+  `spec-teller-buys.md`.)*
 - The wormwood's card promises appetite and a cure for poison, and the game has no poison. Left as it stands.
 - The plants thinned the Fool's +20% loot (`spec-bestiary.md` §16.3), raised and not decided.
 - A 🏕 governor plans his road at the full step cost (`walkCost` in `PassiveExpeditionService`), so under the thrift he eats and

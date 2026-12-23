@@ -1431,6 +1431,24 @@ public enum ContentValidator {
             require(!fortune.cards.isEmpty, file: file, path: "cards",
                     rule: "fortune.deck_empty", "the deck is empty — a draw would have nothing to return")
 
+            // What she buys (2026-12-23, `spec-teller-buys.md`). She sells nothing
+            // back, so the one loop to close is another shop selling the same
+            // thing for less than she pays.
+            issues += duplicates(fortune.buys.map(\.itemId), file: file, collection: "buys")
+            for (index, row) in fortune.buys.enumerated() {
+                let path = "buys[\(index)]"
+                require(itemIds.contains(row.itemId), file: file, path: path, id: row.itemId,
+                        rule: "reference.item.unknown", "references unknown item \"\(row.itemId)\"")
+                require(row.silver >= 1, file: file, path: "\(path).silver", id: row.itemId,
+                        rule: "fortune.buy_price", "she pays \(row.silver) — a price is 1 or more")
+                if let shop = bundle.trader?.listings.first(where: { $0.itemId == row.itemId }),
+                   let qty = shop.buyPacketQty, let silver = shop.buyPacketSilver, row.silver * qty > silver {
+                    issues.append(.init(severity: .error, file: file, path: path, id: row.itemId,
+                                        rule: "fortune.buy_arbitrage",
+                                        message: "pays \(row.silver) for what the trader sells at \(silver)/\(qty) — a player could mint silver in a loop"))
+                }
+            }
+
             for (index, card) in fortune.cards.enumerated() {
                 let path = "cards[\(index)]"
                 // The id is both a locale-key suffix and a PNG filename under

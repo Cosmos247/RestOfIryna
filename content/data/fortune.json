@@ -1,5 +1,43 @@
 {
   "buffDurationSeconds" : 21600,
+  "buys" : [
+    {
+      "itemId" : "mat.herb_thyme",
+      "silver" : 5
+    },
+    {
+      "itemId" : "mat.herb_st_johns_wort",
+      "silver" : 7
+    },
+    {
+      "itemId" : "mat.herb_wormwood",
+      "silver" : 10
+    },
+    {
+      "itemId" : "mat.herb_pasque_flower",
+      "silver" : 20
+    },
+    {
+      "itemId" : "mat.trophy_venom",
+      "silver" : 8
+    },
+    {
+      "itemId" : "mat.trophy_fang",
+      "silver" : 8
+    },
+    {
+      "itemId" : "mat.trophy_feather",
+      "silver" : 10
+    },
+    {
+      "itemId" : "mat.trophy_horn",
+      "silver" : 12
+    },
+    {
+      "itemId" : "mat.trophy_claw",
+      "silver" : 14
+    }
+  ],
   "cards" : [
     {
       "effect" : {

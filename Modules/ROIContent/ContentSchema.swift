@@ -223,5 +223,9 @@ public enum ContentSchema {
     /// v34.
     /// So did the invite-a-friend programme (2026-12-05, `spec-referrals.md`):
     /// a required `referrals.json`. Read by no deployed binary either.
-    public static let current: Int = 35
+    /// v36 (2026-12-23): the fortune teller buys (`spec-teller-buys.md`).
+    /// `fortune.json` gains a required `buys`; a v35 binary would read the file
+    /// and never offer the sale, a v35 bundle on a v36 binary would stop on the
+    /// missing key.
+    public static let current: Int = 36
 }

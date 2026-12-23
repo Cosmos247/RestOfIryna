@@ -141,6 +141,7 @@ final class DomainContent: Sendable {
     let fortuneDispelPrice: Int
     let fortuneSecondDrawPrice: Int
     let fortuneBuffDurationSeconds: TimeInterval
+    let fortuneBuys: [FortuneBuyDTO]
     let fortuneCards: [FortuneCard]
     let fortuneCardsById: [String: FortuneCard]
 
@@ -370,6 +371,7 @@ final class DomainContent: Sendable {
         self.fortuneDispelPrice = fortune.dispelPrice
         self.fortuneSecondDrawPrice = fortune.secondDrawPrice
         self.fortuneBuffDurationSeconds = fortune.buffDurationSeconds
+        self.fortuneBuys = fortune.buys
         // Deck order decides which card a given `randomElement()` roll returns.
         self.fortuneCards = fortune.cards.map(\.domain)
         self.fortuneCardsById = Dictionary(fortuneCards.map { ($0.id, $0) },

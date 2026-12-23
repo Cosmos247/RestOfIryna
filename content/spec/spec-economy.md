@@ -552,6 +552,9 @@ has its own value when silver has so little else to do.
 
 ---
 
+> *Amended 2026-12-23 (`spec-teller-buys.md`).* One more faucet: the fortune teller buys herbs and trophies at 5–20 🪙,
+> about 8–9 🪙 for a walk to km 10 and back.
+
 ## 4b. Coins on the ground (added 2026-09-15)
 
 A fifth step event. Walking a kilometre can turn up **2, 5, 10 or 20 silver**,

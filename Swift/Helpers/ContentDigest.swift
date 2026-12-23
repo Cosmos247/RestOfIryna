@@ -410,6 +410,7 @@ enum ContentDigest {
         digest.combine(FortuneCatalog.dispelPrice)
         digest.combine(FortuneCatalog.secondDrawPrice)
         digest.combine("\(FortuneCatalog.buffDurationSeconds)")
+        for row in FortuneCatalog.buys { digest.combine("buys \(row.itemId)@\(row.silver)") }
         for card in FortuneCatalog.all { digest.combine(fingerprint(card)) }
         for cardId in FortuneCatalog.all.map(\.id) + ["nope", ""] {
             digest.combine(FortuneCatalog.find(cardId).map(fingerprint) ?? "-")
