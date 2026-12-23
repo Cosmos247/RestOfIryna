@@ -264,10 +264,11 @@ Found by reading every carol text against the code before the first evening; the
 3. **«Миска порожня…»** gains «Нові колядники прийдуть після 12:00.» (`window.empty.tomorrow`) when the window had its three carols of the
    day — lit again, it is on nobody's list until then. Not said when a carol of today is still to come, nor when the holiday closes by that 12:00.
 4. **A window's button is the nick, then the manor**: «🕯 Остап — «Вербівка»» (the manor first before).
-
 5. **The list is ten windows a page, all of them** (thirty and no more before): arrows naming the neighbouring page's range — «◀️ 1–10»,
    «21–30 ▶️» — as «👥 Запросити друзів» has them (`FriendPaging` at `CarolMath.windowsPerPage`). The order is as it was: the fewest
    carols today first, then by nick. The way back from a window opens the page it was picked on.
 6. **«🔎 За ніком» is gone** with its question and its three keys (the owner).
+7. **The star's notice** is the owner's pick of three, «Б»: the story, then where to go and what it brings, for a host and for a caroler. It
+   promises no prize for 🌟 — none is decided. Its button names and its numbers are pinned against the data by `EventCubTests`.
 
 Swift + Lingo: a build and a RESTART, no migration, no data.

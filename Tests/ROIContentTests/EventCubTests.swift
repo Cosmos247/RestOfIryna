@@ -137,6 +137,22 @@ final class EventCubTests: XCTestCase {
             XCTAssertTrue(road.contains("%{estate}") && road.contains("%{time}"))
             XCTAssertNotEqual(try line(keys.carolWindowTaken), try line(keys.carolNoWindows))
             XCTAssertTrue(try line(keys.windowEmptyTomorrow).contains("12:00"))
+            // The star's notice walks the player by the buttons' own names, and
+            // its numbers are the bowl's.
+            let star = try line(keys.notice("star"))
+            for path in [["commands.estate"], ["commands.capital", "capital.button.street.castle", "capital.button.palace"]] {
+                XCTAssertTrue(star.contains(try path.map(line).joined(separator: " → ") + " → "), "\(language) \(path)")
+            }
+            XCTAssertTrue(star.contains("→ 🕯 " + (try line(keys.windowButton)) + "."))
+            XCTAssertTrue(star.contains("→ 🌟 " + (try line(keys.carolButton)) + "."))
+            XCTAssertTrue(star.contains("🥣 " + (try line("item.food.kutia"))))
+            let items = try shipped().items
+            for input in try XCTUnwrap(try christmas().carols).bowlInputs {
+                let icon = try XCTUnwrap(items.first { $0.id == input.itemId }?.icon)
+                XCTAssertTrue(star.contains("\(input.count) \(icon)"), "\(language) \(input.itemId)")
+            }
+            XCTAssertTrue(star.contains(language == "uk" ? "до трьох колядок" : "Up to three carols"))
+            XCTAssertEqual(try christmas().carols?.carolerDailyCarols, 3, "the notice says three in words")
             // Popups: Telegram refuses one over 200 UTF-16 units.
             for key in [keys.carolRoadLeft, keys.carolWindowTaken] { XCTAssertLessThan(try line(key).utf16.count, 140) }
         }

@@ -1927,7 +1927,7 @@
   "event.christmas_2026.cub.chase.button": "Chase it off!",
   "event.christmas_2026.cub.chase.done.cub": "The cub lunges — %{enemy} flees between the firs.\nThe fight is over.",
   "event.christmas_2026.cub.chase.done.wolf": "The wolf lunges — %{enemy} flees between the firs.\nThe fight is over.",
-  "event.christmas_2026.notice.star": "Christmas Eve. In the palace a star has been lit from the royal hearth.\nThe old folk say no rabid beast will come near a house all year once carols have been sung there by this light.\nThe King asks the governors to carry the light to one another's manors. Whoever waits for carolers — light your window.",
+  "event.christmas_2026.notice.star": "Christmas Eve. In the palace a star has been lit from the royal hearth.\nThe old folk say no rabid beast will come near a house all year once carols have been sung there by this light. The King asks the governors to carry the light to one another's manors.\n\n🕯 Waiting for carolers?\nLight your window: 🏰 Estate → 🕯 Light a window. It takes 3 🌰 and 3 🫐. Every carol brings you 🌟 light, and one of your plots a harvest beyond full.\n\n🎶 Going caroling?\n🏛 Capital → 👑 Castle Street → 👑 Palace → 🌟 Go caroling. Every carol brings 🥣 Kutia and 🌟 light. Up to three carols a day.",
   "event.christmas_2026.light.gain": "Light: +%{n} (total %{total}).",
   "event.christmas_2026.light.word": "light",
   "event.christmas_2026.carol.button": "Go caroling",
