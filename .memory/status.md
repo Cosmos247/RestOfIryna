@@ -37,6 +37,9 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
+**2026-12-23 — the fortune teller buys** (`content/spec/spec-teller-buys.md`; `18014b1` · `1ca0fe3`, NOT live — schema v36, a restart, no migration): four herbs and
+five trophies at 5–20 🪙 (`fortune.json` → `buys`), «💸 Продати» on her screen, the trader's question and sale (`TownBuyer`), a lone unit asked too.
+
 **2026-12-22 — sparing Vigor is a chance** (`content/spec/spec-vigor-chance.md`; LIVE since the 2026-12-23 11:34 restart): the Chariot, the Hanged
 Man and Міцна are each 50% to spend nothing, the Devil 50% to spend twice, «(−0)» / «(−4)» by the pool; the third pass finds 10 in 100 (23);
 the estate's hint at 0 Vigor with food at hand. 898 tests.

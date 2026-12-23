@@ -2237,6 +2237,14 @@ Moved here from `Prompt.md` on 2026-09-20: it had reached 261 lines, 53% of the 
 primer, and a QA checklist read at the start of every session is not a primer. Grouped by
 what shipped when, newest first.
 
+**Added 2026-12-23, evening — the fortune teller buys (`spec-teller-buys.md`; NOT live: schema v36, Swift and Lingo, a restart; no migration):**
+- [ ] «🔮 Ворожка» → «💸 Продати» under «🧪 Настоянки», with a card to draw and while one waits; the list on her photo: only what is in the bag (and
+      on the wagon in town), «🌿 Чебрець · 🎒 6 · 🪙 5»; with nothing — «При вас немає ні трав, ні трофеїв для казана.»; «🔙 Назад» → her screen.
+- [ ] A row → «Скільки «Чебрець» продати?», «💰 Продати всі (6) · 🪙 30», a typed number, «❌ Скасувати»; the banner, the list
+      redrawn with the new balance. ONE unit: «Продати «Сон-трава» за 🪙 20? Назад Ворожка не продає.» → «✅ Продати»; a word typed → «❌ Оберіть кнопку». A double tap on «Продати всі» sells once. With «Гадюча отрута» taken, 💧 shows the ⚠️ line.
+- [ ] A sale to her does not move «Оптовий день» nor the decree that asks for a sale to the trader; the trader himself sells as before, his too.
+- [ ] The guide: «🧪 Настоянки» lists the nine prices, «💼 Крамар» and «🐾 Звірі» name her. `/content`: schema v36, hash `674735c6`.
+
 **Added 2026-12-23, evening — the cub's reminder (NOT live: Swift and Lingo, a restart; no migration):**
 - [ ] «🏠 Дім»: «🐺 Вовченя 🥩» before the feeding (without meat too), «🐺 Вовченя 🤍» after it, «🐺 Вовченя» once stroked; stroked first — still 🥩.
       The «🏠 Дім» button itself carries no mark. After 12:00 the 🥩 is back.
@@ -4445,7 +4453,7 @@ every quiz answer since early November, each item then checked in the code. Put 
 - more estate levels («корисних рівнів маєтку скоро буде більше, ми зробимо це пізніше», 10-02) — still 7;
 - more beasts («Я буду додавати більше звірів потім», 10-13) — still 14 on the trail;
 - the two decrees cut on 09-21 («запам'ятай на майбутнє»): «Не в лахмітті» (no item fills the off-hand or the accessories) and «Серед своїх» (a guild);
-- seasonal leaderboards (09-12); a use for 🐾 Кіготь (11-05: the other four trophies went into tinctures, the trader buys none).
+- seasonal leaderboards (09-12); a use for 🐾 Кіготь (11-05: the other four trophies went into tinctures; since 12-23 the fortune teller buys it at 14 🪙, built, not live).
 **Shown the same day, NOT answered — build none of it unasked:** decrees #1 and #2 as one (23 of the 54 players in `king_progress` on 12-06 stood on them; #2's
 five beasts count only from #1's report at the palace, so a newcomer rides to town twice — `MainController`'s comment «turned in there in one
 visit» is wrong about #2); the guild's founding level (30; the last decree, level 25, was reached by 3 of 54 in two months, and the wipe takes the guild that

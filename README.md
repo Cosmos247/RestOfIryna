@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 901 tests (2026-12-23); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 905 tests (2026-12-23); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -143,6 +143,7 @@ RestOfIryna/
 │   │   ├── CapitalController+Rewards.swift # 2026-11-01 — a holiday's prizes in the palace after the close: the King's words, the place and «💰» under the palace card, «🎁 Отримати нагороду» (`event:reward:`, claimed in `MainController`)
 │   │   ├── CapitalController+Stable.swift # 2026-11-08 — the stable on Поділ (`content/spec/spec-wagon.md`, `spec-horse.md`): the Rysak «🐴 Рисак» and the wagon «🫏 Віз» hired for 1 год / 3 год / 1 день / 7 днів, a column each, each asked first; the answer names its length and price
 │   │   ├── CapitalController+Tinctures.swift # 2026-11-07 — the fortune teller's tinctures (`content/spec/spec-tinctures.md`): «🧪 Настоянки» on her screen opens the list in the same bubble, a card counts the BAG and her fee, «🧪 Зварити» and «📌 У нотатник» under it
+│   │   ├── CapitalController+TellerBuys.swift # 2026-12-23 — what the fortune teller buys (`content/spec/spec-teller-buys.md`): «💸 Продати» on her screen; the question and the sale are the trader's
 │   │   ├── ExplorationController+Manor.swift # 2026-10-29 — a holiday's manor on the walk (Велесова ніч): the entrance at its km, the gate's question, a step deeper that is always a fight, the step back refused, the close that walks the player out
 │   │   ├── ExplorationController+Winter.swift # 2026-12-01 — winter on the walk (`content/spec/spec-winter-forest.md`): the ice and the silver's winter lines, the hunter's fire (roasts raw meat) and the trader's sled (a hand for silver), each once a walk
 │   │   ├── ExplorationController+Cub.swift # 2026-12-03 — the Christmas wolf cub on the walk (`content/spec/event-christmas-2026.md`): the find on km 1–5 with «🐾 Забрати додому» under the step, the cub's lines at the edge, under a step and on the death screen
@@ -193,6 +194,7 @@ RestOfIryna/
 │   │   ├── BagCatalog.swift      # Phase 5.3d — bag tier ladder (6 tiers: 25/35/45/60/75/90 slots — top two steps re-spread to +15 each on 2026-09-16; per-unit since the 2026-05-12 pivot, which replaced 5 tiers of 20/30/40/55/75), estate-tier gates per step, hide + iron materials only
 │   │   ├── TravelState.swift     # Phase 6.0 — Fluent model: per-user in-flight trip between estate and capital (user_id unique, destination, ends_at)
 │   │   ├── TraderCatalog.swift   # Phase 6.1 + v2 economy rebase — 11 trader listings, per-unit pricing (1g/2g/3g/5g/10g/100g sell), flat 2× sell:buy spread; **2026-11-12:** a row may omit its buy side — the ingot, which he buys at 120 and never sells (`isSold`)
+│   │   ├── TownBuyer.swift       # 2026-12-23 — who in town buys from the bag, the trader or the fortune teller, and what a unit is worth to them
 │   │   ├── TavernCatalog.swift   # Phase 6.2 — 9 cooked-dish prices (25–180🪙, a flat 2.5× of material cost since 2026-09-18), shared wager tiers [10, 25, 50] for dice + darts
 │   │   ├── FortuneCatalog.swift  # Phase 6.4 — 22 Major Arcana tarot cards. `FortuneEffect` struct with 14 optional fields (stat bonuses, multipliers, one-shots, Wheel random). drawPrice 10g, dispelPrice 30 and secondDrawPrice 20 (2026-10-10), buffDurationSeconds 6h (the 24 h cooldownSeconds left on 2026-10-09: the next card waits for the later of the card's window and the next 12:00). assetPath(for:) → Assets/capital/fortune/<id>.jpg
 │   │   ├── TavernGameMessage.swift # 2026-05-20 — Fluent model for the 24h tavern-clutter cleanup (telegram_id, message_id, created_at; no User FK). One row per chat message a dice/darts round leaves; TavernCleanupService deletes them once >24h old (Telegram blocks deleting private-chat dice younger than that).
@@ -1011,7 +1013,7 @@ minutes; «🍞 Королівський пайок» — half the Vigor on esta
 chance, so a card and a tincture combine (`spec-vigor-chance.md`); a hint on the estate at 0 Vigor with food at hand. The holiday: the
 deer's first meeting on one walk in four; the cub a teen from 25.12, fed 1 / 2 / 2 / 3, its chase-off paying a quarter of the beast's XP.
 **Built 2026-12-23, not live yet** (no migration): the cub's button in «🏠 Дім» shows what today's care still waits for, 🥩 then 🤍; the
-12:00 message says the cub is hungry.
+12:00 message says the cub is hungry; the fortune teller buys herbs and trophies (`content/spec/spec-teller-buys.md`, content schema v36).
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-23 evening)* **records of the cub's reminder**. No restart.
+- *(next commit, 12-23 evening)* **records of the fortune teller's purchases**. No restart.
+- `1ca0fe3` (12-23) **selling to the fortune teller** — `TownBuyer`, `CapitalController+TellerBuys`, `TraderService.sell(…to:…)`, a yes or no for one
+  unit, the guide; 905 tests. NOT live (a restart).
+- `18014b1` (12-23) **what she buys** — `fortune.json` → `buys` (schema v36), `fortune.buy_price` / `fortune.buy_arbitrage`, `spec-teller-buys.md`,
+  `TellerBuysTests`. `records` → `2d738e33c49d67c9`, content hash → `674735c6`, COMBINED → `80345cb4ab283180`. NOT live (a restart).
+- `ccf7c61` (12-23) **records of the cub's reminder**. No restart.
 - `f53ce7e` (12-23) **the 12:00 line** «🐺 Вовченя чекає вас біля печі: голодне й скучило.», left out for a cub already fed that day. NOT live (a restart).
 - `c648ec5` (12-23) **the cub's button wears today's care** — 🥩 until fed, then 🤍 until stroked (`CubMath.careMark`); 901 tests; the digest
   unmoved. NOT live (a restart).
@@ -1485,6 +1490,18 @@ free at once, nothing free, the guild's later; the copy П1–П5), and the owne
   a minute). On a stage day the stage's line stays.
 - Checks: the build, 901 tests (+1, `testTheButtonMarksWhatTodaysCareStillWaitsFor`), `validate --strict` clean, the digest and the content hash
   equal to production's. No migration, no `events.json` change; Swift + Lingo, so a restart.
+
+## Session — 2026-12-23, evening (the fortune teller buys) — `18014b1` · `1ca0fe3`
+
+- **The ask**, of 12-21 and again: she should buy the tinctures' ingredients. The owner wanted the players' prices from the chat: the group is private and
+  the chat bot stores nothing; the in-game Базар read instead, on production, read-only: five lots, unsold (🌸 18, 🦷 5, 💧 6 / 14 / 50). A sold lot is
+  deleted and logged nowhere, so past prices cannot be read.
+- **The prices:** the 12-21 proposal; its half recommended over it (below every lot) and picked «поки», then replaced by the full one the same evening; the claw
+  added on the owner's word, 14 🪙 derived from the horn's 12. A played sample in chat, the draft spec, signed off with the lone unit asked.
+- **Built** as `spec-teller-buys.md` §7. The trader's flow was made to carry a buyer rather than copied. Not walked: the list, the question and the sale
+  live in the bot target.
+- **One unit** first asked with «Продати всі (1)»; shown to the owner, replaced by a yes or no of its own («✅ Продати»).
+- Checks: 905 tests (+4), `validate --strict` clean, `records` alone moved in the digest.
 
 ## Session — 2026-12-22 evening → 12-23 noon (the leaders' pace; the start made easier; Vigor by chance; the holiday's numbers) — `e46a0ce` … `5f6db9c`
 
