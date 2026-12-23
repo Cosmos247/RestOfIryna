@@ -267,7 +267,8 @@ The verification has four parts:
   ([[feedback-digest-names-constants]] again).
 - **What the fortune teller buys, and the Master's smelt (2026-12-23, schema v36, not live yet).** `fortune.json` → `buys` (`{itemId, silver}`; `fortune.buy_price`,
   `fortune.buy_arbitrage`) and `master.json` → `smelt` (a furnace recipe by id, `leavesOut`, the fee; four `master.smelt_*` rules — never below what the trader pays
-  for the iron). Both required, both a `/reload` knob after the first release. `spec-teller-buys.md`, `spec-master-smelts.md`.
+  for the iron). Both required, both a `/reload` knob after the first release. `spec-teller-buys.md`, `spec-master-smelts.md`. `master.json` → `weaponRepairPerPoint`
+  (required, > 0: `master.weapon_repair`) joined v36 the same night; the repair's arithmetic is `ROISim/RepairMath`.
 - **A holiday may have no manor (2026-12-03, schema v35, `event-christmas-2026.md` + `-part2.md`).** An event's
   `entranceKm`, `creatureLevelOffset`, `creatures` and `rooms` decode as optional (absent = 0 / none;
   `EventDTO.hasManor` = an entrance km), so a v34 binary would stop on the Christmas event — the handshake names it.

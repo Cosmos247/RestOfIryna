@@ -413,6 +413,7 @@ Decision (2026-05-11): keep single source of truth on `User.level`/`User.xp` (St
 - [x] **Master** *(landed 2026-05-21, expanded 2026-05-22)* — armor shop / repair / enchant; the first real silver sink. Durability system on `InventoryEntry.durability`/`max_durability` + `enchant_level` (via `AddGearCondition`); `GearConditionService` model-C wear (win 1 / loss 3 / flee 5, point-by-point across random equipped pieces). **2026-05-22 expansion:** (1) enchant gives a class-identity bonus on top of flat DEF (⚔️ +DEF / 🏹 +dodge / 🔮 +crit), cap raised +3→+5, non-linear point curve (1/2/3/5/8), step costs 40/100/220/450/850🪙 + hide; (2) premium armor buy prices (Forester set 485🪙 ≈4× material value) + heavier craft recipe (40🦴 + 8🔩 iron); (3) **weapon durability** by tier (`WeaponUpgradeCatalog.durabilityByTier` 30/40/50/70/100) — weapon joins the wear pool, at 0 keeps HALF its stats (lore: King's weapon can't break), repair is 1🪙/point with no max shave, class-flavoured repair buttons (🗡 Sharpen / 🏹 Restring / 🔮 Re-empower); (4) inventory gear-detail card (tap → HTML message with stats + durability + enchant). Gem inlay still deferred. **2026-10-06:** the Master's screen photo `Assets/capital/master.jpg` is supplied (the owner's art); `showMaster` already sent it through `sendCachedPhoto`, so no code moved — every sub-screen now edits the photo's caption, the longest (the lesson card) ≈450 of Telegram's 1024.
   - *2026-10-10 (`7995d2a`, deployed 2026-10-11 13:21):* **the armour repair halved** on players' complaints — `repairCostFraction` 0.5 → 0.25 (a point: hood 0.5, boots 0.8, breeches 1.25, jerkin 1.5; the set from zero 203, was 405; the weapon keeps 1). The max shave, the cut maxima and the Master's screens were asked about and kept.
   - *2026-10-24 (`a0386b1`, live since the 2026-10-31 02:01 restart):* **the armour repair back at ×0.5** once a fight wore half as much — `repairCostFraction` 0.25 → 0.5 (a point: hood 1, boots 1.6, breeches 2.5, jerkin 3; the set from zero 405; the weapon keeps 1). The owner's call on the per-player reckoning (`.memory/rebalance.md` → "The repair back at ×0.5").
+  - *2026-12-23 (`e98a1bd`, NOT live):* **every repair halved** on players' complaints — `repairCostFraction` 0.25, the weapon ½ 🪙 a point (`weaponRepairPerPoint`, data now); the shave kept a third time (`.memory/rebalance.md` → "The repair halved for good measure").
 - [x] **Two streets** *(landed 2026-09-20, live since the 2026-09-22 00:22 deploy)* — the capital keyboard had reached
       six rows and was the constraint on adding anything else to town, so the places split
       across two streets and the arrival square kept none of them. **👑 Замкова** (Castle
@@ -2240,6 +2241,10 @@ what shipped when, newest first.
 **Asked 2026-12-23, not answered:** run the sale to the fortune teller and the Master's smelt on a scratch Postgres on the Mac before the restart. Both write silver and
 items and neither has met a database; downloading and starting the embedded binaries was refused by the safety check on 12-06, so it needs the owner's yes.
 
+**Added 2026-12-23, late night — the repair halved (NOT live: Swift, data and Lingo, the same restart; no migration):**
+- [ ] «🛠 Майстер» → «⚒️ Полагодити»: a jerkin asks 1,5 🪙 a missing point (20/50 — 45), a weapon half its missing points; the silver taken is the silver asked; the armour's
+      maximum still falls by 1. The guide's «🔧 Знос і ремонт»: «зброя — 🪙 0,5 за очко», «броня — 25% її ціни».
+
 **Added 2026-12-23, late night — the arena's five leagues (NOT live: data and Lingo, the same restart, and `pm2 restart ArtaniaChat`; no migration):**
 - [ ] «⚔️ Ристалище» and «🏆 Честь»: «Честь: 1000 · ліга «Боєць»», everyone's Honor as it was; the guide's «Ристалище» lists the five with their thresholds.
 - [ ] `/card` in the players' chat names the same league as the arena — look at a fighter with Honor 900–999 («Боєць»; «Новак» there = the chat bot was not restarted).
@@ -2264,7 +2269,7 @@ items and neither has met a database; downloading and starting the embedded bina
 - [ ] With «Виплавка» taken or «Руки майстра» open — the ℹ️ line, and neither moves after a smelt; with «Ковальська руда» taken — the ⚠️ line; with «Камінь і залізо» open and under
       8 🟤 in the warehouse — «⚠️ Відкритий указ: Камінь і залізо — на складі 3/8 🟤», gone once 8 lie there. The workshop's own
       smelt still counts for both.
-- [ ] The guide: «🛠 Майстер», «Майстерня», «Де взяти залізо?». `/content`: schema v36, hash `770c6317`.
+- [ ] The guide: «🛠 Майстер», «Майстерня», «Де взяти залізо?». `/content`: schema v36, hash `4dc09f8e`.
 
 **Added 2026-12-23, evening — the fortune teller buys (`spec-teller-buys.md`; NOT live: schema v36, Swift and Lingo, a restart; no migration):**
 - [ ] «🔮 Ворожка» → «💸 Продати» under «🧪 Настоянки», with a card to draw and while one waits; the list on her photo: only what is in the bag (and

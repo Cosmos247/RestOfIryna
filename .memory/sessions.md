@@ -11,7 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-23 late night)* **records of the two below**. No restart.
+- *(next commit, 12-23 late night)* **records of the halved repair**. No restart.
+- `e98a1bd` (12-23) **the repair halved** — `master.json` → `repairCostFraction` 0.25, the new `weaponRepairPerPoint` 0.5 (schema v36 still), `RepairMath`,
+  `master.weapon_repair`, the guide's rate off the data; 919 tests. `records` → `b440e7b9a68ca66e`, content hash → `4dc09f8e`, COMBINED → `e99d55ba2c443dbb`. NOT
+  live (a restart, no migration).
+- `05e53af` (12-23) **records of the two below**. No restart.
 - `8e4c77e` (12-23) **the arena's ad post names the five leagues**. No restart.
 - `1ad7530` (12-23) **the arena's five leagues** — `arena.json` → `leagues` 0 / 900 / 1100 / 1300 / 1500, Новак → Боєць → Вартовий → Гвардієць → Воєвода;
   «Честь: 1000 · ліга «Боєць»» on the arena's home and «🏆 Честь»; 915 tests. `records` → `09a0d39fd8b87b4f`, content hash → `770c6317`, COMBINED →
@@ -1505,6 +1509,16 @@ free at once, nothing free, the guild's later; the copy П1–П5), and the owne
   a minute). On a stage day the stage's line stays.
 - Checks: the build, 901 tests (+1, `testTheButtonMarksWhatTodaysCareStillWaitsFor`), `validate --strict` clean, the digest and the content hash
   equal to production's. No migration, no `events.json` change; Swift + Lingo, so a restart.
+
+## Session — 2026-12-23, late night (the repair halved) — `e98a1bd`
+
+- **The ask:** «гравці скаржаться на велику ціну ремонту». Laid out: the formula, the October history (halved 10-10, back 10-24), half against −30%, the shave named apart.
+- **The owner's picks:** half for armour and weapon; the shave as it is; the live numbers shown before the build. They moved the diagnosis from L5–6 to L7–9
+  (`.memory/rebalance.md` → "The repair halved for good measure").
+- **Asked on the way:** does the price fall as the maximum does? A point's does not (it divides by the starting 50), a full repair's does.
+- **Built:** the weapon's ×1 out of the code into the data; both prices in `RepairMath`, where a test can reach them. The guide had the weapon's «1» typed into the copy,
+  against its own rule — it reads the data now.
+- Checks: 919 tests (+4, the price test seen to fail on yesterday's prices), `validate --strict` clean, the digest moved in `records` alone. Not walked.
 
 ## Session — 2026-12-23, late night (the arena's leagues) — `1ad7530` · `8e4c77e`
 

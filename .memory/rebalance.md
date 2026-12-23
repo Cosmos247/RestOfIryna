@@ -2804,3 +2804,28 @@ duels each, **later** L10–25 after 300:
 - A start of 0 does not work: after 300 duels the best stands near 800.
 - **Moving the start later means moving everyone's Honor by the same number** (a migration), or newcomers outrank those who have fought.
 - Not read: the real Honor on production (asked, not answered). The pairing is random here and by challenge in the game, so the shares are a guide, not a forecast.
+
+## The repair halved for good measure — 2026-12-23 (the owner's pick; the shave kept)
+
+Players of the new game: the repair is too dear. The owner picked half for everything over −30%, and asked to see the live numbers before the build.
+Since 10-24 a point had cost 1 / 1.6 / 2.5 / 3 and a weapon's 1 — 1.82 on average with a full kit, 0.91 a won fight whatever the beast, against 2–3 🪙 of hides
+from the boar on (5.4 from the rabid bear) and none from the viper and the eagle.
+
+**Read off production** (read-only, on the owner's word, 12-23 22:12; the 58 players with 30+ fights in 72 hours, each on their OWN worn kit, as if it is kept mended):
+
+| level | players | wins a day | repair a day | purse | mend all now | cannot pay for that |
+|---|---|---|---|---|---|---|
+| 1–3 | 1 | 19 | 13 → 6 | 15 | 19 → 10 | 1 → 0 |
+| 4–6 | 17 | 25 | 24 → 12 | 99 | 27 → 14 | 4 → 2 |
+| 7–9 | 27 | 81 | 80 → 40 | 172 | 144 → 73 | **14 → 6** |
+| 10–12 | 8 | 272 | 269 → 135 | 306 | 184 → 92 | 0 |
+| 13+ | 5 | 567 | 546 → 273 | 640 | 203 → 102 | 0 |
+
+Medians. The four jobs of a day pay 144 at L8 and about 150 at L10–15. The server: 4,747 points a day, 84% of them from wins, 7,992 🪙 a day → 3,996; the five who
+fight most pay 39% of it, the weapon is 16% of it.
+
+- **My own estimate had put the pain at L5–6** (120 wins a day assumed; the median is 25). Read the fights before naming who suffers.
+- Not in it: the passive runs (no `fight_log` row) and the rounding of small repairs. A day is the 72 hours ÷ 3 — they touch four game days, so ÷ 4 understates.
+- The shave was named again (a jerkin mended every 10 points carries ~0.7 🪙 a point of its own rebuy, a +5 one ~6) and **kept**, a third time.
+- Every repair also charges for the point it shaves off: 20/50 pays for 30 and becomes 49/49. Told to the owner, left as it is.
+- To compare after the restart: the SQL is `.memory/live-ops.md` → "Wear and repair".
