@@ -37,6 +37,10 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
+**2026-12-23 — the Master teaches smelting** (`spec-master-smelts.md` §8; `88ecf22`, NOT live — the same restart, WITH a migration): the workshop's own smelt is a learned
+recipe; from estate level 3 «🔥 Урок: плавити руду» sells it for 4 🟤 + 2 🪵 + 30 🪙 and leaves the piece; whoever has a workshop already counts as taught
+(`TeachSmeltToWorkshopOwners`); his paid smelt stays.
+
 **2026-12-23 — Міцна настоянка weakened** (`3674663`, `items.json`, NOT live — the same restart): a 25% chance to spend no Vigor for 30 minutes (50% for an hour); the
 +30%, the recipe and the fee as they were (`spec-vigor-chance.md` §6).
 

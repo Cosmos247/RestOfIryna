@@ -2238,8 +2238,17 @@ Moved here from `Prompt.md` on 2026-09-20: it had reached 261 lines, 53% of the 
 primer, and a QA checklist read at the start of every session is not a primer. Grouped by
 what shipped when, newest first.
 
-**Asked 2026-12-23, not answered:** run the sale to the fortune teller and the Master's smelt on a scratch Postgres on the Mac before the restart. Both write silver and
+**Asked 2026-12-23, not answered:** run the sale to the fortune teller, the Master's smelt and — since the late night — his lesson and its migration on a scratch Postgres on the Mac before the restart. Both write silver and
 items and neither has met a database; downloading and starting the embedded binaries was refused by the safety check on 12-06, so it needs the owner's yes.
+
+**Added 2026-12-23, late night — the Master teaches smelting (`spec-master-smelts.md` §8; NOT live: Swift, data, Lingo and a MIGRATION, the same restart):**
+- [ ] **Right after the restart, the table:** `SELECT count(*) FROM learned_recipes WHERE recipe_id = 'recipe.smelt_iron'` equals `SELECT count(*) FROM users WHERE estate_level >= 3`;
+      the log says «TeachSmeltToWorkshopOwners: N workshop owner(s) know the smelt».
+- [ ] An account with a workshop from before: the smelt works as it did, no lesson in the Master's menu.
+- [ ] An account that reaches estate level 3 after it: «🔩 Шматок заліза» without «✅» and the modal «Ви ще не вмієте плавити руду…»; an old smelt card in chat — the same modal.
+- [ ] His menu: «🔥 Урок: плавити руду», «✅» with 4 🟤, 2 🪵 and 30 🪙 in the bag; short of one — its modal. The lesson: the banner, his words as a message of their own, the
+      button gone, the workshop smelting. A double tap pays once. Below estate level 3 there is no button.
+- [ ] The paid smelt for 10 🪙 works before the lesson and after it; the lesson moves neither «Руки майстра» nor «Виплавка».
 
 **Added 2026-12-23, late night — Міцна настоянка at 25% for 30 minutes (NOT live: data, the same restart):**
 - [ ] Her card, the bag's card and the guide: «🍖 +30% Снаги · 25% шанс не витратити снагу · 30хв»; drunk — the profile's clock starts at 30 minutes; a bottle drunk before the
@@ -2273,7 +2282,7 @@ items and neither has met a database; downloading and starting the embedded bina
 - [ ] With «Виплавка» taken or «Руки майстра» open — the ℹ️ line, and neither moves after a smelt; with «Ковальська руда» taken — the ⚠️ line; with «Камінь і залізо» open and under
       8 🟤 in the warehouse — «⚠️ Відкритий указ: Камінь і залізо — на складі 3/8 🟤», gone once 8 lie there. The workshop's own
       smelt still counts for both.
-- [ ] The guide: «🛠 Майстер», «Майстерня», «Де взяти залізо?». `/content`: schema v36, hash `58214a16`.
+- [ ] The guide: «🛠 Майстер», «Майстерня», «Де взяти залізо?». `/content`: schema v36, hash `8925e616`.
 
 **Added 2026-12-23, evening — the fortune teller buys (`spec-teller-buys.md`; NOT live: schema v36, Swift and Lingo, a restart; no migration):**
 - [ ] «🔮 Ворожка» → «💸 Продати» under «🧪 Настоянки», with a card to draw and while one waits; the list on her photo: only what is in the bag (and

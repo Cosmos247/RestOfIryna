@@ -11,7 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-23 late night)* **records of the weaker tincture**. No restart.
+- *(next commit, 12-23 late night)* **records of the smelting lesson**. No restart.
+- `88ecf22` (12-23) **the Master teaches smelting** — `RecipeCategory.requiresLearning` for the furnace, `MasterSmeltService.lesson`, `smelt.lessonSilver`,
+  `TeachSmeltToWorkshopOwners`, `master.smelt_lesson`, the reachability rule for a furnace recipe; 922 tests. `records` → `67c4a443570f74cb`, content hash → `8925e616`,
+  COMBINED → `799ae64730fc7966`. NOT live (a restart AND a migration).
+- `0be8883` (12-23) **records of the weaker tincture**. No restart.
 - `3674663` (12-23) **Міцна настоянка at 25% for 30 minutes** — `items.json` → `potion.thyme_strong` (50% for an hour before); 919 tests, the averages and the pacing
   test on the shipped number. `records` → `80244ba2c08f8612`, content hash → `58214a16`, COMBINED → `ce9ca0633a90c8e7`. NOT live (the same restart).
 - `20483f5` (12-23) **records of the halved repair**. No restart.
@@ -1512,6 +1516,16 @@ free at once, nothing free, the guild's later; the copy П1–П5), and the owne
   a minute). On a stage day the stage's line stays.
 - Checks: the build, 901 tests (+1, `testTheButtonMarksWhatTodaysCareStillWaitsFor`), `validate --strict` clean, the digest and the content hash
   equal to production's. No migration, no `events.json` change; Swift + Lingo, so a restart.
+
+## Session — 2026-12-23, late night (the Master teaches smelting) — `88ecf22`
+
+- **The ask, in three messages:** a quest around the smelt (cut off mid-sentence); then «1 варіант» of three guesses, an errand opening the Master's paid smelt, for which a
+  whole design was written; then what was meant — at estate level 3 he TEACHES smelting, and only then does the workshop smelt. A cut-off ask is asked about, not guessed.
+- **Picked:** whoever has a workshop counts as taught; the lesson is one ordinary smelt and 30 🪙. The texts went uncommented and are built as shown.
+- **Built** on the learned recipes the kitchen already had, so every card and tap that gated a dish now gates the smelt. The migration is the deploy's only one.
+- **Not checked against a database:** neither the migration nor the lesson's transaction has met one. The migration's SQL was parsed by Postgres's own parser (`pglast`) and
+  its columns compared with the tables'. A rehearsal on a temporary Postgres on the Mac was explained to the owner and asked for; not answered (`TODO.md` → Walk list, on top).
+- Checks: 922 tests (+3), `validate --strict` clean, the digest moved in `records` alone. Not walked.
 
 ## Session — 2026-12-23, late night (Міцна настоянка weakened) — `3674663`
 

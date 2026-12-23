@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 919 tests (2026-12-23); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 922 tests (2026-12-23); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -144,7 +144,7 @@ RestOfIryna/
 │   │   ├── CapitalController+Stable.swift # 2026-11-08 — the stable on Поділ (`content/spec/spec-wagon.md`, `spec-horse.md`): the Rysak «🐴 Рисак» and the wagon «🫏 Віз» hired for 1 год / 3 год / 1 день / 7 днів, a column each, each asked first; the answer names its length and price
 │   │   ├── CapitalController+Tinctures.swift # 2026-11-07 — the fortune teller's tinctures (`content/spec/spec-tinctures.md`): «🧪 Настоянки» on her screen opens the list in the same bubble, a card counts the BAG and her fee, «🧪 Зварити» and «📌 У нотатник» under it
 │   │   ├── CapitalController+TellerBuys.swift # 2026-12-23 — what the fortune teller buys (`content/spec/spec-teller-buys.md`): «💸 Продати» on her screen; the question and the sale are the trader's
-│   │   ├── CapitalController+Smelt.swift # 2026-12-23 — «🔥 Виплавити залізо» at the Master (`content/spec/spec-master-smelts.md`): the card and its two buttons
+│   │   ├── CapitalController+Smelt.swift # 2026-12-23 — «🔥 Виплавити залізо» at the Master (`content/spec/spec-master-smelts.md`): the card and its two buttons; his smelting lesson (§8)
 │   │   ├── ExplorationController+Manor.swift # 2026-10-29 — a holiday's manor on the walk (Велесова ніч): the entrance at its km, the gate's question, a step deeper that is always a fight, the step back refused, the close that walks the player out
 │   │   ├── ExplorationController+Winter.swift # 2026-12-01 — winter on the walk (`content/spec/spec-winter-forest.md`): the ice and the silver's winter lines, the hunter's fire (roasts raw meat) and the trader's sled (a hand for silver), each once a walk
 │   │   ├── ExplorationController+Cub.swift # 2026-12-03 — the Christmas wolf cub on the walk (`content/spec/event-christmas-2026.md`): the find on km 1–5 with «🐾 Забрати додому» under the step, the cub's lines at the edge, under a step and on the death screen
@@ -218,6 +218,7 @@ RestOfIryna/
 │   │   ├── AddZlatnyks.swift # 2026-10-11 — `users.zlatnyks` (the premium currency, «златник»; NOT NULL, default 0, CHECK ≥ 0) and `users.zlatnyks_announced` (the watchman's marker); two columns, no row rewritten
 │   │   ├── CreateHomeHauls.swift # 2026-12-19 — `home_hauls` (one a player, cascading); a new table only
 │   │   ├── CreateTavernRecords.swift # 2026-12-22 — `tavern_records`; a new table only
+│   │   ├── TeachSmeltToWorkshopOwners.swift # 2026-12-23 — whoever has the workshop counts as taught to smelt
 │   │   ├── CreateChatCards.swift # 2026-12-22 — the view the chat bot reads
 │   │   ├── AddExplorationHaul.swift # 2026-10-23 — nullable `haul` on `exploration_state`: what an active walk put in the bag (`ExpeditionHaul` JSON), named at the manor door; no row touched
 │   │   ├── AddTravelCrossing.swift # 2026-11-08 — each trip stamps its crossing (3 min with a hired wagon), which a turn-back reads
@@ -342,7 +343,7 @@ RestOfIryna/
 │   │   ├── BagUpgradeService.swift # Phase 5.3d — pure: upgrade(for:on:) advances User.bagTier one tier. Validates estate-tier + materials, drains from combined pool. Result enum: success(newTier, newCapacity)/maxTierReached/estateLevelTooLow/missingMaterials.
 │   │   ├── TravelService.swift     # Phase 6.0 — estate↔capital trip orchestrator. start() validates guards (dead/onExpedition/alreadyTraveling — 0 Vigor is no guard since 2026-10-08, the road costs none), persists TravelState, arms Task.detached timer. On arrival flips user.location + user.routerName, deletes the row, forgets the trip's road card (2026-10-08) and pushes the arrival screen. rescheduleInflight() on bot startup re-arms in-flight trips.
 │   │   ├── TraderService.swift     # Phase 6.1 — quantity-aware sell(qty)/buy(qty). Atomic gold + slot preflight. Typed result enums for the UI banners. Called by both ×1 and the ✏️ N prompt flow; `buy` answers `unknownListing` for a row he only buys (2026-11-12).
-│   │   ├── MasterSmeltService.swift # 2026-12-23 — the Master smelts a player's ore for silver: the furnace's recipe less the boards, bag and wagon, one transaction; never counted as the player's own smelt
+│   │   ├── MasterSmeltService.swift # 2026-12-23 — the Master smelts a player's ore for silver: the furnace's recipe less the boards, bag and wagon, one transaction; never counted as the player's own smelt; his lesson, which opens the workshop's
 │   │   ├── TavernService.swift     # Phase 6.2 — buyDish (atomic, mirrors trader buy) + pure resolveWager(playerScore:houseScore:) → WagerOutcome for dice/darts outcome bookkeeping.
 │   │   ├── FortuneService.swift    # Phase 6.4 — tarot draw orchestrator. draw(for:on:) → DrawResult (.success(card, oneShotApplied) / .onCooldown / .notEnoughSilver). Validates the wait for the next card (`User.fortuneAvailableAt`: the later of the card's 6 h and the next 12:00, since 2026-10-09 — a flat 24 h before) + 10 silver, picks card uniformly, applies one-shots (silver/Wheel/XP/HP/Vigor) + stamps active card + 6h buff expiry + draw timestamp. **2026-10-10**: `dispel` (the free card's running effect, keeping its stamped window) and `drawSecond` (only after a dispel, once, final), through the same `deal`.
 │   │   ├── GearConditionService.swift # Phase 6.5 — gear durability runtime. **2026-10-24**: a fight's wear is a fraction rolled per fight (win ½, flee 1, death 2) through `WearEvent.points` → `ROISim/WearMath`. **2026-09-17**: `drainEquippedGear` / `wear` return `[BrokenPiece]` (item id + the tier of the ROW that broke) rather than `[String]`, because an id cannot name a laddered weapon. `drainEquippedGear(amount:)` spends a fight's wear budget point-by-point across random equipped armor + weapon (model C, shared pool via `durableSlots`); `WearEvent` victory 1 / defeat 3 / flee 2 (½ / 2 / 1 since 2026-10-24). **2026-10-05**: `startingDurability(for:)` is the one answer to «what does a fresh piece start at» (a laddered weapon's tier 1, else the item's `maxDurability`, else 0) — the global `maxDurabilityStart` 30 is gone, and the slot sets are read off `EquipmentSlot.isArmor` / `isDurable`. `backfillWeaponDurability(on:)` is an idempotent startup pass lifting pre-existing weapons to their per-tier ceiling. At 0: armor broken (0 stats), weapon keeps half (in EquipmentService).
@@ -1017,11 +1018,11 @@ the cub, the cub's path home, «куті» on the bowl, no count on a window's b
 minutes; «🍞 Королівський пайок» — half the Vigor on estate tiers 1–2 (`spec-ration.md`); techniques at 3 / 2 / 3 Vigor; sparing Vigor is a
 chance, so a card and a tincture combine (`spec-vigor-chance.md`); a hint on the estate at 0 Vigor with food at hand. The holiday: the
 deer's first meeting on one walk in four; the cub a teen from 25.12, fed 1 / 2 / 2 / 3, its chase-off paying a quarter of the beast's XP.
-**Built 2026-12-23, not live yet** (no migration): the cub's button in «🏠 Дім» shows what today's care still waits for, 🥩 then 🤍; the
+**Built 2026-12-23, not live yet** (one migration, `TeachSmeltToWorkshopOwners`): the cub's button in «🏠 Дім» shows what today's care still waits for, 🥩 then 🤍; the
 12:00 message says the cub is hungry; the fortune teller buys herbs and trophies (`content/spec/spec-teller-buys.md`, content schema v36);
 the Master smelts ore into iron for silver (`content/spec/spec-master-smelts.md`); the active walk comes home with a report
 in the expedition's shape, after a death too; the arena's Honor has five leagues, Новак to Воєвода, everyone's Honor as it was;
-a repair at the Master costs half as much, the weapon's too.
+a repair at the Master costs half as much, the weapon's too; the workshop smelts for whoever took the Master's lesson.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

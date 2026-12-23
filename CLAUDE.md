@@ -460,7 +460,8 @@ marked, 93% of steps there read «Лише тиша». `spec-bestiary.md` §12, 
 each holding all eight, the weights shifting with depth; clay is the rarest everywhere, half of the ore. Never
 lock a material out of a band again — `ZoneTests` pins it. **The forest yields ore, never iron**
 (a find's count is its row's `quantity`), so before the workshop iron is bought, or smelted by the Master
-(`spec-master-smelts.md`: 4 🟤 → 1 🔩 for `master.json` → `smelt.silver`, no board). **His smelt never records `ironSmelted`** — neither
+(`spec-master-smelts.md`: 4 🟤 → 1 🔩 for `master.json` → `smelt.silver`, no board). **The workshop's own smelt is LEARNED at his lesson** (from T3, §8: a
+`learned_recipes` row, `LearnedRecipe.knows`) — a new furnace recipe needs a teacher. **His smelt never records `ironSmelted`** — neither
 «Руки майстра» nor «Виплавка» counts it (the owner), and the card says so. `spec-bestiary.md` §13, auto-memory `project-forage-without-zones`, `project-master-smelts-ore`.
 
 **The active walk comes home with a report in the 🏕 one's shape** (`WalkReport`, 2026-12-23, the owner's samples): the depth, HP and Vigor before and after,
