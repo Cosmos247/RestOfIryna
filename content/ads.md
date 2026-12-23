@@ -2,7 +2,7 @@
 
 Written on the owner's asks of 2026-12-05 for advertising the game in other people's channels and chats. Every fact was checked
 against the code and the data on that day, and the in-game names are the game's own (шинок «Королівська печатка», Ристалище, the
-leagues Новак → Чемпіон, the dishes). Replace `@…` with `@artania_gamebot` (the game's bot since the 2026-12-15 move). Each post is under 1,024 characters unless noted, so it fits
+leagues Новак → Воєвода (five since 2026-12-23), the dishes). Replace `@…` with `@artania_gamebot` (the game's bot since the 2026-12-15 move). Each post is under 1,024 characters unless noted, so it fits
 under a picture.
 
 **Lines that date:**
@@ -222,7 +222,7 @@ owner asked for posts that interest future players with different interests and 
 
 Ристалище в Артанії — це не «хто більше прокачався». Обидва бійці одночасно й наосліп обирають дію: атаку, захист або бойовий прийом. Захист парирує атаку й б'є у відповідь, прийом пробиває захист, а атака перебиває прийом. На хід 15 секунд. Тут виграє той, хто краще читає суперника.
 
-⚔️ Кожна перемога додає честі, а честь веде лігами: від Новака до Бійця, Ветерана й Чемпіона.
+⚔️ Кожна перемога додає честі, а честь веде лігами: від Новака до Бійця, Вартового, Гвардійця й самого Воєводи.
 💰 Ставки — 25, 100 чи 500 срібників.
 📊 Окрім честі, є рейтинги за рівнем, глибиною походів, пройденим шляхом і багатством.
 🏰 Гільдії збирають гравців разом, а Базар і обмін речами дають змагатися ще й у торгівлі.
