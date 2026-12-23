@@ -468,28 +468,16 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// and from `TravelService.pushArrival` on capital arrival — same
     /// message shape in both cases. Goes through `sendCachedPhoto` so
     /// the file_id cache applies (photo is kept in chat history).
-    /// «<a href="…">Чат гри</a>», or nil while `chat.url` holds no https
-    /// address (a missing key reads as the key itself).
-    static func chatLink(lingo: Lingo, locale: String) -> String? {
-        let url = lingo.localize("chat.url", locale: locale)
-        guard url.hasPrefix("https://") else { return nil }
-        return lingo.localize("capital.chat_link", locale: locale,
-                              interpolations: ["url": TelegramHTML.escaped(url)])
-    }
-
     public static func sendWelcome(toUser user: User, bot: TGBot, lingo: Lingo) async throws {
         // The last sentence is the King watching over the city — or, while a
         // holiday says he is ill (2026-10-29), the raving from his windows:
         // from the holiday's `artFrom` with the square's picture (2026-10-31,
         // the owner), not with the first decree.
         let tailKey = EventCatalog.showingManor()?.keys.welcomeTail ?? "capital.welcome.tail"
-        var text = lingo.localize("capital.welcome", locale: user.locale) + " "
-            + lingo.localize(tailKey, locale: user.locale)
         // «Чат гри» under the square, every time it is drawn (2026-12-15, the
-        // owner): the game's chat, a link in the caption, so no preview. The
-        // address is one key, `chat.url`, which the guide's «report» page links
-        // to as well; without an address there is no line.
-        if let chat = Self.chatLink(lingo: lingo, locale: user.locale) { text += "\n\n" + chat }
+        // owner; `ChatLink`).
+        let text = ChatLink.under(lingo.localize("capital.welcome", locale: user.locale) + " "
+                                  + lingo.localize(tailKey, locale: user.locale), lingo: lingo, locale: user.locale)
         let markup = Controllers.capitalController.generateControllerKB(session: user, lingo: lingo)
         // A holiday's own map while it runs (2026-10-30, `EventArt`).
         _ = try await sendCachedPhoto(
@@ -509,7 +497,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let locale = context.session.locale
         let title = lingo.localize(street.titleKey, locale: locale)
         let body  = lingo.localize(street.bodyKey, locale: locale)
-        let text  = "<b>\(title)</b>\n\n\(body)"
+        let text  = ChatLink.under("<b>\(title)</b>\n\n\(body)", lingo: lingo, locale: locale)
 
         // The streets carry the square's map (one image in three files), so a
         // holiday's map replaces it here too (2026-10-30, `EventArt`).
@@ -829,6 +817,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
             isPhoto: isPhoto,
             text: text,
             replyMarkup: keyboard,
+            // The Market and the tavern carry «💬 Чат гри»; sent as text, they
+            // would grow its card on a redraw.
+            linkPreview: false,
             bot: context.bot
         )
     }
@@ -3171,7 +3162,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let lotsLine = lingo.localize("capital.market.lots_count", locale: locale, interpolations: [
             "count": "\(activeLots)", "max": "\(MarketCatalog.maxActiveLots)"
         ])
-        return "<b>\(title)</b>\n\n\(body)\n\n🪙 \(silverLabel)\n📦 \(lotsLine)"
+        return ChatLink.under("<b>\(title)</b>\n\n\(body)\n\n🪙 \(silverLabel)\n📦 \(lotsLine)", lingo: lingo, locale: locale)
     }
 
     private func marketMenuKeyboard(lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
@@ -4693,7 +4684,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let locale = context.session.locale
         let title = lingo.localize(Location.tavern.titleKey, locale: locale)
         let body  = Self.tavernBody(session: context.session, lingo: lingo)
-        let text  = "<b>\(title)</b>\n\n\(body)"
+        let text  = ChatLink.under("<b>\(title)</b>\n\n\(body)", lingo: lingo, locale: locale)
         let inline = tavernEntryKeyboard(lingo: lingo, locale: locale)
         _ = try await sendCachedPhoto(
             assetPath: "\(projectPath)/Assets/capital/tavern.jpg",
@@ -4739,7 +4730,7 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let locale = context.session.locale
         let title = lingo.localize(Location.tavern.titleKey, locale: locale)
         let body  = Self.tavernBody(session: context.session, lingo: lingo)
-        let text  = "<b>\(title)</b>\n\n\(body)"
+        let text  = ChatLink.under("<b>\(title)</b>\n\n\(body)", lingo: lingo, locale: locale)
         let keyboard = tavernEntryKeyboard(lingo: lingo, locale: locale)
         await editTraderScreen(messageId: messageId, isPhoto: isPhoto, context: context, text: text, keyboard: keyboard)
     }

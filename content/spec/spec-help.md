@@ -21,7 +21,7 @@ in the chat; then, told that such a page is edited only from its author's browse
    `/help` alone.
 3. **A bug or an idea goes to the game's chat** — the owner's own answer; the link comes later. Until then the screen names no link.
    **Amended 2026-12-15 (the owner):** «чат гри» on the «report» page is a link to `chat.url`, the one key the capital's
-   square reads for its «Чат гри» line too; the guide is sent and edited with no link preview (`HelpScreen`,
+   square reads for its «Чат гри» line too (since 2026-12-23 also both streets, the tavern, the market and the restart notice: `ChatLink`); the guide is sent and edited with no link preview (`HelpScreen`,
    `editScreen(linkPreview:)`), and `HelpTests` lets an https `<a href>` through and pins the address.
 4. **«⚖️ Правила гри»** (2026-12-15, the owner): a link button, a row of its own under the menu's twelve sections, opening the
    owner's telegra.ph page (`rules.url`, the same in both languages); no button while the key holds no https address

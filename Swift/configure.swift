@@ -816,7 +816,7 @@ public func configure(logger: Logger) async throws {
         let locale = user?.locale ?? "uk"
         // One line for everyone (2026-12-16, the owner's words): no noun names
         // the player any more, so no gendered lookup.
-        let text = lingo.localize("bot.restarted", locale: locale)
+        let text = ChatLink.under(lingo.localize("bot.restarted", locale: locale), lingo: lingo, locale: locale)
 
         let markup: TGReplyMarkup
         if let user = user, user.registrationStep >= User.registrationDoneStep {
@@ -837,7 +837,8 @@ public func configure(logger: Logger) async throws {
             markup = startKB
         }
 
-        let params = TGSendMessageParams(chatId: chatId, text: widenedForButtons(text, markup), parseMode: .html, disableNotification: true, replyMarkup: markup)
+        let params = TGSendMessageParams(chatId: chatId, text: widenedForButtons(text, markup), parseMode: .html,
+                                         linkPreviewOptions: TGLinkPreviewOptions(isDisabled: true), disableNotification: true, replyMarkup: markup)
         _ = try? await appState.bot.sendMessage(params: params)
     }
 

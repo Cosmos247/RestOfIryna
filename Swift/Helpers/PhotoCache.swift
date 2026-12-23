@@ -109,6 +109,9 @@ public func sendCachedPhoto(
             chatId: chatId,
             text: widenedForButtons(caption, replyMarkup),
             parseMode: parseMode,
+            // A caption draws no preview, so its stand-in draws none either
+            // («💬 Чат гри» on the Market, 2026-12-23).
+            linkPreviewOptions: TGLinkPreviewOptions(isDisabled: true),
             replyMarkup: replyMarkup
         )).messageId
     }

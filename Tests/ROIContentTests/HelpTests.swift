@@ -121,6 +121,8 @@ final class HelpTests: XCTestCase {
         XCTAssertNil(url.rangeOfCharacter(from: CharacterSet(charactersIn: "\"<>&").union(.whitespacesAndNewlines)), url)
         for locale in ["uk", "en"] {
             XCTAssertEqual(try table(locale)["help.report.body"]?.contains("<a href=\"{=chat.url}\">"), true, locale)
+            // The screens' last line (`ChatLink`): the address rides in as a value.
+            XCTAssertEqual(try table(locale)["capital.chat_link"]?.hasPrefix("<a href=\"%{url}\">"), true, locale)
         }
     }
 
