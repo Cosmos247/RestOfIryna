@@ -75,7 +75,9 @@ the lore's «patients past saving» stands.
    by stage: blind / puppy / teen / young wolf) and **stroke** it. Each adds 1 to «🤍 Турбота». Shown and not
    taken: two feedings a day, portions 1/1/2; stroking as a gate on the day's growth.
 9. **The reminder is a line in the 12:00 new-day message** — no message of its own. Shown and not taken: a separate
-   evening reminder, none.
+   evening reminder, none. **Amended 2026-12-23, the owner:** the line says the cub is hungry and misses the player (В2a), and the cub's
+   button in «🏠 Дім» wears what today's care still waits for (В9, §4.2) — on that button alone. Shown and not taken: the same mark on
+   the «🏠 Дім» button too; an evening push at 20:00 to those who have not fed it (a marker column, a migration).
 10. **In the forest it never fights.** From the puppy stage it walks with the player (lines only). **From the teen
     stage it chases a beast out of a fight once a walk.** Shown and not taken: bringing a find (dropped by the
     owner), the chase-off from the young-wolf stage (moved to the teen's).
@@ -155,7 +157,8 @@ A cub can be found while the holiday is open: 20.12 12:00 → 8.01 12:00 (18.12 
 
 While the holiday is open, the new-day message (the one every player already gets at 12:00) carries one cub line:
 В2a for a player with a cub, В2b for one still without. On the day a cub's stage changes, its stage line (В3) is
-added. No other message is sent.
+added. No other message is sent. Since 2026-12-23 В2a says the cub is hungry, so it is left out for a cub already fed that game day:
+the sweep runs once a minute, and a player can be quicker than it at 12:00.
 
 ### 4.6 In the forest
 
@@ -243,7 +246,7 @@ stage the noun is «Вовк» and a past tense is masculine; those lines are li
 | # | when | uk | en |
 |---|---|---|---|
 | В1 | 18.12 12:00, a notice | ❄️ Уночі впав великий сніг — такого Артанія не бачила багато зим. *(«перший» cut 2026-12-20, the owner)*<br>Ворожка з Подолу шепче: «Шукайте в лісі знак — здорову кров у снігу. Неподалік від маєтку скажена вовчиця лишила по собі живе маля, без піни на писку. Маля, яке зігріли й нагодували, не забуває теплої руки». *(the second half added 2026-12-20, the owner: details of the find, the word «вовченя» left out; its last sentence made less direct the same morning — the first of five, not taken: «Старі кажуть: нагодоване маля добра не забуває.», «Хто дасть йому місце біля печі, тому цієї зими не буде самотньо.», «Голодне й змерзле, воно шукає, біля чиєї печі заснути.», «Цієї зими ліс щедрий не лише на сніг.»)* | ❄️ Heavy snow fell overnight — Artania has not seen the like in many winters.<br>The fortune teller of Podil whispers: "Look in the forest for a sign — healthy blood in the snow. Not far from the manor a rabid she-wolf has left behind a living little one, with no foam on its muzzle. A little one that was warmed and fed never forgets a warm hand." |
-| В2a | 12:00 line, with a cub | 🐺 Вовченя чекає вас біля печі. · *young wolf:* 🐺 Вовк чекає вас біля печі. | 🐺 The wolf cub is waiting for you by the stove. · 🐺 The wolf is waiting for you by the stove. |
+| В2a | 12:00 line, with a cub | 🐺 Вовченя чекає вас біля печі: голодне й скучило. · *young wolf:* 🐺 Вовк чекає вас біля печі: голодний і скучив. *(what follows the colon 2026-12-23)* | 🐺 The wolf cub is waiting for you by the stove: hungry, and it has missed you. · 🐺 The wolf is waiting for you by the stove: hungry, and he has missed you. |
 | В2b | 12:00 line, no cub yet | 🐾 Знак у снігу досі чекає вас у лісі — десь неподалік від маєтку. | 🐾 The sign in the snow is still waiting for you in the forest — somewhere not far from the manor. |
 | В3 | 12:00, puppy day | 🐺 Вовченя підросло й упевнено стоїть на лапах. Тепер воно ходитиме з вами до лісу. *(12-06)* | 🐺 The cub has grown and stands firmly on its paws. From now on it will come to the forest with you. |
 | В3 | 12:00, teen day | 🐺 Вовченя витяглося: довгі лапи, перший хриплий гавкіт. Тепер воно може прогнати звіра — раз за прогулянку. | 🐺 The cub has shot up: long legs, a first hoarse bark. Now it can chase a beast away — once a walk. |

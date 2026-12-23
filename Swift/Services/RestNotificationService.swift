@@ -320,14 +320,16 @@ public enum RestNotificationService {
     }
 
     /// The cub's lines for the 12:00 message while its holiday is open: the
-    /// stage that begins today, then «waiting by the stove» — or, with no cub
-    /// yet, that the sign still waits in the forest.
+    /// stage that begins today, then «waiting by the stove, hungry» — or, with
+    /// no cub yet, that the sign still waits in the forest. The sweep runs once
+    /// a minute, so a cub fed right after 12:00 is not called hungry.
     private static func cubRolloverLines(user: User, db: any Database, lingo: Lingo, now: Date) async -> String? {
         guard let event = EventCatalog.openCub(at: now) else { return nil }
         let keys = event.keys
+        let stamp = GameDay.stamp(now)
         guard let cub = try? await EventCub.find(for: user, eventId: event.id, on: db),
               let plan = event.cubSchedule(foundStamp: cub.foundDay),
-              let today = event.cubDay(ofStamp: GameDay.stamp(now)) else {
+              let today = event.cubDay(ofStamp: stamp) else {
             return "🐾 " + lingo.localize(keys.cubDailyUnfound, locale: user.locale)
         }
         let stage = plan.stage(onDay: today)
@@ -335,8 +337,10 @@ public enum RestNotificationService {
         if let starting = plan.stageStarting(onDay: today) {
             lines.append("🐺 " + lingo.localize(keys.cubStageNews(starting), locale: user.locale))
         }
-        lines.append("🐺 " + lingo.localize(keys.cubDaily(wolf: stage == .wolf), locale: user.locale))
-        return lines.joined(separator: "\n")
+        if cub.fedDay != stamp {
+            lines.append("🐺 " + lingo.localize(keys.cubDaily(wolf: stage == .wolf), locale: user.locale))
+        }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
     // MARK: - A task is ready
