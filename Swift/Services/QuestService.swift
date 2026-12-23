@@ -218,6 +218,17 @@ public enum QuestService {
         return out
     }
 
+    /// The taken jobs that count `counter` and still wait for some — what the
+    /// Master's smelt says it does not feed (2026-12-23). Reads existing rows
+    /// only, as `acceptedDeliveries` does.
+    public static func unfinishedCounterJobs(_ counter: QuestCounter, for user: User, on db: any Database) async throws -> [QuestDef] {
+        try await openRows(for: user, on: db).compactMap { row in
+            guard let def = QuestCatalog.find(row.questId), case .counter(let counted, let target) = def.objective,
+                  counted == counter, row.progress < target else { return nil }
+            return def
+        }
+    }
+
     /// Every item a taken delivery job is waiting for — what the governor eats
     /// last on a passive expedition (2026-10-12), so he does not eat the berries
     /// the player is gathering for a job unless nothing else is left.

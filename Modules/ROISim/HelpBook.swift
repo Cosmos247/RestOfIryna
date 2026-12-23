@@ -396,6 +396,10 @@ public struct HelpBook {
 
         if let master = content.master {
             v["lesson"] = "\(master.weaponLessonSilver)"
+            if let smelt = master.smelt, let recipe = content.recipes.first(where: { $0.id == smelt.recipeId }) {
+                v["masterSmelt"] = "\(smelt.silver)"
+                v["masterOre"] = recipe.inputs.filter { smelt.asks(for: $0.itemId) }.map(quantity).joined(separator: " + ")
+            }
             v["armor"] = rows(master.armorForSale) {
                 row(.price, ["icon": icon($0.itemId), "name": name($0.itemId), "silver": "\($0.priceSilver)"])
             }

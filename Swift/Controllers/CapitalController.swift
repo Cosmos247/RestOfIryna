@@ -1050,7 +1050,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let text = renderMasterMenuBody(session: context.session, lingo: context.lingo)
         let lesson = try await WeaponUpgradeService.lessonAvailable(for: context.session, on: context.db)
         let lessonReady = lesson ? try await ReadyChecks.lesson(context.session, on: context.db) : false
-        let keyboard = masterMenuKeyboard(lesson: lesson, lessonReady: lessonReady, lingo: context.lingo, locale: context.session.locale)
+        let smeltReady = try await ReadyChecks.smelt(context.session, on: context.db)
+        let keyboard = masterMenuKeyboard(lesson: lesson, lessonReady: lessonReady, smeltReady: smeltReady,
+                                          lingo: context.lingo, locale: context.session.locale)
         _ = try await sendCachedPhoto(
             assetPath: "\(projectPath)/Assets/capital/master.jpg",
             caption: text,
@@ -1072,7 +1074,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     /// is tier 1 and its second rung is open (`WeaponUpgradeService.
     /// lessonAvailable`). Locked buttons are absent in this game, so a player
     /// below the gate sees no button; the King's decree tells them when.
-    private func masterMenuKeyboard(lesson: Bool, lessonReady: Bool, lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
+    /// The smelt (2026-12-23) stands for everyone, with no gate.
+    private func masterMenuKeyboard(lesson: Bool, lessonReady: Bool, smeltReady: Bool, lingo: Lingo,
+                                    locale: String) -> TGInlineKeyboardMarkup {
         let buy     = lingo.localize("capital.master.button.buy",     locale: locale)
         let repair  = lingo.localize("capital.master.button.repair",  locale: locale)
         let enchant = lingo.localize("capital.master.button.enchant", locale: locale)
@@ -1081,7 +1085,9 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         var rows: [[TGInlineKeyboardButton]] = [
             [TGInlineKeyboardButton(text: buy,     callbackData: "master:buylist")],
             [TGInlineKeyboardButton(text: repair,  callbackData: "master:repairlist"),
-             TGInlineKeyboardButton(text: enchant, callbackData: "master:enchantlist")]
+             TGInlineKeyboardButton(text: enchant, callbackData: "master:enchantlist")],
+            [TGInlineKeyboardButton(text: ReadyMark.label(lingo.localize("capital.master.button.smelt", locale: locale), ready: smeltReady),
+                                    callbackData: "master:smelt")]
         ]
         if lesson {
             let label = ReadyMark.label(lingo.localize("capital.master.button.lesson", locale: locale), ready: lessonReady)
@@ -1092,13 +1098,15 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         return TGInlineKeyboardMarkup(inlineKeyboard: rows)
     }
 
-    private func editToMasterMenu(messageId: Int, isPhoto: Bool, context: Context) async {
+    func editToMasterMenu(messageId: Int, isPhoto: Bool, context: Context) async {
         let text = renderMasterMenuBody(session: context.session, lingo: context.lingo)
         // Best-effort, like every edit here: a failed lookup only hides the
         // lesson's button, and the menu still draws.
         let lesson = (try? await WeaponUpgradeService.lessonAvailable(for: context.session, on: context.db)) ?? false
         let lessonReady = lesson ? ((try? await ReadyChecks.lesson(context.session, on: context.db)) ?? false) : false
-        let keyboard = masterMenuKeyboard(lesson: lesson, lessonReady: lessonReady, lingo: context.lingo, locale: context.session.locale)
+        let smeltReady = (try? await ReadyChecks.smelt(context.session, on: context.db)) ?? false
+        let keyboard = masterMenuKeyboard(lesson: lesson, lessonReady: lessonReady, smeltReady: smeltReady,
+                                          lingo: context.lingo, locale: context.session.locale)
         await editTraderScreen(messageId: messageId, isPhoto: isPhoto, context: context, text: text, keyboard: keyboard)
     }
 
@@ -2298,6 +2306,11 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         if data == "master:enchantlist" {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             try await ctrl.editToMasterEnchant(messageId: message.messageId, isPhoto: isPhoto, context: context)
+            return true
+        }
+        // The smelt (2026-12-23, `CapitalController+Smelt`): `master:smelt`, `master:smeltok:…`.
+        if data.hasPrefix("master:smelt") {
+            try await Self.onSmeltCallback(data, query: query, messageId: message.messageId, isPhoto: isPhoto, context: context)
             return true
         }
         // The weapon lesson (2026-10-04): the card, then the reforge itself.

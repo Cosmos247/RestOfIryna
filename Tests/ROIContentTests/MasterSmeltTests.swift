@@ -106,4 +106,24 @@ final class MasterSmeltTests: XCTestCase {
         XCTAssertEqual(decrees.map(\.id), ["king.stone_and_iron"])
         XCTAssertTrue(decrees.allSatisfy { $0.conditions.allSatisfy { $0.materials.isEmpty || $0.kind == .warehouseMaterials } })
     }
+
+    /// Every line of his stands in both languages, and the names ride in.
+    func testHisLinesStandInBothLanguages() throws {
+        for locale in ["uk", "en"] {
+            let url = Self.repoRoot.appendingPathComponent("Localizations/\(locale).json")
+            let table = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: url))
+            for key in ["button.smelt", "smelt.words", "smelt.no_room"] {
+                XCTAssertFalse((table["capital.master.\(key)"] ?? "").isEmpty, "\(locale) \(key)")
+            }
+            for key in ["not_the_job", "not_the_decree"] {
+                XCTAssertTrue(try XCTUnwrap(table["capital.master.smelt.\(key)"]).contains("%{name}"), "\(locale) \(key)")
+            }
+            for (key, parts) in [("decree_shelf", ["name", "have", "need", "icon"]),
+                                 ("done_wagon", ["qty", "icon", "name", "wagon_icon"]),
+                                 ("done_split", ["qty", "icon", "name", "bag", "bag_icon", "wagon", "wagon_icon"])] {
+                let line = try XCTUnwrap(table["capital.master.smelt.\(key)"])
+                for part in parts { XCTAssertTrue(line.contains("%{\(part)}"), "\(locale) \(key) \(part)") }
+            }
+        }
+    }
 }
