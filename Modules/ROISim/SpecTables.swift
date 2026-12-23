@@ -1238,8 +1238,8 @@ public enum SpecTables {
             if let smelt = m.smelt {
                 out.append("| the Master's smelt | \(smelt.silver) | a piece of iron, the player's ore, no board |")
             }
-            out.append(String(format: "| repair | %.0f%% of value | per repair, ongoing |",
-                              m.repairCostFraction * 100))
+            out.append(String(format: "| repair | %.0f%% of value | per repair, ongoing; a weapon %g a point |",
+                              m.repairCostFraction * 100, m.weaponRepairPerPoint))
         }
         // A plot's levels (2026-11-11, `spec-progression.md` §9): every step of
         // one plot, its silver and its materials at the trader's buy prices.

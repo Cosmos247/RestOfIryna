@@ -13,16 +13,15 @@
 //  required — a missing enchant cap must fail the boot, not quietly become 0
 //  and lock every player out of the bench.
 //
-//  `repairCostFraction` is the 0.5 that used to sit inside
-//  `MasterCatalog.repairCost`: a full repair of a fresh piece from zero costs
-//  that share of its buy price. The rest of that formula stays in Swift: it
-//  divides by the piece's own starting durability
+//  `repairCostFraction` used to sit inside `MasterCatalog.repairCost`: a full
+//  repair of a fresh piece from zero costs that share of its buy price. The rest
+//  of that formula stays in Swift (`RepairMath`): it divides by the piece's own
+//  starting durability
 //  (`GearConditionService.startingDurability`, the item's `maxDurability` since
 //  2026-10-05), and the price fallback and the 1-silver floor are behaviour,
 //  not tuning.
-//  `weaponRepairCost` keeps its implicit ×1 in code as well; there is no magic
-//  number in `max(0, missing)` to lift out, and inventing one would mean
-//  writing new logic during a migration.
+//  `weaponRepairPerPoint` is the weapon's rate: it was an implicit ×1 in code
+//  until 2026-12-23, when the owner halved every repair.
 //
 //  The enchant bench is the ARMOUR'S LADDER since 2026-10-06 (`spec-items.md`
 //  §11): each `enchantSteps` row carries the item level the piece is budgeted
@@ -146,12 +145,16 @@ public struct MasterFileDTO: Codable, Sendable {
     /// on top of that rung's own materials (`spec-items.md` §9.4). A TUNING
     /// SCALAR beside `repairCostFraction`, hashed by the digest.
     public let weaponLessonSilver: Int
+    /// Silver for one point of a weapon's durability. A weapon is never sold, so
+    /// it has no price to take `repairCostFraction` of.
+    public let weaponRepairPerPoint: Double
     /// Nil only in a hand-built fixture: the file must carry it.
     public let smelt: MasterSmeltDTO?
 
     public init(armorForSale: [MasterArmorListingDTO], repairCostFraction: Double,
                 enchantCap: Int, enchantGrowthShare: Double,
                 enchantSteps: [EnchantStepDTO], weaponLessonSilver: Int = 30,
+                weaponRepairPerPoint: Double = 0.5,
                 smelt: MasterSmeltDTO? = nil) {
         self.armorForSale = armorForSale
         self.repairCostFraction = repairCostFraction
@@ -159,12 +162,13 @@ public struct MasterFileDTO: Codable, Sendable {
         self.enchantGrowthShare = enchantGrowthShare
         self.enchantSteps = enchantSteps
         self.weaponLessonSilver = weaponLessonSilver
+        self.weaponRepairPerPoint = weaponRepairPerPoint
         self.smelt = smelt
     }
 
     private enum CodingKeys: String, CodingKey {
         case armorForSale, repairCostFraction, enchantCap
-        case enchantGrowthShare, enchantSteps, weaponLessonSilver, smelt
+        case enchantGrowthShare, enchantSteps, weaponLessonSilver, weaponRepairPerPoint, smelt
     }
 
     public init(from decoder: any Decoder) throws {
@@ -175,6 +179,7 @@ public struct MasterFileDTO: Codable, Sendable {
         enchantGrowthShare    = try c.decode(Double.self, forKey: .enchantGrowthShare)
         enchantSteps          = try c.decode([EnchantStepDTO].self, forKey: .enchantSteps)
         weaponLessonSilver    = try c.decode(Int.self, forKey: .weaponLessonSilver)
+        weaponRepairPerPoint  = try c.decode(Double.self, forKey: .weaponRepairPerPoint)
         smelt                 = try c.decode(MasterSmeltDTO.self, forKey: .smelt)
     }
 }

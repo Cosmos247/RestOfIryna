@@ -227,7 +227,8 @@ public enum ContentSchema {
     /// `fortune.json` gains a required `buys`; a v35 binary would read the file
     /// and never offer the sale, a v35 bundle on a v36 binary would stop on the
     /// missing key. The Master's smelt (`master.json` → `smelt`, required,
-    /// `spec-master-smelts.md`) joined it the same evening, before any binary
-    /// that reads v36 was deployed.
+    /// `spec-master-smelts.md`) joined it the same evening, and the weapon's
+    /// repair rate (`master.json` → `weaponRepairPerPoint`, required) the same
+    /// night, before any binary that reads v36 was deployed.
     public static let current: Int = 36
 }

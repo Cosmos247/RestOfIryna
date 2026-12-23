@@ -334,6 +334,7 @@ enum ContentDigest {
                 digest.combine(MasterCatalog.repairCost(itemId: itemId, missing: missing))
             }
         }
+        digest.combine("weapon repair @\(Catalogs.current.masterWeaponRepairPerPoint)")
         for missing in [-5, 0, 1, 30, 100] { digest.combine(MasterCatalog.weaponRepairCost(missing: missing)) }
         // The enchant is the armour's ladder since 2026-10-06 (`spec-items.md`
         // §11), and its lift is DERIVED — from the step's item level, the

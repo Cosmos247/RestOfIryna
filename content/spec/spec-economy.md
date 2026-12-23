@@ -406,7 +406,7 @@ the draft band lives and where content arrives after the rebalance.
 | enchant one armour piece to +5 | 2750 | ×4 armour slots = 11000 |
 | the Master's armour | 810 | one-off |
 | the Master's smelt | 10 | a piece of iron, the player's ore, no board |
-| repair | 50% of value | per repair, ongoing |
+| repair | 25% of value | per repair, ongoing; a weapon 0.5 a point |
 | raise one plot to its top level | 2750 | ×6 built plots = 16500; materials 2472–3772 a plot at buy prices; `hazel` 550 + 900 |
 | found a guild | 500 | one-off, level 30 |
 | market listing | 5 | per lot, up to 5 |
@@ -502,6 +502,12 @@ item. Hides add roughly 2.4 silver a kill across 3,925 kills.
 > that week), 3,848 at the new wear and 0.25, and 6,854 at the new wear and 0.5 — so the two changes
 > together leave a day's repair about a tenth under what it cost before them, and half of what it cost
 > before 10-10 (13,652). A player with only the weapon is untouched by the fraction and pays half.
+
+> *Amended 2026-12-23, the repair halved again, the weapon's too.* Players of the new game called it dear, and the owner halved it all: `master.json` →
+> `repairCostFraction` 0.5 → 0.25 and `weaponRepairPerPoint` 0.5, a number of the data now, where the code charged 1. Read off production the same evening
+> (`.memory/rebalance.md` → "The repair halved for good measure"): 14 of the 27 active players at levels 7–9 could not pay for mending all they wore, 6 at the
+> new price; the server's repair falls from about 8,000 🪙 a day to 4,000. The silver has more places to go than in October: the wagon, the Rysak, the tinctures
+> and the plots' levels have come since. The shave stays, on the owner's word.
 
 > *Amended 2026-10-24 (`spec-progression.md` §7).* A plot costs materials now: the player's Nth
 > plot pays N of its type's recipe, the first without clay and iron. The four `plots, 6 × …`

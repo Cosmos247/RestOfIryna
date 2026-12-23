@@ -409,6 +409,7 @@ public struct HelpBook {
                                "material": name($0.materialId), "count": "\($0.materialQty)"])
             }
             v["repair"] = percent(master.repairCostFraction)
+            v["weaponRepair"] = decimal(master.weaponRepairPerPoint)
 
             // The sets his armour belongs to, in the order he lists it.
             var setIds: [String] = []

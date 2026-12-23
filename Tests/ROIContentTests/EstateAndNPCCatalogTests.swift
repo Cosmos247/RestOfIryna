@@ -244,6 +244,16 @@ final class EstateAndNPCCatalogTests: XCTestCase {
         XCTAssertTrue(rules(bundle(master: master)).contains("master.repair_fraction"))
     }
 
+    /// A free weapon repair is a decision nobody has made, and a negative one pays.
+    func testWeaponRepairRateMustBePositive() {
+        for rate in [0, -0.5] {
+            let master = MasterFileDTO(armorForSale: [], repairCostFraction: 0.5, enchantCap: 1,
+                                       enchantGrowthShare: 0.75, enchantSteps: [enchantStep(1)],
+                                       weaponRepairPerPoint: rate)
+            XCTAssertTrue(rules(bundle(master: master)).contains("master.weapon_repair"), "\(rate)")
+        }
+    }
+
     func testArmorShopSellingANonGearItemIsAnError() {
         let master = MasterFileDTO(
             armorForSale: [MasterArmorListingDTO(itemId: "mat.hide", priceSilver: 60)],

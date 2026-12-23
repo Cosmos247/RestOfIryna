@@ -112,6 +112,7 @@ final class DomainContent: Sendable {
     let masterArmor: [MasterCatalog.ArmorListing]
     let masterArmorById: [String: MasterCatalog.ArmorListing]
     let masterRepairCostFraction: Double
+    let masterWeaponRepairPerPoint: Double
     let masterEnchantCap: Int
     let masterEnchantGrowthShare: Double
     let masterEnchantSteps: [MasterCatalog.EnchantStep]
@@ -325,6 +326,7 @@ final class DomainContent: Sendable {
         self.masterArmorById = Dictionary(masterArmor.map { ($0.itemId, $0) },
                                           uniquingKeysWith: { first, _ in first })
         self.masterRepairCostFraction = master.repairCostFraction
+        self.masterWeaponRepairPerPoint = master.weaponRepairPerPoint
         self.masterEnchantCap = master.enchantCap
         self.masterEnchantGrowthShare = master.enchantGrowthShare
         // Sorted once here: every reader walks the ladder bottom to top.

@@ -563,6 +563,7 @@ of one mine.
 
 **Durability** is 30 / 40 / 50 / 70 / 100 / 120 / 140 / 160 / 180. A weapon repair costs 1 🪙 per
 missing point (`MasterCatalog.weaponRepairCost`), so a full repair at t6–t9 costs 120–180 🪙.
+(½ 🪙 a point since 2026-12-23, `master.json` → `weaponRepairPerPoint`: 15 at t1, 60–90 at t6–t9.)
 
 **Names.** t1–t5 keep theirs. The staff's «Посох архімага» moves from t5, where it would sit
 mid-ladder, to t9. Every name keeps the ladder's noun (`locale.ladder_name_drift`).
@@ -916,6 +917,10 @@ who waits for 0.
 > fight wore half as much: a point repaired is 1 / 1.6 / 2.5 / 3 again, as in the table above, and a full
 > repair from zero 50 / 80 / 125 / 150 — the set 405. The weapon keeps 1 🪙 a point, and the shave per
 > repair is unchanged.
+
+> *Amended 2026-12-23.* The repair is at 0.25 once more, and the weapon at ½ 🪙 a point (`spec-economy.md` §4): 0.5 / 0.8 / 1.25 / 1.5 a point, 25 / 40 / 63 / 75
+> from zero — the set 203. The shave is unchanged. **A shaved piece pays the same for a POINT** (the divisor is the starting 50): a jerkin worn down to 0/30 costs
+> 45, because 30 points are missing. The arithmetic is `RepairMath`.
 
 ### 10.3 What changes for players already playing
 

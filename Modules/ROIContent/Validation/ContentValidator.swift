@@ -1051,6 +1051,10 @@ public enum ContentValidator {
             require(master.repairCostFraction <= 1.0, file: file, path: "repairCostFraction",
                     rule: "master.repair_fraction",
                     "repairCostFraction \(master.repairCostFraction) exceeds 1.0 — repairing would cost more than rebuying")
+            // The weapon cannot be rebought, so there is no price to cap it by.
+            require(master.weaponRepairPerPoint > 0, file: file, path: "weaponRepairPerPoint",
+                    rule: "master.weapon_repair",
+                    "weaponRepairPerPoint must be positive, found \(master.weaponRepairPerPoint)")
 
             require(master.enchantCap >= 1, file: file, path: "enchantCap",
                     rule: "master.enchant_cap", "enchantCap must be >= 1, found \(master.enchantCap)")

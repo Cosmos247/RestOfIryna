@@ -192,6 +192,8 @@ final class HelpTests: XCTestCase {
         // The gear sheet's rule, quoted with its own numbers.
         let wear = try XCTUnwrap(pages["gear:wear"])
         XCTAssertTrue(wear.contains("перемога — 1 очко з шансом 50%, втеча — 1, смерть — 2"), wear)
+        // The repair's two rates come from the data since 2026-12-23.
+        XCTAssertTrue(wear.contains("• зброя — 🪙 0,5 за очко міцності;\n• броня — 25% її ціни за повний ремонт."), wear)
     }
 
     /// The King's ration (2026-12-22) under the full prices, in the game's own

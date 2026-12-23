@@ -61,28 +61,23 @@ public enum MasterCatalog {
     /// price × fraction ÷ durability: the Forester set went 30 → 50 with its
     /// prices ×5/3, so a point costs what it did.
     ///
-    /// The prices and the fraction are data. The `?? 30` price fallback (armour
-    /// the Master does not sell — none today) and the `max(1, …)` floors are
+    /// The prices and the fraction are data; the arithmetic is `RepairMath`. The
+    /// `?? 30` price fallback (armour the Master does not sell — none today) is
     /// behaviour, not tuning.
     public static func repairCost(itemId: String, missing: Int) -> Int {
-        guard missing > 0 else { return 0 }
-        let value = buyPrice(for: itemId) ?? 30
-        let fraction = Catalogs.current.masterRepairCostFraction
-        let start = max(1, GearConditionService.startingDurability(for: itemId))
-        let cost = Double(value) * fraction * Double(missing) / Double(start)
-        return max(1, Int(cost.rounded()))
+        RepairMath.armour(price: buyPrice(for: itemId) ?? 30,
+                          fraction: Catalogs.current.masterRepairCostFraction,
+                          missing: missing,
+                          startingDurability: GearConditionService.startingDurability(for: itemId))
     }
 
-    /// Weapon repair cost: a flat 1🪙 per missing durability point. Weapons have
-    /// no buy price (they're upgraded, never sold), so the cost is keyed to the
-    /// tier's durability ceiling instead — a full repair runs 30🪙 (T1) → 180🪙
-    /// (T9). No max shave: the King's weapon is mended, not worn out.
-    ///
-    /// Deliberately NOT data-driven yet: there is no magic number in
-    /// `max(0, missing)` to lift into JSON, and inventing a `×1` rate would mean
-    /// writing new logic during a migration. Phase 4 owns it.
+    /// Weapon repair cost: `master.json` → `weaponRepairPerPoint` for each
+    /// missing point (1🪙 until 2026-12-23, ½ since). Weapons have no buy price
+    /// (they're upgraded, never sold), so a full repair follows the tier's
+    /// durability ceiling instead: 15🪙 (T1) → 90🪙 (T9) at ½. No max shave: the
+    /// King's weapon is mended, not worn out.
     public static func weaponRepairCost(missing: Int) -> Int {
-        return max(0, missing)
+        RepairMath.weapon(missing: missing, perPoint: Catalogs.current.masterWeaponRepairPerPoint)
     }
 
     // MARK: - Smelt
