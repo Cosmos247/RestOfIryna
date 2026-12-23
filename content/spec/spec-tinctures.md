@@ -17,7 +17,7 @@ Mid-design: the game's word is «настоянка», never «зілля». At 
 | `recipe.tincture_small` | `potion.heal_small` | 1× `mat.herb_st_johns_wort` + 1× `mat.trophy_venom` | 10 | +25% of max HP |
 | `recipe.tincture_medium` | `potion.heal_medium` | 2× `mat.herb_st_johns_wort` + 1× `mat.trophy_venom` | 30 | +50% of max HP |
 | `recipe.tincture_thyme` | `potion.thyme` | 2× `mat.herb_thyme` + 1× `mat.trophy_fang` | 15 | +30% of the Vigor pool |
-| `recipe.tincture_thyme_strong` | `potion.thyme_strong` | 3× `mat.herb_thyme` + 1× `mat.herb_wormwood` + 1× `mat.trophy_feather` | 30 | +30% of the Vigor pool · every Vigor cost −50% for 60 min |
+| `recipe.tincture_thyme_strong` | `potion.thyme_strong` | 3× `mat.herb_thyme` + 1× `mat.herb_wormwood` + 1× `mat.trophy_feather` | 30 | +30% of the Vigor pool · a 50% chance to spend no Vigor for 60 min |
 | `recipe.tincture_sleep` | `potion.sleep` | 1× `mat.herb_pasque_flower` + 1× `mat.trophy_horn` | 40 | the next death leaves the bag |
 <!-- /generated -->
 
@@ -39,7 +39,7 @@ Mid-design: the game's word is «настоянка», never «зілля». At 
 8. **A tincture's icon is the flask and its plant** (the owner, on the test bot): 🧪🌼 for both heals, 🧪🌿, 🧪🌸. *(2026-11-09: her list's buttons leave out the 🧪 to make room for «✅» after the name; the item's icon is unchanged.)* The bag's
    category stays 🧪.
 9. **Міцна настоянка чебрецю, «все ж таки» — the same evening, the last change.** 3× 🌿 + 1× 🌱 + 1× 🪶, 30 🪙: +30% Vigor at once
-   and every Vigor cost halved for an hour. The owner took the recommended recipe and the name, and added the +30% over the
+   and every Vigor cost halved for an hour (a 50% chance to spend none since 2026-12-22). The owner took the recommended recipe and the name, and added the +30% over the
    recommended drain alone. Shown and not taken: 2× 🌿 + 1× 🌱 + 1× 🪶, and 3× 🌿 + 1× 🐾.
 10. **«📌 У нотатник» on every card.** A note is its own kind, `tincture`: it counts the bag and names her fee. It was done
    the first time the recipe was brewed, like a dish's note; **since 2026-12-19 both stay** until the player takes them out

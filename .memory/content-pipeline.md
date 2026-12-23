@@ -340,7 +340,7 @@ so its base `.desc` is never used and must not exist.
 
 **The fortune teller's recipes** (2026-11-07, schema v32, `spec-tinctures.md`) sit in the same `recipes` block, category `tincture`,
 each with a `silverFee`. The category is not `isCraftable`: `TinctureService.brew` is their funnel, not `CraftingService`. Their
-outputs are `potion`s, whose `effects` gained `restore_vigor_percent`, `restore_hp_percent`, `sleep_ward` and `vigor_thrift` (with
+outputs are `potion`s, whose `effects` gained `restore_vigor_percent`, `restore_hp_percent`, `sleep_ward` and `vigor_thrift` (a percent CHANCE since 2026-12-22, as a card's `vigorDrainMultiplier` is the average of one) (with
 `seconds`); the validator keeps those four off every other item type. The digest names the fee, the kinds and the seconds.
 
 Every rung also needs **its own line of copy** in both locales, keyed `<recipeId>.taught`,

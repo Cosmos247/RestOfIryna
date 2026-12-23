@@ -347,11 +347,11 @@ The questions that paid off on the first evening:
 - `users.hunger` is the Vigor column.
 - `users.last_hp_tick_at` is NOT "last seen": the watchman writes it every minute for a damaged
   player at the estate. Use `fight_log.created_at` or the `[ROUTE]` lines for activity.
-- `fight_log.vigor_spent = 0` means the fight was fought starving — until savings became a chance (`spec-vigor-chance.md`, once live): a
+- `fight_log.vigor_spent = 0` means the fight was fought starving — until savings became a chance (`spec-vigor-chance.md`, 2026-12-23 11:34): a
   short fight on a card or Міцна can be spared whole, so read hunger off fights of 3 rounds and more. Passive autobattles, training
   and the registration dog write no row; `fight_log` exists since 2026-09-28.
 - `vigor_spent / rounds` = 1 is a card or Міцна only from estate tier 3 up: on tiers 1–2 it is the King's ration
-  (`spec-ration.md`, once live) — filter on `fight_log.estate_level`.
+  (`spec-ration.md`, since 2026-12-23 11:34) — filter on `fight_log.estate_level`.
 - `registration_step` 5 is the rabid dog, 6 the estate-name prompt (a plain message must answer
   it), 7 is done.
 - `exploration_state.returning` is an SQL reserved word — quote it.
@@ -452,7 +452,7 @@ Every answer was read off the code and data, not recalled. Re-check the source a
 
 | Question | Answer | Source |
 |---|---|---|
-| HP regen at the estate | 0 → full in 15 min, about 7% of the effective max HP a real minute (since the 2026-12-22 change goes live; 10 min and 10% before); ONLY at the estate (forest, road, capital: none, and the clock is cleared there); computed on the next tap or the watchman's sweep; partial minutes are kept | `tuning/vigor.json` → `healing.regenPerMinute`, `HealingService.tick` |
+| HP regen at the estate | 0 → full in 15 min, about 7% of the effective max HP a real minute (since the 2026-12-23 11:34 restart; 10 min and 10% before); ONLY at the estate (forest, road, capital: none, and the clock is cleared there); computed on the next tap or the watchman's sweep; partial minutes are kept | `tuning/vigor.json` → `healing.regenPerMinute`, `HealingService.tick` |
 | The full-HP notice did not come | Until 2026-10-09 01:30 it fired only when the watchman's sweep made the fill, so a tap of the player's own filled silently. Since then every rest that tops out is announced within a minute while the player is still at the estate (a fill by food is not) | `RestNotificationService.notifyFullHp`, `RestedToFull` |
 | Vigor for the road | None — only 2 real minutes; 0 HP refuses setting out, and until 2026-10-09 01:30 so did 0 Vigor (no longer); turning back costs the part walked | `TravelService.start`, `tuning/time.json` → `travelMinutes` |
 | «💨 Ухилитися» (was «💨 Швидкий маневр» until the 2026-10-23 22:46 restart) *(stronger since the 2026-10-31 02:01 restart — built 2026-10-27)* | The archer's Defend: dodge ×1.5 for that round (DEF unchanged) and a knife for 15% of a clean hit (`defendChipFraction` 0.3 × `archerChipMultiplier` 0.5); 1 Vigor against an attack's 2. Warrior «🛡 Парирувати»: DEF ×2 + 30%; mage «🌀 Магічний бар'єр»: landed damage ×0.4 and, since 2026-10-17 17:40, a spark of 15% (`mageChipMultiplier` 0.5; no chip before). **Since the 2026-10-31 02:01 restart (the owner's numbers, schema v28):** the parry DEF ×2 + 40%, the dodge ×2 + a 45% knife, the barrier ×0.7 (30% off) + a 30% spark (`defendChipFraction` 0.4 × 1 / 1.125 / 0.75); «🌑 Тінь лісу»'s knife stays 15% (its own `specialDefense.shadowVeilChipFraction`), «🏰 Залізна стіна» 50%. Every Defend still costs HP against an Attack, before the restart and after it (measured, `.memory/rebalance.md`); its one good use is finishing a beast, since the chip never misses. Ready reply (since 10-31 02:01): «Кнопки захисту посилено. «🛡 Парирувати» б'є у відповідь на 40% звичайного удару (було 30%) і, як і раніше, подвоює ЗАХ. «💨 Ухилитися» подвоює ухилення (було ×1,5), а ніж б'є на 45% (було 15%). «🌀 Магічний бар'єр» зрізає 30% удару (було 60%), зате іскра б'є на 30% (було 15%). Атака все одно сильніша, але захистом зручно добивати звіра: удар у відповідь ніколи не промахується.» | `CombatController` defend branch, `tuning/combat.json` → `defend` and `defendChipFraction` |
@@ -474,7 +474,7 @@ Every answer was read off the code and data, not recalled. Re-check the source a
 | Guilds | Founded from level 30 for 500 🪙 since 2026-10-07; joining by invite at any level | `guild.json` |
 | When the expedition report comes *(asked 2026-10-23)* | 🏕 A passive run: by itself, the moment the governor steps through the manor door — at the end of the chosen 30/60/90 min, sooner if he turned back (HP under half, or Vigor only for the road and nothing to eat; the waiting screen counts down to the new time), at once if he died. One message: «🏰 Ви повернулися з експедиції. Знов у маєтку.» + «🏕 Звіт експедиції» («Принесено:», or on a death what the forest took), then a level-up and broken-gear bubbles. If the send failed, «🗺 Дослідити» shows it; after a bot restart mid-run the missed strides are walked at once and the report follows. 🏃 Reconnaissance: since the 2026-10-23 22:46 restart the door adds «Принесено:» under «🏰 Ви повертаєтеся додому…» (finds less what was eaten, then 🪙 silver; a walk begun before that restart came home without it); the loss is on the death screen. Both loss lists are the WHOLE bag, not the trip's finds. Ready reply: «Звіт приходить сам, щойно намісник повертається в маєток: після обраних 30/60/90 хв, раніше — якщо він повернув назад через рани чи голод, і одразу — якщо загинув. Якщо звіт не прийшов, натисніть «🗺 Дослідити» — він покажеться там.» | `PassiveExpeditionService.runLive` / `finalizeAndPush` / `pushReportNotification`, `ExplorationController.showExploration` / `handleHomeReached` |
 | «Sell all» at the trader *(a player's ask, 2026-11-23)* | Built 11-23, NOT live: the trader's «Скільки … продати?» gets «💰 Продати всі (N) · 🪙 M» above «❌ Скасувати» — the bag plus the wagon in town («(🎒 4 · 🫏 100)» when the wagon holds some); typing a number still works; one unit still sells on one tap. Ready reply: «Дякуємо за ідею! У наступному оновленні в Крамаря, коли обираєте товар на продаж, з'явиться кнопка «Продати всі» — з кількістю і сумою, яку ви отримаєте.» | `CapitalController.traderPromptKeyboard` / `handleTraderSellAll` |
-| How long until full HP *(asked 2026-11-22)* | HP comes back only at the estate, from nothing to full in 15 minutes (10 before the 2026-12-22 change goes live); not in the forest, on the road or in the capital. The profile's HP line reads «· відновиться за N хв» at the estate while short, and a busy player no longer heals slower than one who waits (the rest kept losing its fraction on every tap). Ready reply: «Здоров'я відновлюється лише в маєтку, з нуля до повного за 15 хвилин. У профілі біля здоров'я видно, за скільки хвилин воно відновиться повністю.» | `HealingMath`, `HealingService.secondsToFull`, `tuning/vigor.json` → `healing` |
+| How long until full HP *(asked 2026-11-22)* | HP comes back only at the estate, from nothing to full in 15 minutes (10 until the 2026-12-23 11:34 restart); not in the forest, on the road or in the capital. The profile's HP line reads «· відновиться за N хв» at the estate while short, and a busy player no longer heals slower than one who waits (the rest kept losing its fraction on every tap). Ready reply: «Здоров'я відновлюється лише в маєтку, з нуля до повного за 15 хвилин. У профілі біля здоров'я видно, за скільки хвилин воно відновиться повністю.» | `HealingMath`, `HealingService.secondsToFull`, `tuning/vigor.json` → `healing` |
 | A card drawn but no message *(2026-11-22)* | Telegram refused the card's picture with `400 IMAGE_PROCESS_FAILED` (09:02, 12:15, 12:36 that day; never before in the log since 09-09; the files on the Pi match the Mac). The draw had already been written, so the card ran — the profile showed it — and the reveal was lost; a second tap said «Карти ще не готові». LIVE since the 11-29 deploy: the reveal falls back to text (`[FORTUNE] … sent as text` in the log) and the cooldown tap redraws the fortune screen with the running card. Since 12-05 (NOT live until the next deploy) the fallback lives in `sendCachedPhoto` for every picture (`[PHOTO] … sent as text`) and the cards are 1280-px JPEGs (0.4–0.6 MB, were 3 MB PNGs). Ready reply: «Карту ви витягнули, і вона діє — її видно в профілі. Повідомлення з картою не дійшло, бо Telegram не прийняв картинку. Тепер у такому разі карта приходить текстом.» | `renderFortuneReveal`, `handleFortuneDraw`, `sendCachedPhoto` |
 | Paid twice for one tap — two dishes, two tinctures, two rounds of dice, two ingots *(2026-12-05)* | A double tap: the game ran both taps. Until the next deploy the Master's armour, a tavern dish, a tincture, a dice / darts roll, a craft or smelt (single and «×5»), the weapon's and the bag's upgrades can each run twice — every one delivers what it charged for. From the deploy after 12-05 the second tap only redraws the screen. Ready reply: «Схоже, кнопку натиснули двічі, і гра виконала обидва натискання — ви отримали дві речі за дві оплати. Наступне оновлення гри це виправить: друге швидке натискання нічого не спише.» | `CraftMath.covered`, `runRound`, `TODO.md` walk 12-05 night |
 | When the next tarot card comes | At the later of the drawn card's 6 hours and the next 12:00 Kyiv: drawn at 22:00 → 12:00; at 11:00 → 17:00, then the following noon. So once a game day, never two cards at once. Since 2026-10-09 01:30; a flat 24 h before | `User.fortuneAvailableAt` |
@@ -482,7 +482,7 @@ Every answer was read off the code and data, not recalled. Re-check the source a
 | «Is there a help / a guide?» *(built 2026-12-06, live since the 2026-12-15 move)* | `/help`, or ⚙️ Налаштування → «📖 Довідник»: sections and topics with the game's own numbers. Before the deploy `/help` prints the template's text. For a question a page answers, name the page. Ready reply after the deploy: «У грі є довідник: надішліть /help або відкрийте ⚙️ Налаштування → 📖 Довідник.» | `HelpScreen`, `HelpPages`, `content/spec/spec-help.md` |
 | The buttons under the input field vanished *(the fix live since 2026-10-23 22:46, built 2026-10-21)* | `/menu` (or `/buttons`) re-sends them; `/start` too (in the forest and in a fight it redraws that screen, with its buttons). Before that restart a training exit or the «🔢 Спершу оберіть дію…» hint could take them with the next banner, and a word typed at the estate or in the bag redrew the screen without them; now a word there gives them back. Ask whether the ⊞ icon sits in the input field: present = hidden (tap it), absent = removed. Ready reply: «Якщо зникли кнопки внизу — надішліть /menu, вони повернуться. Дві причини, через які вони пропадали, ми вже виправили.» | `GlobalCommandsController.handleButtons`, `postStatusBanner`, `EstateController.unmatched`, `InventoryController.unmatched` |
 | Hunger | 5% of max HP per step that begins at 0 Vigor, ATK and DEF −25%. Until 2026-10-09 01:30 the step that spent the last Vigor was charged too (the defect, fixed). The forest edge now says so | `ExplorationService.rollStep`, `ExplorationController.modePrompt` |
-| What an action costs, the ration, a card with Міцна *(built 2026-12-22, NOT live until the next restart)* | Now: a step 2, an attack 2, a Defend 1, a flee 3 (the mage 5), techniques 4 / 3 / 4 (the mage 5 / 4 / 5); a −50% card or Міцна halves a price, never below 1, so the second saver adds nothing. After the restart: techniques 3 / 2 / 3 for everyone; on estate tiers 1–2 «🍞 Королівський пайок» — a step 1, an attack 1, a flee 2 (the mage 3), a technique 2 / 1 / 2; the Chariot, the Hanged Man and Міцна are each a 50% chance to spend nothing, both together 75%; the Devil a 50% chance to spend twice. «(−0)» by the vigor is luck, not a fault. Ready reply: «Карта й настоянка дають шанс 50%, що дія не забере снаги. Якщо діють обидві, у середньому йде лише чверть. Буває, що кілька дій поспіль не щастить, це випадковість. Коли пощастило, біля снаги видно (−0).» | `VigorService.drain`, `VigorMath`, `tuning/vigor.json`, `tuning/combat.json`, `fortune.json` |
+| What an action costs, the ration, a card with Міцна *(live since the 2026-12-23 11:34 restart)* | Until then: a step 2, an attack 2, a Defend 1, a flee 3 (the mage 5), techniques 4 / 3 / 4 (the mage 5 / 4 / 5); a −50% card or Міцна halves a price, never below 1, so the second saver added nothing. Since then: techniques 3 / 2 / 3 for everyone; on estate tiers 1–2 «🍞 Королівський пайок» — a step 1, an attack 1, a flee 2 (the mage 3), a technique 2 / 1 / 2; the Chariot, the Hanged Man and Міцна are each a 50% chance to spend nothing, both together 75%; the Devil a 50% chance to spend twice. «(−0)» by the vigor is luck, not a fault. Ready reply: «Карта й настоянка дають шанс 50%, що дія не забере снаги. Якщо діють обидві, у середньому йде лише чверть. Буває, що кілька дій поспіль не щастить, це випадковість. Коли пощастило, біля снаги видно (−0).» | `VigorService.drain`, `VigorMath`, `tuning/vigor.json`, `tuning/combat.json`, `fortune.json` |
 | How the 🏕 Expedition walks *(live since 2026-10-13 18:54 — built 2026-10-12)* | There and back in the chosen time: half the 3-minute strides out, half home, the last one the manor door, so 30 min / 1 h / 1 h 30 turn at 5 / 10 / 15 km (the button says so). It used to walk only deeper (5/11/17 km) and be home at once. He turns early below half his HP, or when his Vigor only covers the road home (2 a km) and nothing is left to eat; then he is home sooner, and the minutes of the day are NOT given back. The 🌲 depth record counts only the km he walked back from. Ready reply: «Тепер намісник іде в експедицію туди й назад: половину часу вглиб, половину додому. На кнопці видно, як глибоко він зайде: 30 хв — 5 км, 1 год — 10 км, 1 год 30 хв — 15 км. Поранений нижче половини ОЗ або без Снаги на дорогу він повертає раніше.» | `PassiveRoute`, `PassiveExpeditionService.runLive`, `tuning/time.json` → `unitsPerStep`, `tuning/exploration.json` → `passive.retreatBelowHpPercent` |
 | «He ate my berries» / «I can't eat or change gear» *(live since 2026-10-13 18:54 — built 2026-10-12)* | While the governor is out the bag is his: the player can look but not eat, equip, unequip or learn a scroll (a modal says when he is back). He eats from the bag himself, only when he must — before a step that would leave him at 0 Vigor, and on the way out when his Vigor only covers the road home — one portion at a time, the smallest first (🥚 3, 🫐 4, 🌰 5, then dishes); food a TAKEN delivery job waits for goes last. The report lists «🍴 Дорогою з'їдено». Ready reply: «Поки намісник у поході, сумка з ним: дивитися можна, а їсти й перевдягатися — ні. Він їсть сам, лише коли без цього не дійде: спершу найменше (яйця, ягоди, горіхи), а те, що чекає взяте замовлення, — останнім. Що він з'їв, видно у звіті.» | `InventoryController.passiveRun(holding:)`, `PassiveRoute.nextRation`, `QuestService.acceptedDeliveryItemIds` |
 | How much silver do I have, at the Master *(live since 2026-10-13 18:54 — built 2026-10-11)* | The menu and the three lists always showed «🪙 Ваші срібники: N»; the confirm that replaces them did not. Now every question that spends silver — the Master's repair and buy, a market lot, «Відчарувати» — ends with «✅ 🪙 Срібло (є/треба)», ❌ when short. Ready reply: «Тепер під кожним питанням про оплату видно, скільки у вас срібла і чи вистачає: «✅ 🪙 Срібло (40/32)».» | `RequirementLine.silver` |
@@ -666,3 +666,56 @@ Built from production's own texts (`git show 2141adb:Localizations/uk.json` agai
     «📦 Викласти все» на складі тепер пише правильно: «Викладено 1 одиницю» замість «1 одиниць».
 
     Посилання на чат гри під столицею тепер має значок: «💬 Чат гри».
+
+## The players' post of the 12-23 release (written 2026-12-23; a `/news` went out at 11:35, 90 of 127 delivered)
+
+In the standing format: rendered markdown between two rules, never a code block — a bold emoji heading a change, short «ви» paragraphs, bold
+leads for the items inside one, the path under it, «🔧 Дрібниці» last. The owner sent the news himself, so its exact text was not read back.
+
+    **🍞 Королівський пайок**
+
+    Доки ваш маєток 1 або 2 рівня, Корона ділиться з вами хлібом, і снаги йде менше: крок у лісі й атака коштують 1 замість 2, втеча — 2 замість 3, а для Мага — 3 замість 5. Захист, як і раніше, коштує 1.
+
+    Робити нічого не треба: якщо у вас такий маєток, пайок уже діє. З 3-м рівнем маєтку він закінчується, далі земля годує вас сама.
+
+    **🍀 Шанс не витратити снагу**
+
+    Карти й настоянка, що бережуть снагу, тепер працюють інакше.
+
+    🔮 **Колісниця і Повішений: 50% шанс, що дія не забере снаги.** Це стосується кроку, атаки, захисту, прийому та втечі.
+
+    🧪 **Міцна настоянка чебрецю: такий самий шанс на годину.** Тепер вона діє разом із картою: з обома в середньому йде лише чверть снаги. Раніше друга економія майже нічого не додавала.
+
+    😈 **Диявол — навпаки: 50% шанс, що дія забере вдвічі більше.** Настоянка рятує й від нього.
+
+    Коли пощастило, біля снаги видно (−0): «🍖 53/110 (−0)». А коли Диявол узяв своє — (−4).
+
+    **🪄 Дешевші прийоми**
+
+    Прийоми тепер коштують однаково для всіх класів: атакувальний — 3 снаги, захисний — 2, супер — 3. Раніше було від 3 до 5, а найдорожче платив Маг.
+
+    **🐺 Вовченя росте швидше**
+
+    Вовченя, знайдене 20 грудня, стане підлітком уже 25 грудня о 12:00, а не 29-го. Знайдені пізніше теж подорослішають раніше. Підліток їсть 2 🥩 на день замість 3.
+
+    Підліток раз за похід у 🏃 Розвідці може прогнати звіра: у бою з'явиться кнопка «🐺 Прожени!». Відтепер за це ви отримуєте чверть досвіду, який дав би цей звір. Наприклад, за лося — 40.
+
+    🏰 Маєток → 🏠 Дім → 🐺 Вовченя
+
+    **🦌 Олень із золотими рогами**
+
+    Зустріти його вперше за день тепер легше. Перший похід дня, як і раніше, минає без нього.
+
+    **❤️ Відпочинок у маєтку**
+
+    Здоров'я в маєтку тепер відновлюється з нуля до повного за 15 хвилин замість 10. У 👤 Профілі видно, скільки лишилося чекати.
+
+    **🔧 Дрібниці**
+
+    Якщо снага на нулі, а готова їжа у вас є, маєток підкаже, де її взяти: у сумці чи на складі.
+
+    На кілометрах, які ви за один похід уже пройшли двічі, знахідок тепер менше. Звичайного походу туди й назад це не змінює.
+
+    Довідник оновлено: ціни снаги, пайок і шанс описано в розділі «🍖 Снага».
+
+    ⚙️ Налаштування → 📖 Довідник (або /help)

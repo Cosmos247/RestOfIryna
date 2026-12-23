@@ -2237,6 +2237,11 @@ Moved here from `Prompt.md` on 2026-09-20: it had reached 261 lines, 53% of the 
 primer, and a QA checklist read at the start of every session is not a primer. Grouped by
 what shipped when, newest first.
 
+**Added 2026-12-23 — the 12-23 release (live since 11:34, nothing walked):** the ration, the chance to spare Vigor and its marks, the hint at 0 Vigor
+— their steps stand under Open → "Sparing Vigor is a chance" and "The King's ration"; and here:
+- [ ] A technique's price in a fight (3 / 2 / 3); the profile's «відновиться за N хв» against 15 minutes for a full bar; the guide's «🍖 Снага».
+- [ ] 25.12 12:00: a first-day cub's teen line and new picture; «🐺 Прожени!» — the beast runs, «📖 +N досвіду», the walk's XP at the door counts it.
+
 **The blocks added 2026-12-03 → 12-15 went live at the move (2026-12-15 19:58: `@artania_gamebot` on a Hetzner server, a fresh
 database) — the big test-bot walk was cut short by it, so most of them shipped unwalked; the techniques block at the 2026-12-16 19:25
 restart.** The Christmas event's blocks are LIVE since it opened on production 20.12 12:00 (the 11:47 restart; the deer from the 17:02
@@ -2295,7 +2300,7 @@ barrier) went live at the 2026-10-17 17:40 restart.
 - [ ] The host: «… колядує під вашим вікном …» and «🌟 Світло: +1 (усього 🌟 N). У мисці лишилось куті: 🥣 N.» — no question, no buttons.
 - [ ] The next 12:00: the caroler gets no second «Світло з маєтку «…» дійшло…» (paid once); the light board counts 1 🌟 each side.
 
-**Added 2026-12-21 — «Піти» keeps the deer; one walk in five (in four since 2026-12-22, NOT live), one in two once left; at most km 20 (the owner; part 2 §8; the keep, the
+**Added 2026-12-21 — «Піти» keeps the deer; one walk in five (in four since 2026-12-23), one in two once left; at most km 20 (the owner; part 2 §8; the keep, the
 once-a-walk and the cap LIVE since the 20:02 restart; the two chances Swift + data — a build and a RESTART):**
 - [ ] Meet the deer, «🚶 Піти»: the rest of that walk never meets it again; a later walk it is out on (1 in 2 once left; 1 in 5 before
       meeting it, never the day's first) meets
@@ -4179,14 +4184,14 @@ unrelated commit on purpose.
   **Asked 2026-12-20, not answered:** start the test bot on the Pi again (down since its 03:53 reboot) and `pm2 save` it. Its checkout
   `da04499` carries the owner's test dates in `content/data/events.json` as a local edit, and `fdbb21b` changed that file — set the
   edit aside (`git stash`) before `git pull --ff-only`, then re-apply what the test still needs.
-- [x] **Sparing Vigor is a chance — built 2026-12-22** (`spec-vigor-chance.md`), with worn ground's finds at 10 and the estate's hint at 0 Vigor. NOT live.
+- [x] **Sparing Vigor is a chance — built 2026-12-22** (`spec-vigor-chance.md`), with worn ground's finds at 10 and the estate's hint at 0 Vigor. LIVE since 12-23 11:34.
   - [ ] The owner's look at the guide's paragraph on the chance (§3).
   - [ ] Walk: Міцна alone and under a card, «(−0)» in a fight and on a step; the Devil, «(−4)»; a redraw after it without the mark; a 🏕 run under
     each; the sled; the estate at 0 Vigor with food in the bag, in the warehouse alone, with none.
-- [x] **The techniques at 3 / 2 / 3 Vigor — 2026-12-22** (`tuning/combat.json`; `.memory/rebalance.md` → "Vigor in the fight"). NOT live.
+- [x] **The techniques at 3 / 2 / 3 Vigor — 2026-12-22** (`tuning/combat.json`; `.memory/rebalance.md` → "Vigor in the fight"). LIVE since 12-23 11:34.
   - [ ] **Offered 2026-12-22, not picked — build nothing:** the ration to estate tier 3 by `/reload` after a week; Bloodlust's ×1.5 on the
     warrior's blows.
-- [x] **The King's ration — built 2026-12-22** (`spec-ration.md`): half the Vigor on estate tiers 1–2. NOT live.
+- [x] **The King's ration — built 2026-12-22** (`spec-ration.md`): half the Vigor on estate tiers 1–2. LIVE since 12-23 11:34.
   - [ ] The owner's look at the guide's paragraph (§3).
   - [ ] **The first ten minutes** — 33 of the 47 who left stopped at level 1 with Vigor left, 12 without a fight. Offered as work of its own,
     not picked.
@@ -4194,7 +4199,7 @@ unrelated commit on purpose.
 - [x] **The leaders' pace — DECIDED 2026-12-22: the XP curve and a slower rest.** `xpCurve.late` (+15% a level past 15, ×2 at most, from 22);
   levels 1–15 unmoved. **And the estate's rest 10 → 15 min** (`regenPerMinute` 0.0667), the owner's the same evening: the leaders lose
   2–20% of their XP by the 12-22 read (`.memory/rebalance.md` → "The late levels' markup"); levels 4–8, who fight hungry, feel it most.
-  - [ ] **The restart must land before the first player reaches 16** (the top one, at 15 on 12-22, could on 12-23). If someone is past it,
+  - [x] *(12-23 11:34, nobody at 16)* **The restart must land before the first player reaches 16** (the top one, at 15 on 12-22, could on 12-23). If someone is past it,
     move `afterLevel` to that level first.
   - [ ] **Re-read the leaders in a week** (~12-29) against `.memory/live-ops.md` → "The baseline before the 12-22 changes". And the newcomers at levels 1–8: does the 15-min rest cost them walks or players.
 - [x] ~~**The Christmas event was never walked in Telegram; POSTPONED 2026-12-17.**~~ The dates set 12-20; OPEN on production since
@@ -5042,7 +5047,7 @@ fixes are `f2ae7ea`; these were found, verified and left:
   durability is 0, and `SalvageMath` returns nothing for a start below 1. No such piece has a
   recipe today; the first one that does should salvage at the full share.
 
-- **The Devil doubles a defend** (2026-10-04). Costs round half up, so ×1.5 turns a 1-Vigor defend
+- [x] **The Devil doubles a defend** — RESOLVED 2026-12-22: the Devil is a 50% chance to spend twice, +50% on any price (`spec-vigor-chance.md`). Was (2026-10-04): Costs round half up, so ×1.5 turns a 1-Vigor defend
   into 2 (+100%, not +50%). The owner kept the rounding when the Chariot moved to ×0.5; a
   fractional carry (one column) or stochastic rounding would make every card exact
   (`.memory/rebalance.md` → "The tarot's Vigor multipliers, measured").
@@ -5424,7 +5429,7 @@ above. (The "three innkeeper lines missing from `uk.json`" that led this list on
 false alarm, corrected 2026-09-27: `.m`/`.f` pairs since `536fbf6`, read through a gendered
 retry.)*
 
-**Added 2026-12-22 — the chat bot's card (`spec-chat-bot.md` §5; NOT live, never run; the game first, then the bot):**
+**Added 2026-12-22 — the chat bot's card (`spec-chat-bot.md` §5; LIVE since 2026-12-22 19:28):**
 - [ ] 🍺 Шинок: a win, a tie, a loss at «Кості» and «Влучанка» — `tavern_records` counts the win, keeps the streak on a tie, ends it on a loss; the silver won and lost
       without the stake.
 - [ ] `/card` in the group's topic: the owner's card as a reply in the same topic; an unregistered account and an anonymous administrator

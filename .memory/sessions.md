@@ -11,28 +11,30 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- `7064fed` (12-23) **the teen cub's new picture** (`cub_teen.jpg`, the owner's). NOT live.
+- *(next commit, 12-23)* **records of the 12-23 deploy and the session**; `spec tinctures` prints the thrift as a chance. No restart.
+- `5f6db9c` (12-23) **records** — the holiday commits' hashes.
+- `7064fed` (12-23) **the teen cub's new picture** (`cub_teen.jpg`, the owner's). LIVE (12-23 11:34).
 - `1316e1b` (12-22) **the cub's chase-off pays a quarter of the kill's XP** (`cub.chaseXpShare`, `CubMath.chaseXP`, `event.cub_chase_xp`); 900
-  tests. `records` → `dd5968289f14a110`, content hash → `470821af`. NOT live (code: a restart).
+  tests. `records` → `dd5968289f14a110`, content hash → `470821af`. LIVE (12-23 11:34).
 - `72a9dfc` (12-22) **the holiday's numbers** — the deer's first meeting at one walk in four (`deer.walkChance` 0.25; the 0.5 after a «Піти»
   unmoved; part 2 §8.3); the cub a teen on 25.12 (`cub.stageStarts` [2, 5, 17]) and fed 1 / 2 / 2 / 3. `records` → `dd0b3b88d37405c1`,
-  content hash → `4c0f63bf`. NOT live; before 25.12 12:00, or the first teens miss their line.
+  content hash → `4c0f63bf`. LIVE (12-23 11:34).
 - `0e463f7` (12-22) **sparing Vigor is a chance** — `VigorMath`, `VigorService.odds` / `cost` / `worstCost`, `User.vigorLuck`,
   `VigorDisplay`; the Devil a mirror; the mage's flee one spend; worn ground's finds 23 → 10; the estate's hunger hint; `spec-vigor-chance.md`,
-  `VigorChanceTests` (898). `tuning` → `ebbb2db1e30ea291`, content hash → `afbba7bd`. NOT live.
+  `VigorChanceTests` (898). `tuning` → `ebbb2db1e30ea291`, content hash → `afbba7bd`. LIVE (12-23 11:34).
 - `a35ece2` (12-22) **the techniques at 3 / 2 / 3 Vigor** for every class (`tuning/combat.json`); the Vigor report in
-  `rebalance.md`. `tuning` → `45613859dda8d301`, content hash → `31007de1`. NOT live.
+  `rebalance.md`. `tuning` → `45613859dda8d301`, content hash → `31007de1`. LIVE (12-23 11:34).
 - `b59ba53` (12-22) **the King's ration** — half the Vigor on estate tiers 1–2: `RationTuningDTO`, `VigorService.ration(for:)`,
   `MealMath.discountedCost`, `RationDisplay`, the guide's row, the simulator's first tiers; `spec-ration.md`; `RationTests` (892). `tuning` →
-  `3bcfab8f8d00f9cf`, content hash → `9df214c8`. NOT live.
+  `3bcfab8f8d00f9cf`, content hash → `9df214c8`. LIVE (12-23 11:34).
 - `e46a0ce` (12-22) **the late levels' markup and the 15-min rest** — `xpCurve.late` (`XPLateDTO`): +15% a level past 15, ×2 at
   most; the validator's `xp_late_level` / `xp_late_cheaper`, the digest's anchors; `regenPerMinute` 0.1 → 0.0667; 6 tests (885); specs,
-  records. `tuning` `43709637b98cd9b8` → `b4b3305db85d0f27`, content hash `d39a6de3` → `b9000d22`. NOT live (code: a restart, before anyone reaches 16).
+  records. `tuning` `43709637b98cd9b8` → `b4b3305db85d0f27`, content hash `d39a6de3` → `b9000d22`. LIVE (12-23 11:34).
 - `7b7eb32` (12-22) **the market only deletes posts without a tag** (the repeat and the no-numbers advice out). LIVE (the chat bot restarted 20:05).
 - `c92bbd5` (12-22) **the market's notice stands 30 seconds**. LIVE (19:57).
 - `58741ef` (12-22) **`/card` as an answer** to a player's message shows that player's card. LIVE (19:41; the names, the greeting and the market on since 19:46).
-- `0cb78e8` (12-22) **the chat bot's names and greeting** — `NameTags` (member tags, hourly sweep, no way to hide), `ChatTag`, the welcome, the «Базар» topic (`MarketRules`, `MarketWatch`). NOT live.
-- `bd96772` (12-22) **the chat bot's card** — a program of its own (`ArtaniaChat`, `ChatBot/`), `/card`, `tavern_records` + the view `chat_cards`; the Telegram client, `.env` reader and watchdog moved to `Modules/ROITelegram`; `spec-chat-bot.md`. NOT live, never run.
+- `0cb78e8` (12-22) **the chat bot's names and greeting** — `NameTags` (member tags, hourly sweep, no way to hide), `ChatTag`, the welcome, the «Базар» topic (`MarketRules`, `MarketWatch`). LIVE (12-22 19:46).
+- `bd96772` (12-22) **the chat bot's card** — a program of its own (`ArtaniaChat`, `ChatBot/`), `/card`, `tavern_records` + the view `chat_cards`; the Telegram client, `.env` reader and watchdog moved to `Modules/ROITelegram`; `spec-chat-bot.md`. LIVE (12-22 19:28).
 - *(next commit, 12-20 evening)* **records + the docs' sync** — the two deploy entries, the session's afternoon, the baselines; `Prompt.md`
   reoriented; README's roadmap through 12-20 (the 12-16 23:24, 12-17, 12-18 and 12-20 deploys were missing); `CLAUDE.md`'s test bot on the
   Pi; INDEX, the status, the file map, both specs, `TODO.md`; `live-ops.md` — the holiday's opening read and the players' `/news` post.
@@ -1259,6 +1261,10 @@ Earlier, in the restart of 2026-09-12 19:43 on `aa18f57`:
 
 ## Digest baselines — superseded
 
+- **2026-12-22 19:27 → 2026-12-23 11:34** (built 19:24, not read there; the tree's): `records 9d3b452267fbe7b9` · `tuning 43709637b98cd9b8` · spawns /
+  quests / king as now, content hash `d39a6de3` (COMBINED `e9bdef8eea0168d4`).
+- **2026-12-20 17:02 → 2026-12-22** (`fdbb21b`; the 12-21 deer restarts moved `records` after it): `records d75285da61e3bf49` · `tuning
+  43709637b98cd9b8`, content hash `38153418` (COMBINED `b5e20f8df4ee3904`).
 - **2026-12-20 11:47 → 17:02** (`2496b2a`): `records 2b7e7d18d73268ee` · `tuning 43709637b98cd9b8` · `quests 6d21077acd388ca1` · spawns /
   king as now, content hash `00e2e4e2` (COMBINED `dbd6beae718572ef`).
 - **2026-12-18 00:05 → 2026-12-20 11:47** (the postponement's `/reload` of `bd21ac8`'s content, then `2141adb` from 09:38): `records
@@ -1464,6 +1470,33 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-22 evening → 12-23 noon (the leaders' pace; the start made easier; Vigor by chance; the holiday's numbers) — `e46a0ce` … `5f6db9c`
+
+What the owner asked, in order, and what it came to (the numbers: `rebalance.md`'s two 12-22 sections; the specs: `spec-ration.md`,
+`spec-vigor-chance.md`, the holiday's two):
+- **Slow the leaders** (a slower rest, dearer levels from 16). Read on production first; picked +15% a level to ×2, then the rest at 15 min.
+- **Ease the start**: «Королівський пайок» on estate tiers 1–2. The same read showed 33 of 47 leavers stop at level 1 with Vigor left — the first
+  ten minutes are open work, offered and not picked.
+- **Attack 1 and a smaller pool** — computed, advised against, not picked; techniques at 3 / 2 / 3 picked instead.
+- **Savings as a chance**, the Devil a mirror, the mark «(−0)», worn ground at 10, the hint at 0 Vigor (quizzes).
+- **A side agent's two notes**, both right: the new records said what the owner did not want in a PUBLIC repo (the wording and the players' names
+  taken out before the commit), and nobody had added the changes up (94 active hours to level 16 → 92–104; the baseline saved in `live-ops.md`).
+- **The holiday**: the deer 25%, the teen on 25.12, portions 1 / 2 / 2 / 3, the chase-off's 25% XP, the teen's new picture.
+
+What the audits caught: the 🏕 governor planned the whole road home at the Devil's worst step (`roadCost` since); the guide priced the mage's flee
+as two spends; an `index.lock` (Xcode) made one `git add` fail silently inside a commit script, so a spec's lines landed in the next commit —
+the three unpushed commits were redone with a retry. **Check `git show --stat` of every commit a script makes.**
+
+## Deploy — 2026-12-23 11:34 (the 12-22 19:24 build → `5f6db9c`, the server) — the late levels, the ration, Vigor by chance, the holiday's numbers
+
+The owner pushed nine commits and asked for the deploy and the restart. `git pull --ff-only`, a detached build (209.7 s), the pre-flight digest
+equal to the Mac's (`records dd5968289f14a110` · `tuning ebbb2db1e30ea291`, content hash `470821af`, COMBINED `04ac3f72f0940421`). **The top level
+read just before it: 15 (two players), nobody at 16**, so the markup moved no cost anyone was climbing. 128 registered, 94 of them on estate
+tiers 1–2 and on the ration at once; 78 cubs; 20 walks and 11 fights stood through it. `pm2 restart ROI` at 11:34:02, no migration (113).
+The log: 37 × 403 and 1 × 400 (the restart notice to blocked chats), nothing else; `[STARS]` 0. The owner sent the players' post by `/news` a
+minute later: 90 of 127 delivered, 37 not. By 11:36:45 the first fights: a tier-2 player at 1.00 Vigor a round (the ration), two at tier 4 at
+2.09; no `[WATCHDOG]`, `[SCREEN]` or `[PHOTO]`.
 
 ## Deploy — 2026-12-20 17:02 (`2496b2a` → `fdbb21b`, the server) — the deer from the first evening
 

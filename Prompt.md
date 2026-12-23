@@ -22,56 +22,47 @@ its own message (`CLAUDE.md` → the zlatnyk rule; auto-memory `project-tester-r
 the palace's Chancellery (the class change, 50 🟡 since the owner's prices of 12-17 — 100 before); class sets are parked (`.memory/class-sets-concept.md`); the armour's enchant
 ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (auto-memory `project-post-rebalance-package`).
 
-### Where things stand right now (read 2026-12-20 ~17:05 — read it off the machine before acting on it)
+### Where things stand right now (read 2026-12-23 ~11:35 — read it off the machine before acting on it)
 
 | | |
 |---|---|
-| HEAD | `main` at the **2026-12-20 evening records commit** over `fdbb21b` — twenty-seven commits since `2141adb` (`a01fb3d` … `7bda056`, `2c182fb`, `ed97518` · `0423885` · `be4c2ed`, `2d7784d`, `6ccdeaa` · `b4a10e1` · `28d4661`, `d2d561b`, `9460f73`, `da04499`, `a5b8782`, `9d238fc`, `b412249` · `31be54a`, `033e218`, `2496b2a`, `fdbb21b` + records). Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is **`fdbb21b`** (pushed by the owner 2026-12-20, three pushes that day); only the evening records commit waits for his push. Push is the owner's. The branch `wipe-2026-12-14` is merged — it may go from GitHub |
-| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI`, checkout and binary on `main` at **`fdbb21b`** (restarted 2026-12-20 17:02:06 on the owner's word — the day's second restart: 11:47:57 on `2496b2a` brought the 12-19/20 batch and opened «Зимові знамення» at 12:00; 17:02 the deer from 20.12 17:00). `ArtaniaDB` fresh since 2026-12-15 19:58: **111 migrations**, content schema **v35**, hash **`38153418`**. Auto-memory `project-hetzner-server` |
-| players | **108 registered at 2026-12-20 11:47** (the pre-deploy read; 94 at 12-19 23:22, the leaders then L12 / L11 / L10); the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to RensomUA and Teren on 12-16) |
+| HEAD | `main` at `5f6db9c` + the 12-23 deploy records. Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is `5f6db9c` (the owner, 2026-12-23); only the deploy records wait. Push is the owner's |
+| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI` (the game) and `ArtaniaChat` (the players' chat bot), checkout and the game's binary at **`5f6db9c`** (restarted 2026-12-23 11:34:02 on the owner's word). `ArtaniaDB` fresh since 2026-12-15 19:58: **113 migrations**, content schema **v35**, hash **`470821af`**. Auto-memory `project-hetzner-server` |
+| players | **128 registered at 2026-12-23 11:33** (108 at 12-20 11:47), the top level 15 (two players), 94 on estate tiers 1–2, 78 cubs; the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to two players on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **900 tests** (12-22), `validate --strict` clean. **Everything committed is LIVE** (the 2026-12-20 restarts: 11:47 `2496b2a`, 17:02 `fdbb21b`), most of it unwalked — `TODO.md` → Walk list, the 12-19 and 12-20 blocks. The digest equals production's (below) |
+| the tree | **900 tests**, `validate --strict` clean. **Everything committed is LIVE** (the 2026-12-23 11:34 restart), most of it unwalked — `TODO.md` → Walk list, the 12-19, 12-20 and 12-23 blocks. The digest equals production's (below) |
 
 ### Where the last sessions stopped
 
-**12-20, morning → evening — the holiday opened; two deploys; the deer from the first evening** (`b412249` · `31be54a` · `2496b2a` ·
-`fdbb21b` + records; `.memory/sessions.md` → the 12-20 entry and both deploy entries): the removal of the carol host's «Обдарувати» /
-«Подякувати» (cut off by the laptop's shutdown) finished — the caroler paid at the carol; the holiday's copy on the owner's picks; the
-players' post of every not-live change written and checked against production's texts (kept in `live-ops.md`, not sent); production
-deployed at 11:47 — «Зимові знамення» opened at 12:00 (the ❄️ notice to 103) — and at 17:02 for the deer from 20.12 17:00 with a notice
-of its own and «Вбити» with the class's attack icon; 40 cubs by 17:03. Asked and not answered: a feeding reminder (three options),
-starting the Pi's test bot again.
+**12-22 evening → 12-23 noon — the leaders slowed, the start eased, Vigor by chance, the holiday's numbers** (`e46a0ce` … `5f6db9c`, deployed
+12-23 11:34; `.memory/sessions.md` → the session's and the deploy's entries): dearer levels from 16 and a 15-min rest, «Королівський пайок», techniques
+3 / 2 / 3, the cards and Міцна as a 50% chance, the Devil a mirror, the estate's hint at 0 Vigor; the deer on one walk in four, the cub a teen on
+25.12. Computed and not picked: attack 1, a smaller pool. A `/news` went out at 11:35 (90 of 127).
 
-**12-20, night — every friend on «👥 Запросити друзів»; the Christmas dates set** (`a5b8782`, `9460f73` + records): twenty friends a page
-with arrows (a player's ask); the dates 20.12 12:00 → 8.01 12:00 with «Святвечір» kept on 24.12 17:00; the holiday's test scenarios
-(`.memory/live-ops.md`).
+**12-21/22 — the deer kept by «Піти»; the players' chat bot** (`86575c9` · `39a40bb` · `bd96772` … `7b7eb32`): `@pysar_artanii_bot` (pm2 `ArtaniaChat`),
+live since 12-22 19:28 — the card, the names, the greeting, the market topic; updates and phrases not built (`spec-chat-bot.md`).
 
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
 ### Next action
 
 **00 — Watch the holiday** (open since 20.12 12:00; played, never walked by us): the log (`error`, `[PHOTO]`, `[SCREEN]`) and
-`event_notices` / `event_cubs` / `event_deer` (`.memory/live-ops.md` → "«Зимові знамення» on production"). **22.12 12:00** the first
-puppies. **24.12 17:00 the first carols ever live** — the caroler paid at the carol, «Святвечір» without the deer's paragraph: read the
+`event_notices` / `event_cubs` / `event_deer` (`.memory/live-ops.md` → "«Зимові знамення» on production"). **24.12 17:00 the first carols ever live** — the caroler paid at the carol, «Святвечір» without the deer's paragraph: read the
 log right after. **Before the finale (8.01 12:00)** the 🌟 thresholds and a prize mechanism — the owner's numbers, never propose them.
 
-**0 — The players' post by `/news`**, after the owner's look on a phone at the widened screens (`TODO.md` → Walk list, the 2026-12-19
-block; tune `ScreenWidth`'s knobs if a label is still cut). The text: `.memory/live-ops.md` → "The players' post of the 12-19/20 changes".
+**0 — The post of the 12-19/20 changes** — no record that it was sent (`.memory/live-ops.md`; the 12-23 one is beside it, with the format). The widened
+screens still want the owner's look on a phone (`TODO.md` → Walk list, the 2026-12-19 block; `ScreenWidth`'s knobs if a label is cut).
 
-**0a — The late levels' markup and the 15-min rest** (12-22, the owner's picks: +15% a level past 15, ×2 at most — `xpCurve.late`;
-`regenPerMinute` 0.1 → 0.0667): **the restart must land
-before the first player reaches 16** — read `max(level)` just before it; if someone is past 15, move `afterLevel` up first. Then re-read
-the leaders in a week (~12-29; `.memory/rebalance.md` → "The late levels' markup").
-
-**0a″ — The King's ration** (12-22, built, NOT live: `spec-ration.md`) — half the Vigor on estate tiers 1–2, a commit of its own after the
-curve's; then the techniques at 3 / 2 / 3 and **sparing Vigor as a chance** (`spec-vigor-chance.md`). All committed 12-22
-(`e46a0ce` · `b59ba53` · `a35ece2` · `0e463f7`), then the holiday's (`72a9dfc` · `1316e1b` · `7064fed`: the deer, the cub, its picture), NOT pushed, NOT live: one restart, no migration, before
-anyone reaches 16 and **before 25.12 12:00**, when the first cubs turn teen. Offered, not picked: the first ten minutes, where most of the leavers stop.
+**0a — Watch the 12-23 release** (live since 11:34; played, never walked by us): the late levels' markup from 16, the 15-min rest, «Королівський пайок»
+(`spec-ration.md`), the techniques at 3 / 2 / 3, Vigor spared by chance (`spec-vigor-chance.md`), the hint at 0 Vigor, the holiday's deer / cub. **Nobody
+stood at 16 at the restart; before raising `xpCurve.late` again read `max(level)`.** ~12-29: compare with `.memory/live-ops.md` → "The baseline
+before the 12-22 changes". **25.12 12:00** the first teens (their 12:00 line, «🐺 Прожени!» with XP). Offered, not picked: the first ten minutes,
+where most of the leavers stop; the ration to tier 3; Bloodlust's ×1.5.
 
 **0a′ — Waiting on the owner's pick; build nothing before it** (auto-memory `feedback-unanswered-means-nothing`): the cub's feeding
-reminder (three options) and its care twice a day (the forks) — auto-memory `project-cub-second-feeding-options`; starting the Pi's test bot again
+reminder (three options) and its care twice a day (the forks; its portions are 1 / 2 / 2 / 3 now) — auto-memory `project-cub-second-feeding-options`; starting the Pi's test bot again
 (with `pm2 save`; `git stash` its `events.json` before the pull).
 
 **0b — The registration funnel** (live since 12-16 23:24): watch `[REG]` in the log — where newcomers stop now.
@@ -101,15 +92,9 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 
 ### The baseline and the simulator
 
-**Production since 2026-12-20 17:02 (`fdbb21b`, schema v35):** `records d75285da61e3bf49` · `tuning 43709637b98cd9b8` ·
-`spawns 4f775c420e668ab1` · `quests 6d21077acd388ca1` · `king 274b31695b6c84f1`, content hash `38153418`, COMBINED
-`b5e20f8df4ee3904`. The game restarted 2026-12-22 19:27 (built 19:24; its digest not read there — the tree's that day was `records
-9d3b452267fbe7b9` · `tuning 43709637b98cd9b8`, spawns / quests / king as above, content hash `d39a6de3`, COMBINED `e9bdef8eea0168d4`).
-**The tree since the late markup and the 15-min rest (12-22, NOT live):** `tuning b4b3305db85d0f27`, the rest as that day's, content hash
-`b9000d22`, COMBINED `4b7216d385a453cb`; **with the King's ration on top** `tuning 3bcfab8f8d00f9cf`, `9df214c8`, COMBINED `c25157bebfc8192f`;
-with the techniques at 3 / 2 / 3 `tuning 45613859dda8d301`, `31007de1`, COMBINED
-`8619a69a00ec8e8a`; with the chance to spare Vigor `tuning ebbb2db1e30ea291`, `afbba7bd`,
-COMBINED `72e46251af88efb0`; **with the holiday's numbers of 12-22 — the tree now** `records dd5968289f14a110`, `470821af`, COMBINED `04ac3f72f0940421`.
+**Production since 2026-12-23 11:34 (`5f6db9c`, schema v35):** `records dd5968289f14a110` · `tuning ebbb2db1e30ea291` ·
+`spawns 4f775c420e668ab1` · `quests 6d21077acd388ca1` · `king 274b31695b6c84f1`, content hash `470821af`, COMBINED
+`04ac3f72f0940421` — the tree equals it.
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).

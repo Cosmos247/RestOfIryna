@@ -1,6 +1,6 @@
 # The King's ration — half the Vigor for a young estate (2026-12-22)
 
-**Status: DECIDED and BUILT 2026-12-22, NOT live.** The owner took the proposal whole («Беремо «Королівський пайок» на 1–2 рівні
+**Status: DECIDED and BUILT 2026-12-22, LIVE since the 2026-12-23 11:34 restart.** The owner took the proposal whole («Беремо «Королівський пайок» на 1–2 рівні
 маєтку з такими текстами»). The three lines of §3 are approved; the rest of §3's copy is a draft for his look.
 
 ## 1. What was asked

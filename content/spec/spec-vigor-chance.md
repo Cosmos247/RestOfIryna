@@ -1,6 +1,6 @@
 # Sparing Vigor is a chance (2026-12-22)
 
-**Status: DECIDED by the owner and BUILT 2026-12-22, NOT live.** §3's lines are his except the guide's paragraph, a draft for his look.
+**Status: DECIDED by the owner and BUILT 2026-12-22, LIVE since the 2026-12-23 11:34 restart.** §3's lines are his except the guide's paragraph, a draft for his look.
 
 ## 1. What was asked
 

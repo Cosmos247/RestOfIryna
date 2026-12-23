@@ -75,3 +75,6 @@ there are; which recipe comes when; the stances' numbers; the Christmas event's 
 - ~~the link to the game's chat~~ — in since 2026-12-15 (`chat.url`, §2.3);
 - the line on obscene names (`spec-names.md` §1.7), for `help.character.name.body` — the owner writes it;
 - the English text is a working translation, not reviewed.
+
+*Added 2026-12-22:* «🍖 Снага» carries the King's ration (`{ration}`, the row `help.row.ration`, empty without one) and the chance to spare Vigor; «Розвідка»
+says a fifth of the finds on worn ground. `HelpTests` pins all three and the 15-minute rest.

@@ -423,7 +423,7 @@ public enum SpecTables {
                 case .restoreVigorPercent: return "+\(effect.amount)% of the Vigor pool"
                 case .restoreHPPercent:    return "+\(effect.amount)% of max HP"
                 case .sleepWard:           return "the next death leaves the bag"
-                case .vigorThrift:         return "every Vigor cost −\(effect.amount)% for \((effect.seconds ?? 0) / 60) min"
+                case .vigorThrift:         return "a \(effect.amount)% chance to spend no Vigor for \((effect.seconds ?? 0) / 60) min"
                 }
             }.joined(separator: " · ")
             out.append("| `\(recipe.id)` | `\(recipe.output.itemId)` | \(inputs) | \(recipe.silverFee ?? 0) | \(effects) |")

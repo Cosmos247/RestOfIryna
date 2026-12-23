@@ -37,17 +37,17 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
-**2026-12-22 — sparing Vigor is a chance** (`content/spec/spec-vigor-chance.md`; built, NOT live — a restart, no migration): the Chariot, the Hanged
+**2026-12-22 — sparing Vigor is a chance** (`content/spec/spec-vigor-chance.md`; LIVE since the 2026-12-23 11:34 restart): the Chariot, the Hanged
 Man and Міцна are each 50% to spend nothing, the Devil 50% to spend twice, «(−0)» / «(−4)» by the pool; the third pass finds 10 in 100 (23);
 the estate's hint at 0 Vigor with food at hand. 898 tests.
 
-**2026-12-22 — the techniques at 3 / 2 / 3 Vigor** for every class (`tuning/combat.json`; NOT live — data only): from 4 / 3 / 4 and the mage's
+**2026-12-22 — the techniques at 3 / 2 / 3 Vigor** for every class (`tuning/combat.json`; LIVE since the 2026-12-23 11:34 restart): from 4 / 3 / 4 and the mage's
 5 / 4 / 5. Attack 1 and a smaller pool were computed and not picked (`rebalance.md` → "Vigor in the fight").
 
-**2026-12-22 — the King's ration** (`content/spec/spec-ration.md`; built, NOT live — a restart): every Vigor cost 50% off on estate tiers 1–2
+**2026-12-22 — the King's ration** (`content/spec/spec-ration.md`; LIVE since the 2026-12-23 11:34 restart): every Vigor cost 50% off on estate tiers 1–2
 (`tuning/vigor.json` → `ration`), «🍞 Королівський пайок» on the welcome, the tier-3 upgrade and after it, the guide; no migration. 892 tests.
 
-**2026-12-22 — the late levels cost more** (`tuning/progression.json` → `xpCurve.late`, `XPLateDTO`; built, NOT live — a restart): +15% a level
+**2026-12-22 — the late levels cost more** (`tuning/progression.json` → `xpCurve.late`, `XPLateDTO`; LIVE since the 2026-12-23 11:34 restart): +15% a level
 past 15, ×2 at most from 22; levels 1–15 unmoved. 38,099,846 XP to 40 (19,437,688); the pace 169–188 days (99–110). **With it the
 estate's rest 10 → 15 min** (`tuning/vigor.json` → `regenPerMinute` 0.0667). Why: `rebalance.md` → "The late levels' markup".
 
@@ -144,7 +144,7 @@ production since then**. A holiday may have no manor now (its manor fields optio
 `EventDTO.hasManor`; every manor reader asks `EventCatalog.openManor` / `showingManor`). **The wolf cub** (from the opening): found on km 1–5
 of an active walk, 13% a step, sure on the step onto km 1 heading home; four stages on each cub's own schedule (`CubMath`); in «🏠 Дім»
 a card to feed (1/2/2/3 🥩 since 2026-12-22, bag then warehouse) and stroke once a game day for «🤍 Турбота»; walks along from the puppy, chases a beast
-out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` outcome `chased`, no kill, a quarter of its XP since 2026-12-22 — NOT live); the 12:00 message carries its line.
+out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` outcome `chased`, no kill, a quarter of its XP since 2026-12-23); the 12:00 message carries its line.
 **The carolers** (from 24.12 17:00): a window «🕯 Засвітити вікно» for 3 🌰 + 3 🫐 (a bowl of 3 🥣 Кутя, 20 🍖 + 10 ОЗ); «🌟 Колядувати»
 at the palace, the plot picked before the road; a carol lifts the plot +2 h over its capacity, 1 🌟 to the host at once, 1 🌟 + 1 kutia
 to the caroler AT the carol, in its own message (since 2026-12-20, `31be54a`: the host's «Подякувати» / «Обдарувати» and the gift went;

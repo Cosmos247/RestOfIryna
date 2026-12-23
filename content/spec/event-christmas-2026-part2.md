@@ -245,7 +245,7 @@ The owner: «Треба зробити так, щоб, якщо гравець �
    new `deer.leftWalkChance` **0.5** read once the day's deer is `left` (`DeerMath.walkChance(leftToday:deer:)`, one reading for the
    game and `spec events`; hashed in the digest; the validator's `event.deer_walk_chance` covers both). Offered and not taken: the
    next walk certain. **2026-12-22 (the owner): the first meeting of a day is one walk in FOUR** — `walkChance` **0.25**, the 0.5 after a
-   «Піти» unmoved; data only (`/reload`), NOT live. Four walks without it: 32% of players (41% at 0.2).
+   «Піти» unmoved; live since 2026-12-23 11:34. Four walks without it: 32% of players (41% at 0.2).
 4. **At most km 20** (`deer.maxTopKm` 20): the range is 2 … min(20, max(5, the deepest banked)). A row drawn above 20 before the cap is
    drawn again inside it at its next read.
 5. Read before the change: «Піти» on game day 21.12 by Teren (km 6, 13:25) and Beketko (km 5, 17:44); none by 22:58 on 20.12; the

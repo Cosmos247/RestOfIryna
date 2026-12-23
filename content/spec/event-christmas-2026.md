@@ -13,8 +13,7 @@ Not shown: the whole shift (part 2 on 26.12 under «Святвечір») and a 
 
 **THE CUB GROWS SOONER, 2026-12-22 on the owner's word:** a cub found on the first day is a teen on **25.12 12:00** (29.12 before) —
 `cub.stageStarts` **[2, 5, 17]** — and eats **1 / 2 / 2 / 3** 🥩 by stage (1 / 2 / 3 / 3), 38 for the whole holiday (46). The stage is
-derived, so cubs already found move with it. Data only (`/reload`), NOT live; it must be in before 25.12 12:00, or the first teens miss their
-12:00 line. The chase-off comes with the teen, so it runs 14 days for a first-day cub (10 before). What one chase is worth, on the live walks of
+derived, so cubs already found move with it. LIVE since the 2026-12-23 11:34 restart, before the first teens' 12:00 line. The chase-off comes with the teen, so it runs 14 days for a first-day cub (10 before). What one chase is worth, on the live walks of
 72 h, spent on the walk's costliest beast: 11–17% of a bar and a fifth to two fifths of the HP a walk loses, for 12–34% of its XP; a player
 who walks on with that HP gains about 11–17% XP, one who goes home loses it. **It pays 25% of the kill's XP** (`cub.chaseXpShare`, the owner: so its use is plain —
 «📖 +40 досвіду» under «Бій скінчено.»; Swift, a restart), 3–9% on top of a walk. Shown and not taken: 50%, which gives a newcomer 80–105 XP
