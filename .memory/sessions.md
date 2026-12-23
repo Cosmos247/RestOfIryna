@@ -11,7 +11,10 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-23 late night)* **records of the halved repair**. No restart.
+- *(next commit, 12-23 late night)* **records of the weaker tincture**. No restart.
+- `3674663` (12-23) **Міцна настоянка at 25% for 30 minutes** — `items.json` → `potion.thyme_strong` (50% for an hour before); 919 tests, the averages and the pacing
+  test on the shipped number. `records` → `80244ba2c08f8612`, content hash → `58214a16`, COMBINED → `ce9ca0633a90c8e7`. NOT live (the same restart).
+- `20483f5` (12-23) **records of the halved repair**. No restart.
 - `e98a1bd` (12-23) **the repair halved** — `master.json` → `repairCostFraction` 0.25, the new `weaponRepairPerPoint` 0.5 (schema v36 still), `RepairMath`,
   `master.weapon_repair`, the guide's rate off the data; 919 tests. `records` → `b440e7b9a68ca66e`, content hash → `4dc09f8e`, COMBINED → `e99d55ba2c443dbb`. NOT
   live (a restart, no migration).
@@ -1509,6 +1512,12 @@ free at once, nothing free, the guild's later; the copy П1–П5), and the owne
   a minute). On a stage day the stage's line stays.
 - Checks: the build, 901 tests (+1, `testTheButtonMarksWhatTodaysCareStillWaitsFor`), `validate --strict` clean, the digest and the content hash
   equal to production's. No migration, no `events.json` change; Swift + Lingo, so a restart.
+
+## Session — 2026-12-23, late night (Міцна настоянка weakened) — `3674663`
+
+- **The owner's numbers:** a 25% chance for 30 minutes, from 50% for an hour. The message read «330 хввилин», its other words doubling letters too; taken as 30 and said so.
+- The +30%, the recipe and the fee were not named, so they stay. A running bottle keeps its stamp. No code moved: the chance and the clock were data.
+- **The players' post of the morning had promised «такий самий шанс на годину»** — the next one has to name the change.
 
 ## Session — 2026-12-23, late night (the repair halved) — `e98a1bd`
 

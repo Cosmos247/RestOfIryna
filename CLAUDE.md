@@ -297,8 +297,8 @@ road; auto-memory `project-starvation-tick-on-the-paying-step`.
 
 **Every Vigor spend goes through `VigorService.drain(_:base:multiplier:)` or its `action:` form**: the price (`cost` — the stance, then the
 King's ration, rounded half up) and then ONE roll of luck. `drain(_:amount:)` is only for a number already final (the dev `/drain`) — a spend
-routed there escapes both. **Sparing Vigor is a CHANCE, never a lower price** (`spec-vigor-chance.md`, 2026-12-22): the Chariot, the Hanged Man and
-Міцна настоянка чебрецю are each 50% to spend nothing, asked before the Devil's 50% to spend twice; a card's `vigorDrainMultiplier` is the
+routed there escapes both. **Sparing Vigor is a CHANCE, never a lower price** (`spec-vigor-chance.md`, 2026-12-22): the Chariot and the Hanged Man are
+each 50% to spend nothing, Міцна настоянка чебрецю 25% (its item's data), asked before the Devil's 50% to spend twice; a card's `vigorDrainMultiplier` is the
 average. A new saver is another chance in `VigorService.odds`; one tap is one spend, or it rolls twice. Auto-memory `project-tarot-phrased-once`.
 
 **The King's ration** («🍞 Королівський пайок», `spec-ration.md`, 2026-12-22): on estate tiers 1–2 every Vigor cost is 50% off

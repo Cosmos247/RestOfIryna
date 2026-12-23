@@ -2241,6 +2241,10 @@ what shipped when, newest first.
 **Asked 2026-12-23, not answered:** run the sale to the fortune teller and the Master's smelt on a scratch Postgres on the Mac before the restart. Both write silver and
 items and neither has met a database; downloading and starting the embedded binaries was refused by the safety check on 12-06, so it needs the owner's yes.
 
+**Added 2026-12-23, late night — Міцна настоянка at 25% for 30 minutes (NOT live: data, the same restart):**
+- [ ] Her card, the bag's card and the guide: «🍖 +30% Снаги · 25% шанс не витратити снагу · 30хв»; drunk — the profile's clock starts at 30 minutes; a bottle drunk before the
+      restart keeps its hour and its 50%.
+
 **Added 2026-12-23, late night — the repair halved (NOT live: Swift, data and Lingo, the same restart; no migration):**
 - [ ] «🛠 Майстер» → «⚒️ Полагодити»: a jerkin asks 1,5 🪙 a missing point (20/50 — 45), a weapon half its missing points; the silver taken is the silver asked; the armour's
       maximum still falls by 1. The guide's «🔧 Знос і ремонт»: «зброя — 🪙 0,5 за очко», «броня — 25% її ціни».
@@ -2269,7 +2273,7 @@ items and neither has met a database; downloading and starting the embedded bina
 - [ ] With «Виплавка» taken or «Руки майстра» open — the ℹ️ line, and neither moves after a smelt; with «Ковальська руда» taken — the ⚠️ line; with «Камінь і залізо» open and under
       8 🟤 in the warehouse — «⚠️ Відкритий указ: Камінь і залізо — на складі 3/8 🟤», gone once 8 lie there. The workshop's own
       smelt still counts for both.
-- [ ] The guide: «🛠 Майстер», «Майстерня», «Де взяти залізо?». `/content`: schema v36, hash `4dc09f8e`.
+- [ ] The guide: «🛠 Майстер», «Майстерня», «Де взяти залізо?». `/content`: schema v36, hash `58214a16`.
 
 **Added 2026-12-23, evening — the fortune teller buys (`spec-teller-buys.md`; NOT live: schema v36, Swift and Lingo, a restart; no migration):**
 - [ ] «🔮 Ворожка» → «💸 Продати» under «🧪 Настоянки», with a card to draw and while one waits; the list on her photo: only what is in the bag (and
@@ -2940,9 +2944,8 @@ and the developer account holds all five tinctures there:**
       screen, and takes nothing;
       the next death wipes. Drink, walk, come home, die on the next walk: the bag goes. Drink, open a walk, turn back at the
       gate: still up.
-- [ ] Міцна: +30% of the pool and the banner «— +N снаги (…), витрата снаги −50% на 1год»; a step and a blow cost 1, a flee 2 (a mage's 3: the
-      tax of 2 rounds on its own, 5 → 3), a Defend still 1; the profile reads «🌿 Міцна настоянка чебрецю · 59хв / 🍖 Витрата снаги: −50%»; a second is refused with the time
-      left and kept; at a full pool the hour still starts; after the hour a step costs 2 again and the lines are gone.
+- [ ] Міцна (its effect and wording since 2026-12-23: the block of that day): a second is refused with the time left and kept; at a full pool the clock still starts;
+      once it runs out the profile's lines are gone.
 - [ ] A 🏕 run: the governor drinks no tincture; dying under the ward the report prints its line and «Принесено»; home alive, the
       ward is gone.
 - [ ] The forest edge shows no armour warning under the ward. The market takes a tincture and its card prints the share.

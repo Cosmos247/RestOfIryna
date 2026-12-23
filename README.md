@@ -864,7 +864,7 @@ card, `266d28e`, went with it):
   flower at 4 : 3 : 2 : 1 (`spec-bestiary.md` §16).
 - the fortune teller brews **tinctures** from them for 10–40 silver: «🧪 Настоянки» on her screen, five recipes, a card that
   counts the bag and pins to the notebook. Two heals (+25% and +50% of the bar), thyme (+30% of the pool), strong thyme (the same,
-  and every Vigor cost halved for an hour; a 50% chance to spend nothing since the 2026-12-22 changes) and the sleep tincture, which saves the bag from one death on the way home
+  and every Vigor cost halved for an hour; a 50% chance to spend nothing since the 2026-12-22 changes, 25% for 30 minutes since 2026-12-23, not live yet) and the sleep tincture, which saves the bag from one death on the way home
   (`content/spec/spec-tinctures.md`).
 - the Ukrainian copy says «настоянка», never «зілля», on the bag's 🧪 category and everywhere else.
 - every discard asks first, one unit and a lone unit included: «🥔 Картопля — викинути 1? Повернути не вийде.» (2026-11-07, the

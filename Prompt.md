@@ -26,17 +26,17 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 
 | | |
 |---|---|
-| HEAD | `main` at `e98a1bd` + its records (production stands at `5f6db9c`). Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is `5f6db9c` (the owner, 2026-12-23); the deploy records, the cub's reminder, the fortune teller's purchases, the Master's smelt, the walk's report, the chat's links, the arena's leagues, the halved repair and their records wait (the owner wants more changes first). Push is the owner's |
+| HEAD | `main` at `3674663` + its records (production stands at `5f6db9c`). Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is `5f6db9c` (the owner, 2026-12-23); the deploy records, the cub's reminder, the fortune teller's purchases, the Master's smelt, the walk's report, the chat's links, the arena's leagues, the halved repair, the weaker tincture and their records wait (the owner wants more changes first). Push is the owner's |
 | production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI` (the game) and `ArtaniaChat` (the players' chat bot), checkout and the game's binary at **`5f6db9c`** (restarted 2026-12-23 11:34:02 on the owner's word). `ArtaniaDB` fresh since 2026-12-15 19:58: **113 migrations**, content schema **v35**, hash **`470821af`**. Auto-memory `project-hetzner-server` |
 | players | **128 registered at 2026-12-23 11:33** (108 at 12-20 11:47), the top level 15 (two players), 94 on estate tiers 1–2, 78 cubs; the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to two players on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **919 tests**, `validate --strict` clean. **NOT live: the cub's reminder** (`c648ec5` · `f53ce7e`) **and the fortune teller's purchases** (`18014b1` · `1ca0fe3`) **and the Master's smelt** (`630382f` · `b8f4130`) **and «🏃 Звіт розвідки» with «💬 Чат гри» in five more places** (`fac7161` · `1e37ba6`) **and the arena's five leagues** (`1ad7530`) **and the repair halved** (`e98a1bd`) — content schema **v36**, hash `4dc09f8e`; 12-23 evening, one restart, no migration; everything before it is LIVE (the 2026-12-23 11:34 restart), most of it unwalked — `TODO.md` → Walk list, the 12-19, 12-20 and 12-23 blocks. The digest's `records` is ahead of production's (below) |
+| the tree | **919 tests**, `validate --strict` clean. **NOT live: the cub's reminder** (`c648ec5` · `f53ce7e`) **and the fortune teller's purchases** (`18014b1` · `1ca0fe3`) **and the Master's smelt** (`630382f` · `b8f4130`) **and «🏃 Звіт розвідки» with «💬 Чат гри» in five more places** (`fac7161` · `1e37ba6`) **and the arena's five leagues** (`1ad7530`) **and the repair halved** (`e98a1bd`) **and Міцна настоянка at 25% for 30 min** (`3674663`) — content schema **v36**, hash `58214a16`; 12-23 evening, one restart, no migration; everything before it is LIVE (the 2026-12-23 11:34 restart), most of it unwalked — `TODO.md` → Walk list, the 12-19, 12-20 and 12-23 blocks. The digest's `records` is ahead of production's (below) |
 
 ### Where the last sessions stopped
 
-**12-23 evening and night — seven changes for the players, all committed, none pushed or live** (`8ba4e1d`..HEAD; `.memory/sessions.md` → the six 12-23 entries). One
+**12-23 evening and night — eight changes for the players, all committed, none pushed or live** (`8ba4e1d`..HEAD; `.memory/sessions.md` → the seven 12-23 entries). One
 restart, no migration, content schema v35 → **v36**:
 - **the cub's reminder** (`c648ec5` · `f53ce7e`): 🥩 / 🤍 after the name on its button (never on «🏠 Дім»), the 12:00 line «…біля печі: голодне й скучило.»;
 - **the fortune teller buys** (`18014b1` · `1ca0fe3`, `spec-teller-buys.md`): four herbs, five trophies, 5–20 🪙; one unit asked by a yes or no;
@@ -44,7 +44,8 @@ restart, no migration, content schema v35 → **v36**:
 - **«🏃 Звіт розвідки»** (`fac7161`): the active walk's report in the 🏕 one's shape, at the door and under a death;
 - **«💬 Чат гри»** (`1e37ba6`) on both streets, the tavern, the market, the restart notice;
 - **the arena's five leagues** (`1ad7530`): Новак 0 · Боєць 900 · Вартовий 1100 · Гвардієць 1300 · Воєвода 1500, the start and everyone's Honor as they were;
-- **the repair halved** (`e98a1bd`): the set from zero 203 🪙, a weapon ½ 🪙 a point; the shave as it was.
+- **the repair halved** (`e98a1bd`): the set from zero 203 🪙, a weapon ½ 🪙 a point; the shave as it was;
+- **Міцна настоянка weakened** (`3674663`): 25% to spend no Vigor for 30 minutes (50% for an hour) — the morning's post promised the hour, so the next post names it.
 
 The owner was still adding changes before the push («Перед пушем зробимо ще кілька змін»): ask whether there are more.
 
@@ -55,10 +56,10 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 
 ### Next action
 
-**000 — Ship the seven changes.** The owner pushes; then on the server pull, build, compare the digest (COMBINED `e99d55ba2c443dbb`), **ask**, `pm2 restart ROI` **and `pm2 restart ArtaniaChat`** (it reads the leagues and the copy at its boot). Before
+**000 — Ship the eight changes.** The owner pushes; then on the server pull, build, compare the digest (COMBINED `ce9ca0633a90c8e7`), **ask**, `pm2 restart ROI` **and `pm2 restart ArtaniaChat`** (it reads the leagues and the copy at its boot). Before
 **24.12 12:00** and the cub's new line goes out that noon. The schema moved, so between the pull and the restart a `/reload` is refused. Before it, if the owner says
 yes: the sale and the smelt on a scratch Postgres (`TODO.md` → Walk list, the note on top; auto-memory `reference-deploy-rehearsal`) — asked, not answered. After it: read
-the log, walk the 12-23 evening blocks, offer the players' `/news` post (the 12-23 one in `.memory/live-ops.md` is the format), and mark the seven LIVE in the records.
+the log, walk the 12-23 evening blocks, offer the players' `/news` post (the 12-23 one in `.memory/live-ops.md` is the format), and mark the eight LIVE in the records.
 
 **00 — Watch the holiday** (open since 20.12 12:00; played, never walked by us): the log (`error`, `[PHOTO]`, `[SCREEN]`) and
 `event_notices` / `event_cubs` / `event_deer` (`.memory/live-ops.md` → "«Зимові знамення» on production"). **24.12 17:00 the first carols ever live** — the caroler paid at the carol, «Святвечір» without the deer's paragraph: read the
@@ -107,7 +108,7 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 **Production since 2026-12-23 11:34 (`5f6db9c`, schema v35):** `records dd5968289f14a110` · `tuning ebbb2db1e30ea291` ·
 `spawns 4f775c420e668ab1` · `quests 6d21077acd388ca1` · `king 274b31695b6c84f1`, content hash `470821af`, COMBINED
 `04ac3f72f0940421` — the tree's `records` is
-`b440e7b9a68ca66e`, content hash `4dc09f8e`, COMBINED `e99d55ba2c443dbb` since the halved repair (schema v36, not live).
+`80244ba2c08f8612`, content hash `58214a16`, COMBINED `ce9ca0633a90c8e7` since the weaker tincture (schema v36, not live).
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).

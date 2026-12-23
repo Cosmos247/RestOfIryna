@@ -70,9 +70,9 @@ Prepare (eat/equip) -> Explore (timed room chain) -> Fight (rabid animals) -> De
 - 0 to VigorMax (`100 + 5·L`)
 - Drains (`tuning/vigor.json` → `drain`): a step 2, an attack 2, a defend 1, a flee 3, a
   passive round 2. `walkRoomDoubleSpeed` (4) is a dead knob — no double-speed walk exists.
-  On estate tiers 1–2 the King's ration takes 50% off (2026-12-22). Міцна настоянка чебрецю for its
-  hour, the Chariot and the Hanged Man are each a 50% chance that an action takes nothing, the Devil
-  50% that it takes twice (`spec-vigor-chance.md`; techniques cost 3 / 2 / 3)
+  On estate tiers 1–2 the King's ration takes 50% off (2026-12-22). The Chariot and the Hanged Man are
+  each a 50% chance that an action takes nothing, Міцна настоянка чебрецю 25% for its 30 minutes (50% for
+  an hour until 2026-12-23), the Devil 50% that it takes twice (`spec-vigor-chance.md`; techniques cost 3 / 2 / 3)
 - Starvation (Vigor 0): stats −25% and an HP drain per step (5% of max HP,
   `tuning/vigor.json` → `starvation.hpDrainPercent`); the GDD's "travel time doubles" was never
   built, and since 2026-10-08 the road does not refuse 0 Vigor either. It is charged on EVERY

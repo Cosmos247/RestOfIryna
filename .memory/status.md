@@ -37,6 +37,9 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
+**2026-12-23 — Міцна настоянка weakened** (`3674663`, `items.json`, NOT live — the same restart): a 25% chance to spend no Vigor for 30 minutes (50% for an hour); the
++30%, the recipe and the fee as they were (`spec-vigor-chance.md` §6).
+
 **2026-12-23 — the repair halved** (`master.json` → `repairCostFraction` 0.25, `weaponRepairPerPoint` 0.5; `RepairMath`; `e98a1bd`, NOT live — the same restart, no
 migration): the set from zero 203 🪙 (405), a weapon ½ 🪙 a point (1); the shave kept; the guide's weapon rate comes from the data.
 
@@ -257,7 +260,7 @@ the question saw, so a double tap costs nothing. `BagCard`, its one implementati
 **2026-11-07 — the fortune teller's tinctures, and «зілля» retired** (Swift + content schema **v32** + uk/en + lore +
 `AddSleepWard`, LIVE since the 2026-11-07 21:16 restart; `spec-tinctures.md`). «🧪 Настоянки» on her screen, in both
 its states, opens five recipes in the same message: Мала 1× 🌼 + 1× 💧, ❤️ +25%, 10 🪙; Середня 2× 🌼 + 1× 💧, ❤️ +50%, 30 🪙; Чебрецю
-2× 🌿 + 1× 🦷, 🍖 +30%, 15 🪙; Міцна 3× 🌿 + 1× 🌱 + 1× 🪶, 🍖 +30% and every Vigor cost halved for an hour, 30 🪙 (`AddVigorThrift`); Сонна
+2× 🌿 + 1× 🦷, 🍖 +30%, 15 🪙; Міцна 3× 🌿 + 1× 🌱 + 1× 🪶, 🍖 +30% and a chance to spend no Vigor (50% for an hour, live; 25% for 30 min built 2026-12-23), 30 🪙 (`AddVigorThrift`); Сонна
 1× 🌸 + 1× 📯, a death leaves the bag, to the door or the first death, 40 🪙. A card counts the
 bag alone and offers «📌 У нотатник»; `TinctureService.brew` is one transaction; a share is `MealMath.share`; the governor drinks
 none. Her intro and Podil's caption name them. The bag's and the warehouse's 🧪 category reads «Настоянки» (en Tinctures); the
