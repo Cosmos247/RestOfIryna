@@ -103,7 +103,7 @@ final class TinctureTests: XCTestCase {
         XCTAssertEqual(items["potion.thyme"]?.effects, [ItemEffectDTO(kind: .restoreVigorPercent, amount: 30)])
         XCTAssertEqual(items["potion.thyme_strong"]?.effects,
                        [ItemEffectDTO(kind: .restoreVigorPercent, amount: 30),
-                        ItemEffectDTO(kind: .vigorThrift, amount: 50, seconds: 3600)])
+                        ItemEffectDTO(kind: .vigorThrift, amount: 25, seconds: 1800)])
         XCTAssertEqual(items["potion.sleep"]?.effects.map(\.kind), [.sleepWard])
     }
 

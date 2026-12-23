@@ -37,28 +37,30 @@ final class VigorChanceTests: XCTestCase {
     /// The owner's table for an attack at 2.
     func testTheAverages() {
         XCTAssertEqual(VigorMath.average(price: 2, spare: [], double: 0), 2)
-        XCTAssertEqual(VigorMath.average(price: 2, spare: [50], double: 0), 1, "a card or the tincture")
-        XCTAssertEqual(VigorMath.average(price: 2, spare: [50, 50], double: 0), 0.5, "both: 25% of the price")
+        XCTAssertEqual(VigorMath.average(price: 2, spare: [50], double: 0), 1, "a card")
+        XCTAssertEqual(VigorMath.average(price: 2, spare: [50, 50], double: 0), 0.5, "two of 50%: 25% of the price")
+        XCTAssertEqual(VigorMath.average(price: 2, spare: [25], double: 0), 1.5, "the tincture, 25% since 2026-12-23")
+        XCTAssertEqual(VigorMath.average(price: 2, spare: [50, 25], double: 0), 0.75, "a card and the tincture")
         XCTAssertEqual(VigorMath.average(price: 2, spare: [], double: 50), 3, "the Devil")
-        XCTAssertEqual(VigorMath.average(price: 2, spare: [50], double: 50), 1.5, "the tincture against the Devil")
+        XCTAssertEqual(VigorMath.average(price: 2, spare: [25], double: 50), 2.25, "the tincture against the Devil")
         XCTAssertEqual(VigorMath.average(price: 1, spare: [50], double: 0), 0.5, "a Defend spares too now")
         XCTAssertEqual(VigorMath.average(price: 3, spare: [50], double: 0), 1.5, "a flee, half and not a third")
     }
 
     func testTheRollsLandOnTheAverages() {
-        for (spare, double) in [([50], 0), ([50, 50], 0), ([], 50), ([50], 50)] {
+        for (spare, double) in [([50], 0), ([50, 25], 0), ([], 50), ([25], 50)] {
             XCTAssertEqual(roll(2, spare: spare, double: double).mean,
                            VigorMath.average(price: 2, spare: spare, double: double), accuracy: 0.04, "\(spare) \(double)")
         }
     }
 
     /// The tincture is asked first, the Devil only about what it did not spare:
-    /// 50% nothing, 25% the price, 25% twice.
+    /// 25% nothing, 37.5% the price, 37.5% twice.
     func testTheTinctureIsAskedBeforeTheDevil() {
-        let out = roll(2, spare: [50], double: 50)
-        XCTAssertEqual(out.spared, 0.50, accuracy: 0.01)
-        XCTAssertEqual(out.plain, 0.25, accuracy: 0.01)
-        XCTAssertEqual(out.doubled, 0.25, accuracy: 0.01)
+        let out = roll(2, spare: [25], double: 50)
+        XCTAssertEqual(out.spared, 0.25, accuracy: 0.01)
+        XCTAssertEqual(out.plain, 0.375, accuracy: 0.01)
+        XCTAssertEqual(out.doubled, 0.375, accuracy: 0.01)
     }
 
     func testNoChanceAndNoPriceRollNothing() {
@@ -105,14 +107,16 @@ final class VigorChanceTests: XCTestCase {
             .contains { $0.rule == "fortune.vigor_chance_range" })
     }
 
-    /// Pacing over ground walked twice must not feed anyone: with two savers a
-    /// step costs half a point on average, and what lies there raw is worth less.
+    /// Pacing over ground walked twice must not feed anyone, a card's 50% and the
+    /// shipped tincture's chance at work together: a step costs more on average
+    /// than what lies there raw is worth.
     func testWornGroundDoesNotPayForTheStep() throws {
         let bundle = try ContentLoader.load(from: Self.root.appendingPathComponent("content/data"))
         let content = GameContent(bundle)
         let tuning = try XCTUnwrap(content.tuning)
         let worn = try XCTUnwrap(tuning.exploration.weightTiers.first { $0.priorVisits == 2 })
-        let step = VigorMath.average(price: tuning.vigor.drain.walkRoom, spare: [50, 50], double: 0)
+        let bottle = try XCTUnwrap(content.itemsById["potion.thyme_strong"]?.effects.first { $0.kind == .vigorThrift }).amount
+        let step = VigorMath.average(price: tuning.vigor.drain.walkRoom, spare: [50, bottle], double: 0)
         for zone in try XCTUnwrap(bundle.zones).zones {
             let total = Double(zone.forage.reduce(0) { $0 + $1.weight })
             let perFind = zone.forage.reduce(0.0) { sum, entry in

@@ -17,7 +17,7 @@ Mid-design: the game's word is «настоянка», never «зілля». At 
 | `recipe.tincture_small` | `potion.heal_small` | 1× `mat.herb_st_johns_wort` + 1× `mat.trophy_venom` | 10 | +25% of max HP |
 | `recipe.tincture_medium` | `potion.heal_medium` | 2× `mat.herb_st_johns_wort` + 1× `mat.trophy_venom` | 30 | +50% of max HP |
 | `recipe.tincture_thyme` | `potion.thyme` | 2× `mat.herb_thyme` + 1× `mat.trophy_fang` | 15 | +30% of the Vigor pool |
-| `recipe.tincture_thyme_strong` | `potion.thyme_strong` | 3× `mat.herb_thyme` + 1× `mat.herb_wormwood` + 1× `mat.trophy_feather` | 30 | +30% of the Vigor pool · a 50% chance to spend no Vigor for 60 min |
+| `recipe.tincture_thyme_strong` | `potion.thyme_strong` | 3× `mat.herb_thyme` + 1× `mat.herb_wormwood` + 1× `mat.trophy_feather` | 30 | +30% of the Vigor pool · a 25% chance to spend no Vigor for 30 min |
 | `recipe.tincture_sleep` | `potion.sleep` | 1× `mat.herb_pasque_flower` + 1× `mat.trophy_horn` | 40 | the next death leaves the bag |
 <!-- /generated -->
 
@@ -39,7 +39,7 @@ Mid-design: the game's word is «настоянка», never «зілля». At 
 8. **A tincture's icon is the flask and its plant** (the owner, on the test bot): 🧪🌼 for both heals, 🧪🌿, 🧪🌸. *(2026-11-09: her list's buttons leave out the 🧪 to make room for «✅» after the name; the item's icon is unchanged.)* The bag's
    category stays 🧪.
 9. **Міцна настоянка чебрецю, «все ж таки» — the same evening, the last change.** 3× 🌿 + 1× 🌱 + 1× 🪶, 30 🪙: +30% Vigor at once
-   and every Vigor cost halved for an hour (a 50% chance to spend none since 2026-12-22). The owner took the recommended recipe and the name, and added the +30% over the
+   and every Vigor cost halved for an hour (a 50% chance to spend none since 2026-12-22; **25% for 30 minutes since 2026-12-23**, the owner's numbers). The owner took the recommended recipe and the name, and added the +30% over the
    recommended drain alone. Shown and not taken: 2× 🌿 + 1× 🌱 + 1× 🪶, and 3× 🌿 + 1× 🐾.
 10. **«📌 У нотатник» on every card.** A note is its own kind, `tincture`: it counts the bag and names her fee. It was done
    the first time the recipe was brewed, like a dish's note; **since 2026-12-19 both stay** until the player takes them out
@@ -63,7 +63,7 @@ Mid-design: the game's word is «настоянка», never «зілля». At 
   door lets it go: `handleHomeReached` when the walk left the gate at all, `finalizeAndPush` for a 🏕 run. The forest edge's
   armour warning falls silent under it, and the profile prints a line while it stands (no clock runs on it, and nothing else
   would say so). A holiday's gate still lists the bag (`deathPreview`); no holiday is scheduled.
-- *(Superseded 2026-12-22 by `spec-vigor-chance.md`: a 50% chance to spend nothing, no longer half the price.)* **The thrift** is stamped on the player at the drink (`vigorThriftPercent`, `vigorThriftUntil`), so a `/reload` cannot change a
+- *(Superseded 2026-12-22 by `spec-vigor-chance.md`: a chance to spend nothing, no longer half the price — 50% for an hour, 25% for 30 minutes since 2026-12-23.)* **The thrift** is stamped on the player at the drink (`vigorThriftPercent`, `vigorThriftUntil`), so a `/reload` cannot change a
   running bottle. `VigorService.drain` applies it last, on top of the stance and the card, through `MealMath.thriftedCost`, and it
   reaches a 🏕 run while the hour lasts. So 2 → 1 and 4 → 2, but 3 → 2, 5 → 3 and 1 → 1; a mage's flee is two drains (3 + 2 → 2 + 1); and under the Chariot or the Hanged Man a step and a
   blow stay at 1, so the bottle adds nothing there. **Half is the only honest number:** costs are 1–5 and round half up, so ×0.75 leaves a step

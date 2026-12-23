@@ -385,9 +385,9 @@
           "kind" : "restore_vigor_percent"
         },
         {
-          "amount" : 50,
+          "amount" : 25,
           "kind" : "vigor_thrift",
-          "seconds" : 3600
+          "seconds" : 1800
         }
       ],
       "icon" : "🧪🌿",
