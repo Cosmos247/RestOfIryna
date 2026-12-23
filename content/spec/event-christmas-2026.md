@@ -121,6 +121,9 @@ A cub can be found while the holiday is open: 20.12 12:00 → 8.01 12:00 (18.12 
 ### 4.2 At the manor
 
 - **«🐺 Вовченя»** (from the young wolf «🐺 Вовк») is a button in «🏠 Дім», beside the kitchen and the warehouse.
+  Since 2026-12-23 it wears today's care after the name: **🥩** until the cub is fed (whatever meat is at hand — the card says how
+  much), then **🤍** until it is stroked, nothing once both are done; back at 12:00 (`CubMath.careMark`). Never a ✅: that mark means
+  «everything for it is in hand» (`ReadyMark`).
 - **The card** swaps the estate message's picture in place for the cub's stage picture (the room-art rule) and reads
   the stage's heading and line (В10), «🤍 Турбота: N», today's care (В11) and the buttons. «🔙 Назад» returns to «🏠 Дім»
   and its picture.
@@ -249,7 +252,7 @@ stage the noun is «Вовк» and a past tense is masculine; those lines are li
 | В5 | the find, found grown (R < 4) | 🐾 Під ялиною в заметі лежить скажена вовчиця — давно замерзла. Поруч сидить вовченя: худе, змерзле, але здорове. Воно не тікає — дивиться на вас і чекає. | 🐾 Under a fir in a snowdrift lies a rabid she-wolf, long frozen. Beside her sits a cub: thin, frozen, but healthy. It does not run — it looks at you and waits. |
 | В6 | the button; passed by | [🐾 Забрати додому] · 🐾 Вовченя лишилося в заметі. Ви ще натрапите на нього — цього походу чи наступного. | [🐾 Take it home] · 🐾 The cub stayed in the snowdrift. You will come across it again — on this walk or the next. |
 | В8 | taken | 🐾 Вовченя гріється у вас за пазухою й тихо сопе. Удома для нього знайдеться місце біля печі: 🏰 Маєток → 🏠 Дім → 🐺 Вовченя. *(the path added 2026-12-20, the owner: «чи є десь інструкція, як знайти вовченя вдома?» — the first of three; not taken: the path without arrows, the path on the 12:00 line too)* | 🐾 The cub warms itself inside your coat and snuffles softly. There will be a place for it by the stove at home: 🏰 Estate → 🏠 House → 🐺 Wolf cub. |
-| В9 | «🏠 Дім» button | 🐺 Вовченя · *young wolf:* 🐺 Вовк | 🐺 Wolf cub · 🐺 Wolf |
+| В9 | «🏠 Дім» button | 🐺 Вовченя 🥩 → 🐺 Вовченя 🤍 → 🐺 Вовченя · *young wolf:* 🐺 Вовк, the same marks *(the marks 2026-12-23)* | 🐺 Wolf cub · 🐺 Wolf, the same marks |
 | В10 | the card, blind | <b>🐺 Вовченя — маленьке</b> *(12-06)*<br>Спить біля печі, згорнувшись клубком, і уві сні смокче власну лапу. | <b>🐺 Wolf cub — little</b><br>Sleeps by the stove, curled into a ball, sucking its own paw in its sleep. |
 | В10 | the card, puppy | <b>🐺 Вовченя — цуценя</b><br>Гасає по світлиці й ловить власний хвіст. | <b>🐺 Wolf cub — a pup</b><br>Tears round the room chasing its own tail. |
 | В10 | the card, teen | <b>🐺 Вовченя — підліток</b><br>Довгі лапи, хриплий гавкіт. Припадає до підлоги й кличе вас гратися. *(12-06)* | <b>🐺 Wolf cub — half-grown</b><br>Long legs, a hoarse bark. Drops to the floor and calls you to play. |

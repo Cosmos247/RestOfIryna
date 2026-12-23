@@ -154,6 +154,15 @@ public enum CubMath {
         return Int((Double(xp) * share).rounded())
     }
 
+    /// What today's care still waits for, as the mark after the cub's name in
+    /// «🏠 Дім» (2026-12-23, the owner): 🥩 until it is fed, then 🤍 until it is
+    /// stroked — the icon of the card's button that does it — and nil once both
+    /// are done. It says nothing of the meat at hand: the card does.
+    public static func careMark(fedDay: String?, strokedDay: String?, today: String) -> String? {
+        if fedDay != today { return "🥩" }
+        return strokedDay != today ? "🤍" : nil
+    }
+
     /// Whether a step of an active walk that lands on `km` brings the cub.
     /// `homeward` is a step back towards the manor: on `minKm` it is the walk's
     /// last chance, so it brings the cub whatever the roll (the guarantee).

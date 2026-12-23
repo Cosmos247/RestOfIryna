@@ -23,11 +23,14 @@ private enum CubFeedError: Error { case stockMoved }
 
 extension EstateController {
 
-    /// «🐺 Вовченя» (from the young wolf «🐺 Вовк») for «🏠 Дім», or nil when the
-    /// player has no cub in an open holiday.
+    /// «🐺 Вовченя» (from the young wolf «🐺 Вовк») for «🏠 Дім», with what
+    /// today's care still waits for after the name («🐺 Вовченя 🥩»,
+    /// `CubMath.careMark`), or nil when the player has no cub in an open holiday.
     static func cubButtonLabel(for user: User, on db: any Database, lingo: Lingo) async -> String? {
-        guard let (event, _, stage) = await ExplorationController.playersCub(user, on: db) else { return nil }
-        return "🐺 " + lingo.localize(event.keys.cubButton(wolf: stage == .wolf), locale: user.locale)
+        guard let (event, cub, stage) = await ExplorationController.playersCub(user, on: db) else { return nil }
+        let name = "🐺 " + lingo.localize(event.keys.cubButton(wolf: stage == .wolf), locale: user.locale)
+        let mark = CubMath.careMark(fedDay: cub.fedDay, strokedDay: cub.strokedDay, today: GameDay.stamp())
+        return mark.map { "\(name) \($0)" } ?? name
     }
 
     /// `estate:home:cub`, `estate:cub:feed:<day>`, `estate:cub:stroke:<day>`.

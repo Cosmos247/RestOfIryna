@@ -333,6 +333,22 @@ final class EventCubTests: XCTestCase {
         }
     }
 
+    /// The button in «🏠 Дім» (the owner, 2026-12-23): the meat until it is fed, the
+    /// heart until it is stroked, nothing once both are done — and yesterday's
+    /// care, or a stroke before the meal, does not take the meat away.
+    func testTheButtonMarksWhatTodaysCareStillWaitsFor() {
+        let today = "2026-12-23", yesterday = "2026-12-22"
+        func mark(_ fed: String?, _ stroked: String?) -> String? {
+            CubMath.careMark(fedDay: fed, strokedDay: stroked, today: today)
+        }
+        XCTAssertEqual(mark(nil, nil), "🥩", "a cub just found")
+        XCTAssertEqual(mark(yesterday, yesterday), "🥩", "a new game day")
+        XCTAssertEqual(mark(nil, today), "🥩", "stroked, still hungry")
+        XCTAssertEqual(mark(today, nil), "🤍")
+        XCTAssertEqual(mark(today, yesterday), "🤍")
+        XCTAssertNil(mark(today, today))
+    }
+
     // MARK: - The find
 
     func testTheFindRollsOnKmOneToFiveAndTheLastStepHomeIsSure() throws {
