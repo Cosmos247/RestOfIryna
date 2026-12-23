@@ -90,5 +90,7 @@ job board, or sold on the Базар.
   «Продати всі» and its typed number carry the buyer; `TraderService.sell(…to:…)` feeds the trader's job and decree only for him.
 - **The list** is `CapitalController+TellerBuys`; its rows are the trader's (`sellRowLabel`). An old row — sold out since, or dropped by a
   `/reload` — asks nothing and redraws the list.
+- **A price is read at the sale**, not carried by the question: a `/reload` that moves it while a question is open sells at the new one — the trader's
+  own behaviour. The count is what the button carries.
 - **The button** is the trader's «💸 Продати», in every state of her screen, not on the card's reveal.
 - **The guide** says it in three places (§4); `TellerBuysTests` pins that she takes every herb and trophy and the trader none.

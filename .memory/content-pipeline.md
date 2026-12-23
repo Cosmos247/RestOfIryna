@@ -265,6 +265,9 @@ The verification has four parts:
   from the prelude, each at its own time. `event.art_window` refuses one outside preludeAt ≤ artFrom < endsAt. The
   digest's `records` names it since the same night — until then it moved only the content hash
   ([[feedback-digest-names-constants]] again).
+- **What the fortune teller buys, and the Master's smelt (2026-12-23, schema v36, not live yet).** `fortune.json` → `buys` (`{itemId, silver}`; `fortune.buy_price`,
+  `fortune.buy_arbitrage`) and `master.json` → `smelt` (a furnace recipe by id, `leavesOut`, the fee; four `master.smelt_*` rules — never below what the trader pays
+  for the iron). Both required, both a `/reload` knob after the first release. `spec-teller-buys.md`, `spec-master-smelts.md`.
 - **A holiday may have no manor (2026-12-03, schema v35, `event-christmas-2026.md` + `-part2.md`).** An event's
   `entranceKm`, `creatureLevelOffset`, `creatures` and `rooms` decode as optional (absent = 0 / none;
   `EventDTO.hasManor` = an entrance km), so a v34 binary would stop on the Christmas event — the handshake names it.

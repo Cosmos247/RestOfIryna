@@ -23,7 +23,6 @@ enum MasterSmeltService {
     struct Card: Sendable {
         /// Each ingredient he asks for, and what the player has in town.
         let inputs: [(itemId: String, need: Int, have: Int)]
-        let outputItemId: String
         /// His fee for one piece.
         let silver: Int
         /// How many pieces the ore and the purse cover — the number every
@@ -85,7 +84,7 @@ enum MasterSmeltService {
         let covered = bench.covered(silver: user.silver)
         let most = min(covered, CraftMath.limit(inputs: bench.inputs, outputQuantity: bench.recipe.output.quantity, room: bench.room))
         return Card(inputs: zip(bench.asked, bench.inputs).map { ($0.itemId, $0.quantity, $1.bag + $1.warehouse) },
-                    outputItemId: bench.recipe.output.itemId, silver: bench.silver, covered: covered, all: most >= 2 ? most : nil)
+                    silver: bench.silver, covered: covered, all: most >= 2 ? most : nil)
     }
 
     /// `times` pieces. Nothing moves on a refusal: what the card counted is

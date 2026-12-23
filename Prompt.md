@@ -36,30 +36,27 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 
 ### Where the last sessions stopped
 
-**12-23 night — «🏃 Звіт розвідки»; «💬 Чат гри»** (`fac7161` · `1e37ba6`, NOT live): the active walk's report in the expedition's shape, at the door and under a death;
-the chat's link on both streets, the tavern, the market and the restart notice. Asked and not
-answered: running the smelt and her purchases on a scratch Postgres on the Mac before the restart (it was refused by the safety check once — the owner's yes is needed).
+**12-23 evening and night — five changes for the players, all committed, none pushed or live** (`8ba4e1d`..HEAD; `.memory/sessions.md` → the four 12-23 entries). One
+restart, no migration, content schema v35 → **v36**:
+- **the cub's reminder** (`c648ec5` · `f53ce7e`): 🥩 / 🤍 after the name on its button (never on «🏠 Дім»), the 12:00 line «…біля печі: голодне й скучило.»;
+- **the fortune teller buys** (`18014b1` · `1ca0fe3`, `spec-teller-buys.md`): four herbs, five trophies, 5–20 🪙; one unit asked by a yes or no;
+- **the Master smelts ore** (`630382f` · `b8f4130`, `spec-master-smelts.md`): 4 🟤 → 1 🔩 for 10 🪙, everyone; «Руки майстра» and «Виплавка» do not count it;
+- **«🏃 Звіт розвідки»** (`fac7161`): the active walk's report in the 🏕 one's shape, at the door and under a death;
+- **«💬 Чат гри»** (`1e37ba6`) on both streets, the tavern, the market, the restart notice.
 
-**12-23 evening — the Master smelts ore** (`630382f` · `b8f4130`, `spec-master-smelts.md`, NOT live): 4 🟤 → 1 🔩 for 10 🪙, no board, no gate; «Руки майстра» and
-«Виплавка» do not count it. The owner wants more changes before the push.
+The owner was still adding changes before the push («Перед пушем зробимо ще кілька змін»): ask whether there are more.
 
-**12-23 evening — the fortune teller buys** (`18014b1` · `1ca0fe3`, `spec-teller-buys.md`, NOT live): four herbs and five trophies at 5–20 🪙, a lone unit asked
-too. Schema v36: the content and the binary go out together, a `/reload` between the pull and the restart is refused.
-
-**12-23 evening — the cub's feeding reminder** (`c648ec5` · `f53ce7e`, NOT live): 🥩 / 🤍 after the name on the «🐺 Вовченя» button (never on «🏠 Дім»,
-the owner's word), the 12:00 line «…біля печі: голодне й скучило.». Deployed before 24.12 12:00, the line goes out that noon.
-
-**12-22 evening → 12-23 noon — the leaders slowed, the start eased, Vigor by chance, the holiday's numbers** (`e46a0ce` … `5f6db9c`, deployed
-12-23 11:34; `.memory/sessions.md` → the session's and the deploy's entries): dearer levels from 16 and a 15-min rest, «Королівський пайок», techniques
-3 / 2 / 3, the cards and Міцна as a 50% chance, the Devil a mirror, the estate's hint at 0 Vigor; the deer on one walk in four, the cub a teen on
-25.12. Computed and not picked: attack 1, a smaller pool. A `/news` went out at 11:35 (90 of 127).
-
-**12-21/22 — the deer kept by «Піти»; the players' chat bot** (`86575c9` · `39a40bb` · `bd96772` … `7b7eb32`): `@pysar_artanii_bot` (pm2 `ArtaniaChat`),
-live since 12-22 19:28 — the card, the names, the greeting, the market topic; updates and phrases not built (`spec-chat-bot.md`).
+**12-22 evening → 12-23 noon — the leaders slowed, the start eased, Vigor by chance, the holiday's numbers** (`e46a0ce` … `5f6db9c`, deployed 12-23 11:34): the dearer
+levels from 16, the 15-min rest, «Королівський пайок», techniques 3 / 2 / 3, the cards and Міцна as a 50% chance, the deer on one walk in four, the cub a teen on 25.12.
 
 Everything earlier: the Commit index and the dated entries in `.memory/sessions.md`.
 
 ### Next action
+
+**000 — Ship the five changes.** The owner pushes; then on the server pull, build, compare the digest (COMBINED `79855ddabe123985`), **ask**, `pm2 restart ROI`. Before
+**24.12 12:00** and the cub's new line goes out that noon. The schema moved, so between the pull and the restart a `/reload` is refused. Before it, if the owner says
+yes: the sale and the smelt on a scratch Postgres (`TODO.md` → Walk list, the note on top; auto-memory `reference-deploy-rehearsal`) — asked, not answered. After it: read
+the log, walk the 12-23 evening blocks, offer the players' `/news` post (the 12-23 one in `.memory/live-ops.md` is the format), and mark the five LIVE in the records.
 
 **00 — Watch the holiday** (open since 20.12 12:00; played, never walked by us): the log (`error`, `[PHOTO]`, `[SCREEN]`) and
 `event_notices` / `event_cubs` / `event_deer` (`.memory/live-ops.md` → "«Зимові знамення» on production"). **24.12 17:00 the first carols ever live** — the caroler paid at the carol, «Святвечір» without the deer's paragraph: read the
@@ -88,7 +85,7 @@ carry-over, the KIBER UA ads, the rest of the donation menu's options (12-16 ite
 first line with a link (offered 12-19, not answered). Build none unasked (auto-memory `feedback-unanswered-means-nothing`).
 
 **2 — Answer the players.** The per-player SQL card and how to run it on the server: `.memory/live-ops.md` → "The move", "What are
-the players doing" and "Day four of the new game". Reads of production on the owner's word; a read of the Pi needs his explicit permission.
+the players doing" and "Day four of the new game". Reads of production on the owner's word; a read of the Pi needs the owner's explicit permission.
 
 **3 — Watch the server.** `~/.pm2/logs/ROI-out.log`: `[WATCHDOG]` (none yet on the server), `error`, `[SCREEN]`, `[PHOTO]`;
 `.memory/live-ops.md` → "Is the bot alive?".

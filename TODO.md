@@ -2237,6 +2237,9 @@ Moved here from `Prompt.md` on 2026-09-20: it had reached 261 lines, 53% of the 
 primer, and a QA checklist read at the start of every session is not a primer. Grouped by
 what shipped when, newest first.
 
+**Asked 2026-12-23, not answered:** run the sale to the fortune teller and the Master's smelt on a scratch Postgres on the Mac before the restart. Both write silver and
+items and neither has met a database; downloading and starting the embedded binaries was refused by the safety check on 12-06, so it needs the owner's yes.
+
 **Added 2026-12-23, night — «💬 Чат гри» in five more places (NOT live: Swift, the same restart):**
 - [ ] The last line, a link that opens the chat: «👑 Замкова», «🏘 Поділ», «🍺 Шинок» and «🛒 Базар» (their first screens, after «🔙» from an inner one too), the restart
       notice. No chat card under the Market (it goes as text) nor under the notice. Not on the inner screens, the estate or the registration's welcome.

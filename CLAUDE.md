@@ -1038,6 +1038,9 @@ an overlong caption arrives as text without its picture, and an edit over one ne
 screen's worst case in Ukrainian (in UTF-16, like an alert), every sub-screen edited over the
 same message included. Auto-memory `project-screen-art-slots`.
 
+**«💬 Чат гри» is one line, `ChatLink.under`** (the square, both streets, the tavern's and the market's first screens, the restart notice; not the
+estate, the registration's welcome, the 12:00 notice or the forest). A screen that may go as TEXT turns the preview off (`linkPreview: false`).
+
 **RULE — every in-place screen redraw goes through `editScreen(...)`
 (`Swift/Helpers/ScreenEdit.swift`).** Telegram edits a message's TEXT or its CAPTION, never
 either, and which one a screen has depends on whether it was sent with artwork — so
