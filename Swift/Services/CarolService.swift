@@ -343,6 +343,7 @@ enum CarolService {
         // The window: one statement takes a portion and counts the carol, or
         // finds it dark or full.
         var portionsLeft: Int?
+        var windowCarols = 0
         if let sql = db as? any SQLDatabase, let window = try? await window(of: carol.$host.id, eventId: event.id, on: db),
            let windowId = window.id {
             let rows = try? await sql.raw("""
@@ -351,9 +352,10 @@ enum CarolService {
                   day = \(bind: today)
                 WHERE id = \(bind: windowId) AND portions > 0
                   AND (day <> \(bind: today) OR carols_today < \(bind: dto.windowDailyCarols))
-                RETURNING portions
+                RETURNING portions, carols_today
                 """).all()
             portionsLeft = try? rows?.first?.decode(column: "portions", as: Int.self)
+            windowCarols = (try? rows?.first?.decode(column: "carols_today", as: Int.self)) ?? 0
         }
         let plot = try? await Plot.query(on: db).filter(\.$user.$id == carol.$host.id)
             .filter(\.$slotIndex == carol.plotSlot).first()
@@ -397,8 +399,8 @@ enum CarolService {
                                                    interpolations: ["km": "\(deer.row.km)"]))
             }
             await sendHostMessage(caroler: user, host: host, plot: plot, bonusText: bonusText,
-                                  portionsLeft: portionsLeft ?? 0, hostTotal: hostTotal, event: event, dto: dto, bot: bot,
-                                  lingo: lingo)
+                                  portionsLeft: portionsLeft ?? 0, windowCarols: windowCarols, hostTotal: hostTotal,
+                                  event: event, dto: dto, bot: bot, lingo: lingo)
         } else {
             carol.status = EventCarol.Status.missed.rawValue
             try? await carol.save(on: db)
@@ -424,8 +426,8 @@ enum CarolService {
 
     /// The host's message: who sang, what grew, the light and the bowl (К12).
     private static func sendHostMessage(caroler: User, host: User, plot: Plot, bonusText: String,
-                                        portionsLeft: Int, hostTotal: Int, event: GameEvent, dto: EventCarolsDTO,
-                                        bot: TGBot, lingo: Lingo) async {
+                                        portionsLeft: Int, windowCarols: Int, hostTotal: Int, event: GameEvent,
+                                        dto: EventCarolsDTO, bot: TGBot, lingo: Lingo) async {
         let locale = host.locale
         let keys = event.keys
         let nick = TelegramHTML.escaped(caroler.nickname ?? "")
@@ -442,9 +444,15 @@ enum CarolService {
         _ = try? await bot.sendMessage(params: TGSendMessageParams(
             chatId: .chat(host.telegramId), text: lines.joined(separator: "\n"), parseMode: .html))
         if portionsLeft == 0 {
+            var empty = "🕯 " + lingo.localize(keys.windowEmpty, locale: locale)
+            // A window with its day's carols is on nobody's list until 12:00, lit
+            // or not (2026-12-24) — said, unless the holiday closes by then. A bowl
+            // begun yesterday can empty with a carol of today still to come.
+            if windowCarols >= dto.windowDailyCarols, let noon = GameDay.nextRollover(), noon < event.ends {
+                empty += " " + lingo.localize(keys.windowEmptyTomorrow, locale: locale)
+            }
             _ = try? await bot.sendMessage(params: TGSendMessageParams(
-                chatId: .chat(host.telegramId), text: "🕯 " + lingo.localize(keys.windowEmpty, locale: locale),
-                parseMode: .html))
+                chatId: .chat(host.telegramId), text: empty, parseMode: .html))
         }
     }
 

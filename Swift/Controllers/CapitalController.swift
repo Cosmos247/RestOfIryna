@@ -633,26 +633,30 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
         let lingo = context.lingo
         let locale = context.session.locale
         let trip: TravelState?
-        var windowLine: String?
+        var carolLine: String?
         do {
             trip = try await TravelState.current(for: context.session, on: context.db)
             // A caroler at the host's window (2026-12-06): the event's own line, as
             // the road card prints it there (`renderTravelInProgress`), unescaped —
-            // an alert is plain text.
-            if let trip, trip.carolLeg == "window", let carolId = trip.carolId,
+            // an alert is plain text. On the way there (2026-12-24) the manor and
+            // the time left: the row's destination is the capital on every leg.
+            if let trip, trip.carolLeg == "window" || trip.carolLeg == "out", let carolId = trip.carolId,
                let carol = try await EventCarol.find(carolId, on: context.db),
                let event = EventCatalog.find(carol.eventId) {
-                let host = try await User.find(carol.$host.id, on: context.db)
-                windowLine = "🎶 " + lingo.localize(event.keys.carolAtWindow, locale: locale, interpolations: [
-                    "estate": host?.estateName ?? ""
-                ])
+                let estate = try await User.find(carol.$host.id, on: context.db)?.estateName ?? ""
+                carolLine = "🎶 " + (trip.carolLeg == "window"
+                    ? lingo.localize(event.keys.carolAtWindow, locale: locale, interpolations: ["estate": estate])
+                    : lingo.localize(event.keys.carolRoadLeft, locale: locale, interpolations: [
+                        "estate": estate,
+                        "time": TravelService.formatCountdown(max(1, trip.secondsRemaining()), lingo: lingo, locale: locale)
+                    ]))
             }
         } catch {
             // Answered before the rethrow, or the button spins for ever.
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             throw error
         }
-        let text = tripStatusText(trip: trip, windowLine: windowLine, lingo: lingo, locale: locale)
+        let text = tripStatusText(trip: trip, carolLine: carolLine, lingo: lingo, locale: locale)
         _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(
             callbackQueryId: query.id, text: text, showAlert: true))
         if trip == nil {
@@ -663,11 +667,12 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
 
     /// The popup's line — no database, so a rehearsal reads it as a player will.
     /// Plain text: an alert renders no HTML. At a carol's window the row runs
-    /// to 12:00, so a countdown would read hours: the window's own line instead.
-    static func tripStatusText(trip: TravelState?, windowLine: String? = nil, lingo: Lingo, locale: String,
+    /// to 12:00, so a countdown would read hours, and on the way there it says
+    /// «capital»: the carol's own line instead.
+    static func tripStatusText(trip: TravelState?, carolLine: String? = nil, lingo: Lingo, locale: String,
                                now: Date = Date()) -> String {
         guard let trip else { return lingo.localize("travel.status.arrived", locale: locale) }
-        if let windowLine { return windowLine }
+        if let carolLine { return carolLine }
         let destKey = trip.destination == .capital ? "travel.destination.capital" : "travel.destination.estate"
         // 🐎 prepended in Swift, as on every road line.
         return "🐎 " + lingo.localize("travel.status.remaining", locale: locale, interpolations: [
@@ -707,6 +712,19 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
                 await CarolService.sendWindowCard(carolId: carolId, host: host, event: event, to: context.session,
                                                   bot: context.bot, lingo: lingo)
             }
+            return
+        }
+        // On the way to that window (2026-12-24): the road card's own line again,
+        // with the time left — the row's destination is the capital on every leg.
+        if trip.carolLeg == "out", let carolId = trip.carolId,
+           let carol = try await EventCarol.find(carolId, on: context.db),
+           let event = EventCatalog.find(carol.eventId) {
+            let host = try await User.find(carol.$host.id, on: context.db)
+            try await Self.sendRoadCard(context: context, text: "🎶 " + lingo.localize(
+                event.keys.carolRoad, locale: locale, interpolations: [
+                    "estate": TelegramHTML.escaped(host?.estateName ?? ""),
+                    "time": TravelService.formatCountdown(max(1, trip.secondsRemaining()), lingo: lingo, locale: locale)
+                ]))
             return
         }
         let destKey = trip.destination == .capital ? "travel.destination.capital" : "travel.destination.estate"

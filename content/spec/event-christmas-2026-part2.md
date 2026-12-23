@@ -252,3 +252,16 @@ The owner: «Треба зробити так, щоб, якщо гравець �
    rest of 20.12 is unknown — the row keeps only the current day. With the build their deer is out again on those km until 12:00.
 6. Swift + data: a build and a RESTART (`DeerOutcome.endsDay`, the cap in `DeerMath.kmRange`, the validator's `event.deer_km_range`);
    `EventCubTests` pins 0.125, 20 and the range. The bow's light ceiling is unchanged (one bow a day).
+
+## 9. Amended 2026-12-24 — the carols' lines that read untrue (NOT live)
+
+Found by reading every carol text against the code before the first evening; the owner took the three:
+
+1. **«⏳ Статус» on the way to the host's manor** said «🐎 До столиці ще N»: the trip's row has the capital as its destination on both
+   legs. It says «🎶 До маєтку «…» ще N.» (`carol.road_left`), and a guard of the road re-sends the carol's own card. The way back is as it was.
+2. **A window that went out, or had its day's carols, while the list stood on screen** answered «Сьогодні жодне вікно не світить» with
+   others lit. It says «Тут сьогодні вже відколядували. Оберіть інше вікно.» (`carol.refuse.window_taken`) and the list is redrawn.
+3. **«Миска порожня…»** gains «Нові колядники прийдуть після 12:00.» (`window.empty.tomorrow`) when the window had its three carols of the
+   day — lit again, it is on nobody's list until then. Not said when a carol of today is still to come, nor when the holiday closes by that 12:00.
+
+Swift + Lingo: a build and a RESTART, no migration, no data.

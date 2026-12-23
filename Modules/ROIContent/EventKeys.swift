@@ -225,6 +225,9 @@ public struct EventKeys: Sendable {
     public var carolSearchPrompt: String { "\(stem).carol.search.prompt" }
     public var carolSearchNone: String { "\(stem).carol.search.none" }
     public var carolNoWindows: String { "\(stem).carol.refuse.no_windows" }
+    /// The window tapped went out or had its day's carols while the list stood
+    /// on screen (2026-12-24): others may still shine, so never `carolNoWindows`.
+    public var carolWindowTaken: String { "\(stem).carol.refuse.window_taken" }
     /// `%{time}`.
     public var carolLimit: String { "\(stem).carol.refuse.limit" }
     /// `%{estate}`.
@@ -238,6 +241,9 @@ public struct EventKeys: Sendable {
     // The road and the carol (`TravelService` + `CapitalController+Carols`).
     /// `%{estate}`, `%{time}`.
     public var carolRoad: String { "\(stem).carol.road" }
+    /// `%{estate}`, `%{time}` — «⏳ Статус» on the way there (2026-12-24): the
+    /// trip's row says «capital» on both legs, the caroler walks to the manor.
+    public var carolRoadLeft: String { "\(stem).carol.road_left" }
     /// `%{estate}`. The plot that grew is the host's news alone (2026-12-06,
     /// the owner: the caroler's line names the manor and stops).
     public var carolDone: String { "\(stem).carol.done" }
@@ -282,6 +288,9 @@ public struct EventKeys: Sendable {
     /// `%{bowl}`, `%{n}`, `%{cap}`.
     public var windowStatus: String { "\(stem).window.status" }
     public var windowEmpty: String { "\(stem).window.empty" }
+    /// After `windowEmpty` when the window had its day's carols: lit again, it
+    /// is on no caroler's list before 12:00 (2026-12-24).
+    public var windowEmptyTomorrow: String { "\(stem).window.empty.tomorrow" }
     /// `%{parts}` — the finale's leftover.
     public var windowClosed: String { "\(stem).window.closed" }
 
@@ -328,11 +337,13 @@ public struct EventKeys: Sendable {
         if carols || deer || farewell { keys += [lightGain, lightWord] }
         if carols {
             keys += [carolButton, carolListHeader, carolListToday, carolRow, carolSearchButton,
-                     carolSearchPrompt, carolSearchNone, carolNoWindows, carolLimit, carolSameHouse, carolPickTitle,
-                     carolHostWord, carolPickPrompt, carolRoad, carolDone, carolDoneLeft, carolDoneNone,
+                     carolSearchPrompt, carolSearchNone, carolNoWindows, carolWindowTaken,
+                     carolLimit, carolSameHouse, carolPickTitle,
+                     carolHostWord, carolPickPrompt, carolRoad, carolRoadLeft, carolDone, carolDoneLeft, carolDoneNone,
                      carolDoneBack, carolWindowGone, carolWindowGoneWaiting, carolAtWindow, carolSingButton, carolHostCame, carolHostBowlLeft,
                      carolHostAuto, carolDoneReward, carolAuto, carolKutiaLost,
                      windowButton, windowAskTitle, windowAskBody, windowAskLight, windowLit, windowStatus, windowEmpty,
+                     windowEmptyTomorrow,
                      windowClosed]
         }
         if deer {

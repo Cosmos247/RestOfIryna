@@ -55,6 +55,12 @@ extension CapitalController {
             return
         }
         let keys = event.keys
+        // «Оберіть інше вікно» needs the windows under it (2026-12-24): the list
+        // as it stands now, without the one that went out.
+        func redrawList() async throws {
+            try await drawWindowList(event: event, dto: dto, me: me, messageId: messageId, isPhoto: isPhoto,
+                                     context: context)
+        }
         let parts = data.split(separator: ":").map(String.init)
         switch parts.count >= 2 ? parts[1] : "" {
         case "palace":
@@ -73,7 +79,8 @@ extension CapitalController {
         case "win":
             guard parts.count == 3, let hostId = CarolService.uuid(parts[2]) else { await answer(); return }
             if let refusal = try await carolRefusal(hostId: hostId, me: me, event: event, dto: dto, context: context) {
-                await answer(refusal)
+                await answer(refusal.text)
+                if refusal.windowTaken { try await redrawList() }
                 return
             }
             await answer()
@@ -84,7 +91,8 @@ extension CapitalController {
                 await answer(); return
             }
             if let refusal = try await carolRefusal(hostId: hostId, me: me, event: event, dto: dto, context: context) {
-                await answer(refusal)
+                await answer(refusal.text)
+                if refusal.windowTaken { try await redrawList() }
                 return
             }
             let result = try await CarolService.start(caroler: context.session, hostId: hostId, slot: slot,
@@ -92,6 +100,7 @@ extension CapitalController {
             switch result {
             case .failure(let refusal):
                 await answer(refusalText(refusal.reason, hostId: hostId, event: event, context: context))
+                if refusal.reason == .windowGone { try await redrawList() }
             case .success(let (_, trip)):
                 await answer()
                 context.session.routerName = Controllers.mainController.routerName
@@ -107,8 +116,7 @@ extension CapitalController {
             }
         default:
             await answer()
-            try await drawWindowList(event: event, dto: dto, me: me, messageId: messageId, isPhoto: isPhoto,
-                                     context: context)
+            try await redrawList()
         }
     }
 
@@ -173,21 +181,22 @@ extension CapitalController {
                              text: text, replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: buttons), bot: context.bot)
     }
 
-    /// Why this caroler cannot go to this window now (К4), or nil.
+    /// Why this caroler cannot go to this window now (К4), or nil. `windowTaken`:
+    /// the window went out, or had its day's carols, since the list was drawn.
     private static func carolRefusal(hostId: UUID, me: UUID, event: GameEvent, dto: EventCarolsDTO,
-                              context: Context) async throws -> String? {
+                              context: Context) async throws -> (text: String?, windowTaken: Bool)? {
         let today = GameDay.stamp()
         if try await CarolService.carolsToday(me, eventId: event.id, today: today, on: context.db) >= dto.carolerDailyCarols {
-            return refusalText(.limit, hostId: hostId, event: event, context: context)
+            return (refusalText(.limit, hostId: hostId, event: event, context: context), false)
         }
         if try await CarolService.sangAt(me, hostId: hostId, eventId: event.id, today: today, on: context.db) {
             let host = try await User.find(hostId, on: context.db)
-            return context.lingo.localize(event.keys.carolSameHouse, locale: context.session.locale,
-                                          interpolations: ["estate": host?.estateName ?? ""])
+            return (context.lingo.localize(event.keys.carolSameHouse, locale: context.session.locale,
+                                           interpolations: ["estate": host?.estateName ?? ""]), false)
         }
         guard let window = try await CarolService.window(of: hostId, eventId: event.id, on: context.db),
               window.portions > 0, window.carols(on: today) < dto.windowDailyCarols else {
-            return context.lingo.localize(event.keys.carolNoWindows, locale: context.session.locale)
+            return (refusalText(.windowGone, hostId: hostId, event: event, context: context), true)
         }
         return nil
     }
@@ -200,7 +209,8 @@ extension CapitalController {
         case .limit:
             let left = Countdown.format(GameDay.secondsUntilNextRollover(), lingo: lingo, locale: locale)
             return lingo.localize(event.keys.carolLimit, locale: locale, interpolations: ["time": left])
-        case .closed, .windowGone: return lingo.localize(event.keys.carolNoWindows, locale: locale)
+        case .closed: return lingo.localize(event.keys.carolNoWindows, locale: locale)
+        case .windowGone: return lingo.localize(event.keys.carolWindowTaken, locale: locale)
         case .sameHouse: return nil
         // On the road or in the forest — a stale palace button; nothing to say.
         case .busy: return nil
@@ -227,7 +237,7 @@ extension CapitalController {
             return true
         }
         if let refusal = try await Self.carolRefusal(hostId: hostId, me: me, event: event, dto: dto, context: context) {
-            try await context.bot.sendMessage(session: context.session, text: refusal, parseMode: .html)
+            try await context.bot.sendMessage(session: context.session, text: refusal.text ?? "", parseMode: .html)
             return true
         }
         try await Self.drawWindow(hostId: hostId, event: event, dto: dto, messageId: pending.messageId,

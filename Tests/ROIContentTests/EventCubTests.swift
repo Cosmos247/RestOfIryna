@@ -123,6 +123,26 @@ final class EventCubTests: XCTestCase {
         XCTAssertNotNil(items.first { $0.id == deer.antlerItemId })
     }
 
+    /// The carols' lines corrected before their first evening (2026-12-24, the owner).
+    func testCarolLinesSayWhatIsTrue() throws {
+        for language in ["uk", "en"] {
+            let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+                .deletingLastPathComponent().appendingPathComponent("Localizations/\(language).json")
+            let raw = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            let keys = EventKeys("christmas_2026")
+            func line(_ key: String) throws -> String { try XCTUnwrap(raw[key] as? String, key) }
+            let road = try line(keys.carolRoadLeft)
+            XCTAssertTrue(road.contains("%{estate}") && road.contains("%{time}"))
+            XCTAssertNotEqual(try line(keys.carolWindowTaken), try line(keys.carolNoWindows))
+            XCTAssertTrue(try line(keys.windowEmptyTomorrow).contains("12:00"))
+            // Popups: Telegram refuses one over 200 UTF-16 units.
+            for key in [keys.carolRoadLeft, keys.carolWindowTaken] { XCTAssertLessThan(try line(key).utf16.count, 140) }
+        }
+        let carols = try XCTUnwrap(try christmas().carols)
+        XCTAssertEqual(carols.bowlPortions, carols.windowDailyCarols,
+                       "a bowl is a day's carolers — «нові колядники після 12:00» is said when the day's are done")
+    }
+
     func testDeerKmRangeAndTracks() throws {
         let deer = try XCTUnwrap(try christmas().deer)
         XCTAssertEqual(DeerMath.kmRange(deepestKm: 0, deer: deer), 2...5, "a newcomer looks on km 2–5")
