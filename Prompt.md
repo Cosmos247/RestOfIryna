@@ -26,15 +26,18 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 
 | | |
 |---|---|
-| HEAD | `main` at `5f6db9c` + the 12-23 deploy records. Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is `5f6db9c` (the owner, 2026-12-23); only the deploy records wait. Push is the owner's |
+| HEAD | `main` at `f53ce7e` + its records (production stands at `5f6db9c`). Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is `5f6db9c` (the owner, 2026-12-23); the deploy records, the cub's reminder and its records wait. Push is the owner's |
 | production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI` (the game) and `ArtaniaChat` (the players' chat bot), checkout and the game's binary at **`5f6db9c`** (restarted 2026-12-23 11:34:02 on the owner's word). `ArtaniaDB` fresh since 2026-12-15 19:58: **113 migrations**, content schema **v35**, hash **`470821af`**. Auto-memory `project-hetzner-server` |
 | players | **128 registered at 2026-12-23 11:33** (108 at 12-20 11:47), the top level 15 (two players), 94 on estate tiers 1–2, 78 cubs; the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to two players on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **900 tests**, `validate --strict` clean. **Everything committed is LIVE** (the 2026-12-23 11:34 restart), most of it unwalked — `TODO.md` → Walk list, the 12-19, 12-20 and 12-23 blocks. The digest equals production's (below) |
+| the tree | **901 tests**, `validate --strict` clean. **NOT live: the cub's reminder** (`c648ec5` · `f53ce7e`, 12-23 evening — Swift + Lingo, a restart, no migration); everything before it is LIVE (the 2026-12-23 11:34 restart), most of it unwalked — `TODO.md` → Walk list, the 12-19, 12-20 and 12-23 blocks. The digest equals production's (below) |
 
 ### Where the last sessions stopped
+
+**12-23 evening — the cub's feeding reminder** (`c648ec5` · `f53ce7e`, NOT live): 🥩 / 🤍 after the name on the «🐺 Вовченя» button (never on «🏠 Дім»,
+the owner's word), the 12:00 line «…біля печі: голодне й скучило.». Deployed before 24.12 12:00, the line goes out that noon.
 
 **12-22 evening → 12-23 noon — the leaders slowed, the start eased, Vigor by chance, the holiday's numbers** (`e46a0ce` … `5f6db9c`, deployed
 12-23 11:34; `.memory/sessions.md` → the session's and the deploy's entries): dearer levels from 16 and a 15-min rest, «Королівський пайок», techniques
@@ -61,8 +64,8 @@ stood at 16 at the restart; before raising `xpCurve.late` again read `max(level)
 before the 12-22 changes". **25.12 12:00** the first teens (their 12:00 line, «🐺 Прожени!» with XP). Offered, not picked: the first ten minutes,
 where most of the leavers stop; the ration to tier 3; Bloodlust's ×1.5.
 
-**0a′ — Waiting on the owner's pick; build nothing before it** (auto-memory `feedback-unanswered-means-nothing`): the cub's feeding
-reminder (three options) and its care twice a day (the forks; its portions are 1 / 2 / 2 / 3 now) — auto-memory `project-cub-second-feeding-options`; starting the Pi's test bot again
+**0a′ — Waiting on the owner's pick; build nothing before it** (auto-memory `feedback-unanswered-means-nothing`): the cub's
+care twice a day (the forks; its portions are 1 / 2 / 2 / 3 now) — auto-memory `project-cub-second-feeding-options`; starting the Pi's test bot again
 (with `pm2 save`; `git stash` its `events.json` before the pull).
 
 **0b — The registration funnel** (live since 12-16 23:24): watch `[REG]` in the log — where newcomers stop now.
@@ -113,7 +116,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 900 tests, ~15s
+swift test                                   # 901 tests, ~15s
 ```
 
 A `<!-- generated: … -->` block often quotes PART of its command's output — refresh the rows that moved, never paste the whole

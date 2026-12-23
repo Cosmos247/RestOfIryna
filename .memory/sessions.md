@@ -11,7 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-23)* **records of the 12-23 deploy and the session**; `spec tinctures` prints the thrift as a chance. No restart.
+- *(next commit, 12-23 evening)* **records of the cub's reminder**. No restart.
+- `f53ce7e` (12-23) **the 12:00 line** «🐺 Вовченя чекає вас біля печі: голодне й скучило.», left out for a cub already fed that day. NOT live (a restart).
+- `c648ec5` (12-23) **the cub's button wears today's care** — 🥩 until fed, then 🤍 until stroked (`CubMath.careMark`); 901 tests; the digest
+  unmoved. NOT live (a restart).
+- `8ba4e1d` (12-23) **records of the 12-23 deploy and the session**; `spec tinctures` prints the thrift as a chance. No restart.
 - `5f6db9c` (12-23) **records** — the holiday commits' hashes.
 - `7064fed` (12-23) **the teen cub's new picture** (`cub_teen.jpg`, the owner's). LIVE (12-23 11:34).
 - `1316e1b` (12-22) **the cub's chase-off pays a quarter of the kill's XP** (`cub.chaseXpShare`, `CubMath.chaseXP`, `event.cub_chase_xp`); 900
@@ -1470,6 +1474,17 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-23, evening (the cub's feeding reminder) — `c648ec5` · `f53ce7e`
+
+- **The owner picked Б + А** of the three laid out: the mark on the cub's button and the 12:00 line — «позначку на "Дім" ставити не потрібно,
+  тільки на саме вовченя» (the mark on «🏠 Дім» had been recommended). Not taken: an evening push at 20:00.
+- **Built:** `CubMath.careMark` (🥩 until fed, then 🤍 until stroked, nil when both are done), read by `EstateController.cubButtonLabel`; В2a in both
+  locales. The young wolf's line («голодний і скучив») and the English are mine, not shown to the owner before the build.
+- **Decided by the build:** the line claims a state now, so `cubRolloverLines` leaves it out for a cub already fed that game day (the sweep runs once
+  a minute). On a stage day the stage's line stays.
+- Checks: the build, 901 tests (+1, `testTheButtonMarksWhatTodaysCareStillWaitsFor`), `validate --strict` clean, the digest and the content hash
+  equal to production's. No migration, no `events.json` change; Swift + Lingo, so a restart.
 
 ## Session — 2026-12-22 evening → 12-23 noon (the leaders' pace; the start made easier; Vigor by chance; the holiday's numbers) — `e46a0ce` … `5f6db9c`
 

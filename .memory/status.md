@@ -144,7 +144,7 @@ production since then**. A holiday may have no manor now (its manor fields optio
 `EventDTO.hasManor`; every manor reader asks `EventCatalog.openManor` / `showingManor`). **The wolf cub** (from the opening): found on km 1–5
 of an active walk, 13% a step, sure on the step onto km 1 heading home; four stages on each cub's own schedule (`CubMath`); in «🏠 Дім»
 a card to feed (1/2/2/3 🥩 since 2026-12-22, bag then warehouse) and stroke once a game day for «🤍 Турбота»; walks along from the puppy, chases a beast
-out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` outcome `chased`, no kill, a quarter of its XP since 2026-12-23); the 12:00 message carries its line.
+out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` outcome `chased`, no kill, a quarter of its XP since 2026-12-23); the 12:00 message carries its line. Built 2026-12-23 (`c648ec5` · `f53ce7e`), NOT live: that line says it is hungry, and its button wears 🥩 / 🤍 while the day's care is left.
 **The carolers** (from 24.12 17:00): a window «🕯 Засвітити вікно» for 3 🌰 + 3 🫐 (a bowl of 3 🥣 Кутя, 20 🍖 + 10 ОЗ); «🌟 Колядувати»
 at the palace, the plot picked before the road; a carol lifts the plot +2 h over its capacity, 1 🌟 to the host at once, 1 🌟 + 1 kutia
 to the caroler AT the carol, in its own message (since 2026-12-20, `31be54a`: the host's «Подякувати» / «Обдарувати» and the gift went;

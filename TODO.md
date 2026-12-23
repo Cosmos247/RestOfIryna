@@ -2237,6 +2237,11 @@ Moved here from `Prompt.md` on 2026-09-20: it had reached 261 lines, 53% of the 
 primer, and a QA checklist read at the start of every session is not a primer. Grouped by
 what shipped when, newest first.
 
+**Added 2026-12-23, evening — the cub's reminder (NOT live: Swift and Lingo, a restart; no migration):**
+- [ ] «🏠 Дім»: «🐺 Вовченя 🥩» before the feeding (without meat too), «🐺 Вовченя 🤍» after it, «🐺 Вовченя» once stroked; stroked first — still 🥩.
+      The «🏠 Дім» button itself carries no mark. After 12:00 the 🥩 is back.
+- [ ] The first 12:00 after the restart: «🐺 Вовченя чекає вас біля печі: голодне й скучило.»; from the young wolf (6.01) «🐺 Вовк … голодний і скучив.».
+
 **Added 2026-12-23 — the 12-23 release (live since 11:34, nothing walked):** the ration, the chance to spare Vigor and its marks, the hint at 0 Vigor
 — their steps stand under Open → "Sparing Vigor is a chance" and "The King's ration"; and here:
 - [ ] A technique's price in a fight (3 / 2 / 3); the profile's «відновиться за N хв» against 15 minutes for a full bar; the guide's «🍖 Снага».
@@ -2698,7 +2703,7 @@ the test bot (ask before starting it) with the event's times moved to "now" in a
       warehouse, answers В12 + «🤍 Турбота: N» in a message of its own and redraws the card without the button; «🤍 Погладити» likewise
       with В13; both done: «На сьогодні все. Завтра з 12:00 — знову.» Short of meat: the shortage modal, nothing taken. A double tap or
       yesterday's card: redrawn, nothing taken. During a walk the taps are refused, the card still opens.
-- [ ] The 12:00 message carries «🐺 Вовченя чекає вас біля печі.» (without a cub «🐾 Знак у снігу досі чекає вас у лісі…»), and the
+- [ ] The 12:00 message carries «🐺 Вовченя чекає вас біля печі: голодне й скучило.» (the tail since 2026-12-23; without a cub «🐾 Знак у снігу досі чекає вас у лісі…»), and the
       stage's line on a stage day.
 - [ ] From the puppy: the forest edge's line, a line under about one step in five, the death screen's «🐺 Вовченя вже вдома…».
 - [ ] From the teen: a forest fight sends the cub's stand line and carries «🐺 Прожени!» under the fight's buttons; the tap ends the fight
@@ -4178,9 +4183,8 @@ unrelated commit on purpose.
   **Offered 2026-12-20, NOT picked — the owner may add it during the event:** the Christmas cub fed and stroked TWICE a day — how
   «twice» counts (halves split at 00:00 / any time / a 6-h gap), 🤍 per action (1 each → ≤ 76 / ½ each → ≤ 38), meat a feeding
   (1/1/1/2 → 42 🥩 / 1/1/2/2 → 58 / 1/2/3/3 → 92). Auto-memory `project-cub-second-feeding-options`; build nothing until he picks.
-  **Offered 2026-12-20, NOT picked:** a reminder to feed the cub (today only the 12:00 line «🐺 Вовченя чекає вас біля печі.»): say it
-  on that line («…голодне й скучило»), a mark on the «🐺 Вовченя» button while care is left, or an evening push if not fed (a marker
-  column — a migration). Auto-memory `project-cub-second-feeding-options`.
+  **The feeding reminder, picked 2026-12-23 and built the same day:** the 12:00 line and the mark on the «🐺 Вовченя» button alone
+  (`event-christmas-2026.md` §4.2, §4.5). Not taken: the mark on «🏠 Дім» too, an evening push. Auto-memory `project-cub-second-feeding-options`.
   **Asked 2026-12-20, not answered:** start the test bot on the Pi again (down since its 03:53 reboot) and `pm2 save` it. Its checkout
   `da04499` carries the owner's test dates in `content/data/events.json` as a local edit, and `fdbb21b` changed that file — set the
   edit aside (`git stash`) before `git pull --ff-only`, then re-apply what the test still needs.
