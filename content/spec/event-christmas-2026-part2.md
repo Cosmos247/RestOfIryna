@@ -42,7 +42,7 @@ The word is «🌟 світло» («зірка» is the carolers' star at the p
    kitchen: a bowl of **3 🥣 Кутя**. It shines while the bowl holds kutia and takes **3 carolers a game day**.
 3. **A caroler** goes to the palace, «🌟 Колядувати», picks a lit window (those nobody has caroled today first — a window's button names the manor and the host alone, no count of today's
    carols since 2026-12-20, the owner; or by
-   nick). **The plot to praise is chosen there, before the road** (12-03). The road there and back is the normal crossing
+   nick — until 2026-12-24, §9). **The plot to praise is chosen there, before the road** (12-03). The road there and back is the normal crossing
    (2 min, 1:30 on the Rysak, 3 with the wagon). **3 carols a game day**, the same house **once a game day**.
 4. **A carol** lifts the chosen plot **+2 hours of its production above its capacity**, at once, always the same; a second
    carol on a plot adds 2 more hours. The cub is never praised. The plot card shows the bonus apart
@@ -255,7 +255,7 @@ The owner: «Треба зробити так, щоб, якщо гравець �
 
 ## 9. Amended 2026-12-24 — the carols' lines that read untrue (NOT live)
 
-Found by reading every carol text against the code before the first evening; the owner took the three:
+Found by reading every carol text against the code before the first evening; the owner took the three and asked for the fourth item:
 
 1. **«⏳ Статус» on the way to the host's manor** said «🐎 До столиці ще N»: the trip's row has the capital as its destination on both
    legs. It says «🎶 До маєтку «…» ще N.» (`carol.road_left`), and a guard of the road re-sends the carol's own card. The way back is as it was.
@@ -263,5 +263,11 @@ Found by reading every carol text against the code before the first evening; the
    others lit. It says «Тут сьогодні вже відколядували. Оберіть інше вікно.» (`carol.refuse.window_taken`) and the list is redrawn.
 3. **«Миска порожня…»** gains «Нові колядники прийдуть після 12:00.» (`window.empty.tomorrow`) when the window had its three carols of the
    day — lit again, it is on nobody's list until then. Not said when a carol of today is still to come, nor when the holiday closes by that 12:00.
+4. **A window's button is the nick, then the manor**: «🕯 Остап — «Вербівка»» (the manor first before).
+
+5. **The list is ten windows a page, all of them** (thirty and no more before): arrows naming the neighbouring page's range — «◀️ 1–10»,
+   «21–30 ▶️» — as «👥 Запросити друзів» has them (`FriendPaging` at `CarolMath.windowsPerPage`). The order is as it was: the fewest
+   carols today first, then by nick. The way back from a window opens the page it was picked on.
+6. **«🔎 За ніком» is gone** with its question and its three keys (the owner).
 
 Swift + Lingo: a build and a RESTART, no migration, no data.

@@ -210,9 +210,6 @@ final class CapitalController: TGControllerBase, @unchecked Sendable {
     override func unmatched(context: Context) async throws -> Bool {
         guard try await super.unmatched(context: context) else { return false }
 
-        // The carols' search by nick (2026-12-03).
-        if try await handleCarolSearchInput(context: context) { return true }
-
         // A rename charter's question (2026-12-16, `spec-chancellery.md`): the
         // text typed is the new name. A reply-keyboard label is not an answer
         // and falls through.

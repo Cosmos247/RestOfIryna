@@ -117,7 +117,7 @@ was. The migration fills the column oldest first (`PlayerNameRules.keyHolders`):
 from before the rule keeps the name and gets no key, so it runs on any table, before the wipe or after it. Lookups read the rows
 holding the key plus the keyless ones. **A change to what `uniqueKey` reads ships with a migration that recomputes the column.**
 
-The guild invite («by nickname») and the carol search then find exactly one player; they compare the same reading.
+The guild invite («by nickname») then finds exactly one player; it compares the same reading (the carol search did too, until 2026-12-24).
 
 ## 5. `/rename` (developer-only)
 
@@ -149,7 +149,7 @@ and `isEmoji` for the ends, `uniqueKey` (§4); the characters are checked before
 holds; `PlayerNameRulesTests` +5. `Guild.named` and the invite's `@username` lookup escape `\ % _` (an underscore was ILIKE's
 wildcard). `NameService` (`holders(of:)`, `isTaken`,
 `player(named:)`) reads every nickname's key — registration's step 2 refuses a taken one, the guild invite's nickname lookup
-and the carols' search use it (the invite's `@username` lookup is unchanged). The guild's founding runs the same rule at 3–24.
+and the carols' search (gone 2026-12-24) use it (the invite's `@username` lookup is unchanged). The guild's founding runs the same rule at 3–24.
 `/rename` in `GlobalCommandsController`. No migration, no content, the digest unmoved.
 
 ## 8. Open — the owner's

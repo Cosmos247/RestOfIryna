@@ -169,6 +169,9 @@ public enum DeerMath {
 /// hour, a full of `capacity` filling in `fillSeconds` — by the arithmetic a
 /// plot grows by (`PlotLevels.grown`), so «+2 hours» is what two hours grow.
 public enum CarolMath {
+    /// Lit windows on one page of the palace's list (2026-12-24, the owner).
+    public static let windowsPerPage = 10
+
     public static func bonus(capacity: Int, hours: Double, hourSeconds: Double, fillSeconds: Double) -> Int {
         PlotLevels.grown(quantity: capacity, elapsed: hours * hourSeconds, fill: fillSeconds)
     }

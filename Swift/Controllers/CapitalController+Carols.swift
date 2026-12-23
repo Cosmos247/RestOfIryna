@@ -5,7 +5,7 @@
 //  Created by Dmytro Ihnatyuhin on 03.12.2026.
 //
 //  The carolers at the palace (`event-christmas-2026-part2.md` §1 C): «🌟
-//  Колядувати» opens the lit windows (К2), a nick finds one (К3), a window
+//  Колядувати» opens the lit windows (К2), ten a page (2026-12-24), a window
 //  shows its manor and the plots a carol can praise (К6) — chosen here, before
 //  the road (2026-12-03) — and a plot sets the caroler on the road (К5). Since
 //  2026-12-06 the road ends at the host's window (`CarolService.reachWindow`)
@@ -18,19 +18,6 @@ import Foundation
 @preconcurrency import Lingo
 import SwiftTelegramBot
 
-/// Who is typing a nick for the carols' search: the palace card the answer is
-/// drawn on, and the message that asked — kept so a newer question can take it
-/// out of the chat (`TGControllerBase.closeOpenQuestions`, 2026-12-08).
-actor CarolSearchPending {
-    typealias Search = (messageId: Int, isPhoto: Bool, promptMessageId: Int)
-    static let shared = CarolSearchPending()
-    private var waiting: [Int64: Search] = [:]
-    func set(_ telegramId: Int64, messageId: Int, isPhoto: Bool, promptMessageId: Int) {
-        waiting[telegramId] = (messageId, isPhoto, promptMessageId)
-    }
-    func take(_ telegramId: Int64) -> Search? { waiting.removeValue(forKey: telegramId) }
-}
-
 extension CapitalController {
 
     /// «🌟 Колядувати» on the palace card while the carols run.
@@ -40,7 +27,9 @@ extension CapitalController {
                                        callbackData: "carol:list")]
     }
 
-    /// `carol:list`, `carol:search`, `carol:win:<host>`, `carol:go:<host>:<slot>`, `carol:palace`.
+    /// `carol:list[:<page>]`, `carol:win:<host>:<page>`, `carol:go:<host>:<slot>:<page>`,
+    /// `carol:palace`. The page is the list's the window was picked on, so the
+    /// way back opens it again; the longest stays under 40 of Telegram's 64 bytes.
     static func onCarolCallback(_ data: String, query: TGCallbackQuery, messageId: Int, isPhoto: Bool,
                          context: Context) async throws {
         let lingo = context.lingo
@@ -55,44 +44,35 @@ extension CapitalController {
             return
         }
         let keys = event.keys
-        // «Оберіть інше вікно» needs the windows under it (2026-12-24): the list
-        // as it stands now, without the one that went out.
-        func redrawList() async throws {
-            try await drawWindowList(event: event, dto: dto, me: me, messageId: messageId, isPhoto: isPhoto,
+        // The list as it stands now: a page turned, the way back from a window,
+        // and what «Оберіть інше вікно» needs under it (2026-12-24).
+        func drawList(page: Int) async throws {
+            try await drawWindowList(event: event, dto: dto, me: me, page: page, messageId: messageId, isPhoto: isPhoto,
                                      context: context)
         }
         let parts = data.split(separator: ":").map(String.init)
+        func page(at index: Int) -> Int { parts.count > index ? Int(parts[index]) ?? 1 : 1 }
         switch parts.count >= 2 ? parts[1] : "" {
         case "palace":
             await answer()
             try await Controllers.capitalController.editToPalace(messageId: messageId, isPhoto: isPhoto, context: context)
-        case "search":
-            await answer()
-            let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
-                chatId: .chat(context.session.telegramId),
-                text: "🔎 " + lingo.localize(keys.carolSearchPrompt, locale: locale), parseMode: .html))
-            // One open question at a time (2026-12-08): the nick typed next must
-            // not answer the trader's «Скільки?» left open, nor the other way round.
-            await closeOpenQuestions(context: context)
-            await CarolSearchPending.shared.set(context.session.telegramId, messageId: messageId, isPhoto: isPhoto,
-                                                promptMessageId: sent.messageId)
         case "win":
-            guard parts.count == 3, let hostId = CarolService.uuid(parts[2]) else { await answer(); return }
+            guard parts.count >= 3, let hostId = CarolService.uuid(parts[2]) else { await answer(); return }
             if let refusal = try await carolRefusal(hostId: hostId, me: me, event: event, dto: dto, context: context) {
                 await answer(refusal.text)
-                if refusal.windowTaken { try await redrawList() }
+                if refusal.windowTaken { try await drawList(page: page(at: 3)) }
                 return
             }
             await answer()
-            try await drawWindow(hostId: hostId, event: event, dto: dto, messageId: messageId, isPhoto: isPhoto,
-                                 context: context)
+            try await drawWindow(hostId: hostId, event: event, dto: dto, page: page(at: 3), messageId: messageId,
+                                 isPhoto: isPhoto, context: context)
         case "go":
-            guard parts.count == 4, let hostId = CarolService.uuid(parts[2]), let slot = Int(parts[3]) else {
+            guard parts.count >= 4, let hostId = CarolService.uuid(parts[2]), let slot = Int(parts[3]) else {
                 await answer(); return
             }
             if let refusal = try await carolRefusal(hostId: hostId, me: me, event: event, dto: dto, context: context) {
                 await answer(refusal.text)
-                if refusal.windowTaken { try await redrawList() }
+                if refusal.windowTaken { try await drawList(page: page(at: 4)) }
                 return
             }
             let result = try await CarolService.start(caroler: context.session, hostId: hostId, slot: slot,
@@ -100,7 +80,7 @@ extension CapitalController {
             switch result {
             case .failure(let refusal):
                 await answer(refusalText(refusal.reason, hostId: hostId, event: event, context: context))
-                if refusal.reason == .windowGone { try await redrawList() }
+                if refusal.reason == .windowGone { try await drawList(page: page(at: 4)) }
             case .success(let (_, trip)):
                 await answer()
                 context.session.routerName = Controllers.mainController.routerName
@@ -116,13 +96,15 @@ extension CapitalController {
             }
         default:
             await answer()
-            try await redrawList()
+            try await drawList(page: page(at: 2))
         }
     }
 
-    /// К2: the lit windows, nobody's-today first, and the caroler's day.
-    private static func drawWindowList(event: GameEvent, dto: EventCarolsDTO, me: UUID, messageId: Int, isPhoto: Bool,
-                                context: Context) async throws {
+    /// К2: the lit windows, nobody's-today first, and the caroler's day. Ten a
+    /// page with arrows naming the neighbouring page's range (2026-12-24, the
+    /// owner, who took the search by nick out for it; thirty and no more before).
+    private static func drawWindowList(event: GameEvent, dto: EventCarolsDTO, me: UUID, page requested: Int,
+                                       messageId: Int, isPhoto: Bool, context: Context) async throws {
         let lingo = context.lingo
         let locale = context.session.locale
         let keys = event.keys
@@ -135,28 +117,41 @@ extension CapitalController {
             "done": "\(done)", "cap": "\(dto.carolerDailyCarols)", "total": "🌟 \(total)",
         ]))
         if rows.isEmpty { lines.append(""); lines.append(lingo.localize(keys.carolNoWindows, locale: locale)) }
-        var buttons: [[TGInlineKeyboardButton]] = rows.prefix(30).compactMap { row in
+        let size = CarolMath.windowsPerPage
+        let page = FriendPaging.clamp(requested, friends: rows.count, size: size)
+        let shown = rows.dropFirst(FriendPaging.offset(ofPage: page, size: size)).prefix(size)
+        var buttons: [[TGInlineKeyboardButton]] = shown.compactMap { row in
             guard let hostId = row.host.id else { return nil }
-            // The window and its host only — no count of today's carols on the
-            // button (the owner, 2026-12-20); the order still puts the windows
-            // nobody has caroled today first.
+            // The host's nick, then the manor (2026-12-24, the owner) — no count
+            // of today's carols on the button (2026-12-20); the order still puts
+            // the windows nobody has caroled today first.
             let label = "🕯 " + lingo.localize(keys.carolRow, locale: locale, interpolations: [
-                "estate": row.host.estateName ?? "", "nick": row.host.nickname ?? "",
+                "nick": row.host.nickname ?? "", "estate": row.host.estateName ?? "",
             ])
-            return [TGInlineKeyboardButton(text: label, callbackData: "carol:win:\(CarolService.short(hostId))")]
+            return [TGInlineKeyboardButton(text: label, callbackData: "carol:win:\(CarolService.short(hostId)):\(page)")]
         }
-        buttons.append([
-            TGInlineKeyboardButton(text: "🔎 " + lingo.localize(keys.carolSearchButton, locale: locale), callbackData: "carol:search"),
-            TGInlineKeyboardButton(text: lingo.localize("estate.back_home", locale: locale), callbackData: "carol:palace"),
-        ])
+        var pager: [TGInlineKeyboardButton] = []
+        if page > 1 {
+            pager.append(TGInlineKeyboardButton(
+                text: "◀️ " + FriendPaging.range(ofPage: page - 1, friends: rows.count, size: size),
+                callbackData: "carol:list:\(page - 1)"))
+        }
+        if page < FriendPaging.pageCount(friends: rows.count, size: size) {
+            pager.append(TGInlineKeyboardButton(
+                text: FriendPaging.range(ofPage: page + 1, friends: rows.count, size: size) + " ▶️",
+                callbackData: "carol:list:\(page + 1)"))
+        }
+        if !pager.isEmpty { buttons.append(pager) }
+        buttons.append([TGInlineKeyboardButton(text: lingo.localize("estate.back_home", locale: locale),
+                                               callbackData: "carol:palace")])
         _ = await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: isPhoto,
                              text: lines.joined(separator: "\n"),
                              replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: buttons), bot: context.bot)
     }
 
     /// К6: the host's manor and what a carol would lift each plot by.
-    private static func drawWindow(hostId: UUID, event: GameEvent, dto: EventCarolsDTO, messageId: Int, isPhoto: Bool,
-                            context: Context) async throws {
+    private static func drawWindow(hostId: UUID, event: GameEvent, dto: EventCarolsDTO, page: Int, messageId: Int,
+                                   isPhoto: Bool, context: Context) async throws {
         guard let host = try await User.find(hostId, on: context.db) else { return }
         let lingo = context.lingo
         let locale = context.session.locale
@@ -173,10 +168,10 @@ extension CapitalController {
             guard !bonus.isEmpty else { return nil }
             let label = CarolService.plotName(plot, lingo: lingo, locale: locale) + " · " + bonus
             return [TGInlineKeyboardButton(text: label,
-                                           callbackData: "carol:go:\(CarolService.short(hostId)):\(plot.slotIndex)")]
+                                           callbackData: "carol:go:\(CarolService.short(hostId)):\(plot.slotIndex):\(page)")]
         }
         buttons.append([TGInlineKeyboardButton(text: lingo.localize("estate.back_home", locale: locale),
-                                               callbackData: "carol:list")])
+                                               callbackData: "carol:list:\(page)")])
         _ = await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: isPhoto,
                              text: text, replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: buttons), bot: context.bot)
     }
@@ -215,33 +210,5 @@ extension CapitalController {
         // On the road or in the forest — a stale palace button; nothing to say.
         case .busy: return nil
         }
-    }
-
-    /// The nick typed for the carols' search (К3), or false when none is awaited.
-    func handleCarolSearchInput(context: Context) async throws -> Bool {
-        guard let text = context.update.message?.text,
-              let pending = await CarolSearchPending.shared.take(context.session.telegramId),
-              let (event, dto) = CarolService.open(), let me = context.session.id else { return false }
-        let lingo = context.lingo
-        let locale = context.session.locale
-        let wanted = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let rows = try await CarolService.litWindows(for: context.session, on: context.db)
-        // By the key that makes nicknames unique (2026-12-06, `NameService`).
-        let wantedKey = PlayerNameRules.uniqueKey(wanted)
-        let match = rows.first { !wantedKey.isEmpty && PlayerNameRules.uniqueKey($0.host.nickname ?? "") == wantedKey }
-            ?? rows.first { ($0.host.userName ?? "").lowercased() == wanted.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "@")) }
-        guard let match, let hostId = match.host.id else {
-            try await context.bot.sendMessage(session: context.session,
-                                              text: "🔎 " + lingo.localize(event.keys.carolSearchNone, locale: locale),
-                                              parseMode: .html)
-            return true
-        }
-        if let refusal = try await Self.carolRefusal(hostId: hostId, me: me, event: event, dto: dto, context: context) {
-            try await context.bot.sendMessage(session: context.session, text: refusal.text ?? "", parseMode: .html)
-            return true
-        }
-        try await Self.drawWindow(hostId: hostId, event: event, dto: dto, messageId: pending.messageId,
-                             isPhoto: pending.isPhoto, context: context)
-        return true
     }
 }

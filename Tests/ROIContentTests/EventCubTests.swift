@@ -131,6 +131,8 @@ final class EventCubTests: XCTestCase {
             let raw = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
             let keys = EventKeys("christmas_2026")
             func line(_ key: String) throws -> String { try XCTUnwrap(raw[key] as? String, key) }
+            XCTAssertTrue(try line(keys.carolRow).hasPrefix("%{nick}"), "the list opens with the player, then the manor")
+            XCTAssertTrue(try line(keys.carolRow).contains("%{estate}"))
             let road = try line(keys.carolRoadLeft)
             XCTAssertTrue(road.contains("%{estate}") && road.contains("%{time}"))
             XCTAssertNotEqual(try line(keys.carolWindowTaken), try line(keys.carolNoWindows))

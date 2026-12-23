@@ -8,8 +8,8 @@
 //  §4): two names are one when `PlayerNameRules.uniqueKey` reads them the same —
 //  case, the emoji at the ends, accents, spaces, joiners and Latin letters shaped
 //  like Cyrillic ones make no new name. Registration asks before it saves a
-//  nickname, `/rename` before it writes one, and the two lookups by nickname —
-//  the guild's invite and the carols' search — find the player by the same key.
+//  nickname, `/rename` before it writes one, and the guild's invite finds the
+//  player by the same key.
 //
 //  The key is stored (`users.nickname_key`, `AddNicknameKey`, later the same
 //  day) under a UNIQUE index, so the database refuses the second of two

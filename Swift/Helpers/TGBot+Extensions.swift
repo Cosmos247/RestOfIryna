@@ -128,12 +128,10 @@ public class TGControllerBase: @unchecked Sendable {
     /// One open question at a time (2026-12-08): call it where a question that
     /// waits for typed text is asked — after its message went out, so a failed
     /// send leaves the old one standing, and BEFORE its own record is set.
-    /// The older question leaves the chat, the carols' search by nick among
-    /// them: it used to take the number typed for the trader as a nick.
+    /// The older question leaves the chat.
     static func closeOpenQuestions(context: Context) async {
         let telegramId = context.session.telegramId
-        var asked = await EphemeralChatState.shared.dropOpenQuestions(telegramId: telegramId)
-        if let search = await CarolSearchPending.shared.take(telegramId) { asked.append(search.promptMessageId) }
+        let asked = await EphemeralChatState.shared.dropOpenQuestions(telegramId: telegramId)
         for messageId in asked {
             await removeStaleButtons(messageId: messageId, chatId: .chat(telegramId), bot: context.bot)
         }

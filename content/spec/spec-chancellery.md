@@ -142,7 +142,7 @@ day (`spec-economy.md` §7b).
   asked of `NameService`, the spend, `setNickname` — the index refusing a raced name is mapped to `.taken`, the zlatnyks rolled back
   with it — and the purchase row, whose `nickname` is the buyer's name BEFORE the change. The cached session takes the new name only
   after the commit. Logged `[TREASURY]`.
-- **The screens are `CapitalController+Renames.swift`**; `CapitalController.unmatched` reads the answer right after the carols' search.
+- **The screens are `CapitalController+Renames.swift`**; `CapitalController.unmatched` reads the answer first.
   The seal's button reuses the class change's «✅ Скріпити печаткою» key.
 - **The held name is not a question** (`EphemeralChatState.heldRename`): a question asked elsewhere does not take it; «✏️ Інше …»
   and a restart do. A seal refused for the balance keeps it, so a top-up and the same tap work; a raced name drops it and draws the card.

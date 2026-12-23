@@ -43,4 +43,20 @@ final class FriendPagingTests: XCTestCase {
         XCTAssertEqual(FriendPaging.range(ofPage: 3, friends: 45), "41–45")
         XCTAssertEqual(FriendPaging.range(ofPage: 3, friends: 41), "41")
     }
+
+    /// The carolers' windows turn the same way, ten a page (2026-12-24, the owner).
+    func testTheCarolersWindowsAreTenAPage() {
+        let size = CarolMath.windowsPerPage
+        XCTAssertEqual(size, 10)
+        XCTAssertEqual(FriendPaging.pageCount(friends: 0, size: size), 1)
+        XCTAssertEqual(FriendPaging.pageCount(friends: 10, size: size), 1, "ten windows: no arrows")
+        XCTAssertEqual(FriendPaging.pageCount(friends: 34, size: size), 4)
+        XCTAssertEqual(FriendPaging.clamp(4, friends: 21, size: size), 3, "windows went out: the last page left")
+        XCTAssertEqual(FriendPaging.range(ofPage: 1, friends: 34, size: size), "1–10")
+        XCTAssertEqual(FriendPaging.range(ofPage: 4, friends: 34, size: size), "31–34")
+        // Every window stands on exactly one page.
+        let windows = Array(1...34)
+        let paged = (1...4).flatMap { windows.dropFirst(FriendPaging.offset(ofPage: $0, size: size)).prefix(size) }
+        XCTAssertEqual(paged, windows)
+    }
 }
