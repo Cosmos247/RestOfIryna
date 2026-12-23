@@ -575,7 +575,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         )
         state.recordVisit(state.stepsDeep)
         state.recordTripStreak(result.outcome)
-        Self.recordFinds(result.outcome, on: state)
+        Self.recordStep(result, on: state)
         try await state.save(on: context.db)
         try await context.session.saveAndCache(in: context.db)
 
@@ -643,7 +643,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         )
         state.recordVisit(state.stepsDeep)
         state.recordTripStreak(result.outcome)
-        Self.recordFinds(result.outcome, on: state)
+        Self.recordStep(result, on: state)
         try await state.save(on: context.db)
         try await context.session.saveAndCache(in: context.db)
 
@@ -669,9 +669,14 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
     /// 2026-11-01) leaves it again. A new way for the walk to fill the bag must
     /// feed `state.recordHaul` too, or the door undercounts it — and a new way
     /// to empty it, or the door lists what is no longer there.
-    private static func recordFinds(_ outcome: StepOutcome, on state: ExplorationState) {
+    ///
+    /// The report's events and hunger are counted here too (2026-12-23), a fight
+    /// at its end instead: `finishVictory`, the flee, the cub's chase, the death.
+    private static func recordStep(_ result: StepResult, on state: ExplorationState) {
         state.recordHaul { haul in
-            switch outcome {
+            haul.starve(hpLost: result.starvationHpLost)
+            if let event = walkEvent(result.outcome) { haul.meet(event) }
+            switch result.outcome {
             case .loot(let itemId, _, let taken), .herb(let itemId, _, let taken):
                 haul.take(itemId, quantity: taken)
             case .silver(let amount):
@@ -684,6 +689,26 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
                 // (`ExplorationController+Winter`).
                 break
             }
+        }
+    }
+
+    /// The step's row of «Події в поході»; nil for a beast met, whose fight has
+    /// yet to end. Written out so a new outcome has to choose its row.
+    private static func walkEvent(_ outcome: StepOutcome) -> WalkEvent? {
+        switch outcome {
+        case .nothing:          return .nothing
+        case .loot:             return .loot
+        case .herb:             return .herb
+        case .silver:           return .silver
+        case .trip:             return .trip
+        case .campfire:         return .campfire
+        case .sled:             return .sled
+        case .cubFound:         return .cub
+        case .deerMet:          return .deer
+        case .stashFound:       return .stash
+        case .encounterWon:     return .won
+        case .encounterLost:    return .lost
+        case .encounterStarted: return nil
         }
     }
 
@@ -909,8 +934,12 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         if state.maxDepthKm >= 1 { context.session.sleepWard = false }
         try await state.delete(on: context.db)
         var text = context.lingo.localize("exploration.returned", locale: context.session.locale)
-        if let brought = Self.renderBrought(state: state, lingo: context.lingo, locale: context.session.locale) {
-            text += "\n\n" + brought
+        // «🏃 Звіт розвідки» (2026-12-23); the shorter «Принесено:» for a walk
+        // begun before its events were counted.
+        if let report = WalkReport.text(for: state, ending: .home(hp: context.session.hp), vigor: context.session.vigor,
+                                        lingo: context.lingo, locale: context.session.locale)
+            ?? Self.renderBrought(state: state, lingo: context.lingo, locale: context.session.locale) {
+            text += "\n\n" + report
         }
         // «📦 Викласти на склад» under the list (2026-12-19): the message then
         // carries the button, so the hub's keyboard goes out on its own line
@@ -929,7 +958,9 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
     /// «Принесено:» under the arrival line (2026-10-23, the owner's sample):
     /// what the walk put in the bag less what was eaten of it, in the passive
     /// report's rows, then the silver it found. What stayed in the forest is
-    /// not listed — every step already said so. Nil — no block at all — for a
+    /// not listed — every step already said so. Since 2026-12-23 it stands only
+    /// where `WalkReport` does not: a walk begun before the report counted, and
+    /// a death in a holiday's manor. Nil — no block at all — for a
     /// player who turned round at the gate without leaving, and for a walk
     /// begun before the haul was counted, whose list would be partial. A death
     /// under Сонна настоянка brings the bag home, so it prints this too.
@@ -1006,8 +1037,13 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         let wipe = try await InventoryEntry.wipeOnDeath(for: context.session, km: km, on: context.db)
         // The ward kept the bag, so the walk's haul reached home with it (the
         // owner, 2026-11-07): the door's own list, read before the row goes.
+        // «🏃 Звіт розвідки» (2026-12-23) stands under every death in the forest
+        // and carries that list itself; a holiday's manor keeps its own screen.
+        let report = manor == nil ? walk.flatMap {
+            WalkReport.text(for: $0, ending: .death(warded: wipe.warded), vigor: context.session.vigor, lingo: lingo, locale: locale)
+        } : nil
         var brought: String?
-        if wipe.warded, let state = walk {
+        if report == nil, wipe.warded, let state = walk {
             brought = renderBrought(state: state, lingo: lingo, locale: locale)
         }
 
@@ -1026,8 +1062,9 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         // Сонна настоянка took the place of the list, on any death screen.
         let warded = wipe.warded ? lingo.localize("exploration.death.loss_warded", locale: locale) : nil
         // The walk's XP stays (2026-12-17, the owner's pick): named under what
-        // the death took. Under the ward the door's list below names it.
-        let xpKept = (walk?.haul?.xp ?? 0) > 0 && !wipe.warded
+        // the death took. Under the ward the door's list below names it, and the
+        // report names it always.
+        let xpKept = report == nil && (walk?.haul?.xp ?? 0) > 0 && !wipe.warded
             ? "\n📖 " + lingo.localize("exploration.death.xp", locale: locale,
                                         interpolations: ["xp": "\(walk?.haul?.xp ?? 0)"])
             : ""
@@ -1058,7 +1095,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
             ])
         }
         // The cub is not in the bag: it runs home first (§4.7).
-        var finalText = brought.map { deathText + "\n\n" + $0 } ?? deathText
+        var finalText = (report ?? brought).map { deathText + "\n\n" + $0 } ?? deathText
         if manor == nil,
            let cubLine = await cubDeathLine(context.session, on: context.db, lingo: lingo, locale: locale) {
             finalText += "\n\n" + cubLine
@@ -1069,7 +1106,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         // як повернення»): the hub's keyboard on its own line first.
         // The session (the router, the 1 HP) is saved before the second
         // message, as the door does, so a send that fails cannot leave it unsaved.
-        let lines = brought == nil ? [] : (walk.map(HomeHaulScreen.lines(from:)) ?? [])
+        let lines = wipe.warded ? (walk.map(HomeHaulScreen.lines(from:)) ?? []) : []
         let offer = await HomeHaulScreen.offer(lines, text: finalText, for: context.session, on: context.db)
         try await mainCtrl.showMainMenu(context: context, text: offer == nil ? finalText : nil)
         context.session.routerName = mainCtrl.routerName

@@ -463,10 +463,11 @@ lock a material out of a band again — `ZoneTests` pins it. **The forest yields
 (`spec-master-smelts.md`: 4 🟤 → 1 🔩 for `master.json` → `smelt.silver`, no board). **His smelt never records `ironSmelted`** — neither
 «Руки майстра» nor «Виплавка» counts it (the owner), and the card says so. `spec-bestiary.md` §13, auto-memory `project-forage-without-zones`, `project-master-smelts-ore`.
 
-**The manor door names what an active walk brought** (a death under Сонна настоянка prints it too): «Принесено:» — what went into the bag less
-what was eaten of it (`ExpeditionHaul`), then 🪙 silver, then 📖 the walk's XP (since 2026-12-17; the death screen names it too —
-«смерть його не забирає»); what the bag refused is not listed (the passive report keeps its own). **A new way for a walk to fill the
-bag — or to grant XP — must feed `state.recordHaul`** (`gainXP` takes what `grantXP` landed), or the door undercounts it. Auto-memory `project-active-walk-brought`.
+**The active walk comes home with a report in the 🏕 one's shape** (`WalkReport`, 2026-12-23, the owner's samples): the depth, HP and Vigor before and after,
+XP, silver, the events, hunger, what was eaten, «Принесено:» last. A death prints it under the loss — no HP, and no «Принесено» unless Сонна настоянка
+kept the bag. The lines both reports share are `PassiveExpeditionService`'s. What the bag refused is not listed (the 🏕 report keeps its own). **It is all
+read off `ExpeditionHaul`: a new way for a walk to fill the bag, grant XP, end a step or end a fight must feed `state.recordHaul`** (`gainXP` takes what
+`grantXP` landed; `meet` a `WalkEvent`), or the report undercounts it. Auto-memory `project-active-walk-brought`.
 **Under the list (both returns, and a death under Сонна настоянка — the bag came home) «📦 Викласти на склад» puts EXACTLY that list into the warehouse** (2026-12-19): one settled `home_hauls` row
 a player — a newer return, once its message is out, takes the older button away; the door then sends the hub's keyboard on its own line first (`HomeHaulScreen`). Auto-memory `project-home-haul-button`.
 

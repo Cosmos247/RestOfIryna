@@ -657,6 +657,7 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
             // here, so the run's high-water mark is untouched, but a rule with
             // one exception is a rule nobody checks.
             state.endCombat()
+            state.recordHaul { $0.meet(.fled) }
             state.moveTo(km: max(0, state.stepsDeep - 1))
             try await state.save(on: context.db)
             try await player.saveAndCache(in: context.db)
@@ -1195,6 +1196,7 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         // What went in the bag joins the walk's haul, named at the manor door.
         // Saved with `endCombat` below; the registration dog's row is deleted.
         state.recordHaul { haul in
+            haul.meet(.won)
             for drop in drops { haul.take(drop.itemId, quantity: drop.taken) }
         }
 
@@ -1292,7 +1294,7 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         try? await QuestService.record(.beastKill, for: context.session, on: context.db)
         try? await KingService.record(.beastKill, for: context.session, on: context.db)
         let xpResult = context.session.grantXP(User.xpFromKill(enemy, playerLevel: context.session.level))
-        state.recordHaul { $0.gainXP(xpResult.xpAwarded) }
+        state.recordHaul { $0.meet(.won); $0.gainXP(xpResult.xpAwarded) }
 
         var parts = headerLines
         if event.isOver(at: Date()) {
@@ -1394,6 +1396,11 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         // Before the death wipe below, which resets HP and ends the expedition
         // the tally lives on.
         try? await FightLog.record(.death, state: state, enemy: enemy, user: context.session, on: context.db)
+
+        // The report under the death reads the walk off its row, so the lost
+        // fight is on the row before `handleDeath` ends it.
+        state.recordHaul { $0.meet(.lost) }
+        try await state.save(on: context.db)
 
         // Phase 6.5: a defeat wears equipped armor the hardest of the three
         // ends. Equipped gear survives the death wipe, only its durability drops.

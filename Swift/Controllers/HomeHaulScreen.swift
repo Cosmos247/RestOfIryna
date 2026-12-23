@@ -38,7 +38,7 @@ enum HomeHaulScreen {
 
     static let callbackPrefix = "haul:put:"
 
-    /// The walk's list, as `ExplorationController.renderBrought` prints it —
+    /// The walk's list, as `WalkReport` prints it (`renderBrought` before it) —
     /// none for a walk that turned at the gate or began before hauls were counted.
     static func lines(from state: ExplorationState) -> [HomeHaulMath.Line] {
         guard state.maxDepthKm >= 1, let haul = state.haul else { return [] }

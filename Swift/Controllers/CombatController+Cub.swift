@@ -76,7 +76,7 @@ extension CombatController {
         let full = User.xpFromKill(enemy, playerLevel: player.level)
         let xp = player.grantXP(event.dto.cub.map { CubMath.chaseXP(ofKill: full, cub: $0) } ?? 0)
         // The walk's XP, named at the door like a kill's.
-        state.recordHaul { $0.gainXP(xp.xpAwarded) }
+        state.recordHaul { $0.meet(.chased); $0.gainXP(xp.xpAwarded) }
         state.endCombat()
         state.cubChased = true
         try await state.save(on: context.db)

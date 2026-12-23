@@ -58,7 +58,7 @@ Mid-design: the game's word is «настоянка», never «зілля». At 
   many-portion button: `vigorPerPortion` reads flat restores alone. A tincture that would restore nothing is refused like a
   dish, and a ward already up answers in its own words.
 - **The ward** is `User.sleepWard`. `InventoryEntry.wipeOnDeath` spends it and takes nothing, for both death paths; the death
-  screen and the 🏕 report say so, and both name what came home: «Принесено:» under the death screen (`renderBrought`, the door's
+  screen and the 🏕 report say so, and both name what came home: «Принесено:» under the death screen (`renderBrought`, `WalkReport` since 2026-12-23, the door's
   own list, the owner on the test bot), «Принесено» in the report. Wear, HP 1 and the unbanked depth stay. The
   door lets it go: `handleHomeReached` when the walk left the gate at all, `finalizeAndPush` for a 🏕 run. The forest edge's
   armour warning falls silent under it, and the profile prints a line while it stands (no clock runs on it, and nothing else

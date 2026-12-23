@@ -1554,7 +1554,7 @@ St John's wort, wormwood, pasque flower.
   name is stored in the nominative only; 🍃 is prepended in Swift, never in the template.
 - It is its own `StepOutcome.herb`, not a `.loot`: its own line on the walk and its own count
   («🍃 рослина») in the 🏕 report's events row. The bag (`pickUp`), the manor door's «Принесено:»
-  (`recordFinds` → `recordHaul`) and the 🏕 report's haul take it exactly as they take a find.
+  (`recordStep` → `recordHaul`) and the 🏕 report's haul take it exactly as they take a find.
 - The fortune teller's `lootChanceMultiplier` moves the `loot` bucket against `nothing`, as
   before; it does not reach the plants. *Amended 2026-11-07:* the rise is capped by what `nothing`
   holds, so taking the plants' weight from it thinned the Fool's +20%: a fresh km's loot under the

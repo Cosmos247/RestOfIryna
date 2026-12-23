@@ -425,7 +425,7 @@ extension ExplorationState {
         }
         let state = ExplorationState(userID: userId, stepsDeep: 0)
         state.mode = .active
-        state.haul = ExpeditionHaul()
+        state.haul = ExpeditionHaul(start: .init(hp: user.hp, vigor: user.vigor))
         try await state.save(on: db)
         return state
     }

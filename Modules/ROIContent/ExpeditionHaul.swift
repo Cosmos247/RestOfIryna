@@ -30,7 +30,49 @@
 
 import Foundation
 
+/// What a step of a walk was, or how its fight ended (2026-12-23) — one row of
+/// «Події в поході» in both reports, in the order they print it. The raw value
+/// is the 🏕 report's bucket and the end of its label's key.
+public enum WalkEvent: String, CaseIterable, Sendable {
+    case nothing, loot, herb, silver
+    case won = "encounter_won"
+    /// The active walk's alone: the governor on his own never runs.
+    case fled = "encounter_fled"
+    /// The wolf cub chased the beast away.
+    case chased = "encounter_chased"
+    case lost = "encounter_lost"
+    case trip
+    /// The active walk's meetings.
+    case campfire, sled, cub, deer, stash
+
+    public var labelKey: String { "exploration.passive.outcome.\(rawValue)" }
+}
+
 public struct ExpeditionHaul: Codable, Sendable, Equatable {
+
+    /// The HP and the Vigor the walk began with, for the report's «95 → 41»
+    /// (2026-12-23). Nil on a walk begun before it: its events were not counted
+    /// either, so it comes home with the older, shorter list.
+    public struct Start: Codable, Sendable, Equatable {
+        public let hp: Int
+        public let vigor: Int
+
+        public init(hp: Int, vigor: Int) {
+            self.hp = hp
+            self.vigor = vigor
+        }
+    }
+
+    public let start: Start?
+
+    /// `WalkEvent`'s raw value → how many. One a step; a step that found a beast
+    /// is counted when its fight ends.
+    public private(set) var events: [String: Int]
+
+    /// Steps on which hunger bit, and the HP it took across them — apart from
+    /// the events, as in the 🏕 report: hunger can land on any step.
+    public private(set) var starvationSteps: Int
+    public private(set) var starvationHpLost: Int
 
     /// Units that went into the bag, by item id — finds on the steps and drops
     /// from won fights. What did not fit is never counted.
@@ -56,7 +98,11 @@ public struct ExpeditionHaul: Codable, Sendable, Equatable {
     /// Absent from a haul written before it — decoded as none.
     public private(set) var xp: Int
 
-    public init() {
+    public init(start: Start? = nil) {
+        self.start = start
+        events = [:]
+        starvationSteps = 0
+        starvationHpLost = 0
         taken = [:]
         eaten = [:]
         dropped = [:]
@@ -67,6 +113,7 @@ public struct ExpeditionHaul: Codable, Sendable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case taken, eaten, dropped, spent, silver, xp
+        case start, events, starvationSteps, starvationHpLost
     }
 
     /// A walk begun before 2026-11-01 carries a haul with no `dropped`, and a
@@ -79,6 +126,22 @@ public struct ExpeditionHaul: Codable, Sendable, Equatable {
         spent = try container.decodeIfPresent([String: Int].self, forKey: .spent) ?? [:]
         silver = try container.decode(Int.self, forKey: .silver)
         xp = try container.decodeIfPresent(Int.self, forKey: .xp) ?? 0
+        start = try container.decodeIfPresent(Start.self, forKey: .start)
+        events = try container.decodeIfPresent([String: Int].self, forKey: .events) ?? [:]
+        starvationSteps = try container.decodeIfPresent(Int.self, forKey: .starvationSteps) ?? 0
+        starvationHpLost = try container.decodeIfPresent(Int.self, forKey: .starvationHpLost) ?? 0
+    }
+
+    /// Count a step, or the end of the fight a step began.
+    public mutating func meet(_ event: WalkEvent) {
+        events[event.rawValue, default: 0] += 1
+    }
+
+    /// Hunger bit on a step.
+    public mutating func starve(hpLost: Int) {
+        guard hpLost > 0 else { return }
+        starvationSteps += 1
+        starvationHpLost += hpLost
     }
 
     /// Units of `itemId` that went into the bag. Zero and below are ignored —

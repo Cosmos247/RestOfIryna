@@ -1136,56 +1136,10 @@ public enum PassiveExpeditionService {
         if report.silverFound > 0 {
             lines.append(silverFoundLine(report.silverFound, lingo: lingo, locale: locale))
         }
-        let totalEvents = report.outcomeCounts.values.reduce(0, +)
-        if totalEvents > 0 {
-            lines.append("")
-            lines.append(lingo.localize("exploration.passive.report.events_header", locale: locale, interpolations: ["total": "\(totalEvents)"]))
-            // "starvation" is a LEGACY bucket, kept only so reports written
-            // before hunger got its own totals still render their tally. New
-            // runs never write it — see the line below the row.
-            let outcomeOrder = ["nothing", "loot", "herb", "silver", "encounter_won", "encounter_lost", "trip", "starvation"]
-            var parts: [String] = []
-            // In winter the trip is the ice, in the report as on the walk
-            // (`spec-winter-forest.md` §3.2), read when the report is drawn.
-            let winter = ExplorationService.isWinter()
-            for key in outcomeOrder {
-                let count = report.outcomeCounts[key, default: 0]
-                if count == 0 { continue }
-                let label = key == "trip" && winter
-                    ? lingo.localize(WinterKeys.passiveTrip, locale: locale)
-                    : lingo.localize("exploration.passive.outcome.\(key)", locale: locale)
-                parts.append("\(label) × \(count)")
-            }
-            lines.append(parts.joined(separator: " · "))
-        }
-
-        // Hunger on its own line, with its own two numbers. It rode inside the
-        // events row before, which could not say how much HP it had cost —
-        // the same fusion that made a root look like it took 22 HP.
-        if report.starvationSteps > 0 {
-            lines.append("")
-            // 🥀 prepended in Swift: a leading supplementary-plane emoji breaks
-            // Lingo's `%{var}` parser.
-            lines.append("🥀 " + lingo.localize("exploration.passive.report.starvation", count: report.starvationSteps,
-                                                locale: locale, interpolations: [
-                "steps": "\(report.starvationSteps)",
-                "hp": "❤️ −\(report.starvationHpLost)"
-            ]))
-        }
-
-        // What he ate on the road (2026-10-12): it was the player's food, so it
-        // is named — most eaten first. 🍴 rides outside the template.
-        if !report.eaten.isEmpty {
-            let meals = report.eaten.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-                .map { itemId, count -> String in
-                    let item = ItemCatalog.find(itemId)
-                    let name = item.map { lingo.localize($0.nameKey, locale: locale) } ?? itemId
-                    return (item?.icon.map { "\($0) \(name)" } ?? name) + " × \(count)"
-                }
-            lines.append("")
-            lines.append("🍴 " + lingo.localize("exploration.passive.report.eaten", locale: locale,
-                                                interpolations: ["items": meals.joined(separator: " · ")]))
-        }
+        // Each block brings its own blank line.
+        lines += eventLines(report.outcomeCounts, lingo: lingo, locale: locale)
+        lines += hungerLines(steps: report.starvationSteps, hpLost: report.starvationHpLost, lingo: lingo, locale: locale)
+        lines += eatenLines(report.eaten, lingo: lingo, locale: locale)
 
         // Loot section is skipped entirely when the governor died — the
         // death line at the top already names what was lost, and repeating
@@ -1209,6 +1163,69 @@ public enum PassiveExpeditionService {
         }
 
         return lines.joined(separator: "\n")
+    }
+
+    // The blocks both reports share — the passive one above and the active walk's
+    // (`WalkReport`) — each a blank line and its text, or nothing.
+
+    /// «Події в поході (13):» and the row of them.
+    static func eventLines(_ counts: [String: Int], lingo: Lingo, locale: String) -> [String] {
+        let total = counts.values.reduce(0, +)
+        guard total > 0 else { return [] }
+        // "starvation" is a LEGACY bucket, kept only so reports written before
+        // hunger got its own totals still render their tally. New runs never
+        // write it — see `hungerLines`.
+        let order = WalkEvent.allCases.map { (bucket: $0.rawValue, labelKey: $0.labelKey) }
+            + [(bucket: "starvation", labelKey: "exploration.passive.outcome.starvation")]
+        // In winter the trip is the ice, in the report as on the walk
+        // (`spec-winter-forest.md` §3.2), read when the report is drawn.
+        let winter = ExplorationService.isWinter()
+        let parts = order.compactMap { row -> String? in
+            let count = counts[row.bucket, default: 0]
+            guard count > 0 else { return nil }
+            let key = row.bucket == WalkEvent.trip.rawValue && winter ? WinterKeys.passiveTrip : row.labelKey
+            return "\(lingo.localize(key, locale: locale)) × \(count)"
+        }
+        return ["", lingo.localize("exploration.passive.report.events_header", locale: locale, interpolations: ["total": "\(total)"]),
+                parts.joined(separator: " · ")]
+    }
+
+    /// Hunger on its own line, with its own two numbers. It rode inside the
+    /// events row before, which could not say how much HP it had cost — the
+    /// same fusion that made a root look like it took 22 HP.
+    static func hungerLines(steps: Int, hpLost: Int, lingo: Lingo, locale: String) -> [String] {
+        guard steps > 0 else { return [] }
+        // 🥀 prepended in Swift: a leading supplementary-plane emoji breaks
+        // Lingo's `%{var}` parser.
+        return ["", "🥀 " + lingo.localize("exploration.passive.report.starvation", count: steps, locale: locale,
+                                           interpolations: ["steps": "\(steps)", "hp": "❤️ −\(hpLost)"])]
+    }
+
+    /// What was eaten on the road (2026-10-12): the player's own food, so it is
+    /// named — most eaten first. A tincture is DRUNK, on a line of its own under
+    /// it (2026-12-23): only the active walk has one, the governor drinks none.
+    /// 🍴 and 🧪 ride outside the templates; the 🧪 of a tincture's own icon goes,
+    /// as on the fortune teller's list.
+    static func eatenLines(_ eaten: [String: Int], lingo: Lingo, locale: String) -> [String] {
+        let rows = eaten.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+        func list(_ rows: [(key: String, value: Int)]) -> String {
+            rows.map { itemId, count -> String in
+                let item = ItemCatalog.find(itemId)
+                let name = item.map { lingo.localize($0.nameKey, locale: locale) } ?? itemId
+                let icon = item?.type == .potion ? item?.icon?.replacingOccurrences(of: "🧪", with: "") : item?.icon
+                return [icon ?? "", name].filter { !$0.isEmpty }.joined(separator: " ") + " × \(count)"
+            }.joined(separator: " · ")
+        }
+        let drunk = rows.filter { ItemCatalog.find($0.key)?.type == .potion }
+        let food = rows.filter { ItemCatalog.find($0.key)?.type != .potion }
+        var lines: [String] = []
+        if !food.isEmpty {
+            lines.append("🍴 " + lingo.localize("exploration.passive.report.eaten", locale: locale, interpolations: ["items": list(food)]))
+        }
+        if !drunk.isEmpty {
+            lines.append("🧪 " + lingo.localize("exploration.walk.report.drunk", locale: locale, interpolations: ["items": list(drunk)]))
+        }
+        return lines.isEmpty ? [] : [""] + lines
     }
 
     /// One «Принесено» row — `• 🫐 Лісові ягоди × 1` — in both reports: the

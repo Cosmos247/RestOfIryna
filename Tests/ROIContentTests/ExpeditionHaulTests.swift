@@ -135,4 +135,54 @@ final class ExpeditionHaulTests: XCTestCase {
         XCTAssertEqual(haul.xp, 0)
         XCTAssertTrue(haul.isEmptyHanded)
     }
+
+    // MARK: - The report's own numbers (2026-12-23)
+
+    /// The owner's sample: a step is one event, a fight one more at its end,
+    /// hunger beside them and never among them.
+    func testTheReportCountsStepsFightsAndHungerApart() throws {
+        var haul = ExpeditionHaul(start: .init(hp: 95, vigor: 110))
+        for event in [WalkEvent.nothing, .loot, .loot, .herb, .won, .won, .fled, .trip, .deer] { haul.meet(event) }
+        haul.starve(hpLost: 0)
+        haul.starve(hpLost: 4)
+        haul.starve(hpLost: 5)
+        XCTAssertEqual(haul.events, ["nothing": 1, "loot": 2, "herb": 1, "encounter_won": 2, "encounter_fled": 1, "trip": 1, "deer": 1])
+        XCTAssertEqual(haul.events.values.reduce(0, +), 9)
+        XCTAssertEqual(haul.starvationSteps, 2, "a step that cost nothing is not a hungry one")
+        XCTAssertEqual(haul.starvationHpLost, 9)
+        // It lives on the walk's row as JSON between two taps.
+        let back = try JSONDecoder().decode(ExpeditionHaul.self, from: JSONEncoder().encode(haul))
+        XCTAssertEqual(back, haul)
+        XCTAssertEqual(back.start, .init(hp: 95, vigor: 110))
+    }
+
+    /// A walk in flight at the restart carries the older JSON: it decodes, keeps
+    /// its finds, and has no start — which is what sends it to the older lines.
+    func testAWalkBegunBeforeTheReportStillComesHome() throws {
+        let old = #"{"taken":{"mat.hide":2},"eaten":{"food.forest_nuts":1},"dropped":{},"spent":{},"silver":5,"xp":71}"#
+        let haul = try JSONDecoder().decode(ExpeditionHaul.self, from: Data(old.utf8))
+        XCTAssertNil(haul.start)
+        XCTAssertEqual(haul.events, [:])
+        XCTAssertEqual(pairs(haul), ["mat.hide×2"])
+        XCTAssertEqual(haul.xp, 71)
+    }
+
+    /// Every row of «Події в поході» has its words in both languages, an icon
+    /// first, and the 🏕 report's stored buckets keep their names.
+    func testEveryEventHasItsWords() throws {
+        XCTAssertEqual(WalkEvent.allCases.prefix(5).map(\.rawValue), ["nothing", "loot", "herb", "silver", "encounter_won"])
+        XCTAssertEqual(WalkEvent.lost.rawValue, "encounter_lost")
+        XCTAssertEqual(WalkEvent.trip.rawValue, "trip")
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        for locale in ["uk", "en"] {
+            let table = try JSONDecoder().decode([String: String].self, from: Data(contentsOf:
+                root.appendingPathComponent("Localizations/\(locale).json")))
+            for event in WalkEvent.allCases {
+                let words = try XCTUnwrap(table[event.labelKey], "\(locale) \(event.labelKey)")
+                XCTAssertFalse(try XCTUnwrap(words.first).isLetter, "\(locale) \(event.rawValue): the icon leads")
+            }
+            XCTAssertNotNil(table["exploration.walk.report.title"], locale)
+            XCTAssertEqual(table["exploration.walk.report.drunk"]?.contains("%{items}"), true, locale)
+        }
+    }
 }
