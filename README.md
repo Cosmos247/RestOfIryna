@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 922 tests (2026-12-23); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 924 tests (2026-12-24); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -152,7 +152,7 @@ RestOfIryna/
 │   │   ├── CombatController+Cub.swift # 2026-12-03 — the cub's chase-off «🐺 Прожени!», once a walk from the teen stage: the fight ends with no kill (`fight_log` outcome `chased`), a quarter of the XP since 2026-12-22
 │   │   ├── EstateController+Cub.swift # 2026-12-03 — the cub's card in «🏠 Дім»: its stage, «🤍 Турбота», feed (raw meat, bag then warehouse, one transaction) and stroke once a game day
 │   │   ├── EstateController+Carols.swift # 2026-12-03 — the host's window: «🕯 Засвітити вікно» (a bowl of kutia), its status line on the manor's screen, the antler's note
-│   │   ├── CapitalController+Carols.swift # 2026-12-03 — «🌟 Колядувати» at the palace: the lit windows, a nick search, the plot picked before the road
+│   │   ├── CapitalController+Carols.swift # 2026-12-03 — «🌟 Колядувати» at the palace: the lit windows by nick, ten a page (2026-12-24), the plot picked before the road
 │   │   ├── MainController+Carols.swift # 2026-12-06 — the caroler's «🎶 Заколядувати» at the host's window from any screen (`crs:`); the host's «🙏 Подякувати» / «🎁 Обдарувати» (`crl:`) went 2026-12-20
 │   │   ├── InventoryController.swift     # tree nav root → category; inline Use/Eat/Equip action buttons; while a passive run is out the bag is the governor's — shown, never changed (2026-10-12)
 │   │   ├── GuildController.swift         # Phase 7.1 — capital Guildhall (routerName "guild"): found/invite/roster/kick/promote/demote/leave/disband + item vault + silver treasury
@@ -1023,6 +1023,8 @@ deer's first meeting on one walk in four; the cub a teen from 25.12, fed 1 / 2 /
 the Master smelts ore into iron for silver (`content/spec/spec-master-smelts.md`); the active walk comes home with a report
 in the expedition's shape, after a death too; the arena's Honor has five leagues, Новак to Воєвода, everyone's Honor as it was;
 a repair at the Master costs half as much, the weapon's too; the workshop smelts for whoever took the Master's lesson.
+**Built 2026-12-24, not live yet** (the same restart, before the carols open at 17:00): the carolers' list opens with the nick, ten windows a page; three
+of the carols' lines that read untrue; the star's notice says where to go and what a carol brings.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

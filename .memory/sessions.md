@@ -11,7 +11,13 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-23 late night)* **records of the smelting lesson**. No restart.
+- *(next commit, 12-24 night)* **records of the carols' three commits**. No restart.
+- `fcec48b` (12-24) **the star's notice** — the owner's «Б»: the story, where a host and a caroler go, what each gets; its buttons and numbers pinned by `EventCubTests`; 924
+  tests, the digest and the content hash unmoved. NOT live (the same restart, before 17:00).
+- `a54b15d` (12-24) **the carolers' list of windows** — the nick first, ten a page (`FriendPaging` at `CarolMath.windowsPerPage`), every window; the search by nick out with
+  `CarolSearchPending` and its keys. NOT live (the same restart).
+- `934c00e` (12-24) **the carols' lines that read untrue** — `carolRoadLeft`, `carolWindowTaken` with the list redrawn, `windowEmptyTomorrow`; part 2 §9. NOT live.
+- `1915f3b` (12-23) **records of the smelting lesson**. No restart.
 - `88ecf22` (12-23) **the Master teaches smelting** — `RecipeCategory.requiresLearning` for the furnace, `MasterSmeltService.lesson`, `smelt.lessonSilver`,
   `TeachSmeltToWorkshopOwners`, `master.smelt_lesson`, the reachability rule for a furnace recipe; 922 tests. `records` → `67c4a443570f74cb`, content hash → `8925e616`,
   COMBINED → `799ae64730fc7966`. NOT live (a restart AND a migration).
@@ -1505,6 +1511,18 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-24, night (the carols read before their first evening) — `934c00e` · `a54b15d` · `fcec48b`
+
+- **The ask:** «Давай ще раз прогонимо івент колядок… Покажи мені всі тексти». The whole set was shown as a played sample, read off the code, and four things came out of it:
+  the status on the way there naming the capital, «жодне вікно не світить» about one window, an empty bowl's silence about 12:00, a notice that did not say where to go.
+- **The owner took the first three**, asked for the nick first in the list and for notice variants, then picked «Б» of three, took the search by nick out and asked for ten
+  windows a page. Not taken: «А» (short) and «В» (every rule). Told: the bowl's items come from the bag first, then the warehouse; the notice promises no prize for 🌟.
+- **Decided by the build:** the arrows name the neighbour's range, as the friends' list has them (not the leaderboard's «2/5» round and round); the window keeps its list's page;
+  «Нові колядники прийдуть після 12:00.» only when the day's three are done and the holiday does not close by then.
+- **A branch off production was built first and folded into `main` on the owner's word** («а чи не можна все зробити без окремої гілки?»), so the carols ship with the nine.
+- **Before that, the same evening:** a player's log of six «(−0)» in a row was read against production — no defect; `.memory/live-ops.md` → the FAQ row «(−0) six times in a row».
+- Checks: each commit built and tested alone (923 / 924 / 924), `validate --strict` clean, the digest unmoved. No scratch Postgres (the binaries need the owner's yes); not walked.
 
 ## Session — 2026-12-23, evening (the cub's feeding reminder) — `c648ec5` · `f53ce7e`
 

@@ -499,7 +499,8 @@ flask, the 🩸 board, the capital's holiday lines — asks `EventCatalog.openMa
 open". The cub, the carols and the deer each read their own block (`EventCatalog.openCub`, `CarolService.open`,
 `ExplorationController.openDeer`). **A carol trip never writes `users.location`** (its leg rides on `travel_state`: `out`
 `carols.roadSeconds`, then `window` — the host's manor and «🎶 Заколядувати» until the tap, a turn-back or 12:00 — then `back`; a
-new leg is a turn-back and an arrival case first). **The deer is met without a fight, never on the day's first active walk**
+new leg is a turn-back and an arrival case first — and the row's destination is the capital on every one, so a line about the road asks
+`carolLeg`). **The deer is met without a fight, never on the day's first active walk**
 (`event_deer.first_walk_id`, `DeerMath.isOut`), and
 what two players change together — a plot's carol bonus, a window, the 🌟 ledger — moves by single SQL statements, never
 a save of a stale row. `event_cubs.event_id` is a live reference; the four part-2 tables are history. Auto-memory `project-christmas-event-2026`.

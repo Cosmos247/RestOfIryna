@@ -37,6 +37,10 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
+**2026-12-24 — the carols before their first evening** (`event-christmas-2026-part2.md` §9; `934c00e` · `a54b15d` · `fcec48b`, NOT live — the same restart, no migration):
+«⏳ Статус» names the host's manor on the way there; a window that went out no longer says none is lit, and the list is redrawn; an empty bowl says carolers come after
+12:00; the list opens with the nick, ten windows a page, with no search; the star's notice is the owner's «Б» — where to go and what a carol brings.
+
 **2026-12-23 — the Master teaches smelting** (`spec-master-smelts.md` §8; `88ecf22`, NOT live — the same restart, WITH a migration): the workshop's own smelt is a learned
 recipe; from estate level 3 «🔥 Урок: плавити руду» sells it for 4 🟤 + 2 🪵 + 30 🪙 and leaves the piece; whoever has a workshop already counts as taught
 (`TeachSmeltToWorkshopOwners`); his paid smelt stays.
@@ -173,7 +177,7 @@ out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` 
 **The carolers** (from 24.12 17:00): a window «🕯 Засвітити вікно» for 3 🌰 + 3 🫐 (a bowl of 3 🥣 Кутя, 20 🍖 + 10 ОЗ); «🌟 Колядувати»
 at the palace, the plot picked before the road; a carol lifts the plot +2 h over its capacity, 1 🌟 to the host at once, 1 🌟 + 1 kutia
 to the caroler AT the carol, in its own message (since 2026-12-20, `31be54a`: the host's «Подякувати» / «Обдарувати» and the gift went;
-12:00 pays only a carol whose payment failed); 3 carols a day each side.
+12:00 pays only a carol whose payment failed); 3 carols a day each side. Built 2026-12-24, NOT live: the list by nick, ten a page (the block at the top).
 **The wondrous deer** (from 20.12 17:00 since 2026-12-20, `fdbb21b` — its own notice; 24.12 17:00 before): a km a day per player (2 … max(5, deepest)), tracks under ~1 step in 4, met without a fight
 (since 12-06; never on the day's first walk, then 1 walk in 10): «🙇 Вклонитися» 5 🌟 or «Вбити» (the class's attack icon, «🏹 Стріляти» before 12-20) → 🦌 Золотий ріг, which the winter sled's stranger buys for
 100 🪙. **The farewell** (8.01 12:00 since the 12-20 dates): the wolf leaves, 🤍 → 🌟 one for one, the holiday's 🌟 total shown (thresholds and prizes still

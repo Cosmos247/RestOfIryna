@@ -2241,6 +2241,14 @@ what shipped when, newest first.
 **Asked 2026-12-23, not answered:** run the sale to the fortune teller, the Master's smelt and — since the late night — his lesson and its migration on a scratch Postgres on the Mac before the restart. Both write silver and
 items and neither has met a database; downloading and starting the embedded binaries was refused by the safety check on 12-06, so it needs the owner's yes.
 
+**Added 2026-12-24 — the carols before their first evening (`event-christmas-2026-part2.md` §9; NOT live: Swift and Lingo, the same restart, which must land before 24.12 17:00; no migration):**
+- [ ] 17:00: the star's notice — the story, «🕯 Чекаєте колядників?», «🎶 Йдете колядувати?»; both paths lead where they say.
+- [ ] 🏛 Столиця → 👑 Замкова → 👑 Палац → «🌟 Колядувати»: «🕯 Нік — «Маєток»», ten a page, «◀️ 1–10» / «21–30 ▶️» only past ten windows; no «За ніком»; «🔙 Назад»
+      from a window opens the page it was picked on.
+- [ ] On the way there «⏳ Статус»: «🎶 До маєтку «…» ще N.»; on the way back «🐎 До столиці ще N.».
+- [ ] Two carolers and a window with one portion: the second one's tap reads «Тут сьогодні вже відколядували. Оберіть інше вікно.» and the list is redrawn without it.
+- [ ] The host after the third carol of the day: «🕯 Миска порожня — … Нові колядники прийдуть після 12:00.»
+
 **Added 2026-12-23, late night — the Master teaches smelting (`spec-master-smelts.md` §8; NOT live: Swift, data, Lingo and a MIGRATION, the same restart):**
 - [ ] **Right after the restart, the table:** `SELECT count(*) FROM learned_recipes WHERE recipe_id = 'recipe.smelt_iron'` equals `SELECT count(*) FROM users WHERE estate_level >= 3`;
       the log says «TeachSmeltToWorkshopOwners: N workshop owner(s) know the smelt».
@@ -2351,7 +2359,7 @@ barrier) went live at the 2026-10-17 17:40 restart.
       🏠 Дім → 🐺 Вовченя.» — and the path is true: the button is in «🏠 Дім» at estate level 1.
 - [ ] A lit window: «🕯 Вікно засвічене. У мисці куті: 🥣 3 — …»; the manor's line «🕯 Вікно світить · у мисці куті: 🥣 N · …»; the host's
       message after a carol «… У мисці лишилось куті: 🥣 N.»
-- [ ] 🏰 Палац → «Колядувати»: each window's button reads «🕯 «Маєток» — Нік», no «· сьогодні …»; the windows nobody has caroled today
+- [ ] 🏰 Палац → «Колядувати»: each window's button reads «🕯 «Маєток» — Нік» (AMENDED 12-24: the nick first), no «· сьогодні …»; the windows nobody has caroled today
       still come first.
 
 **Added 2026-12-20 — no «🎁 Обдарувати» / «🙏 Подякувати» (the owner; `event-christmas-2026-part2.md` §6; Swift + Lingo — a RESTART):**
@@ -2575,7 +2583,7 @@ the digest unmoved):**
 **Added 2026-12-08 — the eight known defects (LIVE since the 2026-12-15 move, committed as `6e5ad93`; Swift + uk/en + `quests.json`, no migration, schema v35 stays):**
 - [ ] One open question: «Скільки … продати?» at the Крамар, then the same for another item — the first leaves the chat, and a typed number sells
       the second. Then a lot at the Базар over the Крамар's question, a guild's name, the warehouse's «✏️», the wagon's, and the carols'
-      «🔎 За ніком» (a number typed for the Крамар is no longer read as a nick).
+      «🔎 За ніком» (a number typed for the Крамар is no longer read as a nick; the search itself went 2026-12-24).
 - [ ] «❌ Скасувати» under each of them takes its own question away; after a restart an older question's «❌ Скасувати» does too. The warehouse's
       question open, 👤 Профіль, «❌ Скасувати» from there, back to the estate, a number: the hint, and nothing moves.
 - [ ] `/menu` with a question open: «⌨️ Клавіатура відновлена.», the question stays and a number still answers it.
@@ -2648,7 +2656,7 @@ of it reaches `swift test` — Fluent and the controllers are not in the test ta
       «Bовк» with a Latin B against «Вовк» — gets «❌ Це ім'я вже зайняте. Оберіть інше.». The estate's name: the same characters, no
       uniqueness.
 - [ ] A guild: «<Хрест>» or «Орден&Co» refused with the same list; a double space «Не більше одного пробілу поспіль.»; the invite by
-      «вовк 🐺» finds «Вовк»; the carols' «За ніком» likewise.
+      «вовк 🐺» finds «Вовк» (the carols' «За ніком» went 2026-12-24).
 - [ ] **On the Pi before the restart: `swift test --filter PlayerNameRulesTests`** — the key's accent fold and the composition run
       through Foundation on Linux, and the tests have only run on the Mac (the review of 2026-12-06).
 - [x] **`AddNicknameKey` rehearsed 12-06** on a scratch Postgres (the required tier's rehearsal line): the older gets the key, the
@@ -2767,7 +2775,7 @@ the test bot (ask before starting it) with the event's times moved to "now" in a
 - [ ] 24.12 17:00 (or "now"): the star and the deer's opening in one message.
 - [ ] At the manor «🕯 Засвітити вікно» asks with 3× 🌰 + 3× 🫐 as `RequirementLine`s (bag + warehouse); «Засвітити»: «Вікно засвічене.
       У мисці …»; the manor's screen shows «Вікно світить · у мисці … · сьогодні колядували: N з 3».
-- [ ] Two accounts. The caroler at the palace: «🌟 Колядувати» → the lit windows (those nobody caroled today first), «За ніком»; a window
+- [ ] Two accounts. The caroler at the palace: «🌟 Колядувати» → the lit windows (those nobody caroled today first; AMENDED 12-24: ten a page, no «За ніком»); a window
       → its manor and plots («Що звеличати колядкою?…») → a plot sets out on the road (AMENDED 12-06: 30 s on any mount, then the
       manor's card and «🎶 Заколядувати» — the 12-06 block), with `users.location` still `capital`. On the tap «Ви заколядували під вікном
       маєтку «…».» (AMENDED 12-06: no plot named), then
