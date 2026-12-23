@@ -379,7 +379,7 @@ Three layers, learned the hard way (both lessons cost a real bug):
   in- and out-of-range inputs. The accessor half exists because fingerprinting
   data does not verify the code that reads it. It earns its keep: the Arena
   league bands are never fingerprinted as records, so moving a boundary from
-  1150 to 1151 is caught by the `leagueKey` replay **alone**.
+  1150 to 1151 (a boundary of that day) is caught by the `leagueKey` replay **alone**.
 - **Replay proof for a catalog that is code, not data.** When the shipped
   catalog is control flow (`ArenaCatalog.leagueKey` was a `switch`), the table
   cannot be read off it — it has to be hand-translated, and the translation

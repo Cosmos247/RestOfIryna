@@ -499,7 +499,7 @@ guild — never on a map.
 Design locked with the user: name **Ристалище**, **live** real-time turn-based duel (not async), rating currency **Честь** (ELO). Matchmaking: **queue + lobby-challenge** (both). Start HP: **current** (heal before fighting). Penalties: **no gear/vigor wear** — silver stake is the only cost. Non-lethal (loser floored at 1 HP, no inventory wipe).
 - [x] **ArenaController** *(landed 2026-07-20)* — capital `⚔️ Ристалище` → routerName "arena"; membership-style reply keyboard branches hub `[⚔️ Виклик][🏆 Честь]/[🔙 Столиця]` vs live fight `[⚔️ Атака][🛡 Оборона]/[🏳 Здатися]`. Both fighters keep the fight keyboard the whole duel; the actor rejected out-of-turn taps (no keyboard swapping) until the 2026-10-03 simultaneous rounds, where a second tap in a round is answered «вибір уже зроблено».
 - [x] **Live герць engine** *(landed 2026-07-20)* — `ArenaStore` actor (TradeStore-shaped: lobby + pending challenges + live duels + byUser busy-index; combat dice rolled INSIDE the actor via `CombatService.applyAttack` so roll+HP mutation are atomic). Alternating turns, 45 s turn timer, auto-defend on timeout, forfeit after 2 consecutive misses — all superseded on 2026-10-03 by simultaneous rounds (entry below). `ArenaService` does the DB work: match validation (alive + solvent + daily cap), Honor ELO, settlement (stake transfer loser→winner minus King's tithe = silver sink, HP carry-over, win/loss tally, daily counter). `ArenaProfile` model + `CreateArenaProfiles` migration + `ArenaCatalog` tunings. Background sweeper in configure (challenge expiry + turn timeouts + forfeit settlement).
-- [x] **Honor rating + leaderboard** *(landed 2026-07-20)* — ELO on `ArenaProfile.honor` (start 1000, K=32); leagues Новак/Боєць/Ветеран/Чемпіон by threshold; `🏆 Честь` screen shows honor/league/W-L/daily + top-10 board. 58 arena locale keys × 2 (all neutral).
+- [x] **Honor rating + leaderboard** *(landed 2026-07-20)* — ELO on `ArenaProfile.honor` (start 1000, K=32); leagues by threshold (five since 2026-12-23, NOT live: Новак 0 / Боєць 900 / Вартовий 1100 / Гвардієць 1300 / Воєвода 1500; Новак/Боєць/Ветеран/Чемпіон before); `🏆 Честь` screen shows honor/league/W-L/daily + top-10 board. 58 arena locale keys × 2 (all neutral).
 - [x] **Simultaneous rounds** *(2026-10-03, `cad61c3`, deployed 2026-10-06 21:39)* — alternating, the challenger's first blow won 60–66% of mirror duels. Both fighters now choose blind and both blows land together (`DuelMath`): 15 s a round, a missing choice is a forced Defend, three missed rounds in a row a technical defeat, both falling → the heavier blow (equal blows draw). Lines from the viewer's side; the result screen opens with the final round. Details in the polish log, 2026-10-03.
 - [x] **Defend made a real choice** *(2026-10-03, `f0c1749`, deployed 2026-10-06 21:39)* — the duel became a cycle of three: Attack beats the class special attack, the technique breaks Defend, Defend turns Attack. Arena-own numbers in `arena.json` → `duel`; the arena admits only those who learned the special attack. Details in the polish log, 2026-10-03.
 - [ ] **Queue matchmaking** — auto-pair by Честь (the second half of the "both modes" decision; lobby-challenge shipped first). Reuses the same `ArenaStore` engine.
@@ -2240,6 +2240,10 @@ what shipped when, newest first.
 **Asked 2026-12-23, not answered:** run the sale to the fortune teller and the Master's smelt on a scratch Postgres on the Mac before the restart. Both write silver and
 items and neither has met a database; downloading and starting the embedded binaries was refused by the safety check on 12-06, so it needs the owner's yes.
 
+**Added 2026-12-23, late night — the arena's five leagues (NOT live: data and Lingo, the same restart, and `pm2 restart ArtaniaChat`; no migration):**
+- [ ] «⚔️ Ристалище» and «🏆 Честь»: «Честь: 1000 · ліга «Боєць»», everyone's Honor as it was; the guide's «Ристалище» lists the five with their thresholds.
+- [ ] `/card` in the players' chat names the same league as the arena — look at a fighter with Honor 900–999 («Боєць»; «Новак» there = the chat bot was not restarted).
+
 **Added 2026-12-23, night — «💬 Чат гри» in five more places (NOT live: Swift, the same restart):**
 - [ ] The last line, a link that opens the chat: «👑 Замкова», «🏘 Поділ», «🍺 Шинок» and «🛒 Базар» (their first screens, after «🔙» from an inner one too), the restart
       notice. No chat card under the Market (it goes as text) nor under the notice. Not on the inner screens, the estate or the registration's welcome.
@@ -2260,7 +2264,7 @@ items and neither has met a database; downloading and starting the embedded bina
 - [ ] With «Виплавка» taken or «Руки майстра» open — the ℹ️ line, and neither moves after a smelt; with «Ковальська руда» taken — the ⚠️ line; with «Камінь і залізо» open and under
       8 🟤 in the warehouse — «⚠️ Відкритий указ: Камінь і залізо — на складі 3/8 🟤», gone once 8 lie there. The workshop's own
       smelt still counts for both.
-- [ ] The guide: «🛠 Майстер», «Майстерня», «Де взяти залізо?». `/content`: schema v36, hash `5b774ce4`.
+- [ ] The guide: «🛠 Майстер», «Майстерня», «Де взяти залізо?». `/content`: schema v36, hash `770c6317`.
 
 **Added 2026-12-23, evening — the fortune teller buys (`spec-teller-buys.md`; NOT live: schema v36, Swift and Lingo, a restart; no migration):**
 - [ ] «🔮 Ворожка» → «💸 Продати» under «🧪 Настоянки», with a card to draw and while one waits; the list on her photo: only what is in the bag (and
@@ -4216,6 +4220,8 @@ unrelated commit on purpose.
   **Offered 2026-12-20, NOT picked — the owner may add it during the event:** the Christmas cub fed and stroked TWICE a day — how
   «twice» counts (halves split at 00:00 / any time / a 6-h gap), 🤍 per action (1 each → ≤ 76 / ½ each → ≤ 38), meat a feeding
   (1/1/1/2 → 42 🥩 / 1/1/2/2 → 58 / 1/2/3/3 → 92). Auto-memory `project-cub-second-feeding-options`; build nothing until he picks.
+  **Offered 2026-12-23, not answered — build nothing:** a line on the arena's win screen when a fighter enters a new league (it prints only «Честь: 1093 → 1109»);
+  a read of the fighters' real Honor on production, to compare with the simulated shares (`.memory/rebalance.md` → "The arena's leagues").
   **The feeding reminder, picked 2026-12-23 and built the same day:** the 12:00 line and the mark on the «🐺 Вовченя» button alone
   (`event-christmas-2026.md` §4.2, §4.5). Not taken: the mark on «🏠 Дім» too, an evening push. Auto-memory `project-cub-second-feeding-options`.
   **Asked 2026-12-20, not answered:** start the test bot on the Pi again (down since its 03:53 reboot) and `pm2 save` it. Its checkout

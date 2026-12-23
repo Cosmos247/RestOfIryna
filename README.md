@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 914 tests (2026-12-23); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 915 tests (2026-12-23); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -1020,7 +1020,7 @@ deer's first meeting on one walk in four; the cub a teen from 25.12, fed 1 / 2 /
 **Built 2026-12-23, not live yet** (no migration): the cub's button in «🏠 Дім» shows what today's care still waits for, 🥩 then 🤍; the
 12:00 message says the cub is hungry; the fortune teller buys herbs and trophies (`content/spec/spec-teller-buys.md`, content schema v36);
 the Master smelts ore into iron for silver (`content/spec/spec-master-smelts.md`); the active walk comes home with a report
-in the expedition's shape, after a death too.
+in the expedition's shape, after a death too; the arena's Honor has five leagues, Новак to Воєвода, everyone's Honor as it was.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

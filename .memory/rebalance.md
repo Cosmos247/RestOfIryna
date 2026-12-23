@@ -2785,3 +2785,22 @@ pays 4 times less XP an hour (L7–9: 424 against 1,904).
   and the estate's hint at 0 Vigor.
 - **Offered, not picked:** the ration to estate tier 3 (`ration.maxEstateTier` 3 by `/reload`; the pace 162–179 days; 22% of tier-3 fights
   are starving) after a week of the current one.
+
+## The arena's leagues — 2026-12-23 (the owner's pick: 0 / 900 / 1100 / 1300 / 1500, the start kept at 1000)
+
+Honor is an ELO with K = 32: ±16 against an equal, zero-sum, so **the mean stays at the start** and the distribution moves with it — a ladder is read as
+distances from 1000. Holding +150 / +200 / +300 / +350 / +500 / +600 over the field takes 70 / 76 / 85 / 88 / 95 / 97% wins; in a row against equals of the start,
++100 is 8 wins, +200 18, +300 34, +350 46, +500 106. Eight defeats in a row take 1000 below 900.
+
+Simulated (20 fighters, random pairs, 100 seeds; ~110 ELO a level at L10–15 and ~90 over L10–25, from the 12-05 duel table), fighters of 20 per league. **Now** is L10–15 after 100
+duels each, **later** L10–25 after 300:
+
+| ladder (start 1000) | now | later |
+|---|---|---|
+| 0 / 900 / 1200 / 1400 / 1600 | 6 / 11 / 2 / 0 / 0 | 8 / 5 / 4 / 3 / 0 |
+| **0 / 900 / 1100 / 1300 / 1500 (shipped)** | 6 / 8 / 6 / 0 / 0 | 8 / 4 / 3 / 3 / 2 |
+
+- The old ladder (0 / 1000 / 1150 / 1350) put the start ON a threshold: one defeat was a demotion, and half of all fighters stood in the lowest league by construction.
+- A start of 0 does not work: after 300 duels the best stands near 800.
+- **Moving the start later means moving everyone's Honor by the same number** (a migration), or newcomers outrank those who have fought.
+- Not read: the real Honor on production (asked, not answered). The pairing is random here and by challenge in the game, so the shares are a guide, not a forecast.

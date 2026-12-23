@@ -37,6 +37,9 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
+**2026-12-23 — the arena's five leagues** (`1ad7530`, `arena.json` → `leagues`, uk/en, NOT live — the same restart, and `ArtaniaChat`'s too; no migration): Новак 0 ·
+Боєць 900 · Вартовий 1100 · Гвардієць 1300 · Воєвода 1500 (four before: Новак 0 · Боєць 1000 · Ветеран 1150 · Чемпіон 1350); the start stays 1000, inside the second.
+
 **2026-12-23 — «💬 Чат гри»** on both streets, the tavern's and the market's first screens and the restart notice (`1e37ba6`, `ChatLink`, Swift, NOT live — the same
 restart); offered and not picked: the estate, the registration's welcome, the settings, the profile.
 

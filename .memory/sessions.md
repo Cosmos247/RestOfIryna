@@ -11,7 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-23 night)* **the whole session's sync**: the primer reoriented to the deploy, the index, the file map, the pipeline; the smelt card's unread field out. No restart of its own.
+- *(next commit, 12-23 late night)* **records of the two below**. No restart.
+- `8e4c77e` (12-23) **the arena's ad post names the five leagues**. No restart.
+- `1ad7530` (12-23) **the arena's five leagues** — `arena.json` → `leagues` 0 / 900 / 1100 / 1300 / 1500, Новак → Боєць → Вартовий → Гвардієць → Воєвода;
+  «Честь: 1000 · ліга «Боєць»» on the arena's home and «🏆 Честь»; 915 tests. `records` → `09a0d39fd8b87b4f`, content hash → `770c6317`, COMBINED →
+  `03809f3debf4f232`. NOT live (a restart of `ROI` AND of `ArtaniaChat`, no migration).
+- `e5eca1f` (12-23) **the whole session's sync**: the primer reoriented to the deploy, the index, the file map, the pipeline; the smelt card's unread field out. No restart of its own.
 - `d6495aa` (12-23) **records of the two below**. No restart.
 - `1e37ba6` (12-23) **«💬 Чат гри» in five more places** — `ChatLink`; the photo's text stand-in and the restart notice without a link preview. NOT live.
 - `fac7161` (12-23) **«🏃 Звіт розвідки»** — `WalkReport`, `WalkEvent`, `ExpeditionHaul.start` / `events`; the door and the death; 914 tests; the digest
@@ -1500,6 +1505,21 @@ free at once, nothing free, the guild's later; the copy П1–П5), and the owne
   a minute). On a stage day the stage's line stays.
 - Checks: the build, 901 tests (+1, `testTheButtonMarksWhatTodaysCareStillWaitsFor`), `validate --strict` clean, the digest and the content hash
   equal to production's. No migration, no `events.json` change; Swift + Lingo, so a restart.
+
+## Session — 2026-12-23, late night (the arena's leagues) — `1ad7530` · `8e4c77e`
+
+- **The owner's ask:** review the leagues' thresholds and names. The defect found: everyone starts at 1000, which was the second league's own threshold, so a first defeat
+  (984) made a newcomer «Новак»; and «Чемпіон» at 1350 needed ~88% wins. Numbers: `.memory/rebalance.md` → "The arena's leagues".
+- **Three rounds to the pick:** the owner named five leagues at 0 / 1000 / 1200 / 1400 / 1600 and asked where to start (1100 advised, with +100 for everyone who had
+  Honor); then moved the first league to 0–900 instead, so nobody's Honor changes; and took 0 / 900 / 1100 / 1300 / 1500.
+- **What a fighter sees change:** 900–999 Новак → Боєць, 1100–1149 Боєць → Вартовий, a Ветеран → Вартовий, a Чемпіон below 1500 → Гвардієць — the fourth league of
+  five where it was the top of four.
+- **The names took four rounds.** First Ополчення → Застава → Варта → Гвардія → Корона (built); «Застава», then «Військо» (Claude's word for it) were turned down as not fitting the
+  others by sense; the owner went back to «Новак» and «Боєць» without «Ветеран» and «Чемпіон», and took Вартовий, Гвардієць, Воєвода from the list offered.
+- **Built:** data, copy, one test (`testTheShippedLeaguesAndWhereAFighterStarts`, seen to fail with the start back on a threshold). The names are masculine nouns, no
+  `.m` / `.f`: they name the league, not the player. The league is written as a league, as the chat card already did — it was in the sample.
+- **Offered, not answered — not built:** a line on the win screen when a fighter crosses into a new league; a read of the fighters' real Honor on production (`TODO.md` → Open).
+- Checks: 915 tests, the guide's page drawn in both languages (it lists the five), `validate --strict` clean, the digest moved in `records` alone. Not walked.
 
 ## Session — 2026-12-23, night («🏃 Звіт розвідки»; «💬 Чат гри») — `fac7161` · `1e37ba6`
 
