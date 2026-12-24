@@ -42,6 +42,9 @@ the card, arrival strips the button and deletes the line.
 12:00; the list opens with the nick, ten windows a page, with no search; the star's notice is the owner's «Б» — where to go and what a carol brings.
 Built the same evening, NOT live (`c1ee777`, a restart): a carol's bonus stands in the list of plots, « · 🎶 +8», not only on the plot's card; and a window is lit once a game day (`d0a7d67`, `CarolMath.canLight`).
 
+**2026-12-24 — the hunter's fire roasts potatoes too** (`spec-winter-forest.md` §2.19; `winter.campfire.roasts`, `CampfireMath`, content schema **v37**; `a0e835e`, NOT live — the same
+restart, no migration): 🥩 → 🍗 and 🥔 → 🍠, three portions a fire of both together, in as many taps as the player likes (two of the meat alone before).
+
 **2026-12-23 — the Master teaches smelting** (`spec-master-smelts.md` §8; `88ecf22`, LIVE since the 2026-12-24 15:02 restart): the workshop's own smelt is a learned
 recipe; from estate level 3 «🔥 Урок: плавити руду» sells it for 4 🟤 + 2 🪵 + 30 🪙 and leaves the piece; whoever has a workshop already counts as taught
 (`TeachSmeltToWorkshopOwners`); his paid smelt stays.

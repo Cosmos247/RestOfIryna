@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 926 tests (2026-12-24); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 930 tests (2026-12-24); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -1025,8 +1025,9 @@ in the expedition's shape, after a death too; the arena's Honor has five leagues
 a repair at the Master costs half as much, the weapon's too; the workshop smelts for whoever took the Master's lesson.
 **In the same restart**, before the carols opened at 17:00: the carolers' list opens with the nick, ten windows a page; three
 of the carols' lines that read untrue; the star's notice says where to go and what a carol brings.
-**Built 2026-12-24, not live yet** (`c1ee777` · `7c6e228` · `d0a7d67`, no migration): a carol's bonus stands in the list of plots, not only on the plot's own card;
-the deer's tracks come under one step in four again; a window is lit once a day.
+**Built 2026-12-24, not live yet** (`c1ee777` · `7c6e228` · `d0a7d67` · `a0e835e`, no migration): a carol's bonus stands in the list of plots, not only on the plot's own card;
+the deer's tracks come under one step in four again; a window is lit once a day;
+the hunter's winter fire bakes potatoes too, three portions in all (content schema v37).
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

@@ -2242,6 +2242,11 @@ what shipped when, newest first.
 not. The sale to the fortune teller, the Master's smelt and his lesson
 went out without a database rehearsal (asked 2026-12-23, not answered; the embedded Postgres needs the owner's yes) — each writes silver and items, so a complaint about one is read first.
 
+**Added 2026-12-24, late evening — the hunter's fire (`spec-winter-forest.md` §2.19; `a0e835e`; NOT live: Swift, data and Lingo, schema v37, a restart; no migration):**
+- [ ] 🥩 ×2 and 🥔 ×5 in the bag: «🍗 Засмажити 🥩 ×2» and «🍠 Спекти 🥔 ×3»; the meat first — its receipt, «Жару вистачить ще на 1.», «🍠 Спекти 🥔 ×1»; then both receipts, no buttons.
+- [ ] A double tap on one button roasts once; the next step after a half-used fire takes the buttons and keeps the receipts; «Принесено:» at the door lists 🍗 and 🍠.
+- [ ] Only 🥔 in the bag: the offer comes (a talk before). Neither: a talk, and the fire may come again. With «Мішок картоплі» taken the ⚠️ line stands under the offer.
+
 **Added 2026-12-24, evening — a window lit once a day (`d0a7d67`; NOT live: Swift and Lingo, a restart; no migration):**
 - [ ] The host after the day's third carol: «🕯 Миска порожня — вікно згасло. Сьогодні у вас уже колядували тричі, засвітити знову можна після 12:00.»; on «🏰 Маєток» the line
       stands and «🕯 Засвітити вікно» does not; an old «Засвітити» in chat answers it in a popup and takes no nuts. After 12:00 the button is back.
@@ -2827,7 +2832,7 @@ every validator rule — none of the screens, the taps or the migration, so this
 - [ ] Between 1.12 and 1.03 a trip reads «🧊 Крига на струмку…» or «🧊 Ви посковзнулися…» with the root's damage; never «🦵 корінь».
       The 🏕 report's row reads «🧊 ожеледь × N».
 - [ ] A silver find reads the frozen puddle (❄️) or the pouch from the fir (🌲), the amount declined («2 срібники», «5 срібників»).
-- [ ] The fire: «🔥 На галявині тліє вогнище…» + the next band's beast (km 11 → «🫎 Дикий лось»; past the last band «Глибше я вже
+- [ ] The fire (AMENDED 2026-12-24: potatoes too, three portions, new words — the 12-24 block): «🔥 На галявині тліє вогнище…» + the next band's beast (km 11 → «🫎 Дикий лось»; past the last band «Глибше я вже
       не ходжу…»). With 🥩 in the bag a second message «„Сире м'ясо при собі?…“» + «🍗 Засмажити 🥩 ×2» (×1 with one); the tap turns
       them into 🍗, the message reads the roast and «🥩 Сире м'ясо ×2 → 🍗 Смажене мʼясо ×2»; «Принесено:» at the door lists the 🍗.
       With «Припаси» taken, the offer carries the ⚠️ line. No meat: the hunter only talks, no second message — and he may come
