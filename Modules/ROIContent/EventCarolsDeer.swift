@@ -172,6 +172,14 @@ public enum CarolMath {
     /// Lit windows on one page of the palace's list (2026-12-24, the owner).
     public static let windowsPerPage = 10
 
+    /// « · 🎶 +8» after a stream's count — the carols' bonus standing above the
+    /// plot's own, on its card and in the list of plots alike (the list since
+    /// 2026-12-24: a player whose plots held three carols saw nothing there).
+    /// Empty without one.
+    public static func bonusMark(_ amount: Int) -> String {
+        amount > 0 ? " · 🎶 +\(amount)" : ""
+    }
+
     public static func bonus(capacity: Int, hours: Double, hourSeconds: Double, fillSeconds: Double) -> Int {
         PlotLevels.grown(quantity: capacity, elapsed: hours * hourSeconds, fill: fillSeconds)
     }

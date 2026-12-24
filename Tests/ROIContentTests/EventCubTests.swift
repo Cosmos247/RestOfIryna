@@ -161,6 +161,12 @@ final class EventCubTests: XCTestCase {
                        "a bowl is a day's carolers — «нові колядники після 12:00» is said when the day's are done")
     }
 
+    /// The carols' bonus after a stream's count, on the card and in the list (2026-12-24).
+    func testTheCarolMarkStandsOnlyOverABonus() {
+        XCTAssertEqual(CarolMath.bonusMark(8), " · 🎶 +8")
+        XCTAssertEqual(CarolMath.bonusMark(0), "", "a plot nobody caroled keeps its row")
+    }
+
     func testDeerKmRangeAndTracks() throws {
         let deer = try XCTUnwrap(try christmas().deer)
         XCTAssertEqual(DeerMath.kmRange(deepestKm: 0, deer: deer), 2...5, "a newcomer looks on km 2–5")

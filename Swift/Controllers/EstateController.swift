@@ -640,9 +640,15 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
                     let readyMark = main.amount >= main.capacity ? lingo.localize("estate.plot.ready_mark", locale: locale) : ""
                     // A second stream (the mine's ore) right after the main
                     // count: " · <b>3/6</b> 🟤". Empty for a one-stream plot so
-                    // the row stays clean.
-                    let bonusSegment = streams.dropFirst().map { stream in
+                    // the row stays clean. Each stream's carols (2026-12-24)
+                    // stand right after its own count, as on the plot's card.
+                    let carols = PlotService.carolBonus(of: plot)
+                    func carolMark(_ index: Int) -> String {
+                        CarolMath.bonusMark(index < carols.count ? carols[index] : 0)
+                    }
+                    let bonusSegment = carolMark(0) + streams.enumerated().dropFirst().map { index, stream in
                         " · <b>\(stream.amount)/\(stream.capacity)</b> \(ItemCatalog.find(stream.itemId)?.icon ?? "")"
+                            + carolMark(index)
                     }.joined()
                     lines.append(lingo.localize("estate.plot.row.claimed", locale: locale, interpolations: [
                         "icon":  icon,
@@ -796,8 +802,7 @@ final class EstateController: TGControllerBase, @unchecked Sendable {
             ""
         ]
         lines += states.enumerated().map { index, state in
-            let extra = index < bonus.count ? bonus[index] : 0
-            return stream(state) + (extra > 0 ? " · 🎶 +\(extra)" : "")
+            stream(state) + CarolMath.bonusMark(index < bonus.count ? bonus[index] : 0)
         }
         // A full takes the same time at every level, so the card says how long
         // instead of a rate an hour — 12 a full is 2.4 an hour, which no row of

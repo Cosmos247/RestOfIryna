@@ -270,5 +270,8 @@ Found by reading every carol text against the code before the first evening; the
 6. **«🔎 За ніком» is gone** with its question and its three keys (the owner).
 7. **The star's notice** is the owner's pick of three, «Б»: the story, then where to go and what it brings, for a host and for a caroler. It
    promises no prize for 🌟 — none is decided. Its button names and its numbers are pinned against the data by `EventCubTests`.
+8. **A carol's bonus stands in the list of plots too** (the first evening: a player whose plots held three carols asked why nothing had grown — only a
+   plot's own card said it): « · 🎶 +8» right after its stream's count, «⛏ Ділянка 3 · Рудня, рівень 3 — 2/21 🪨 · 🎶 +8 · 1/12 🟤 · 🎶 +4», by one function
+   for both screens (`CarolMath.bonusMark`). Swift alone: a build and a RESTART.
 
 Swift + Lingo: a build and a RESTART, no migration, no data.
