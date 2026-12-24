@@ -26,13 +26,13 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 
 | | |
 |---|---|
-| HEAD | `main` at `c1ee777`, the 12-24 deploy's records and the deer's tracks (production stands at `0400b2a`). Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is `0400b2a` (the owner, 2026-12-24); `c1ee777`, the deploy's records and the deer's tracks wait. Push is the owner's |
+| HEAD | `main` at `d0a7d67` + its records (production stands at `0400b2a`). Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is `0400b2a` (the owner, 2026-12-24); `c1ee777`, the deploy's records, `7c6e228` and `d0a7d67` wait. Push is the owner's |
 | production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI` (the game) and `ArtaniaChat` (the players' chat bot), checkout and the game's binary at **`0400b2a`** (restarted 2026-12-24 15:02:56 on the owner's word; `ArtaniaChat` 15:03:35, its binary of 12-22). `ArtaniaDB` fresh since 2026-12-15 19:58: **114 migrations**, content schema **v36**, hash **`8925e616`**. Auto-memory `project-hetzner-server` |
 | players | **130 registered at 2026-12-24 15:04** (128 at 12-23 11:33; 201 accounts with those still in registration), the top level 16, 38 on estate level 3 or above; the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to two players on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **925 tests**, `validate --strict` clean. **NOT live: the carols' bonus in the list of plots** (`c1ee777`, a restart, no migration) **and the deer's tracks at 0.42** (`events.json`, the same restart); everything before them is LIVE (the 2026-12-24 15:02 restart), most of it unwalked — `TODO.md` → Walk list, the 12-19 → 12-24 blocks. The digest's `records` is ahead of production's (below) |
+| the tree | **926 tests**, `validate --strict` clean. **NOT live: the carols' bonus in the list of plots** (`c1ee777`, a restart, no migration) **and the deer's tracks at 0.42** (`7c6e228`) **and a window lit once a day** (`d0a7d67`) — one restart; everything before them is LIVE (the 2026-12-24 15:02 restart), most of it unwalked — `TODO.md` → Walk list, the 12-19 → 12-24 blocks. The digest's `records` is ahead of production's (below) |
 
 ### Where the last sessions stopped
 
@@ -65,7 +65,7 @@ the first sales to the fortune teller, the Master's smelt and his lesson — non
 
 **00 — Watch the holiday** (open since 20.12 12:00; played, never walked by us): the log (`error`, `[PHOTO]`, `[SCREEN]`) and
 `event_notices` / `event_cubs` / `event_deer` (`.memory/live-ops.md` → "«Зимові знамення» on production"). The carols run since 24.12 17:00 and pay as designed
-(`.memory/live-ops.md` → "The carols' first evening"); **`c1ee777`, the bonus in the list of plots, and the deer's tracks wait for a push and a restart of `ROI` alone.** **Before the finale (8.01 12:00)** the 🌟 thresholds and a prize mechanism — the owner's numbers, never propose them.
+(`.memory/live-ops.md` → "The carols' first evening"); **`c1ee777`, the bonus in the list of plots, the deer's tracks and a window lit once a day wait for a push and a restart of `ROI` alone.** **Before the finale (8.01 12:00)** the 🌟 thresholds and a prize mechanism — the owner's numbers, never propose them.
 
 **0 — The post of the 12-19/20 changes** — no record that it was sent (`.memory/live-ops.md`; the 12-23 one is beside it, with the format). The widened
 screens still want the owner's look on a phone (`TODO.md` → Walk list, the 2026-12-19 block; `ScreenWidth`'s knobs if a label is cut).
@@ -129,7 +129,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 925 tests, ~15s
+swift test                                   # 926 tests, ~15s
 ```
 
 A `<!-- generated: … -->` block often quotes PART of its command's output — refresh the rows that moved, never paste the whole

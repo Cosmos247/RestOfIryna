@@ -2242,6 +2242,12 @@ what shipped when, newest first.
 not. The sale to the fortune teller, the Master's smelt and his lesson
 went out without a database rehearsal (asked 2026-12-23, not answered; the embedded Postgres needs the owner's yes) — each writes silver and items, so a complaint about one is read first.
 
+**Added 2026-12-24, evening — a window lit once a day (`d0a7d67`; NOT live: Swift and Lingo, a restart; no migration):**
+- [ ] The host after the day's third carol: «🕯 Миска порожня — вікно згасло. Сьогодні у вас уже колядували тричі, засвітити знову можна після 12:00.»; on «🏰 Маєток» the line
+      stands and «🕯 Засвітити вікно» does not; an old «Засвітити» in chat answers it in a popup and takes no nuts. After 12:00 the button is back.
+- [ ] A bowl that empties on the day's first or second carol (begun the day before): «Засвітити знову можна тією самою кнопкою», and the button lights it.
+- [ ] A bowl lit twice before the restart: «Вікно світить · … · сьогодні колядували: 3 з 3»; after 12:00 it is on the carolers' list.
+
 **Added 2026-12-24, evening — the deer's tracks at 0.42 (NOT live: data, `/reload` or the next restart):**
 - [ ] On a walk the deer is out on, about every other quiet step before it carries a tracks line; none under a fight's step, none after a bow.
 
@@ -2254,7 +2260,7 @@ went out without a database rehearsal (asked 2026-12-23, not answered; the embed
       from a window opens the page it was picked on.
 - [ ] On the way there «⏳ Статус»: «🎶 До маєтку «…» ще N.»; on the way back «🐎 До столиці ще N.».
 - [ ] Two carolers and a window with one portion: the second one's tap reads «Тут сьогодні вже відколядували. Оберіть інше вікно.» and the list is redrawn without it.
-- [ ] The host after the third carol of the day: «🕯 Миска порожня — … Нові колядники прийдуть після 12:00.»
+- [ ] ~~The host after the third carol of the day: «🕯 Миска порожня — … Нові колядники прийдуть після 12:00.»~~ (reworded the same evening — the block above)
 
 **Added 2026-12-23, late night — the Master teaches smelting (`spec-master-smelts.md` §8; LIVE since the 2026-12-24 15:02 restart):**
 - [x] *(2026-12-24 15:03: 38 = 38, none below level 3; the log says 38)* **Right after the restart, the table:** `SELECT count(*) FROM learned_recipes WHERE recipe_id = 'recipe.smelt_iron'` equals `SELECT count(*) FROM users WHERE estate_level >= 3`;

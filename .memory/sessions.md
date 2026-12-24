@@ -12,7 +12,10 @@ carrying: each was a place where the code was right and could not say so, or whe
 was shown in a unit it was not measured in.
 
 - `c1ee777` (12-24) **the carols' bonus in the list of plots** — `CarolMath.bonusMark`, one mark for the list and the card; 925 tests, the digest unmoved. NOT live (a restart).
-- *(next commit, 12-24 evening)* **the deer's tracks at 0.42** of the steps without a fight (`deer.trackChance`, 0.25 before); `spec events` says which steps; 925 tests.
+- *(next commit, 12-24 evening)* **records of the window's rule**. No restart.
+- `d0a7d67` (12-24) **a window lit once a game day** — `CarolMath.canLight`, `LightResult.doneToday`, `window.done_today` / `window.empty.done`; 926 tests, the
+  digest unmoved. NOT live (a restart).
+- `7c6e228` (12-24) **the deer's tracks at 0.42** of the steps without a fight (`deer.trackChance`, 0.25 before); `spec events` says which steps; 925 tests.
   `records` → `ed49ba058dcaca60`, content hash → `0280f1d3`, COMBINED → `2bb97bd5c176edf1`. NOT live (`/reload` or a restart).
 - `a03800d` (12-24) **`live-ops.md`**: the carols' first evening, the day's answers to players, the post of the release. No restart.
 - `5028448` (12-24) **records of the 12-24 15:02 deploy**. No restart.

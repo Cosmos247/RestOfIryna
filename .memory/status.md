@@ -40,7 +40,7 @@ the card, arrival strips the button and deletes the line.
 **2026-12-24 — the carols before their first evening** (`event-christmas-2026-part2.md` §9; `934c00e` · `a54b15d` · `fcec48b`, LIVE since the 2026-12-24 15:02 restart):
 «⏳ Статус» names the host's manor on the way there; a window that went out no longer says none is lit, and the list is redrawn; an empty bowl says carolers come after
 12:00; the list opens with the nick, ten windows a page, with no search; the star's notice is the owner's «Б» — where to go and what a carol brings.
-Built the same evening, NOT live (`c1ee777`, a restart): a carol's bonus stands in the list of plots, « · 🎶 +8», not only on the plot's card.
+Built the same evening, NOT live (`c1ee777`, a restart): a carol's bonus stands in the list of plots, « · 🎶 +8», not only on the plot's card; and a window is lit once a game day (`d0a7d67`, `CarolMath.canLight`).
 
 **2026-12-23 — the Master teaches smelting** (`spec-master-smelts.md` §8; `88ecf22`, LIVE since the 2026-12-24 15:02 restart): the workshop's own smelt is a learned
 recipe; from estate level 3 «🔥 Урок: плавити руду» sells it for 4 🟤 + 2 🪵 + 30 🪙 and leaves the piece; whoever has a workshop already counts as taught
