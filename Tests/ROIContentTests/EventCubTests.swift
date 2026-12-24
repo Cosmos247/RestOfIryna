@@ -140,7 +140,8 @@ final class EventCubTests: XCTestCase {
             let road = try line(keys.carolRoadLeft)
             XCTAssertTrue(road.contains("%{estate}") && road.contains("%{time}"))
             XCTAssertNotEqual(try line(keys.carolWindowTaken), try line(keys.carolNoWindows))
-            XCTAssertTrue(try line(keys.windowEmptyTomorrow).contains("12:00"))
+            XCTAssertTrue(try line(keys.windowEmptyDone).contains("12:00") && line(keys.windowDoneToday).contains("12:00"))
+            XCTAssertFalse(try line(keys.windowEmpty).contains("12:00") || line(keys.windowEmptyAgain).contains("12:00"))
             // The star's notice walks the player by the buttons' own names, and
             // its numbers are the bowl's.
             let star = try line(keys.notice("star"))
@@ -158,11 +159,33 @@ final class EventCubTests: XCTestCase {
             XCTAssertTrue(star.contains(language == "uk" ? "до трьох колядок" : "Up to three carols"))
             XCTAssertEqual(try christmas().carols?.carolerDailyCarols, 3, "the notice says three in words")
             // Popups: Telegram refuses one over 200 UTF-16 units.
-            for key in [keys.carolRoadLeft, keys.carolWindowTaken] { XCTAssertLessThan(try line(key).utf16.count, 140) }
+            for key in [keys.carolRoadLeft, keys.carolWindowTaken, keys.windowDoneToday] { XCTAssertLessThan(try line(key).utf16.count, 140) }
         }
         let carols = try XCTUnwrap(try christmas().carols)
         XCTAssertEqual(carols.bowlPortions, carols.windowDailyCarols,
-                       "a bowl is a day's carolers — «нові колядники після 12:00» is said when the day's are done")
+                       "a bowl is a day's carolers, so a window is lit once a game day (`canLight`)")
+    }
+
+    /// One lighting a game day (2026-12-24, the owner), whatever 12:00 found in the bowl.
+    func testAWindowIsLitOnceADay() throws {
+        let carols = try XCTUnwrap(try christmas().carols)
+        let cap = carols.windowDailyCarols
+        XCTAssertTrue(CarolMath.canLight(portions: 0, carolsToday: 0, dailyCarols: cap))
+        XCTAssertFalse(CarolMath.canLight(portions: 1, carolsToday: 0, dailyCarols: cap), "it shines")
+        XCTAssertFalse(CarolMath.canLight(portions: 0, carolsToday: cap, dailyCarols: cap), "the day's carolers have been")
+        for left in 0...carols.bowlPortions {
+            var portions = left, sung = 0, lit = 0
+            // A host who lights whenever the button stands, carolers who come whenever they may.
+            for _ in 0..<20 {
+                if CarolMath.canLight(portions: portions, carolsToday: sung, dailyCarols: cap) {
+                    portions = carols.bowlPortions
+                    lit += 1
+                }
+                if portions > 0, sung < cap { portions -= 1; sung += 1 }
+            }
+            XCTAssertEqual(sung, cap, "\(left) left: the day's carolers all sing")
+            XCTAssertEqual(lit, left == cap ? 0 : 1, "\(left) left at 12:00")
+        }
     }
 
     /// The carols' bonus after a stream's count, on the card and in the list (2026-12-24).

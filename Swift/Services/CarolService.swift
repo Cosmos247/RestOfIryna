@@ -60,9 +60,24 @@ enum CarolService {
         try await EventWindow.query(on: db).filter(\.$user.$id == userId).filter(\.$eventId == eventId).first()
     }
 
+    /// Whether this window may be lit now — the one question of the manor's
+    /// button, its line and the lighting itself (`CarolMath.canLight`).
+    static func canLight(_ window: EventWindow, dto: EventCarolsDTO) -> Bool {
+        CarolMath.canLight(portions: window.portions, carolsToday: window.carols(on: GameDay.stamp()),
+                           dailyCarols: dto.windowDailyCarols)
+    }
+
+    /// Whether the holiday still stands after the next 12:00 — a «можна після
+    /// 12:00» is said only then.
+    static func opensAgainAtNoon(_ event: GameEvent) -> Bool {
+        GameDay.nextRollover().map { $0 < event.ends } ?? false
+    }
+
     enum LightResult {
         case lit(portions: Int)
         case alreadyLit
+        /// The window has had its day's carols (2026-12-24): not before 12:00.
+        case doneToday
         case short([CraftingService.Shortage])
         case closed
     }
@@ -71,7 +86,10 @@ enum CarolService {
     /// warehouse, in one transaction with the bowl.
     static func lightWindow(_ user: User, on db: any Database) async throws -> LightResult {
         guard let (event, dto) = open(), let userId = user.id else { return .closed }
-        if let window = try await window(of: userId, eventId: event.id, on: db), window.portions > 0 { return .alreadyLit }
+        if let window = try await window(of: userId, eventId: event.id, on: db),
+           !canLight(window, dto: dto) {
+            return window.portions > 0 ? .alreadyLit : .doneToday
+        }
         let stock = try await CraftingService.stock(for: user, on: db)
         let shortages = dto.bowlInputs.compactMap { input -> CraftingService.Shortage? in
             let have = stock[input.itemId]?.total ?? 0
@@ -445,11 +463,13 @@ enum CarolService {
             chatId: .chat(host.telegramId), text: lines.joined(separator: "\n"), parseMode: .html))
         if portionsLeft == 0 {
             var empty = "🕯 " + lingo.localize(keys.windowEmpty, locale: locale)
-            // A window with its day's carols is on nobody's list until 12:00, lit
-            // or not (2026-12-24) — said, unless the holiday closes by then. A bowl
-            // begun yesterday can empty with a carol of today still to come.
-            if windowCarols >= dto.windowDailyCarols, let noon = GameDay.nextRollover(), noon < event.ends {
-                empty += " " + lingo.localize(keys.windowEmptyTomorrow, locale: locale)
+            // A bowl begun yesterday can empty with a carol of today still to
+            // come: then the button is back. With the day's carols done it is
+            // not before 12:00 (2026-12-24, the owner) — unsaid on the last day.
+            if CarolMath.canLight(portions: 0, carolsToday: windowCarols, dailyCarols: dto.windowDailyCarols) {
+                empty += " " + lingo.localize(keys.windowEmptyAgain, locale: locale)
+            } else if opensAgainAtNoon(event) {
+                empty += " " + lingo.localize(keys.windowEmptyDone, locale: locale)
             }
             _ = try? await bot.sendMessage(params: TGSendMessageParams(
                 chatId: .chat(host.telegramId), text: empty, parseMode: .html))

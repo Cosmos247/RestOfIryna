@@ -285,10 +285,16 @@ public struct EventKeys: Sendable {
     public var windowLit: String { "\(stem).window.lit" }
     /// `%{bowl}`, `%{n}`, `%{cap}`.
     public var windowStatus: String { "\(stem).window.status" }
+    /// The bowl's last portion went; one of the two below follows it — none on
+    /// the holiday's last day, once its carols are done.
     public var windowEmpty: String { "\(stem).window.empty" }
-    /// After `windowEmpty` when the window had its day's carols: lit again, it
-    /// is on no caroler's list before 12:00 (2026-12-24).
-    public var windowEmptyTomorrow: String { "\(stem).window.empty.tomorrow" }
+    /// …with carols of today still to come: the same button lights it again.
+    public var windowEmptyAgain: String { "\(stem).window.empty.again" }
+    /// …with the day's carols done: not before 12:00 (2026-12-24, the owner).
+    public var windowEmptyDone: String { "\(stem).window.empty.done" }
+    /// The manor's line in the button's place, and the answer to an old button,
+    /// once the window has had its day's carols (2026-12-24).
+    public var windowDoneToday: String { "\(stem).window.done_today" }
     /// `%{parts}` — the finale's leftover.
     public var windowClosed: String { "\(stem).window.closed" }
 
@@ -340,7 +346,7 @@ public struct EventKeys: Sendable {
                      carolDoneBack, carolWindowGone, carolWindowGoneWaiting, carolAtWindow, carolSingButton, carolHostCame, carolHostBowlLeft,
                      carolHostAuto, carolDoneReward, carolAuto, carolKutiaLost,
                      windowButton, windowAskTitle, windowAskBody, windowAskLight, windowLit, windowStatus, windowEmpty,
-                     windowEmptyTomorrow,
+                     windowEmptyAgain, windowEmptyDone, windowDoneToday,
                      windowClosed]
         }
         if deer {

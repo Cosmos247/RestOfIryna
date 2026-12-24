@@ -39,7 +39,8 @@ The word is «🌟 світло» («зірка» is the carolers' star at the p
 **The carolers (C).**
 1. From **24.12, 17:00** (the star is lit, К1) to the finale, at any hour.
 2. **A window** is lit at the manor for **3 🌰 Лісові горіхи + 3 🫐 Лісові ягоди** from the bag and the warehouse — no
-   kitchen: a bowl of **3 🥣 Кутя**. It shines while the bowl holds kutia and takes **3 carolers a game day**.
+   kitchen: a bowl of **3 🥣 Кутя**. It shines while the bowl holds kutia and takes **3 carolers a game day**. *(AMENDED 2026-12-24, §9.10: lit
+   once a game day — after the day's third carol, not before 12:00.)*
 3. **A caroler** goes to the palace, «🌟 Колядувати», picks a lit window (those nobody has caroled today first — a window's button names the manor and the host alone, no count of today's
    carols since 2026-12-20, the owner; or by
    nick — until 2026-12-24, §9). **The plot to praise is chosen there, before the road** (12-03). The road there and back is the normal crossing
@@ -253,7 +254,7 @@ The owner: «Треба зробити так, щоб, якщо гравець �
 6. Swift + data: a build and a RESTART (`DeerOutcome.endsDay`, the cap in `DeerMath.kmRange`, the validator's `event.deer_km_range`);
    `EventCubTests` pins 0.125, 20 and the range. The bow's light ceiling is unchanged (one bow a day).
 
-## 9. Amended 2026-12-24 — the carols' lines that read untrue (1–7 LIVE since the 2026-12-24 15:02 restart; 8 and 9 NOT live)
+## 9. Amended 2026-12-24 — the carols' lines that read untrue (1–7 LIVE since the 2026-12-24 15:02 restart; 8–10 NOT live)
 
 Found by reading every carol text against the code before the first evening; the owner took the three and asked for the fourth item:
 
@@ -261,7 +262,7 @@ Found by reading every carol text against the code before the first evening; the
    legs. It says «🎶 До маєтку «…» ще N.» (`carol.road_left`), and a guard of the road re-sends the carol's own card. The way back is as it was.
 2. **A window that went out, or had its day's carols, while the list stood on screen** answered «Сьогодні жодне вікно не світить» with
    others lit. It says «Тут сьогодні вже відколядували. Оберіть інше вікно.» (`carol.refuse.window_taken`) and the list is redrawn.
-3. **«Миска порожня…»** gains «Нові колядники прийдуть після 12:00.» (`window.empty.tomorrow`) when the window had its three carols of the
+3. **«Миска порожня…»** gains «Нові колядники прийдуть після 12:00.» (`window.empty.tomorrow`; replaced by item 10) when the window had its three carols of the
    day — lit again, it is on nobody's list until then. Not said when a carol of today is still to come, nor when the holiday closes by that 12:00.
 4. **A window's button is the nick, then the manor**: «🕯 Остап — «Вербівка»» (the manor first before).
 5. **The list is ten windows a page, all of them** (thirty and no more before): arrows naming the neighbouring page's range — «◀️ 1–10»,
@@ -277,5 +278,11 @@ Found by reading every carol text against the code before the first evening; the
    step that brings a beast opens the fight and draws no step, so 0.25 of the quiet ones was 15% of all of them, not §1's one in four, and 27% of the walks to a
    deer on km 9 showed nothing; at 0.42 it is one step in four and 10%. Only the line: how often the deer is out, its km and the bow's light stay. Not taken:
    the line on a fight's step too, which needs code for the same numbers. Data: `/reload`, or the restart that ships 8.
+10. **A window is lit once a game day** (the owner, on the first evening: «так не повинно бути» — 18 of the 47 hosts had already lit a second bowl, which
+   nobody could see before 12:00). After the day's third carol the manor's button gives way to «🕯 Сьогодні у вас уже колядували тричі. Засвітити вікно знову
+   можна після 12:00.» (`window.done_today`); an old button answers the same, and the emptied bowl's message ends with it (`window.empty.done`). A bowl begun
+   the day before that empties with a carol of today still to come may be lit at once, so the day's three always fit. One rule, `CarolMath.canLight`; the
+   bowls already lit twice stay and shine at 12:00. On the holiday's last day no 12:00 is promised. Not taken: the button kept as «Засвітити на завтра»; every
+   window put out at 12:00. Offered and not answered, so not built: a line in the 12:00 message that the window may be lit again. Swift + Lingo: a RESTART.
 
 1–7: Swift + Lingo, a build and a RESTART; no migration, no data.

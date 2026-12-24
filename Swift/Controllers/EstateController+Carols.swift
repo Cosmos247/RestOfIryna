@@ -6,7 +6,8 @@
 //
 //  The host's window at the manor (`event-christmas-2026-part2.md` §1 C 2):
 //  «🕯 Засвітити вікно» on the manor's first screen while the carols run and the
-//  window is dark, its question (К9: the bowl's items as `RequirementLine`s,
+//  window is dark — once a game day (2026-12-24), a line in its place after the
+//  day's last carol — its question (К9: the bowl's items as `RequirementLine`s,
 //  counted in the bag and the warehouse), the lighting (К10), and the window's
 //  line on the manor's screen while it shines. The same screen says once that
 //  the stranger came for an antler sold from the warehouse (О15).
@@ -24,11 +25,15 @@ extension EstateController {
     static func rootHolidayLines(for user: User, on db: any Database, lingo: Lingo) async -> String {
         var lines: [String] = []
         if let (event, dto) = CarolService.open(), let userId = user.id,
-           let window = try? await CarolService.window(of: userId, eventId: event.id, on: db), window.portions > 0 {
-            lines.append("🕯 " + lingo.localize(event.keys.windowStatus, locale: user.locale, interpolations: [
-                "bowl": "🥣 \(window.portions)", "n": "\(window.carols(on: GameDay.stamp()))",
-                "cap": "\(dto.windowDailyCarols)",
-            ]))
+           let window = try? await CarolService.window(of: userId, eventId: event.id, on: db) {
+            if window.portions > 0 {
+                lines.append("🕯 " + lingo.localize(event.keys.windowStatus, locale: user.locale, interpolations: [
+                    "bowl": "🥣 \(window.portions)", "n": "\(window.carols(on: GameDay.stamp()))",
+                    "cap": "\(dto.windowDailyCarols)",
+                ]))
+            } else if let line = doneTodayLine(window, event: event, dto: dto, lingo: lingo, locale: user.locale) {
+                lines.append("🕯 " + line)
+            }
         }
         if let note = await ExplorationController.takeAntlerSaleNote(user, on: db, lingo: lingo) {
             lines.append(note)
@@ -36,10 +41,22 @@ extension EstateController {
         return lines.isEmpty ? "" : "\n\n" + lines.joined(separator: "\n")
     }
 
-    /// «🕯 Засвітити вікно» while the carols run and the window is dark.
+    /// «Сьогодні у вас уже колядували тричі…» in the button's place, when the
+    /// window went dark on its day's last carol (2026-12-24, the owner); nil
+    /// while it may be lit, and on the holiday's last day, when no 12:00 opens it.
+    private static func doneTodayLine(_ window: EventWindow, event: GameEvent, dto: EventCarolsDTO,
+                                      lingo: Lingo, locale: String) -> String? {
+        guard window.portions <= 0, !CarolService.canLight(window, dto: dto),
+              CarolService.opensAgainAtNoon(event) else { return nil }
+        return lingo.localize(event.keys.windowDoneToday, locale: locale)
+    }
+
+    /// «🕯 Засвітити вікно» while the carols run, the window is dark and has a
+    /// carol of today still to come (2026-12-24: one lighting a game day).
     static func windowRow(for user: User, on db: any Database, lingo: Lingo) async -> [TGInlineKeyboardButton]? {
-        guard let (event, _) = CarolService.open(), let userId = user.id else { return nil }
-        if let window = try? await CarolService.window(of: userId, eventId: event.id, on: db), window.portions > 0 {
+        guard let (event, dto) = CarolService.open(), let userId = user.id else { return nil }
+        if let window = try? await CarolService.window(of: userId, eventId: event.id, on: db),
+           !CarolService.canLight(window, dto: dto) {
             return nil
         }
         return [TGInlineKeyboardButton(text: "🕯 " + lingo.localize(event.keys.windowButton, locale: user.locale),
@@ -60,6 +77,12 @@ extension EstateController {
             return true
         }
         let keys = event.keys
+        // The window has had its day's carols: an old button says when it may be
+        // lit again (2026-12-24) — wordless on the holiday's last day.
+        func answerDoneToday() async {
+            await answer(CarolService.opensAgainAtNoon(event)
+                ? "🕯 " + lingo.localize(keys.windowDoneToday, locale: locale) : nil)
+        }
         if data == "estate:window:light" {
             // A throw before the answer would spin the button (the house rule):
             // answer in the `catch`, then rethrow (the review of 2026-12-04).
@@ -76,6 +99,8 @@ extension EstateController {
                 return true
             case .closed, .alreadyLit:
                 await answer()
+            case .doneToday:
+                await answerDoneToday()
             case .lit(let portions):
                 await answer()
                 try await context.bot.sendMessage(session: context.session,
@@ -83,6 +108,15 @@ extension EstateController {
                                                                               interpolations: ["bowl": "🥣 \(portions)"]),
                                                   parseMode: .html)
             }
+            try await redrawRoot(message: message, context: context)
+            return true
+        }
+        // The question of a button left in chat: no bowl is asked for a window
+        // that may not be lit now.
+        if let userId = context.session.id,
+           let window = try? await CarolService.window(of: userId, eventId: event.id, on: context.db),
+           !CarolService.canLight(window, dto: dto) {
+            if window.portions > 0 { await answer() } else { await answerDoneToday() }
             try await redrawRoot(message: message, context: context)
             return true
         }

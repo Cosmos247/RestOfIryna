@@ -173,6 +173,14 @@ public enum CarolMath {
     /// Lit windows on one page of the palace's list (2026-12-24, the owner).
     public static let windowsPerPage = 10
 
+    /// Whether a host may light the window now (2026-12-24, the owner: never a
+    /// second time in a day): the bowl is empty and the window has not had its
+    /// day's carols. A bowl holds a day's carolers, so that is one lighting a
+    /// game day at most, whatever was left in the bowl at 12:00.
+    public static func canLight(portions: Int, carolsToday: Int, dailyCarols: Int) -> Bool {
+        portions <= 0 && carolsToday < dailyCarols
+    }
+
     /// « · 🎶 +8» after a stream's count — the carols' bonus standing above the
     /// plot's own, on its card and in the list of plots alike (the list since
     /// 2026-12-24: a player whose plots held three carols saw nothing there).
