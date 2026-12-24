@@ -67,7 +67,7 @@ The word is «🌟 світло» («зірка» is the carolers' star at the p
 2. **Each player's own km**, a new one at 12:00: from km 2 to the deepest the player has reached, at least km 5. *(AMENDED
    2026-12-21, §8: at most km 20, and a deer left standing stays out on its km until 12:00.)*
 3. **Tracks** under about **one step in four** while the deer is ahead: far (more than 5 km), near (2–5 km), close (the
-   next km).
+   next km). *(AMENDED 2026-12-24, §9.9: the chance is of the steps without a fight, 0.42.)*
 4. **On the deer's km** the step starts a fight with **the ordinary beast of that km** (estate-tier strength, as always).
    The cub's chase-off saves the deer too. A **lost or fled fight**: the deer is gone **until 12:00**.
 5. **After a win**: «🙇 Вклонитися» — **5 🌟**; «🏹 Стріляти» («Вбити» since 2026-12-20, §7) — asked first, then **🦌 Золотий ріг** (the bag, else the
@@ -253,7 +253,7 @@ The owner: «Треба зробити так, щоб, якщо гравець �
 6. Swift + data: a build and a RESTART (`DeerOutcome.endsDay`, the cap in `DeerMath.kmRange`, the validator's `event.deer_km_range`);
    `EventCubTests` pins 0.125, 20 and the range. The bow's light ceiling is unchanged (one bow a day).
 
-## 9. Amended 2026-12-24 — the carols' lines that read untrue (1–7 LIVE since the 2026-12-24 15:02 restart; 8 NOT live)
+## 9. Amended 2026-12-24 — the carols' lines that read untrue (1–7 LIVE since the 2026-12-24 15:02 restart; 8 and 9 NOT live)
 
 Found by reading every carol text against the code before the first evening; the owner took the three and asked for the fourth item:
 
@@ -273,5 +273,9 @@ Found by reading every carol text against the code before the first evening; the
 8. **A carol's bonus stands in the list of plots too** (the first evening: a player whose plots held three carols asked why nothing had grown — only a
    plot's own card said it): « · 🎶 +8» right after its stream's count, «⛏ Ділянка 3 · Рудня, рівень 3 — 2/21 🪨 · 🎶 +8 · 1/12 🟤 · 🎶 +4», by one function
    for both screens (`CarolMath.bonusMark`). Swift alone: a build and a RESTART.
+9. **The deer's tracks: `deer.trackChance` 0.25 → 0.42** (RensomUA met the deer on km 9 without one line before it: five of the eight steps were fights). A
+   step that brings a beast opens the fight and draws no step, so 0.25 of the quiet ones was 15% of all of them, not §1's one in four, and 27% of the walks to a
+   deer on km 9 showed nothing; at 0.42 it is one step in four and 10%. Only the line: how often the deer is out, its km and the bow's light stay. Not taken:
+   the line on a fight's step too, which needs code for the same numbers. Data: `/reload`, or the restart that ships 8.
 
 1–7: Swift + Lingo, a build and a RESTART; no migration, no data.

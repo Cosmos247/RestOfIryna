@@ -109,7 +109,11 @@ final class EventCubTests: XCTestCase {
         let notices = Dictionary(uniqueKeysWithValues: event.notices.map { ($0.id, $0.at) })
         XCTAssertEqual(notices["deer"], deer.startsAt, "the deer is announced the moment it starts")
         XCTAssertEqual([deer.minKm, deer.minTopKm, deer.farBeyond, deer.bowLight, deer.antlerPrice], [2, 5, 5, 5, 100])
-        XCTAssertEqual(deer.trackChance, 0.25)
+        XCTAssertEqual(deer.trackChance, 0.42, "the owner, 2026-12-24: 0.25 of the quiet steps was 15% of all of them")
+        // A step that brings a beast opens the fight and prints no tracks, so the
+        // chance is of the quiet steps: with the beasts of a new km it makes one step in four.
+        let fresh = try XCTUnwrap(GameContent(try shipped()).tuning?.exploration.weightTiers.first { $0.priorVisits == 0 })
+        XCTAssertEqual(deer.trackChance * (1 - Double(fresh.encounter) / 100), 0.25, accuracy: 0.01)
         XCTAssertEqual(deer.walkChance, 0.25, "the owner, 2026-12-22: one walk in four (1 in 5, 1 in 8, 1 in 10 before), never the day's first")
         XCTAssertEqual(deer.leftWalkChance, 0.5, "the owner, 2026-12-21: one walk in two once it was left standing")
         XCTAssertEqual(DeerMath.walkChance(leftToday: true, deer: deer), 0.5)

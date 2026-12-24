@@ -2242,6 +2242,9 @@ what shipped when, newest first.
 not. The sale to the fortune teller, the Master's smelt and his lesson
 went out without a database rehearsal (asked 2026-12-23, not answered; the embedded Postgres needs the owner's yes) — each writes silver and items, so a complaint about one is read first.
 
+**Added 2026-12-24, evening — the deer's tracks at 0.42 (NOT live: data, `/reload` or the next restart):**
+- [ ] On a walk the deer is out on, about every other quiet step before it carries a tracks line; none under a fight's step, none after a bow.
+
 **Added 2026-12-24, evening — the carols' bonus in the list of plots (`c1ee777`; NOT live: Swift, a restart; no migration):**
 - [ ] «🏰 Маєток» → «🌾 Ділянка» after a carol: «⛏ Ділянка 3 · Рудня, рівень 3 — 2/21 🪨 · 🎶 +8 · 1/12 🟤 · 🎶 +4»; a plot nobody caroled keeps its row; after a harvest the mark is gone.
 

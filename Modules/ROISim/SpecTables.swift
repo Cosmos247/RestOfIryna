@@ -363,7 +363,7 @@ public enum SpecTables {
             out.append("")
         }
         if let d = event.deer {
-            out.append("**The deer** — from \(d.startsAt). Met without a fight, never on the game day's first active walk, then on \(percent(d.walkChance)) of walks (\(percent(DeerMath.walkChance(leftToday: true, deer: d))) once left standing that day). A day's km: \(d.minKm) … max(\(d.minTopKm), the deepest km banked)\(d.maxTopKm.map { ", at most \($0)" } ?? ""); one left standing stays out on its km until 12:00. Tracks, on the walks it is out on, under \(percent(d.trackChance)) of steps while it is ahead: far beyond \(d.farBeyond) km, near 2–\(d.farBeyond), close at 1. A bow: \(d.bowLight) 🌟. A shot: `\(d.antlerItemId)`, which the stranger of the winter sled buys for \(d.antlerPrice) 🪙.")
+            out.append("**The deer** — from \(d.startsAt). Met without a fight, never on the game day's first active walk, then on \(percent(d.walkChance)) of walks (\(percent(DeerMath.walkChance(leftToday: true, deer: d))) once left standing that day). A day's km: \(d.minKm) … max(\(d.minTopKm), the deepest km banked)\(d.maxTopKm.map { ", at most \($0)" } ?? ""); one left standing stays out on its km until 12:00. Tracks, on the walks it is out on, under \(percent(d.trackChance)) of the steps without a fight while it is ahead: far beyond \(d.farBeyond) km, near 2–\(d.farBeyond), close at 1. A bow: \(d.bowLight) 🌟. A shot: `\(d.antlerItemId)`, which the stranger of the winter sled buys for \(d.antlerPrice) 🪙.")
             out.append("")
         }
         return out

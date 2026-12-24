@@ -226,7 +226,7 @@ schedule. Days are game days (12:00 Kyiv); a stage starts at 12:00 of its day.
 
 **The carols** — from 2026-12-24T17:00:00+02:00. A window: 3× `food.forest_nuts` + 3× `food.forest_berries` → 3 × `food.kutia`; it takes 3 carols a game day, a caroler makes 3. The road takes 30 s each way, on any mount. A carol lifts a plot 2 h of its production above capacity and pays 1 🌟 to the host at once, 1 🌟 + 1 kutia to the caroler at the carol too.
 
-**The deer** — from 2026-12-20T17:00:00+02:00. Met without a fight, never on the game day's first active walk, then on 25% of walks (50% once left standing that day). A day's km: 2 … max(5, the deepest km banked), at most 20; one left standing stays out on its km until 12:00. Tracks, on the walks it is out on, under 25% of steps while it is ahead: far beyond 5 km, near 2–5, close at 1. A bow: 5 🌟. A shot: `mat.golden_antler`, which the stranger of the winter sled buys for 100 🪙.
+**The deer** — from 2026-12-20T17:00:00+02:00. Met without a fight, never on the game day's first active walk, then on 25% of walks (50% once left standing that day). A day's km: 2 … max(5, the deepest km banked), at most 20; one left standing stays out on its km until 12:00. Tracks, on the walks it is out on, under 42% of the steps without a fight while it is ahead: far beyond 5 km, near 2–5, close at 1. A bow: 5 🌟. A shot: `mat.golden_antler`, which the stranger of the winter sled buys for 100 🪙.
 <!-- /generated -->
 
 **The find, coming back** — with the guarantee on km 1 heading home, a walk to km 5 or deeper meets the cub on the way

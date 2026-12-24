@@ -12,8 +12,10 @@ carrying: each was a place where the code was right and could not say so, or whe
 was shown in a unit it was not measured in.
 
 - `c1ee777` (12-24) **the carols' bonus in the list of plots** — `CarolMath.bonusMark`, one mark for the list and the card; 925 tests, the digest unmoved. NOT live (a restart).
-- *(next commit, 12-24 evening)* **`live-ops.md`**: the carols' first evening, the day's answers to players, the post of the release. No restart.
-- *(the commit before it, 12-24 evening)* **records of the 12-24 15:02 deploy**. No restart.
+- *(next commit, 12-24 evening)* **the deer's tracks at 0.42** of the steps without a fight (`deer.trackChance`, 0.25 before); `spec events` says which steps; 925 tests.
+  `records` → `ed49ba058dcaca60`, content hash → `0280f1d3`, COMBINED → `2bb97bd5c176edf1`. NOT live (`/reload` or a restart).
+- `a03800d` (12-24) **`live-ops.md`**: the carols' first evening, the day's answers to players, the post of the release. No restart.
+- `5028448` (12-24) **records of the 12-24 15:02 deploy**. No restart.
 - `0400b2a` (12-24) **records of the carols' three commits**; what production runs since 12-24 15:02. No restart.
 - `fcec48b` (12-24) **the star's notice** — the owner's «Б»: the story, where a host and a caroler go, what each gets; its buttons and numbers pinned by `EventCubTests`; 924
   tests, the digest and the content hash unmoved. LIVE (12-24 15:02).

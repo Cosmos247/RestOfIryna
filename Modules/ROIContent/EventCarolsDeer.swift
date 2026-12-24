@@ -63,7 +63,8 @@ public struct EventDeerDTO: Codable, Sendable, Equatable {
     /// The deepest a day's km is drawn (2026-12-21, the owner: «обмежити
     /// максимальну дальність 20 км»); nil draws to the deepest banked.
     public let maxTopKm: Int?
-    /// The chance of a tracks line under a step while the deer is ahead.
+    /// The chance of a tracks line under a step while the deer is ahead — of the
+    /// steps without a fight, the only ones that are drawn (2026-12-24).
     public let trackChance: Double
     /// The share of a day's active walks the deer is out on, from the second
     /// walk on — the first walk after 12:00 never meets it (2026-12-06, the

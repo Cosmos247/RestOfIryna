@@ -106,8 +106,9 @@ extension ExplorationController {
         return out.row.km == state.stepsDeep
     }
 
-    /// The tracks under a step (about one in four) while the deer is ahead, on
-    /// a walk it is out on.
+    /// The tracks under a step while the deer is ahead, on a walk it is out on:
+    /// `trackChance` of the steps without a fight — a beast met opens its fight
+    /// and no step is drawn — which is about one step in four (2026-12-24).
     static func deerTracksLine(_ user: User, state: ExplorationState, on db: any Database, lingo: Lingo,
                                locale: String) async -> String? {
         guard let out = await deerOnWalk(user, state: state, on: db), Double.random(in: 0..<1) < out.dto.trackChance,

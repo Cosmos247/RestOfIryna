@@ -179,7 +179,7 @@ out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` 
 at the palace, the plot picked before the road; a carol lifts the plot +2 h over its capacity, 1 🌟 to the host at once, 1 🌟 + 1 kutia
 to the caroler AT the carol, in its own message (since 2026-12-20, `31be54a`: the host's «Подякувати» / «Обдарувати» and the gift went;
 12:00 pays only a carol whose payment failed); 3 carols a day each side. Since 2026-12-24 15:02 the list is by nick, ten a page (the block at the top).
-**The wondrous deer** (from 20.12 17:00 since 2026-12-20, `fdbb21b` — its own notice; 24.12 17:00 before): a km a day per player (2 … max(5, deepest)), tracks under ~1 step in 4, met without a fight
+**The wondrous deer** (from 20.12 17:00 since 2026-12-20, `fdbb21b` — its own notice; 24.12 17:00 before): a km a day per player (2 … max(5, deepest)), tracks under ~1 step in 4 (since the build of 2026-12-24, not live: 0.42 of the steps without a fight; 0.25 before, 15% of all), met without a fight
 (since 12-06; never on the day's first walk, then 1 walk in 10): «🙇 Вклонитися» 5 🌟 or «Вбити» (the class's attack icon, «🏹 Стріляти» before 12-20) → 🦌 Золотий ріг, which the winter sled's stranger buys for
 100 🪙. **The farewell** (8.01 12:00 since the 12-20 dates): the wolf leaves, 🤍 → 🌟 one for one, the holiday's 🌟 total shown (thresholds and prizes still
 the owner's). 729 tests, `validate --strict` clean, the digest moved `records` alone. Not done: a test-bot walk, a
