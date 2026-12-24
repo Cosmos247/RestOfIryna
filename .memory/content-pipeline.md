@@ -265,7 +265,7 @@ The verification has four parts:
   from the prelude, each at its own time. `event.art_window` refuses one outside preludeAt ≤ artFrom < endsAt. The
   digest's `records` names it since the same night — until then it moved only the content hash
   ([[feedback-digest-names-constants]] again).
-- **What the fortune teller buys, and the Master's smelt (2026-12-23, schema v36, not live yet).** `fortune.json` → `buys` (`{itemId, silver}`; `fortune.buy_price`,
+- **What the fortune teller buys, and the Master's smelt (2026-12-23, schema v36, live since 2026-12-24 15:02).** `fortune.json` → `buys` (`{itemId, silver}`; `fortune.buy_price`,
   `fortune.buy_arbitrage`) and `master.json` → `smelt` (a furnace recipe by id, `leavesOut`, the fee; four `master.smelt_*` rules — never below what the trader pays
   for the iron). Both required, both a `/reload` knob after the first release. `spec-teller-buys.md`, `spec-master-smelts.md`. `master.json` → `weaponRepairPerPoint`
   (required, > 0: `master.weapon_repair`) joined v36 the same night; the repair's arithmetic is `ROISim/RepairMath`.

@@ -64,6 +64,6 @@ holds. The owner picked the text of three. Why: 25 of the 29 players at 0 Vigor 
 
 ## 6. The tincture weakened (2026-12-23, the owner)
 
-«Міцна настоянка тепер повинна давати 25% шансу та на 30 хвилин» (`items.json` → `potion.thyme_strong`: 25, 1800 s; NOT live). The +30% of the pool, the recipe and her
+«Міцна настоянка тепер повинна давати 25% шансу та на 30 хвилин» (`items.json` → `potion.thyme_strong`: 25, 1800 s; live since 2026-12-24 15:02). The +30% of the pool, the recipe and her
 30 🪙 stay. In the same play it spares a quarter of what it did: half the chance for half the time. The cards keep their 50%. A bottle already drunk runs as it was
 stamped; one still in the bag gives the new effect. Worn ground's finds stay at 10 in 100: pacing under a card and the tincture costs 0.75 a step now.

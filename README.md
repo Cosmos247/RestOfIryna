@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 924 tests (2026-12-24); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 925 tests (2026-12-24); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -865,7 +865,7 @@ card, `266d28e`, went with it):
   flower at 4 : 3 : 2 : 1 (`spec-bestiary.md` §16).
 - the fortune teller brews **tinctures** from them for 10–40 silver: «🧪 Настоянки» on her screen, five recipes, a card that
   counts the bag and pins to the notebook. Two heals (+25% and +50% of the bar), thyme (+30% of the pool), strong thyme (the same,
-  and every Vigor cost halved for an hour; a 50% chance to spend nothing since the 2026-12-22 changes, 25% for 30 minutes since 2026-12-23, not live yet) and the sleep tincture, which saves the bag from one death on the way home
+  and every Vigor cost halved for an hour; a 50% chance to spend nothing since the 2026-12-22 changes, 25% for 30 minutes since 2026-12-24) and the sleep tincture, which saves the bag from one death on the way home
   (`content/spec/spec-tinctures.md`).
 - the Ukrainian copy says «настоянка», never «зілля», on the bag's 🧪 category and everywhere else.
 - every discard asks first, one unit and a lone unit included: «🥔 Картопля — викинути 1? Повернути не вийде.» (2026-11-07, the
@@ -992,7 +992,7 @@ Shipped with the move itself:
 - **a class's card at registration** (`b7d314d`, 2026-12-15): the starting stats, the weapon and the flee chance, from the data.
 - **«💛 Донат» and «👥 Запросити друзів»** (`d2a5cff`, 2026-12-15): the support screen sells only; the invitations on a screen of their own;
   Settings reads [📖 Довідник] [💛 Донат] / [👥 Запросити друзів] [🌐 Мова].
-- **«Чат гри»** (`a607b0a`, 2026-12-15): a link to the game's chat under the capital's square and on the guide's «report» page; since 2026-12-23 (not live yet) on both streets, the tavern,
+- **«Чат гри»** (`a607b0a`, 2026-12-15): a link to the game's chat under the capital's square and on the guide's «report» page; since 2026-12-24 on both streets, the tavern,
   the market and the restart notice too.
 - **«⚖️ Правила гри»** (`3a735c4`, 2026-12-15): a link button under the guide's menu to the owner's telegra.ph rules.
 
@@ -1018,13 +1018,14 @@ the cub, the cub's path home, «куті» on the bowl, no count on a window's b
 minutes; «🍞 Королівський пайок» — half the Vigor on estate tiers 1–2 (`spec-ration.md`); techniques at 3 / 2 / 3 Vigor; sparing Vigor is a
 chance, so a card and a tincture combine (`spec-vigor-chance.md`); a hint on the estate at 0 Vigor with food at hand. The holiday: the
 deer's first meeting on one walk in four; the cub a teen from 25.12, fed 1 / 2 / 2 / 3, its chase-off paying a quarter of the beast's XP.
-**Built 2026-12-23, not live yet** (one migration, `TeachSmeltToWorkshopOwners`): the cub's button in «🏠 Дім» shows what today's care still waits for, 🥩 then 🤍; the
+**Live since 2026-12-24 15:02** (`0400b2a`, one migration, `TeachSmeltToWorkshopOwners`): the cub's button in «🏠 Дім» shows what today's care still waits for, 🥩 then 🤍; the
 12:00 message says the cub is hungry; the fortune teller buys herbs and trophies (`content/spec/spec-teller-buys.md`, content schema v36);
 the Master smelts ore into iron for silver (`content/spec/spec-master-smelts.md`); the active walk comes home with a report
 in the expedition's shape, after a death too; the arena's Honor has five leagues, Новак to Воєвода, everyone's Honor as it was;
 a repair at the Master costs half as much, the weapon's too; the workshop smelts for whoever took the Master's lesson.
-**Built 2026-12-24, not live yet** (the same restart, before the carols open at 17:00): the carolers' list opens with the nick, ten windows a page; three
+**In the same restart**, before the carols opened at 17:00: the carolers' list opens with the nick, ten windows a page; three
 of the carols' lines that read untrue; the star's notice says where to go and what a carol brings.
+**Built 2026-12-24, not live yet** (`c1ee777`, no migration): a carol's bonus stands in the list of plots, not only on the plot's own card.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

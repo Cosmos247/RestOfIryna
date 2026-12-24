@@ -413,7 +413,7 @@ Decision (2026-05-11): keep single source of truth on `User.level`/`User.xp` (St
 - [x] **Master** *(landed 2026-05-21, expanded 2026-05-22)* — armor shop / repair / enchant; the first real silver sink. Durability system on `InventoryEntry.durability`/`max_durability` + `enchant_level` (via `AddGearCondition`); `GearConditionService` model-C wear (win 1 / loss 3 / flee 5, point-by-point across random equipped pieces). **2026-05-22 expansion:** (1) enchant gives a class-identity bonus on top of flat DEF (⚔️ +DEF / 🏹 +dodge / 🔮 +crit), cap raised +3→+5, non-linear point curve (1/2/3/5/8), step costs 40/100/220/450/850🪙 + hide; (2) premium armor buy prices (Forester set 485🪙 ≈4× material value) + heavier craft recipe (40🦴 + 8🔩 iron); (3) **weapon durability** by tier (`WeaponUpgradeCatalog.durabilityByTier` 30/40/50/70/100) — weapon joins the wear pool, at 0 keeps HALF its stats (lore: King's weapon can't break), repair is 1🪙/point with no max shave, class-flavoured repair buttons (🗡 Sharpen / 🏹 Restring / 🔮 Re-empower); (4) inventory gear-detail card (tap → HTML message with stats + durability + enchant). Gem inlay still deferred. **2026-10-06:** the Master's screen photo `Assets/capital/master.jpg` is supplied (the owner's art); `showMaster` already sent it through `sendCachedPhoto`, so no code moved — every sub-screen now edits the photo's caption, the longest (the lesson card) ≈450 of Telegram's 1024.
   - *2026-10-10 (`7995d2a`, deployed 2026-10-11 13:21):* **the armour repair halved** on players' complaints — `repairCostFraction` 0.5 → 0.25 (a point: hood 0.5, boots 0.8, breeches 1.25, jerkin 1.5; the set from zero 203, was 405; the weapon keeps 1). The max shave, the cut maxima and the Master's screens were asked about and kept.
   - *2026-10-24 (`a0386b1`, live since the 2026-10-31 02:01 restart):* **the armour repair back at ×0.5** once a fight wore half as much — `repairCostFraction` 0.25 → 0.5 (a point: hood 1, boots 1.6, breeches 2.5, jerkin 3; the set from zero 405; the weapon keeps 1). The owner's call on the per-player reckoning (`.memory/rebalance.md` → "The repair back at ×0.5").
-  - *2026-12-23 (`e98a1bd`, NOT live):* **every repair halved** on players' complaints — `repairCostFraction` 0.25, the weapon ½ 🪙 a point (`weaponRepairPerPoint`, data now); the shave kept a third time (`.memory/rebalance.md` → "The repair halved for good measure").
+  - *2026-12-23 (`e98a1bd`, live since 2026-12-24 15:02):* **every repair halved** on players' complaints — `repairCostFraction` 0.25, the weapon ½ 🪙 a point (`weaponRepairPerPoint`, data now); the shave kept a third time (`.memory/rebalance.md` → "The repair halved for good measure").
 - [x] **Two streets** *(landed 2026-09-20, live since the 2026-09-22 00:22 deploy)* — the capital keyboard had reached
       six rows and was the constraint on adding anything else to town, so the places split
       across two streets and the arrival square kept none of them. **👑 Замкова** (Castle
@@ -500,7 +500,7 @@ guild — never on a map.
 Design locked with the user: name **Ристалище**, **live** real-time turn-based duel (not async), rating currency **Честь** (ELO). Matchmaking: **queue + lobby-challenge** (both). Start HP: **current** (heal before fighting). Penalties: **no gear/vigor wear** — silver stake is the only cost. Non-lethal (loser floored at 1 HP, no inventory wipe).
 - [x] **ArenaController** *(landed 2026-07-20)* — capital `⚔️ Ристалище` → routerName "arena"; membership-style reply keyboard branches hub `[⚔️ Виклик][🏆 Честь]/[🔙 Столиця]` vs live fight `[⚔️ Атака][🛡 Оборона]/[🏳 Здатися]`. Both fighters keep the fight keyboard the whole duel; the actor rejected out-of-turn taps (no keyboard swapping) until the 2026-10-03 simultaneous rounds, where a second tap in a round is answered «вибір уже зроблено».
 - [x] **Live герць engine** *(landed 2026-07-20)* — `ArenaStore` actor (TradeStore-shaped: lobby + pending challenges + live duels + byUser busy-index; combat dice rolled INSIDE the actor via `CombatService.applyAttack` so roll+HP mutation are atomic). Alternating turns, 45 s turn timer, auto-defend on timeout, forfeit after 2 consecutive misses — all superseded on 2026-10-03 by simultaneous rounds (entry below). `ArenaService` does the DB work: match validation (alive + solvent + daily cap), Honor ELO, settlement (stake transfer loser→winner minus King's tithe = silver sink, HP carry-over, win/loss tally, daily counter). `ArenaProfile` model + `CreateArenaProfiles` migration + `ArenaCatalog` tunings. Background sweeper in configure (challenge expiry + turn timeouts + forfeit settlement).
-- [x] **Honor rating + leaderboard** *(landed 2026-07-20)* — ELO on `ArenaProfile.honor` (start 1000, K=32); leagues by threshold (five since 2026-12-23, NOT live: Новак 0 / Боєць 900 / Вартовий 1100 / Гвардієць 1300 / Воєвода 1500; Новак/Боєць/Ветеран/Чемпіон before); `🏆 Честь` screen shows honor/league/W-L/daily + top-10 board. 58 arena locale keys × 2 (all neutral).
+- [x] **Honor rating + leaderboard** *(landed 2026-07-20)* — ELO on `ArenaProfile.honor` (start 1000, K=32); leagues by threshold (five since 2026-12-24: Новак 0 / Боєць 900 / Вартовий 1100 / Гвардієць 1300 / Воєвода 1500; Новак/Боєць/Ветеран/Чемпіон before); `🏆 Честь` screen shows honor/league/W-L/daily + top-10 board. 58 arena locale keys × 2 (all neutral).
 - [x] **Simultaneous rounds** *(2026-10-03, `cad61c3`, deployed 2026-10-06 21:39)* — alternating, the challenger's first blow won 60–66% of mirror duels. Both fighters now choose blind and both blows land together (`DuelMath`): 15 s a round, a missing choice is a forced Defend, three missed rounds in a row a technical defeat, both falling → the heavier blow (equal blows draw). Lines from the viewer's side; the result screen opens with the final round. Details in the polish log, 2026-10-03.
 - [x] **Defend made a real choice** *(2026-10-03, `f0c1749`, deployed 2026-10-06 21:39)* — the duel became a cycle of three: Attack beats the class special attack, the technique breaks Defend, Defend turns Attack. Arena-own numbers in `arena.json` → `duel`; the arena admits only those who learned the special attack. Details in the polish log, 2026-10-03.
 - [ ] **Queue matchmaking** — auto-pair by Честь (the second half of the "both modes" decision; lobby-challenge shipped first). Reuses the same `ArenaStore` engine.
@@ -2238,10 +2238,14 @@ Moved here from `Prompt.md` on 2026-09-20: it had reached 261 lines, 53% of the 
 primer, and a QA checklist read at the start of every session is not a primer. Grouped by
 what shipped when, newest first.
 
-**Asked 2026-12-23, not answered:** run the sale to the fortune teller, the Master's smelt and — since the late night — his lesson and its migration on a scratch Postgres on the Mac before the restart. Both write silver and
-items and neither has met a database; downloading and starting the embedded binaries was refused by the safety check on 12-06, so it needs the owner's yes.
+**2026-12-24:** the migration's statement and the window's `UPDATE … RETURNING` ran on the server's `artania_test` in a rolled-back transaction before the restart; the sale and the smelt did
+not. The sale to the fortune teller, the Master's smelt and his lesson
+went out without a database rehearsal (asked 2026-12-23, not answered; the embedded Postgres needs the owner's yes) — each writes silver and items, so a complaint about one is read first.
 
-**Added 2026-12-24 — the carols before their first evening (`event-christmas-2026-part2.md` §9; NOT live: Swift and Lingo, the same restart, which must land before 24.12 17:00; no migration):**
+**Added 2026-12-24, evening — the carols' bonus in the list of plots (`c1ee777`; NOT live: Swift, a restart; no migration):**
+- [ ] «🏰 Маєток» → «🌾 Ділянка» after a carol: «⛏ Ділянка 3 · Рудня, рівень 3 — 2/21 🪨 · 🎶 +8 · 1/12 🟤 · 🎶 +4»; a plot nobody caroled keeps its row; after a harvest the mark is gone.
+
+**Added 2026-12-24 — the carols before their first evening (`event-christmas-2026-part2.md` §9; LIVE since the 2026-12-24 15:02 restart):**
 - [ ] 17:00: the star's notice — the story, «🕯 Чекаєте колядників?», «🎶 Йдете колядувати?»; both paths lead where they say.
 - [ ] 🏛 Столиця → 👑 Замкова → 👑 Палац → «🌟 Колядувати»: «🕯 Нік — «Маєток»», ten a page, «◀️ 1–10» / «21–30 ▶️» only past ten windows; no «За ніком»; «🔙 Назад»
       from a window opens the page it was picked on.
@@ -2249,8 +2253,8 @@ items and neither has met a database; downloading and starting the embedded bina
 - [ ] Two carolers and a window with one portion: the second one's tap reads «Тут сьогодні вже відколядували. Оберіть інше вікно.» and the list is redrawn without it.
 - [ ] The host after the third carol of the day: «🕯 Миска порожня — … Нові колядники прийдуть після 12:00.»
 
-**Added 2026-12-23, late night — the Master teaches smelting (`spec-master-smelts.md` §8; NOT live: Swift, data, Lingo and a MIGRATION, the same restart):**
-- [ ] **Right after the restart, the table:** `SELECT count(*) FROM learned_recipes WHERE recipe_id = 'recipe.smelt_iron'` equals `SELECT count(*) FROM users WHERE estate_level >= 3`;
+**Added 2026-12-23, late night — the Master teaches smelting (`spec-master-smelts.md` §8; LIVE since the 2026-12-24 15:02 restart):**
+- [x] *(2026-12-24 15:03: 38 = 38, none below level 3; the log says 38)* **Right after the restart, the table:** `SELECT count(*) FROM learned_recipes WHERE recipe_id = 'recipe.smelt_iron'` equals `SELECT count(*) FROM users WHERE estate_level >= 3`;
       the log says «TeachSmeltToWorkshopOwners: N workshop owner(s) know the smelt».
 - [ ] An account with a workshop from before: the smelt works as it did, no lesson in the Master's menu.
 - [ ] An account that reaches estate level 3 after it: «🔩 Шматок заліза» without «✅» and the modal «Ви ще не вмієте плавити руду…»; an old smelt card in chat — the same modal.
@@ -2258,23 +2262,23 @@ items and neither has met a database; downloading and starting the embedded bina
       button gone, the workshop smelting. A double tap pays once. Below estate level 3 there is no button.
 - [ ] The paid smelt for 10 🪙 works before the lesson and after it; the lesson moves neither «Руки майстра» nor «Виплавка».
 
-**Added 2026-12-23, late night — Міцна настоянка at 25% for 30 minutes (NOT live: data, the same restart):**
+**Added 2026-12-23, late night — Міцна настоянка at 25% for 30 minutes (LIVE since the 2026-12-24 15:02 restart):**
 - [ ] Her card, the bag's card and the guide: «🍖 +30% Снаги · 25% шанс не витратити снагу · 30хв»; drunk — the profile's clock starts at 30 minutes; a bottle drunk before the
       restart keeps its hour and its 50%.
 
-**Added 2026-12-23, late night — the repair halved (NOT live: Swift, data and Lingo, the same restart; no migration):**
+**Added 2026-12-23, late night — the repair halved (LIVE since the 2026-12-24 15:02 restart):**
 - [ ] «🛠 Майстер» → «⚒️ Полагодити»: a jerkin asks 1,5 🪙 a missing point (20/50 — 45), a weapon half its missing points; the silver taken is the silver asked; the armour's
       maximum still falls by 1. The guide's «🔧 Знос і ремонт»: «зброя — 🪙 0,5 за очко», «броня — 25% її ціни».
 
-**Added 2026-12-23, late night — the arena's five leagues (NOT live: data and Lingo, the same restart, and `pm2 restart ArtaniaChat`; no migration):**
+**Added 2026-12-23, late night — the arena's five leagues (LIVE since the 2026-12-24 15:02 restart):**
 - [ ] «⚔️ Ристалище» and «🏆 Честь»: «Честь: 1000 · ліга «Боєць»», everyone's Honor as it was; the guide's «Ристалище» lists the five with their thresholds.
 - [ ] `/card` in the players' chat names the same league as the arena — look at a fighter with Honor 900–999 («Боєць»; «Новак» there = the chat bot was not restarted).
 
-**Added 2026-12-23, night — «💬 Чат гри» in five more places (NOT live: Swift, the same restart):**
+**Added 2026-12-23, night — «💬 Чат гри» in five more places (LIVE since the 2026-12-24 15:02 restart):**
 - [ ] The last line, a link that opens the chat: «👑 Замкова», «🏘 Поділ», «🍺 Шинок» and «🛒 Базар» (their first screens, after «🔙» from an inner one too), the restart
       notice. No chat card under the Market (it goes as text) nor under the notice. Not on the inner screens, the estate or the registration's welcome.
 
-**Added 2026-12-23, night — «🏃 Звіт розвідки» (NOT live: Swift and Lingo, the same restart, no migration):**
+**Added 2026-12-23, night — «🏃 Звіт розвідки» (LIVE since the 2026-12-24 15:02 restart):**
 - [ ] Home from a walk: the arrival line, then «🏃 Звіт розвідки» — depth, ОЗ and Снага before → after, 📖, 🪙, «Події в поході (N)», 🍴, «Принесено:» last with
       «📦 Викласти на склад», whose result still lands under the list. A flee is «🏃 втеча», the cub's chase «🐺 прогнано», a meeting its own icon.
 - [ ] A tincture drunk on the walk: «🧪 Дорогою випито: 🌿 …», not «з'їдено». Hunger: «🥀 Голод точив вас …».
@@ -2282,7 +2286,7 @@ items and neither has met a database; downloading and starting the embedded bina
       a root or by hunger — no «поразка». Under Сонна настоянка — «Принесено:» and the button.
 - [ ] A walk begun before the restart comes home with the older «Принесено:»; turning round at the gate prints none. The 🏕 report reads as it did.
 
-**Added 2026-12-23, evening — the Master smelts ore (`spec-master-smelts.md`; NOT live, the same restart):**
+**Added 2026-12-23, evening — the Master smelts ore (`spec-master-smelts.md`; LIVE since the 2026-12-24 15:02 restart):**
 - [ ] «🛠 Майстер» → «🔥 Виплавити залізо» for everyone, «✅» after it with 4 🟤 and 10 🪙 at hand; the card on his photo: his words, the two lines, «🔥 Виплавити»,
       «🔥 Усі (N) · 🪙 M» from two pieces, «🔙 До майстра».
 - [ ] One piece, then «Усі»: the banner «✅ Виплавлено 4× 🔩 Шматок заліза — у сумку 🎒 · −🪙 40», the card with what is left; a double tap smelts once; short of
@@ -2292,7 +2296,7 @@ items and neither has met a database; downloading and starting the embedded bina
       smelt still counts for both.
 - [ ] The guide: «🛠 Майстер», «Майстерня», «Де взяти залізо?». `/content`: schema v36, hash `8925e616`.
 
-**Added 2026-12-23, evening — the fortune teller buys (`spec-teller-buys.md`; NOT live: schema v36, Swift and Lingo, a restart; no migration):**
+**Added 2026-12-23, evening — the fortune teller buys (`spec-teller-buys.md`; LIVE since the 2026-12-24 15:02 restart):**
 - [ ] «🔮 Ворожка» → «💸 Продати» under «🧪 Настоянки», with a card to draw and while one waits; the list on her photo: only what is in the bag (and
       on the wagon in town), «🌿 Чебрець · 🎒 6 · 🪙 5»; with nothing — «При вас немає ні трав, ні трофеїв для казана.»; «🔙 Назад» → her screen.
 - [ ] A row → «Скільки «Чебрець» продати?», «💰 Продати всі (6) · 🪙 30», a typed number, «❌ Скасувати»; the banner, the list
@@ -2300,7 +2304,7 @@ items and neither has met a database; downloading and starting the embedded bina
 - [ ] A sale to her does not move «Оптовий день» nor the decree that asks for a sale to the trader; the trader himself sells as before, his too.
 - [ ] The guide: «🧪 Настоянки» lists the nine prices, «💼 Крамар» and «🐾 Звірі» name her.
 
-**Added 2026-12-23, evening — the cub's reminder (NOT live: Swift and Lingo, a restart; no migration):**
+**Added 2026-12-23, evening — the cub's reminder (LIVE since the 2026-12-24 15:02 restart):**
 - [ ] «🏠 Дім»: «🐺 Вовченя 🥩» before the feeding (without meat too), «🐺 Вовченя 🤍» after it, «🐺 Вовченя» once stroked; stroked first — still 🥩.
       The «🏠 Дім» button itself carries no mark. After 12:00 the 🥩 is back.
 - [ ] The first 12:00 after the restart: «🐺 Вовченя чекає вас біля печі: голодне й скучило.»; from the young wolf (6.01) «🐺 Вовк … голодний і скучив.».
@@ -4510,7 +4514,7 @@ every quiz answer since early November, each item then checked in the code. Put 
 - more estate levels («корисних рівнів маєтку скоро буде більше, ми зробимо це пізніше», 10-02) — still 7;
 - more beasts («Я буду додавати більше звірів потім», 10-13) — still 14 on the trail;
 - the two decrees cut on 09-21 («запам'ятай на майбутнє»): «Не в лахмітті» (no item fills the off-hand or the accessories) and «Серед своїх» (a guild);
-- seasonal leaderboards (09-12); a use for 🐾 Кіготь (11-05: the other four trophies went into tinctures; since 12-23 the fortune teller buys it at 14 🪙, built, not live).
+- seasonal leaderboards (09-12); a use for 🐾 Кіготь (11-05: the other four trophies went into tinctures; since 12-23 the fortune teller buys it at 14 🪙).
 **Shown the same day, NOT answered — build none of it unasked:** decrees #1 and #2 as one (23 of the 54 players in `king_progress` on 12-06 stood on them; #2's
 five beasts count only from #1's report at the palace, so a newcomer rides to town twice — `MainController`'s comment «turned in there in one
 visit» is wrong about #2); the guild's founding level (30; the last decree, level 25, was reached by 3 of 54 in two months, and the wipe takes the guild that

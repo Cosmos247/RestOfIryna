@@ -1,7 +1,7 @@
 # The Master smelts ore for silver (2026-12-23)
 
-**Status: SIGNED OFF («Затверджую разом із підказкою та галочкою») and BUILT 2026-12-23; NOT live — it goes out with the restart that ships
-`spec-teller-buys.md`** (content schema v36, Swift and Lingo). §2 holds the owner's decisions, §7 what the build did. **§8 (the same night): his smelting
+**Status: SIGNED OFF («Затверджую разом із підказкою та галочкою») and BUILT 2026-12-23; LIVE since the 2026-12-24 15:02 restart,
+with `spec-teller-buys.md`** (content schema v36, Swift and Lingo). §2 holds the owner's decisions, §7 what the build did. **§8 (the same night): his smelting
 lesson, which the player's own workshop now waits for** — with a migration.
 
 ## 1. What was asked
@@ -101,7 +101,7 @@ Not built, not asked: the card's «📌» for the journal; «×5» between one a
 ## 8. The lesson: the workshop's smelt is taught (2026-12-23, the owner)
 
 «Квест для 3 рівнів, де майстер вчить переплавляти, і після цього відкривається можливість переплавляти в майстерні маєтка» — the weapon lesson's shape, read as
-estate level 3, where the workshop opens. **Status: decided and BUILT the same night, NOT live** (the same restart; a migration). An errand that would have opened the
+estate level 3, where the workshop opens. **Status: decided and BUILT the same night, live with the rest** (a migration). An errand that would have opened the
 Master's own paid smelt was offered first, on a misreading, and dropped.
 
 **Picked (1А, 2А):**

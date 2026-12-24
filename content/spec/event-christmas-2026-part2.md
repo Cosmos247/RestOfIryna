@@ -253,7 +253,7 @@ The owner: «Треба зробити так, щоб, якщо гравець �
 6. Swift + data: a build and a RESTART (`DeerOutcome.endsDay`, the cap in `DeerMath.kmRange`, the validator's `event.deer_km_range`);
    `EventCubTests` pins 0.125, 20 and the range. The bow's light ceiling is unchanged (one bow a day).
 
-## 9. Amended 2026-12-24 — the carols' lines that read untrue (NOT live)
+## 9. Amended 2026-12-24 — the carols' lines that read untrue (1–7 LIVE since the 2026-12-24 15:02 restart; 8 NOT live)
 
 Found by reading every carol text against the code before the first evening; the owner took the three and asked for the fourth item:
 
@@ -274,4 +274,4 @@ Found by reading every carol text against the code before the first evening; the
    plot's own card said it): « · 🎶 +8» right after its stream's count, «⛏ Ділянка 3 · Рудня, рівень 3 — 2/21 🪨 · 🎶 +8 · 1/12 🟤 · 🎶 +4», by one function
    for both screens (`CarolMath.bonusMark`). Swift alone: a build and a RESTART.
 
-Swift + Lingo: a build and a RESTART, no migration, no data.
+1–7: Swift + Lingo, a build and a RESTART; no migration, no data.

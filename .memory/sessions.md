@@ -11,47 +11,49 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-24 night)* **records of the carols' three commits**. No restart.
+- `c1ee777` (12-24) **the carols' bonus in the list of plots** — `CarolMath.bonusMark`, one mark for the list and the card; 925 tests, the digest unmoved. NOT live (a restart).
+- *(next commit, 12-24 evening)* **`live-ops.md`**: the carols' first evening, the day's answers to players, the post of the release. No restart.
+- *(the commit before it, 12-24 evening)* **records of the 12-24 15:02 deploy**. No restart.
+- `0400b2a` (12-24) **records of the carols' three commits**; what production runs since 12-24 15:02. No restart.
 - `fcec48b` (12-24) **the star's notice** — the owner's «Б»: the story, where a host and a caroler go, what each gets; its buttons and numbers pinned by `EventCubTests`; 924
-  tests, the digest and the content hash unmoved. NOT live (the same restart, before 17:00).
+  tests, the digest and the content hash unmoved. LIVE (12-24 15:02).
 - `a54b15d` (12-24) **the carolers' list of windows** — the nick first, ten a page (`FriendPaging` at `CarolMath.windowsPerPage`), every window; the search by nick out with
-  `CarolSearchPending` and its keys. NOT live (the same restart).
-- `934c00e` (12-24) **the carols' lines that read untrue** — `carolRoadLeft`, `carolWindowTaken` with the list redrawn, `windowEmptyTomorrow`; part 2 §9. NOT live.
+  `CarolSearchPending` and its keys. LIVE (12-24 15:02).
+- `934c00e` (12-24) **the carols' lines that read untrue** — `carolRoadLeft`, `carolWindowTaken` with the list redrawn, `windowEmptyTomorrow`; part 2 §9. LIVE (12-24 15:02).
 - `1915f3b` (12-23) **records of the smelting lesson**. No restart.
 - `88ecf22` (12-23) **the Master teaches smelting** — `RecipeCategory.requiresLearning` for the furnace, `MasterSmeltService.lesson`, `smelt.lessonSilver`,
   `TeachSmeltToWorkshopOwners`, `master.smelt_lesson`, the reachability rule for a furnace recipe; 922 tests. `records` → `67c4a443570f74cb`, content hash → `8925e616`,
-  COMBINED → `799ae64730fc7966`. NOT live (a restart AND a migration).
+  COMBINED → `799ae64730fc7966`. LIVE (12-24 15:02).
 - `0be8883` (12-23) **records of the weaker tincture**. No restart.
 - `3674663` (12-23) **Міцна настоянка at 25% for 30 minutes** — `items.json` → `potion.thyme_strong` (50% for an hour before); 919 tests, the averages and the pacing
-  test on the shipped number. `records` → `80244ba2c08f8612`, content hash → `58214a16`, COMBINED → `ce9ca0633a90c8e7`. NOT live (the same restart).
+  test on the shipped number. `records` → `80244ba2c08f8612`, content hash → `58214a16`, COMBINED → `ce9ca0633a90c8e7`. LIVE (12-24 15:02).
 - `20483f5` (12-23) **records of the halved repair**. No restart.
 - `e98a1bd` (12-23) **the repair halved** — `master.json` → `repairCostFraction` 0.25, the new `weaponRepairPerPoint` 0.5 (schema v36 still), `RepairMath`,
-  `master.weapon_repair`, the guide's rate off the data; 919 tests. `records` → `b440e7b9a68ca66e`, content hash → `4dc09f8e`, COMBINED → `e99d55ba2c443dbb`. NOT
-  live (a restart, no migration).
+  `master.weapon_repair`, the guide's rate off the data; 919 tests. `records` → `b440e7b9a68ca66e`, content hash → `4dc09f8e`, COMBINED → `e99d55ba2c443dbb`. LIVE (12-24 15:02).
 - `05e53af` (12-23) **records of the two below**. No restart.
 - `8e4c77e` (12-23) **the arena's ad post names the five leagues**. No restart.
 - `1ad7530` (12-23) **the arena's five leagues** — `arena.json` → `leagues` 0 / 900 / 1100 / 1300 / 1500, Новак → Боєць → Вартовий → Гвардієць → Воєвода;
   «Честь: 1000 · ліга «Боєць»» on the arena's home and «🏆 Честь»; 915 tests. `records` → `09a0d39fd8b87b4f`, content hash → `770c6317`, COMBINED →
-  `03809f3debf4f232`. NOT live (a restart of `ROI` AND of `ArtaniaChat`, no migration).
+  `03809f3debf4f232`. LIVE (12-24 15:02).
 - `e5eca1f` (12-23) **the whole session's sync**: the primer reoriented to the deploy, the index, the file map, the pipeline; the smelt card's unread field out. No restart of its own.
 - `d6495aa` (12-23) **records of the two below**. No restart.
-- `1e37ba6` (12-23) **«💬 Чат гри» in five more places** — `ChatLink`; the photo's text stand-in and the restart notice without a link preview. NOT live.
+- `1e37ba6` (12-23) **«💬 Чат гри» in five more places** — `ChatLink`; the photo's text stand-in and the restart notice without a link preview. LIVE (12-24 15:02).
 - `fac7161` (12-23) **«🏃 Звіт розвідки»** — `WalkReport`, `WalkEvent`, `ExpeditionHaul.start` / `events`; the door and the death; 914 tests; the digest
-  unmoved. NOT live (a restart, no migration).
+  unmoved. LIVE (12-24 15:02).
 - `44b7856` (12-23) **records of the Master's smelt**. No restart.
-- `b8f4130` (12-23) **the Master smelts a player's ore** — `MasterSmeltService`, `CapitalController+Smelt`, the ⚠️ / ℹ️ lines, the guide; 911 tests. NOT live
-  (a restart).
+- `b8f4130` (12-23) **the Master smelts a player's ore** — `MasterSmeltService`, `CapitalController+Smelt`, the ⚠️ / ℹ️ lines, the guide; 911 tests. LIVE
+  (12-24 15:02).
 - `630382f` (12-23) **what his smelt takes** — `master.json` → `smelt`, the four `master.smelt_*` rules, `spec economy`'s iron table, `spec-master-smelts.md`,
-  `MasterSmeltTests`. `records` → `17947dc515619c8c`, content hash → `5b774ce4`, COMBINED → `79855ddabe123985`. NOT live (a restart).
+  `MasterSmeltTests`. `records` → `17947dc515619c8c`, content hash → `5b774ce4`, COMBINED → `79855ddabe123985`. LIVE (12-24 15:02).
 - `236871b` (12-23) **records of the fortune teller's purchases**. No restart.
 - `1ca0fe3` (12-23) **selling to the fortune teller** — `TownBuyer`, `CapitalController+TellerBuys`, `TraderService.sell(…to:…)`, a yes or no for one
-  unit, the guide; 905 tests. NOT live (a restart).
+  unit, the guide; 905 tests. LIVE (12-24 15:02).
 - `18014b1` (12-23) **what she buys** — `fortune.json` → `buys` (schema v36), `fortune.buy_price` / `fortune.buy_arbitrage`, `spec-teller-buys.md`,
-  `TellerBuysTests`. `records` → `2d738e33c49d67c9`, content hash → `674735c6`, COMBINED → `80345cb4ab283180`. NOT live (a restart).
+  `TellerBuysTests`. `records` → `2d738e33c49d67c9`, content hash → `674735c6`, COMBINED → `80345cb4ab283180`. LIVE (12-24 15:02).
 - `ccf7c61` (12-23) **records of the cub's reminder**. No restart.
-- `f53ce7e` (12-23) **the 12:00 line** «🐺 Вовченя чекає вас біля печі: голодне й скучило.», left out for a cub already fed that day. NOT live (a restart).
+- `f53ce7e` (12-23) **the 12:00 line** «🐺 Вовченя чекає вас біля печі: голодне й скучило.», left out for a cub already fed that day. LIVE (12-24 15:02).
 - `c648ec5` (12-23) **the cub's button wears today's care** — 🥩 until fed, then 🤍 until stroked (`CubMath.careMark`); 901 tests; the digest
-  unmoved. NOT live (a restart).
+  unmoved. LIVE (12-24 15:02).
 - `8ba4e1d` (12-23) **records of the 12-23 deploy and the session**; `spec tinctures` prints the thrift as a chance. No restart.
 - `5f6db9c` (12-23) **records** — the holiday commits' hashes.
 - `7064fed` (12-23) **the teen cub's new picture** (`cub_teen.jpg`, the owner's). LIVE (12-23 11:34).
@@ -1302,6 +1304,8 @@ Earlier, in the restart of 2026-09-12 19:43 on `aa18f57`:
 
 ## Digest baselines — superseded
 
+- **2026-12-23 11:34 → 2026-12-24 15:02** (`5f6db9c`): `records dd5968289f14a110` · tuning / spawns / quests / king as now, content hash `470821af`
+  (COMBINED `04ac3f72f0940421`).
 - **2026-12-22 19:27 → 2026-12-23 11:34** (built 19:24, not read there; the tree's): `records 9d3b452267fbe7b9` · `tuning 43709637b98cd9b8` · spawns /
   quests / king as now, content hash `d39a6de3` (COMBINED `e9bdef8eea0168d4`).
 - **2026-12-20 17:02 → 2026-12-22** (`fdbb21b`; the 12-21 deer restarts moved `records` after it): `records d75285da61e3bf49` · `tuning
@@ -1628,6 +1632,20 @@ What the owner asked, in order, and what it came to (the numbers: `rebalance.md`
 What the audits caught: the 🏕 governor planned the whole road home at the Devil's worst step (`roadCost` since); the guide priced the mage's flee
 as two spends; an `index.lock` (Xcode) made one `git add` fail silently inside a commit script, so a spec's lines landed in the next commit —
 the three unpushed commits were redone with a retry. **Check `git show --stat` of every commit a script makes.**
+
+## Deploy — 2026-12-24 15:02 (`5f6db9c` → `0400b2a`, the server) — the nine changes of 12-23 and the carols
+
+The owner pushed 27 commits and asked for the update, the build and the start. `git pull --ff-only`, a detached build (229.9 s), the digest equal to the Mac's (`records
+67c4a443570f74cb`, content hash `8925e616`, COMBINED `799ae64730fc7966`). While it built, the migration's statement (run twice: one row, then none) and the window's
+`UPDATE … RETURNING portions, carols_today` ran on the server's `artania_test` in a rolled-back transaction. `pm2 restart ROI` 15:02:56, `ArtaniaChat` 15:03:35 (not
+rebuilt: `ChatBot/` did not change, it reads the new leagues at its boot). **114 migrations**; `TeachSmeltToWorkshopOwners` wrote 38 rows, equal to the accounts at estate level 3
+or above, none below it. 130 registered (201 accounts with those still in registration), the top level 16; 19 walks stood through it, steps and fights within a
+minute. The log: 39 × 403 and one «chat not found» from the restart notice, nothing else. The owner sent the `/news` at 15:04:50: 90 of 130 delivered, 40 blocked. The
+chat bot's «member not found» / «PARTICIPANT_ID_INVALID» are its sweep's, as every night (178 at 03:00). The restart came after 12:00, so the cub's new line goes out
+from 25.12.
+
+**17:00 — the first carols, and one defect a player found.** The numbers: `.memory/live-ops.md` → "The carols' first evening". RensomUA had three carols and saw no growth: the
+bonus stood on the plots, but only a plot's own card printed it. Fixed on the owner's word as `c1ee777`, waiting for a restart.
 
 ## Deploy — 2026-12-23 11:34 (the 12-22 19:24 build → `5f6db9c`, the server) — the late levels, the ration, Vigor by chance, the holiday's numbers
 

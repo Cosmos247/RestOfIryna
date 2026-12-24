@@ -1,6 +1,6 @@
 # The fortune teller buys herbs and trophies (2026-12-23)
 
-**Status: SIGNED OFF («Затверджую з запитанням») and BUILT 2026-12-23; NOT live — it goes out with a restart** (content schema v36, Swift and
+**Status: SIGNED OFF («Затверджую з запитанням») and BUILT 2026-12-23; LIVE since the 2026-12-24 15:02 restart** (content schema v36, Swift and
 Lingo; no migration). §2 holds the owner's decisions, §7 what the build decided.
 
 ## 1. What was asked

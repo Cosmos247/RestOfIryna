@@ -37,33 +37,34 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
-**2026-12-24 — the carols before their first evening** (`event-christmas-2026-part2.md` §9; `934c00e` · `a54b15d` · `fcec48b`, NOT live — the same restart, no migration):
+**2026-12-24 — the carols before their first evening** (`event-christmas-2026-part2.md` §9; `934c00e` · `a54b15d` · `fcec48b`, LIVE since the 2026-12-24 15:02 restart):
 «⏳ Статус» names the host's manor on the way there; a window that went out no longer says none is lit, and the list is redrawn; an empty bowl says carolers come after
 12:00; the list opens with the nick, ten windows a page, with no search; the star's notice is the owner's «Б» — where to go and what a carol brings.
+Built the same evening, NOT live (`c1ee777`, a restart): a carol's bonus stands in the list of plots, « · 🎶 +8», not only on the plot's card.
 
-**2026-12-23 — the Master teaches smelting** (`spec-master-smelts.md` §8; `88ecf22`, NOT live — the same restart, WITH a migration): the workshop's own smelt is a learned
+**2026-12-23 — the Master teaches smelting** (`spec-master-smelts.md` §8; `88ecf22`, LIVE since the 2026-12-24 15:02 restart): the workshop's own smelt is a learned
 recipe; from estate level 3 «🔥 Урок: плавити руду» sells it for 4 🟤 + 2 🪵 + 30 🪙 and leaves the piece; whoever has a workshop already counts as taught
 (`TeachSmeltToWorkshopOwners`); his paid smelt stays.
 
-**2026-12-23 — Міцна настоянка weakened** (`3674663`, `items.json`, NOT live — the same restart): a 25% chance to spend no Vigor for 30 minutes (50% for an hour); the
+**2026-12-23 — Міцна настоянка weakened** (`3674663`, `items.json`, LIVE since the 2026-12-24 15:02 restart): a 25% chance to spend no Vigor for 30 minutes (50% for an hour); the
 +30%, the recipe and the fee as they were (`spec-vigor-chance.md` §6).
 
-**2026-12-23 — the repair halved** (`master.json` → `repairCostFraction` 0.25, `weaponRepairPerPoint` 0.5; `RepairMath`; `e98a1bd`, NOT live — the same restart, no
-migration): the set from zero 203 🪙 (405), a weapon ½ 🪙 a point (1); the shave kept; the guide's weapon rate comes from the data.
+**2026-12-23 — the repair halved** (`master.json` → `repairCostFraction` 0.25, `weaponRepairPerPoint` 0.5; `RepairMath`; `e98a1bd`,
+LIVE since the 2026-12-24 15:02 restart): the set from zero 203 🪙 (405), a weapon ½ 🪙 a point (1); the shave kept; the guide's weapon rate comes from the data.
 
-**2026-12-23 — the arena's five leagues** (`1ad7530`, `arena.json` → `leagues`, uk/en, NOT live — the same restart, and `ArtaniaChat`'s too; no migration): Новак 0 ·
+**2026-12-23 — the arena's five leagues** (`1ad7530`, `arena.json` → `leagues`, uk/en, LIVE since the 2026-12-24 15:02 restart): Новак 0 ·
 Боєць 900 · Вартовий 1100 · Гвардієць 1300 · Воєвода 1500 (four before: Новак 0 · Боєць 1000 · Ветеран 1150 · Чемпіон 1350); the start stays 1000, inside the second.
 
-**2026-12-23 — «💬 Чат гри»** on both streets, the tavern's and the market's first screens and the restart notice (`1e37ba6`, `ChatLink`, Swift, NOT live — the same
-restart); offered and not picked: the estate, the registration's welcome, the settings, the profile.
+**2026-12-23 — «💬 Чат гри»** on both streets, the tavern's and the market's first screens and the restart notice (`1e37ba6`, `ChatLink`, Swift,
+LIVE since the 2026-12-24 15:02 restart); offered and not picked: the estate, the registration's welcome, the settings, the profile.
 
-**2026-12-23 — «🏃 Звіт розвідки»** (`fac7161`, Swift + uk/en, NOT live — the same restart, no migration): the active walk's report in the 🏕 one's shape, at the door
+**2026-12-23 — «🏃 Звіт розвідки»** (`fac7161`, Swift + uk/en, LIVE since the 2026-12-24 15:02 restart): the active walk's report in the 🏕 one's shape, at the door
 and under a death (`WalkReport` off `ExpeditionHaul`); a walk begun before the restart keeps the older «Принесено:».
 
-**2026-12-23 — the Master smelts ore** (`content/spec/spec-master-smelts.md`; `630382f` · `b8f4130`, NOT live — the same restart): 4 🟤 → 1 🔩 for 10 🪙, no board, no
+**2026-12-23 — the Master smelts ore** (`content/spec/spec-master-smelts.md`; `630382f` · `b8f4130`, LIVE since the 2026-12-24 15:02 restart): 4 🟤 → 1 🔩 for 10 🪙, no board, no
 gate, from the bag and the wagon; «Усі (N)»; counted neither by «Руки майстра» nor by «Виплавка», and the card says so.
 
-**2026-12-23 — the fortune teller buys** (`content/spec/spec-teller-buys.md`; `18014b1` · `1ca0fe3`, NOT live — schema v36, a restart, no migration): four herbs and
+**2026-12-23 — the fortune teller buys** (`content/spec/spec-teller-buys.md`; `18014b1` · `1ca0fe3`, LIVE since the 2026-12-24 15:02 restart): four herbs and
 five trophies at 5–20 🪙 (`fortune.json` → `buys`), «💸 Продати» on her screen, the trader's question and sale (`TownBuyer`), a lone unit asked too.
 
 **2026-12-22 — sparing Vigor is a chance** (`content/spec/spec-vigor-chance.md`; LIVE since the 2026-12-23 11:34 restart): the Chariot, the Hanged
@@ -173,11 +174,11 @@ production since then**. A holiday may have no manor now (its manor fields optio
 `EventDTO.hasManor`; every manor reader asks `EventCatalog.openManor` / `showingManor`). **The wolf cub** (from the opening): found on km 1–5
 of an active walk, 13% a step, sure on the step onto km 1 heading home; four stages on each cub's own schedule (`CubMath`); in «🏠 Дім»
 a card to feed (1/2/2/3 🥩 since 2026-12-22, bag then warehouse) and stroke once a game day for «🤍 Турбота»; walks along from the puppy, chases a beast
-out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` outcome `chased`, no kill, a quarter of its XP since 2026-12-23); the 12:00 message carries its line. Built 2026-12-23 (`c648ec5` · `f53ce7e`), NOT live: that line says it is hungry, and its button wears 🥩 / 🤍 while the day's care is left.
+out of a fight once a walk from the teen («🐺 Прожени!», `fight_log` outcome `chased`, no kill, a quarter of its XP since 2026-12-23); the 12:00 message carries its line. Since 2026-12-24 15:02 (`c648ec5` · `f53ce7e`) that line says it is hungry, and its button wears 🥩 / 🤍 while the day's care is left.
 **The carolers** (from 24.12 17:00): a window «🕯 Засвітити вікно» for 3 🌰 + 3 🫐 (a bowl of 3 🥣 Кутя, 20 🍖 + 10 ОЗ); «🌟 Колядувати»
 at the palace, the plot picked before the road; a carol lifts the plot +2 h over its capacity, 1 🌟 to the host at once, 1 🌟 + 1 kutia
 to the caroler AT the carol, in its own message (since 2026-12-20, `31be54a`: the host's «Подякувати» / «Обдарувати» and the gift went;
-12:00 pays only a carol whose payment failed); 3 carols a day each side. Built 2026-12-24, NOT live: the list by nick, ten a page (the block at the top).
+12:00 pays only a carol whose payment failed); 3 carols a day each side. Since 2026-12-24 15:02 the list is by nick, ten a page (the block at the top).
 **The wondrous deer** (from 20.12 17:00 since 2026-12-20, `fdbb21b` — its own notice; 24.12 17:00 before): a km a day per player (2 … max(5, deepest)), tracks under ~1 step in 4, met without a fight
 (since 12-06; never on the day's first walk, then 1 walk in 10): «🙇 Вклонитися» 5 🌟 or «Вбити» (the class's attack icon, «🏹 Стріляти» before 12-20) → 🦌 Золотий ріг, which the winter sled's stranger buys for
 100 🪙. **The farewell** (8.01 12:00 since the 12-20 dates): the wolf leaves, 🤍 → 🌟 one for one, the holiday's 🌟 total shown (thresholds and prizes still
