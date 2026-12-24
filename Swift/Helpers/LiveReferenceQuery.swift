@@ -26,7 +26,7 @@ public enum LiveReferenceQuery {
     /// the hot swap will happily break.
     ///
     /// Derived by walking every `@Field` in `Swift/Models`, not from the design
-    /// document — which listed six of the first ten. Eight columns are deliberately
+    /// document — which listed six of the first ten. Ten columns are deliberately
     /// NOT here, each for a stated reason:
     ///
     /// - `quest_progress.npc` — covered transitively. A row's `quest_id` comes
@@ -55,6 +55,10 @@ public enum LiveReferenceQuery {
     ///   (2026-12-19). It moves only what the bag still holds, so an id a
     ///   reload removed is skipped like any unit no longer in the bag; it must
     ///   not hold a reload back.
+    /// - `exploration_state.winter_offer` — what the hunter's fire under the
+    ///   last step has roasted (2026-12-24, `CampfireMath`). It lives until the
+    ///   next step; a thing a reload stops roasting loses its button and its
+    ///   receipt, and the portions it took still count.
     public static func collect(on db: any Database) async throws -> [LiveReferenceCheck.LiveIds] {
         func ids(_ table: String, _ column: String, _ kind: LiveReferenceCheck.Kind,
                  _ values: [String]) -> LiveReferenceCheck.LiveIds {

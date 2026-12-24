@@ -25,10 +25,12 @@ final class ForestWinterTests: XCTestCase {
 
     private let kyiv = "Europe/Kyiv"
 
+    private static let roasts = [CampfireRoastDTO(input: "food.raw_meat", output: "food.roasted_meat"),
+                                 CampfireRoastDTO(input: "food.potato", output: "food.baked_potato")]
+
     private func window(_ from: String = "12-01", _ to: String = "03-01") -> WinterTuningDTO {
         WinterTuningDTO(from: from, to: to,
-                        campfire: CampfireTuningDTO(weight: 2, roastMax: 2,
-                                                    input: "food.raw_meat", output: "food.roasted_meat"),
+                        campfire: CampfireTuningDTO(weight: 2, roastMax: 3, roasts: Self.roasts),
                         sled: SledTuningDTO(weight: 2, vigorCost: 2, silver: 15, emptyPurseOneIn: 3))
     }
 
@@ -165,13 +167,80 @@ final class ForestWinterTests: XCTestCase {
         XCTAssertEqual(winter.to, "03-01")
         // 1 of 100 each since 2026-12-06 (the owner: «трохи зменши»; 2 before).
         XCTAssertEqual(winter.campfire.weight, 1)
-        XCTAssertEqual(winter.campfire.roastMax, 2)
+        XCTAssertEqual(winter.campfire.roastMax, 3, "the owner, 2026-12-24 (2 before)")
+        XCTAssertEqual(winter.campfire.roasts, Self.roasts, "the meat first, then the potato")
         XCTAssertEqual(winter.sled.weight, 1)
         XCTAssertEqual(winter.sled.vigorCost, 2)
         XCTAssertEqual(winter.sled.silver, 15)
         XCTAssertEqual(winter.sled.emptyPurseOneIn, 3)
         let errors = ContentValidator.validate(bundle).errors.filter { $0.rule.contains("winter") }
         XCTAssertTrue(errors.isEmpty, "\(errors.map(\.message))")
+    }
+
+    // MARK: - The embers (2026-12-24)
+
+    /// Three portions a fire, of everything together, in any order of taps.
+    func testTheEmbersTakeThreePortionsInAll() {
+        let fire = window().campfire, meat = "food.raw_meat", potato = "food.potato"
+        func counts(_ roasted: [CampfireMath.Roasted], _ held: [String: Int]) -> [Int] {
+            CampfireMath.choices(roasted, held: held, fire: fire).map(\.count)
+        }
+        XCTAssertEqual(counts([], [meat: 2, potato: 5]), [2, 3], "the owner's sample")
+        XCTAssertEqual(counts([], [meat: 12]), [3])
+        XCTAssertEqual(counts([], [potato: 1]), [1], "a potato alone is a roast, not a talk")
+        XCTAssertEqual(counts([], [:]), [], "nothing raw: the hunter only talks")
+        let once = CampfireMath.adding(2, of: meat, to: [])
+        XCTAssertEqual(CampfireMath.left(once, fire: fire), 1)
+        XCTAssertEqual(counts(once, [meat: 0, potato: 5]), [1])
+        XCTAssertEqual(counts(once, [meat: 0, potato: 0]), [], "embers left, nothing to put on them")
+        let full = CampfireMath.adding(1, of: potato, to: once)
+        XCTAssertEqual(counts(full, [meat: 9, potato: 9]), [], "the fire is done, whatever the bag holds")
+        XCTAssertEqual(full.map(\.input), [meat, potato], "the newest last: its line heads the receipts")
+        XCTAssertEqual(CampfireMath.adding(1, of: meat, to: full), [.init(input: potato, count: 1), .init(input: meat, count: 3)])
+    }
+
+    /// A tap roasts what its button shows, once: the second of a double tap, an
+    /// older button and a bag that moved all roast nothing.
+    func testATapRoastsWhatItsButtonShowsAndOnlyOnce() {
+        let fire = window().campfire, meat = "food.raw_meat", potato = "food.potato"
+        func tap(_ input: String, _ shown: Int, _ before: Int, _ roasted: [CampfireMath.Roasted], _ held: [String: Int]) -> Int? {
+            CampfireMath.tap(input: input, shown: shown, before: before, roasted: roasted, held: held, fire: fire)?.count
+        }
+        XCTAssertEqual(tap(meat, 1, 0, [], [meat: 5, potato: 5]), nil, "the button showed 3")
+        XCTAssertEqual(tap(meat, 3, 0, [], [meat: 5, potato: 5]), 3)
+        // Meat ×1, then the same button again with a second meat in the bag, and the potato's first button.
+        let once = CampfireMath.adding(1, of: meat, to: [])
+        XCTAssertNil(tap(meat, 1, 0, once, [meat: 1, potato: 5]), "the double tap: the button knew no roast before it")
+        XCTAssertNil(tap(potato, 3, 0, once, [potato: 5]), "drawn before the meat: three no longer fit")
+        XCTAssertEqual(tap(potato, 2, 1, once, [potato: 5]), 2, "the redrawn one")
+        XCTAssertNil(tap(potato, 2, 1, once, [potato: 1]), "one was thrown away since")
+        XCTAssertNil(tap("food.duck_egg", 1, 0, [], ["food.duck_egg": 4]), "he does not roast it")
+        let full = CampfireMath.adding(2, of: potato, to: once)
+        for (input, shown) in [(meat, 1), (potato, 2), (potato, 3)] {
+            XCTAssertNil(tap(input, shown, 3, full, [meat: 9, potato: 9]), "no embers left")
+        }
+    }
+
+    /// What the fire roasted rides in the offer's own column, and an offer
+    /// written before 2026-12-24 — the bare kind — still reads.
+    func testTheRoastedRideInTheOffer() {
+        let roasted = [CampfireMath.Roasted(input: "food.raw_meat", count: 2), .init(input: "food.potato", count: 1)]
+        XCTAssertEqual(CampfireMath.encode(roasted), "campfire:food.raw_meat=2,food.potato=1")
+        XCTAssertEqual(CampfireMath.decode(CampfireMath.encode(roasted)), roasted)
+        XCTAssertEqual(CampfireMath.encode([]), "campfire")
+        for raw in [nil, "campfire", "sled", "sled:food.potato=1"] { XCTAssertEqual(CampfireMath.decode(raw), []) }
+        XCTAssertEqual(ForestWinter.offerKind("campfire:food.potato=1"), .campfire)
+        XCTAssertEqual(ForestWinter.offerKind("sled"), .sled)
+        XCTAssertNil(ForestWinter.offerKind(nil))
+        XCTAssertNil(ForestWinter.offerKind("wolfpack:1"))
+    }
+
+    /// Every button fits Telegram's 64 bytes, at the deepest km a walk reaches.
+    func testTheFiresButtonsFit() throws {
+        let winter = try XCTUnwrap(try ContentLoader.load(from: Self.contentRoot).tuning?.exploration.winter)
+        for roast in winter.campfire.roasts {
+            XCTAssertLessThan("explore:fire:9999:\(winter.campfire.roastMax):\(roast.input):9".utf8.count, 64, roast.input)
+        }
     }
 
     func testTheCarterPaysLikeAJob() throws {
@@ -238,28 +307,30 @@ final class ForestWinterTests: XCTestCase {
     func testMeetingsThatOutweighTheFindsAreRefused() throws {
         // The shipped table's smallest find weight is 10 (the worn ground's, 2026-12-22).
         let heavy = WinterTuningDTO(from: "12-01", to: "03-01",
-                                    campfire: CampfireTuningDTO(weight: 5, roastMax: 2,
-                                                                input: "food.raw_meat", output: "food.roasted_meat"),
+                                    campfire: CampfireTuningDTO(weight: 5, roastMax: 2, roasts: Self.roasts),
                                     sled: SledTuningDTO(weight: 6, vigorCost: 2, silver: 15, emptyPurseOneIn: 3))
         XCTAssertTrue(try winterRules(heavy).contains("tuning.exploration.winter_weight"))
         let fits = WinterTuningDTO(from: "12-01", to: "03-01",
-                                   campfire: CampfireTuningDTO(weight: 5, roastMax: 2,
-                                                               input: "food.raw_meat", output: "food.roasted_meat"),
+                                   campfire: CampfireTuningDTO(weight: 5, roastMax: 2, roasts: Self.roasts),
                                    sled: SledTuningDTO(weight: 5, vigorCost: 2, silver: 15, emptyPurseOneIn: 3))
         XCTAssertFalse(try winterRules(fits).contains("tuning.exploration.winter_weight"))
     }
 
     func testABrokenFireIsRefused() throws {
         let noRoast = WinterTuningDTO(from: "12-01", to: "03-01",
-                                      campfire: CampfireTuningDTO(weight: 2, roastMax: 0,
-                                                                  input: "food.raw_meat", output: "food.roasted_meat"),
+                                      campfire: CampfireTuningDTO(weight: 2, roastMax: 0, roasts: Self.roasts),
                                       sled: window().sled)
         XCTAssertTrue(try winterRules(noRoast).contains("tuning.exploration.winter_roast"))
         let unknown = WinterTuningDTO(from: "12-01", to: "03-01",
-                                      campfire: CampfireTuningDTO(weight: 2, roastMax: 2,
-                                                                  input: "food.raw_meat", output: "food.smoked_eel"),
+                                      campfire: CampfireTuningDTO(weight: 2, roastMax: 2, roasts: [CampfireRoastDTO(input: "food.raw_meat",
+                                                                                            output: "food.smoked_eel")]),
                                       sled: window().sled)
         XCTAssertTrue(try winterRules(unknown).contains("tuning.exploration.winter_roast"))
+        for roasts in [[], [Self.roasts[0], Self.roasts[0]]] {
+            let broken = WinterTuningDTO(from: "12-01", to: "03-01",
+                                         campfire: CampfireTuningDTO(weight: 2, roastMax: 3, roasts: roasts), sled: window().sled)
+            XCTAssertTrue(try winterRules(broken).contains("tuning.exploration.winter_roast"), "\(roasts.count) roasts")
+        }
     }
 
     func testABrokenSledIsRefused() throws {
@@ -278,7 +349,7 @@ final class ForestWinterTests: XCTestCase {
     /// no winter asks for none of them.
     func testEveryWinterLineIsRequiredOnlyWhileThereIsAWinter() throws {
         var full: [String: String] = [:]
-        for key in WinterKeys.required { full[key] = "x" }
+        for key in WinterKeys.required(for: window()) { full[key] = "x" }
         var short = full
         short.removeValue(forKey: WinterKeys.sledEmptyPurse)
         func missing(_ bundle: ContentBundle, _ uk: [String: String]) -> [String] {
@@ -299,7 +370,7 @@ final class ForestWinterTests: XCTestCase {
         for locale in ["uk", "en"] {
             let data = try Data(contentsOf: root.appendingPathComponent("\(locale).json"))
             let table = try JSONDecoder().decode([String: String].self, from: data)
-            for key in WinterKeys.required {
+            for key in WinterKeys.required(for: window()) {
                 XCTAssertNotNil(table[key], "\(locale) lacks \(key)")
             }
         }

@@ -1030,7 +1030,8 @@ enum ContentDigest {
         if let winter = ExplorationService.winterTuning {
             let fire = winter.campfire, sled = winter.sled
             d.combine("winter \(winter.from)..\(winter.to) "
-                      + "fire w\(fire.weight) x\(fire.roastMax) \(fire.input)>\(fire.output) "
+                      + "fire w\(fire.weight) x\(fire.roastMax) "
+                      + fire.roasts.map { "\($0.input)>\($0.output)" }.joined(separator: ",") + " "
                       + "sled w\(sled.weight) cost\(sled.vigorCost) pay\(sled.silver) empty1in\(sled.emptyPurseOneIn)")
         } else {
             d.combine("winter none")

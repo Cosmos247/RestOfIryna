@@ -230,5 +230,8 @@ public enum ContentSchema {
     /// `spec-master-smelts.md`) joined it the same evening, and the weapon's
     /// repair rate (`master.json` → `weaponRepairPerPoint`, required) and his smelting
     /// lesson's fee (`smelt.lessonSilver`, required) the same night, before any binary that reads v36 was deployed.
-    public static let current: Int = 36
+    /// v37 (2026-12-24): the hunter's fire roasts a LIST (`spec-winter-forest.md` §2.19) —
+    /// `tuning/exploration.json` → `winter.campfire.roasts` in place of one `input` and
+    /// `output`. Neither side can read the other's fire.
+    public static let current: Int = 37
 }

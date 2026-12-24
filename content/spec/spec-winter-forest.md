@@ -62,6 +62,11 @@ frost, blizzard, the frozen find, the refugee, «Морозе, ходи кутю
 18. **The fire and the sled take 1 of 100 each, not 2** (the owner, 2026-12-06: «трохи зменши вирогідність випадіння
     зимових подій»): each comes in ~40% of 50-step walks instead of 64%. Shown and not taken: at most one meeting a walk;
     one of the two alone at 1. The numbers in the prose of §2 and §3 keep the 2 of their day; §2a prints today's.
+19. **The hunter roasts potatoes too, and three portions a fire of everything together** (the owner, 2026-12-24: «додати можливість смажити не тільки
+    мʼясо і збільшити максимальну кількість до 3»; «Так, роби» on the sample). Meat ×2 and potatoes ×5 in the bag: «🍗 Засмажити 🥩 ×2» and «🍠 Спекти
+    🥔 ×3»; after the meat «Жару вистачить ще на 1.» with «🍠 Спекти 🥔 ×1». The fire closes when the embers or the raw things run out, or with the next step —
+    which now keeps the receipts. A talk is a fire with neither in the bag (§2.15), so there are fewer: a player had read «🔥 вогнище × 2» in one walk's
+    report, the first a talk. Shown and not taken: three of each; the egg (it is eaten raw, +7 🍖 only). **NOT live** (schema v37, a restart; no migration).
 
 ## 2a. The numbers
 
@@ -76,7 +81,7 @@ frost, blizzard, the frozen find, the refugee, «Морозе, ходи кутю
 
 Out of 100; once a meeting has come its share goes back to the finds. In a walk of 50 steps the fire comes in 39.5% of walks, the sled in 39.5%. The 🏕 run's rows keep their finds.
 
-**The fire** roasts up to 2 × `food.raw_meat` → `food.roasted_meat`: +14 🍖 each, up to +28.
+**The fire** roasts up to 3 units of everything together: `food.raw_meat` → `food.roasted_meat` (+14 🍖), `food.potato` → `food.baked_potato` (+10 🍖). Up to +42 🍖.
 
 **The sled**: a help costs 🍖 2; the purse is empty in one help of 3.
 
@@ -163,7 +168,7 @@ After the tap, in place of that second message:
 > 🍗 Мисливець перевертає м'ясо на жару, і за мить віддає вам засмажене м'ясо.
 > 🥩 Сире м'ясо ×2 → 🍗 Смажене мʼясо ×2
 
-**The rules:**
+**The rules** *(AMENDED 2026-12-24, §2.19: potatoes too, three portions in all)***:**
 - **What it gives.** 🍗 Смажене мʼясо restores **14 🍖** (7 steps at 2 🍖 a step), the dish the kitchen
   makes from 🥩 + 🪵. At the fire no 🪵 is asked. **At most 2 a fire**, so at most +28 🍖.
 - **When the button shows.** Only while the bag holds 🥩. It offers ×min(2, held). With none in the
@@ -263,9 +268,11 @@ starts with one.
 | fire | На галявині тліє вогнище. Старий мисливець підкидає хмиз і киває вам: «Сідайте, погрійтесь — мороз нині лютий.» | A fire smoulders in a clearing. An old hunter throws on brushwood and nods to you: "Sit, warm yourself — the frost is fierce today." |
 | fire, the beast | «Глибше, за кілька верст, бачив сліди — %{enemy}. Пильнуйте там.» | "Deeper, a few miles on, I saw tracks — %{enemy}. Mind yourself there." |
 | fire, no beast | «Глибше я вже не ходжу. І вам не раджу.» | "I don't go any deeper. Nor should you." |
-| fire, the offer | «Сире м'ясо при собі? Давайте підсмажу — жар у мене добрий.» | "Got raw meat on you? Let me roast it — the embers are good." |
-| fire, button | 🍗 Засмажити 🥩 ×N *(assembled in Swift)* | 🍗 Roast 🥩 ×N |
-| fire, done | Мисливець перевертає м'ясо на жару, і за мить віддає вам засмажене м'ясо. | The hunter turns the meat over the embers and a moment later hands it back roasted. |
+| fire, the offer *(2026-12-24)* | «Маєте при собі щось сире? Давайте на вогонь — жару вистачить на 3 порції.» *(by count)* | "Got anything raw on you? Onto the fire with it — the embers will do for 3." |
+| fire, buttons | 🍗 Засмажити 🥩 ×N · 🍠 Спекти 🥔 ×N *(assembled in Swift)* | 🍗 Roast 🥩 ×N · 🍠 Bake 🥔 ×N |
+| fire, the meat | Мисливець перевертає м'ясо на жару й віддає вам засмаженим. | The hunter turns the meat over the embers and hands it back roasted. |
+| fire, the potato | Мисливець вигрібає картоплю з жару й обтрушує попіл. | The hunter rakes the potatoes out of the embers and shakes off the ash. |
+| fire, the embers left | Жару вистачить ще на %{n}. | The embers will do for %{n} more. |
 | fire, stale | Вогнище лишилося позаду. | The fire is behind you now. |
 | sled | Сани з крамом застрягли в кучугурі по самі полозки. Незнайомець упирається плечем у задок, кінь пирхає й буксує. Побачивши вас, незнайомець гукає: «Підсобіть, будь ласка, — не скривджу!» | A loaded sled is stuck in a snowdrift up to its runners. A stranger shoulders it from behind while the horse snorts and slips. Seeing you, the stranger calls out: "Lend a hand, please — I'll make it worth your while!" |
 | sled, button | 💪 Підсобити · 🍖 N *(assembled in Swift)* | 💪 Help · 🍖 N |
@@ -331,7 +338,7 @@ Nothing. Every question of the draft is answered (§2); it waits for the owner's
 8. **The validator's rules**: `tuning.exploration.winter_date` (a window that is not MM-dd, or empty),
    `.winter_weight` (negative, or the fire + the sled above the smallest find weight), `.winter_roast`
    (roastMax < 1, an unknown item), `.winter_sled` (a free help, no pay, a purse always empty), and the
-   19 keys of `WinterKeys.required` in both locales while a winter is present. Each provoked in
+   keys of `WinterKeys.required(for:)` in both locales while a winter is present (each roast's two among them). Each provoked in
    `ForestWinterTests`.
 9. **The beast he names** is `EnemyCatalog.nextAhead(ofKm:)` over `ForestWinter.nextBand`: the spawning
    band starting nearest beyond the km, the heavier spawn weight on a tie.
@@ -342,4 +349,10 @@ Nothing. Every question of the draft is answered (§2); it waits for the owner's
     nothing and answers «🎒 Сумка повна…»; the offer stays.
 12. **Known and left:** two taps queued before the first edit lands — the second spends nothing and
     reads «Вогнище лишилося позаду.» / «Сани лишилися позаду.» though the player still stands there.
-
+11. **The fire's list (2026-12-24, §2.19).** `winter.campfire.roasts` is a list of input → output, in the order of the buttons; content schema **v37**,
+    because neither side reads the other's fire. What a fire has roasted rides in `exploration_state.winter_offer` itself (`campfire:food.raw_meat=2`), so
+    there is no new column, and a binary from before reads such an offer as none. `CampfireMath` is the one arithmetic for the buttons, the tap and the
+    close; a button carries the km, the count, the thing and how much had been roasted before it, so a double tap redraws and takes nothing (`CampfireMath.tap`). The
+    item ids in that column are out of `/reload`'s live check on purpose: a thing no longer roasted simply loses its button and its receipt. Each roast has
+    its own verb and its own line (`WinterKeys.campfireButton` / `campfireDone`), required in both locales; the validator refuses an empty list and one
+    input roasted two ways.

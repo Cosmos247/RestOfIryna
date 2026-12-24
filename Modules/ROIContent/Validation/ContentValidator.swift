@@ -1644,8 +1644,8 @@ public enum ContentValidator {
         // card's, the meeting's own message, the 🏕 report's tag
         // (`WinterKeys`, each key names its screen). Required only while the
         // tuning carries a winter.
-        if bundle.tuning?.exploration.winter != nil {
-            for key in WinterKeys.required {
+        if let winter = bundle.tuning?.exploration.winter {
+            for key in WinterKeys.required(for: winter) {
                 for locale in locales.missing(key) {
                     issues.append(.init(severity: .error, file: "\(locale).json", path: "winter", id: nil,
                                         rule: "locale.key.missing",
@@ -2909,9 +2909,15 @@ public enum ContentValidator {
                 }
                 require(fire.roastMax >= 1, file, "winter.campfire.roastMax", "tuning.exploration.winter_roast",
                         "the hunter must roast at least one, found \(fire.roastMax)")
-                for (path, id) in [("winter.campfire.input", fire.input), ("winter.campfire.output", fire.output)] {
-                    require(itemIds.contains(id), file, path, "tuning.exploration.winter_roast",
-                            "unknown item \"\(id)\"")
+                require(!fire.roasts.isEmpty, file, "winter.campfire.roasts", "tuning.exploration.winter_roast",
+                        "the hunter must have something to roast")
+                require(Set(fire.roasts.map(\.input)).count == fire.roasts.count, file, "winter.campfire.roasts",
+                        "tuning.exploration.winter_roast", "one input roasted two ways — the row counts what went in by its id")
+                for (index, roast) in fire.roasts.enumerated() {
+                    for (path, id) in [("input", roast.input), ("output", roast.output)] {
+                        require(itemIds.contains(id), file, "winter.campfire.roasts[\(index)].\(path)",
+                                "tuning.exploration.winter_roast", "unknown item \"\(id)\"")
+                    }
                 }
                 require(sled.vigorCost >= 1, file, "winter.sled.vigorCost", "tuning.exploration.winter_sled",
                         "the help must cost something, found \(sled.vigorCost) — a free tap is a silver tap")

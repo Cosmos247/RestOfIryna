@@ -215,7 +215,8 @@ final public class ExplorationState: Model, @unchecked Sendable {
     @OptionalField(key: "winter_met")
     public var winterMetRaw: String?
 
-    /// The meeting whose message stands open under the last step — its kind,
+    /// The meeting whose message stands open under the last step — its kind (a
+    /// fire's with what it has roasted: `openWinterOffer`, `campfireRoasted`),
     /// the km it stands at and the message's id, so the next step can close
     /// it and a tap can tell its own message from an older one. All three nil
     /// once it is closed.
@@ -520,7 +521,15 @@ extension ExplorationState {
 
     /// The meeting standing open under the last step, if any.
     public var openWinterOffer: WinterMeeting? {
-        winterOffer.flatMap(WinterMeeting.init(rawValue:))
+        ForestWinter.offerKind(winterOffer)
+    }
+
+    /// What the open fire has roasted so far (2026-12-24): the embers' count
+    /// rides in the offer's own column (`CampfireMath.encode`), so it closes
+    /// with the offer.
+    public var campfireRoasted: [CampfireMath.Roasted] {
+        get { CampfireMath.decode(winterOffer) }
+        set { winterOffer = CampfireMath.encode(newValue) }
     }
 
     /// Forget the open meeting. Caller saves.

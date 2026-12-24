@@ -589,9 +589,13 @@ public enum SpecTables {
                           100 * WinterMath.chancePerWalk(weight: fire.weight, total: exploration.eventWeightTotal, steps: steps),
                           100 * WinterMath.chancePerWalk(weight: sled.weight, total: exploration.eventWeightTotal, steps: steps)))
         out.append("")
-        let restores = content.itemsById[fire.output]?.effects
-            .filter { $0.kind == .restoreVigor }.map(\.amount).reduce(0, +) ?? 0
-        out.append("**The fire** roasts up to \(fire.roastMax) × `\(fire.input)` → `\(fire.output)`: +\(restores) 🍖 each, up to +\(restores * fire.roastMax).")
+        let roasts = fire.roasts.map { roast in
+            (roast, content.itemsById[roast.output]?.effects
+                .filter { $0.kind == .restoreVigor }.map(\.amount).reduce(0, +) ?? 0)
+        }
+        out.append("**The fire** roasts up to \(fire.roastMax) units of everything together: "
+            + roasts.map { "`\($0.0.input)` → `\($0.0.output)` (+\($0.1) 🍖)" }.joined(separator: ", ")
+            + ". Up to +\((roasts.map { $0.1 }.max() ?? 0) * fire.roastMax) 🍖.")
         out.append("")
         let pool = tuning.progression.vigorPool
         let rewards = tuning.economy.questRewards

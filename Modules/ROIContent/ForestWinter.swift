@@ -90,6 +90,12 @@ public enum ForestWinter {
         met.isEmpty ? nil : met.map(\.rawValue).sorted().joined(separator: ",")
     }
 
+    /// The meeting a walk row's open offer names: the part before the colon —
+    /// a fire writes what it has roasted after it (`CampfireMath.encode`).
+    public static func offerKind(_ raw: String?) -> WinterMeeting? {
+        raw.flatMap { WinterMeeting(rawValue: String($0.prefix { $0 != ":" })) }
+    }
+
     // MARK: - The beast the hunter names
 
     /// The creature of the next band deeper than `km`: of every spawning band
@@ -110,6 +116,83 @@ public enum ForestWinter {
             }
         }
         return best?.id
+    }
+}
+
+/// The hunter's embers (2026-12-24, `spec-winter-forest.md` §2.19): so many
+/// portions a fire, of whatever he roasts, in as many taps as the player likes.
+/// What this fire has roasted stands on the walk's row, so a second tap or an
+/// old button can never take more than the embers hold.
+public enum CampfireMath {
+
+    /// So much of one thing roasted at this fire.
+    public struct Roasted: Equatable, Sendable {
+        public let input: String
+        public let count: Int
+
+        public init(input: String, count: Int) {
+            self.input = input
+            self.count = count
+        }
+    }
+
+    /// One button: a roast and how many units of it fit.
+    public struct Choice: Equatable, Sendable {
+        public let roast: CampfireRoastDTO
+        public let count: Int
+    }
+
+    public static func total(_ roasted: [Roasted]) -> Int {
+        roasted.reduce(0) { $0 + $1.count }
+    }
+
+    /// The portions the embers still hold.
+    public static func left(_ roasted: [Roasted], fire: CampfireTuningDTO) -> Int {
+        max(0, fire.roastMax - total(roasted))
+    }
+
+    /// The buttons: everything he roasts that the bag holds, each as many as
+    /// the embers still take. Empty when there is nothing to roast or no embers.
+    public static func choices(_ roasted: [Roasted], held: [String: Int], fire: CampfireTuningDTO) -> [Choice] {
+        let left = left(roasted, fire: fire)
+        return fire.roasts.compactMap { roast in
+            let count = min(left, held[roast.input] ?? 0)
+            return count > 0 ? Choice(roast: roast, count: count) : nil
+        }
+    }
+
+    /// What a tap on a button roasts: the choice as it stands now, if the button
+    /// still shows it — its count, and how much had been roasted before it. Nil
+    /// for the second of a double tap, a button from before another roast, and a
+    /// bag that moved: the caller redraws and takes nothing.
+    public static func tap(input: String, shown: Int, before: Int, roasted: [Roasted], held: [String: Int],
+                           fire: CampfireTuningDTO) -> Choice? {
+        guard total(roasted) == before else { return nil }
+        return choices(roasted, held: held, fire: fire).first { $0.roast.input == input && $0.count == shown }
+    }
+
+    /// `roasted` with one more tap in it, the newest last.
+    public static func adding(_ count: Int, of input: String, to roasted: [Roasted]) -> [Roasted] {
+        let before = roasted.first { $0.input == input }?.count ?? 0
+        return roasted.filter { $0.input != input } + [Roasted(input: input, count: before + count)]
+    }
+
+    /// The walk row's open offer: `campfire`, then
+    /// `campfire:food.raw_meat=2,food.potato=1` once something was roasted.
+    public static func encode(_ roasted: [Roasted]) -> String {
+        let kind = WinterMeeting.campfire.rawValue
+        guard !roasted.isEmpty else { return kind }
+        return kind + ":" + roasted.map { "\($0.input)=\($0.count)" }.joined(separator: ",")
+    }
+
+    public static func decode(_ raw: String?) -> [Roasted] {
+        guard let raw, ForestWinter.offerKind(raw) == .campfire,
+              let colon = raw.firstIndex(of: ":") else { return [] }
+        return raw[raw.index(after: colon)...].split(separator: ",").compactMap { part in
+            let pair = part.split(separator: "=")
+            guard pair.count == 2, let count = Int(pair[1]), count > 0 else { return nil }
+            return Roasted(input: String(pair[0]), count: count)
+        }
     }
 }
 
@@ -141,11 +224,15 @@ public enum WinterKeys {
 
     // The meeting's own message under the step (`ExplorationController+Winter`).
 
-    /// The hunter's offer, its button's verb, the roast's line, and the line
-    /// the message reads once the walk has moved on (also the stale tap's alert).
+    /// The hunter's offer (`%{n}` portions, by count), the line of what the
+    /// embers still take (`%{n}`), and the line the message reads once the walk
+    /// has moved on (also the stale tap's alert).
     public static let campfireOffer = "exploration.winter.campfire.offer"
-    public static let campfireButton = "exploration.winter.campfire.button"
-    public static let campfireDone = "exploration.winter.campfire.done"
+    public static let campfireMore = "exploration.winter.campfire.more"
+    /// A roast's own verb on its button and its line after the tap, by what
+    /// goes into the fire: meat is fried, a potato is baked.
+    public static func campfireButton(_ input: String) -> String { "exploration.winter.campfire.button.\(input)" }
+    public static func campfireDone(_ input: String) -> String { "exploration.winter.campfire.done.\(input)" }
     public static let campfireLeft = "exploration.winter.campfire.left"
     /// The carter's call, the button's verb, the two endings, the message once
     /// passed by, and the stale tap's alert.
@@ -160,13 +247,14 @@ public enum WinterKeys {
 
     public static let passiveTrip = "exploration.winter.passive.trip"
 
-    /// Every key above — what the validator requires in both locales.
-    public static var required: [String] {
+    /// Every key above — what the validator requires in both locales, with
+    /// each of the fire's roasts.
+    public static func required(for winter: WinterTuningDTO) -> [String] {
         trips.map(\.key) + silver.map(\.key) + [
             campfire, campfireBeast, campfireNoBeast, sled,
-            campfireOffer, campfireButton, campfireDone, campfireLeft,
+            campfireOffer, campfireMore, campfireLeft,
             sledOffer, sledButton, sledHelped, sledEmptyPurse, sledPassed, sledLeft,
             passiveTrip
-        ]
+        ] + winter.campfire.roasts.flatMap { [campfireButton($0.input), campfireDone($0.input)] }
     }
 }

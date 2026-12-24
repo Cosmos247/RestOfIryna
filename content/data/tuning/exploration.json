@@ -66,9 +66,17 @@
   ],
   "winter" : {
     "campfire" : {
-      "input" : "food.raw_meat",
-      "output" : "food.roasted_meat",
-      "roastMax" : 2,
+      "roastMax" : 3,
+      "roasts" : [
+        {
+          "input" : "food.raw_meat",
+          "output" : "food.roasted_meat"
+        },
+        {
+          "input" : "food.potato",
+          "output" : "food.baked_potato"
+        }
+      ],
       "weight" : 1
     },
     "from" : "12-01",

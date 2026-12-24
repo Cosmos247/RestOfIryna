@@ -1041,15 +1041,26 @@ public struct CampfireTuningDTO: Codable, Sendable, Equatable {
     /// Taken from the finds of every row of the walk's table, in winter, once a
     /// walk, the active walk only.
     public let weight: Int
-    /// The most units the hunter roasts at one fire.
+    /// The most units the hunter roasts at one fire, of everything together.
     public let roastMax: Int
-    /// What he roasts (`food.raw_meat`) and what it becomes (`food.roasted_meat`).
+    /// What he roasts and what it becomes, in the order his buttons stand
+    /// (2026-12-24: the potato beside the meat; one pair before).
+    public let roasts: [CampfireRoastDTO]
+
+    public init(weight: Int, roastMax: Int, roasts: [CampfireRoastDTO]) {
+        self.weight = weight
+        self.roastMax = roastMax
+        self.roasts = roasts
+    }
+}
+
+/// One thing the hunter roasts: a unit of `input` out of the bag, a unit of
+/// `output` into it.
+public struct CampfireRoastDTO: Codable, Sendable, Equatable {
     public let input: String
     public let output: String
 
-    public init(weight: Int, roastMax: Int, input: String, output: String) {
-        self.weight = weight
-        self.roastMax = roastMax
+    public init(input: String, output: String) {
         self.input = input
         self.output = output
     }

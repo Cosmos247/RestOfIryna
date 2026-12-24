@@ -14,7 +14,10 @@
 //
 //  Every tap asks whether the walk still stands at that meeting — the same kind,
 //  the same km, the same message — and a yes carries what its question showed
-//  (the fire's count, the sled's cost), so a stale or second tap spends nothing.
+//  (the fire's count and how much it had roasted, the sled's cost), so a stale or
+//  second tap spends nothing. The fire roasts more than one thing (2026-12-24,
+//  §2.19): its message stays open, with its receipts, while the embers hold a
+//  portion and the bag something raw.
 //
 
 import Fluent
@@ -72,7 +75,7 @@ extension ExplorationController {
 
     /// After the step's card: the meeting's own message, when the step met one.
     /// A meeting with a button is noted as met here — it comes once a walk. A
-    /// fire with no meat in the bag is a talk and is NOT counted (the owner,
+    /// fire with nothing to roast in the bag is a talk and is NOT counted (the owner,
     /// 2026-12-01): the meat comes from this walk's own boars and moose, mostly
     /// after the first fire would have rolled, so a talk must not spend the one
     /// roast a walk. The hunter may then talk more than once.
@@ -101,8 +104,8 @@ extension ExplorationController {
         try await state.save(on: context.db)
     }
 
-    /// The meeting's message: its text and its one button, or nil when the fire
-    /// has nothing to roast. The button carries the km and what it shows.
+    /// The meeting's message: its text and its buttons, or nil when the fire has
+    /// nothing to roast. A button carries the km and what it shows.
     func winterOffer(_ kind: WinterMeeting, km: Int,
                      context: Context) async throws -> (String, TGInlineKeyboardMarkup)? {
         guard let winter = ExplorationService.winterTuning, let userId = context.session.id else { return nil }
@@ -110,23 +113,9 @@ extension ExplorationController {
         let locale = context.session.locale
         switch kind {
         case .campfire:
-            let fire = winter.campfire
-            let held = try await InventoryEntry.totalQuantity(of: fire.input, for: userId, on: context.db)
-            let count = min(fire.roastMax, held)
-            guard count > 0 else { return nil }
-            // A taken job that waits for the raw meat says so before the tap,
-            // as the trader's card and every recipe card do (`QuestWarning`).
-            let warnings = await QuestWarning.lines(itemIds: [fire.input], for: context.session,
-                                                    on: context.db, lingo: lingo, locale: locale)
-            let text = ([lingo.localize(WinterKeys.campfireOffer, locale: locale)] + warnings)
-                .joined(separator: "\n")
-            let inputIcon = ItemCatalog.find(fire.input)?.icon.map { "\($0) " } ?? ""
-            let outputIcon = ItemCatalog.find(fire.output)?.icon.map { "\($0) " } ?? ""
-            let label = outputIcon + lingo.localize(WinterKeys.campfireButton, locale: locale)
-                + " \(inputIcon)×\(count)"
-            return (text, TGInlineKeyboardMarkup(inlineKeyboard: [[
-                TGInlineKeyboardButton(text: label, callbackData: "explore:fire:\(km):\(count)")
-            ]]))
+            let held = try await heldForFire(winter.campfire, userId: userId, context: context)
+            let (text, markup) = await fireScreen(winter.campfire, roasted: [], held: held, km: km, context: context)
+            return markup.map { (text, $0) }
         case .sled:
             let cost = VigorService.cost(base: winter.sled.vigorCost, for: context.session)
             let label = "💪 " + lingo.localize(WinterKeys.sledButton, locale: locale) + " · 🍖 \(cost)"
@@ -138,6 +127,66 @@ extension ExplorationController {
             }
             return (lingo.localize(WinterKeys.sledOffer, locale: locale), TGInlineKeyboardMarkup(inlineKeyboard: rows))
         }
+    }
+
+    /// What the bag holds of everything the hunter roasts, by id.
+    private func heldForFire(_ fire: CampfireTuningDTO, userId: UUID, context: Context) async throws -> [String: Int] {
+        var held: [String: Int] = [:]
+        for roast in fire.roasts {
+            held[roast.input] = try await InventoryEntry.totalQuantity(of: roast.input, for: userId, on: context.db)
+        }
+        return held
+    }
+
+    /// The fire's message as it stands: the hunter's offer, or the receipts of
+    /// what he has roasted with what the embers still take, and a button for
+    /// each thing that still fits — none, and no markup, when he is done.
+    private func fireScreen(_ fire: CampfireTuningDTO, roasted: [CampfireMath.Roasted], held: [String: Int], km: Int,
+                            context: Context) async -> (text: String, markup: TGInlineKeyboardMarkup?) {
+        let lingo = context.lingo
+        let locale = context.session.locale
+        let choices = CampfireMath.choices(roasted, held: held, fire: fire)
+        let left = CampfireMath.left(roasted, fire: fire)
+        var text = roasted.isEmpty
+            ? lingo.localize(WinterKeys.campfireOffer, count: left, locale: locale, interpolations: ["n": "\(left)"])
+            : fireReceipts(fire, roasted: roasted, lingo: lingo, locale: locale)
+        guard !choices.isEmpty else { return (text, nil) }
+        if !roasted.isEmpty {
+            text += "\n\n" + lingo.localize(WinterKeys.campfireMore, locale: locale, interpolations: ["n": "\(left)"])
+        }
+        // A taken job that waits for the raw thing says so before the tap, as
+        // the trader's card and every recipe card do (`QuestWarning`).
+        let warnings = await QuestWarning.lines(itemIds: choices.map(\.roast.input), for: context.session,
+                                                on: context.db, lingo: lingo, locale: locale)
+        text = ([text] + warnings).joined(separator: "\n")
+        let already = CampfireMath.total(roasted)
+        let rows = choices.map { choice -> [TGInlineKeyboardButton] in
+            let label = itemIcon(choice.roast.output)
+                + lingo.localize(WinterKeys.campfireButton(choice.roast.input), locale: locale)
+                + " \(itemIcon(choice.roast.input))×\(choice.count)"
+            return [TGInlineKeyboardButton(
+                text: label, callbackData: "explore:fire:\(km):\(choice.count):\(choice.roast.input):\(already)")]
+        }
+        return (text, TGInlineKeyboardMarkup(inlineKeyboard: rows))
+    }
+
+    /// The last roast's line, then one receipt for each thing roasted here.
+    private func fireReceipts(_ fire: CampfireTuningDTO, roasted: [CampfireMath.Roasted],
+                              lingo: Lingo, locale: String) -> String {
+        let done = roasted.compactMap { entry in
+            fire.roasts.first { $0.input == entry.input }.map { (roast: $0, count: entry.count) }
+        }
+        guard let last = done.last else { return lingo.localize(WinterKeys.campfireLeft, locale: locale) }
+        let story = itemIcon(last.roast.output) + lingo.localize(WinterKeys.campfireDone(last.roast.input), locale: locale)
+        let receipts = done.map { entry in
+            "\(itemLabelWithIcon(entry.roast.input, lingo: lingo, locale: locale)) ×\(entry.count) → "
+                + "\(itemLabelWithIcon(entry.roast.output, lingo: lingo, locale: locale)) ×\(entry.count)"
+        }
+        return ([story] + receipts).joined(separator: "\n")
+    }
+
+    private func itemIcon(_ itemId: String) -> String {
+        ItemCatalog.find(itemId)?.icon.map { "\($0) " } ?? ""
     }
 
     /// What the meeting's message reads once the walk has moved on.
@@ -167,9 +216,17 @@ extension ExplorationController {
             return
         }
         if let messageId = state.winterOfferMessageId {
+            // A fire that has roasted something keeps its receipts; only its
+            // embers and its buttons go.
+            let roasted = state.campfireRoasted
+            let text: String
+            if kind == .campfire, !roasted.isEmpty, let fire = ExplorationService.winterTuning?.campfire {
+                text = fireReceipts(fire, roasted: roasted, lingo: context.lingo, locale: context.session.locale)
+            } else {
+                text = winterLeftText(kind, lingo: context.lingo, locale: context.session.locale)
+            }
             await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: false,
-                             text: winterLeftText(kind, lingo: context.lingo, locale: context.session.locale),
-                             replyMarkup: nil, bot: context.bot)
+                             text: text, replyMarkup: nil, bot: context.bot)
         }
         state.clearWinterOffer()
         try? await state.save(on: context.db)
@@ -177,11 +234,13 @@ extension ExplorationController {
 
     // MARK: - The taps
 
-    /// `explore:fire:<km>:<count>` and `explore:sled:<km>:<cost>`.
+    /// `explore:fire:<km>:<count>:<input>:<roasted before>` and
+    /// `explore:sled:<km>:<cost>`. A fire's button from before 2026-12-24 has the
+    /// sled's four parts and means the first roast of a fresh fire.
     func onWinterButton(context: Context, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage,
                         data: String) async throws {
         let parts = data.split(separator: ":").map(String.init)
-        let kind: WinterMeeting? = parts.count == 4
+        let kind: WinterMeeting? = parts.count == 4 || parts.count == 6
             ? (parts[1] == "fire" ? .campfire : (parts[1] == "sled" ? .sled : nil)) : nil
         guard let kind, let km = Int(parts[2]), let shown = Int(parts[3]) else {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
@@ -201,7 +260,9 @@ extension ExplorationController {
             }
             switch kind {
             case .campfire:
-                try await roastAtFire(winter.campfire, shown: shown, state: state,
+                let input = parts.count == 6 ? parts[4] : winter.campfire.roasts.first?.input ?? ""
+                let before = parts.count == 6 ? Int(parts[5]) ?? 0 : 0
+                try await roastAtFire(winter.campfire, input: input, shown: shown, before: before, state: state,
                                       context: context, query: query, message: message)
             case .sled:
                 try await helpTheSled(winter.sled, shown: shown, state: state,
@@ -228,44 +289,50 @@ extension ExplorationController {
             replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: [])))
     }
 
-    /// The hunter roasts `shown` raw meat (§3.4): out of the bag, into the bag
-    /// roasted, in one transaction; the walk's haul names it at the door.
-    private func roastAtFire(_ fire: CampfireTuningDTO, shown: Int, state: ExplorationState, context: Context,
-                             query: TGCallbackQuery, message: TGMaybeInaccessibleMessage) async throws {
+    /// The hunter roasts `shown` of `input` (§3.4): out of the bag, into the bag
+    /// roasted, in one transaction; the walk's haul names it at the door. The
+    /// fire stays open while its embers and the bag have more (2026-12-24).
+    private func roastAtFire(_ fire: CampfireTuningDTO, input: String, shown: Int, before: Int, state: ExplorationState,
+                             context: Context, query: TGCallbackQuery, message: TGMaybeInaccessibleMessage) async throws {
         guard let userId = context.session.id else {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
             return
         }
-        let held = try await InventoryEntry.totalQuantity(of: fire.input, for: userId, on: context.db)
-        let count = min(fire.roastMax, held)
-        // The bag moved since the button was drawn (a discard): redraw the
-        // offer with what it holds now, or take the button away at none.
-        guard count == shown, count > 0 else {
+        let roasted = state.campfireRoasted
+        let held = try await heldForFire(fire, userId: userId, context: context)
+        // The bag or the embers moved since the button was drawn (a discard, a
+        // second tap): redraw the fire as it stands, without its buttons at none.
+        guard let choice = CampfireMath.tap(input: input, shown: shown, before: before, roasted: roasted, held: held,
+                                            fire: fire) else {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
-            if let (text, markup) = try await winterOffer(.campfire, km: state.stepsDeep, context: context) {
-                await editScreen(message, text: text, replyMarkup: markup, bot: context.bot)
-            } else {
-                await editScreen(message, text: context.lingo.localize(WinterKeys.campfireOffer, locale: context.session.locale),
-                                 replyMarkup: nil, bot: context.bot)
-            }
+            let (text, markup) = await fireScreen(fire, roasted: roasted, held: held, km: state.stepsDeep, context: context)
+            await editScreen(message, text: text, replyMarkup: markup, bot: context.bot)
             return
         }
+        let count = choice.count, output = choice.roast.output
+        let after = CampfireMath.adding(count, of: input, to: roasted)
+        var heldAfter = held
+        heldAfter[input] = (held[input] ?? 0) - count
         let user = context.session
         // One unit out, one unit in, so the bag's room never changes — and the
-        // pair, the haul and the offer's close are ONE transaction: a failed add
-        // must not eat the meat, and a roast written without its close would let
-        // a second tap on the same button roast again.
+        // pair, the haul and what the fire has roasted are ONE transaction: a failed
+        // add must not eat the meat, and a roast written without its count would
+        // let a second tap on the same button roast again.
         state.recordHaul { haul in
-            haul.spend(fire.input, quantity: count)
-            haul.take(fire.output, quantity: count)
+            haul.spend(input, quantity: count)
+            haul.take(output, quantity: count)
         }
-        state.clearWinterOffer()
+        if CampfireMath.choices(after, held: heldAfter, fire: fire).isEmpty {
+            state.clearWinterOffer()
+        } else {
+            state.campfireRoasted = after
+        }
         do {
             try await context.db.transaction { db in
-                guard try await InventoryEntry.remove(fire.input, quantity: count, from: user, on: db) else {
+                guard try await InventoryEntry.remove(input, quantity: count, from: user, on: db) else {
                     throw WinterRoastError.meatGone
                 }
-                try await InventoryEntry.add(fire.output, quantity: count, to: user, on: db)
+                try await InventoryEntry.add(output, quantity: count, to: user, on: db)
                 try await state.save(on: db)
             }
         } catch InventoryError.inventoryFull {
@@ -278,12 +345,8 @@ extension ExplorationController {
             return
         }
 
-        let lingo = context.lingo, locale = context.session.locale
-        let outputIcon = ItemCatalog.find(fire.output)?.icon.map { "\($0) " } ?? ""
-        let receipt = "\(itemLabelWithIcon(fire.input, lingo: lingo, locale: locale)) ×\(count) → "
-            + "\(itemLabelWithIcon(fire.output, lingo: lingo, locale: locale)) ×\(count)"
-        let text = outputIcon + lingo.localize(WinterKeys.campfireDone, locale: locale) + "\n" + receipt
-        await editScreen(message, text: text, replyMarkup: nil, bot: context.bot)
+        let (text, markup) = await fireScreen(fire, roasted: after, held: heldAfter, km: state.stepsDeep, context: context)
+        await editScreen(message, text: text, replyMarkup: markup, bot: context.bot)
         _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id))
     }
 
