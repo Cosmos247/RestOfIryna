@@ -597,7 +597,7 @@ public enum ExplorationService {
         var drops: [(itemId: String, quantity: Int)] = []
         for drop in enemy.lootTable {
             if Double.random(in: 0...1) < drop.chance {
-                drops.append((drop.itemId, drop.quantity))
+                drops.append((drop.itemId, Int.random(in: drop.quantity)))
             }
         }
         return drops

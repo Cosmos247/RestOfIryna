@@ -150,10 +150,10 @@ public enum ContentValidator {
                                         rule: "identity.loot.chance_range",
                                         message: "chance \(drop.chance) is outside 0…1"))
                 }
-                if drop.quantity < 1 {
+                if drop.quantity.min < 1 || drop.quantity.max < drop.quantity.min {
                     issues.append(.init(severity: .error, file: "enemies.json", path: "\(path).loot[\(lootIndex)]", id: enemy.id,
                                         rule: "identity.loot.quantity",
-                                        message: "quantity must be >= 1, found \(drop.quantity)"))
+                                        message: "a drop would hand over \(drop.quantity.min)...\(drop.quantity.max) — both ends must be at least 1, the lower first"))
                 }
             }
         }

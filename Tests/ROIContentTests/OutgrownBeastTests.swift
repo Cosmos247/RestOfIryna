@@ -4,16 +4,18 @@
 //
 //  Created by Dmytro Ihnatyuhin on 25.12.2026.
 //
-//  What a beast pays once the player has outgrown it (`spec-bestiary.md` §17,
-//  the owner's pick of 2026-12-25): the first 5 levels of gap free, then −5% XP
-//  a level and never below 70%. What is pinned here is what a later edit could
-//  undo without noticing:
+//  What a beast pays and leaves once the player has outgrown it
+//  (`spec-bestiary.md` §17, the owner's picks of 2026-12-25): the first 5 levels
+//  of gap free, then −5% XP a level and never below 70%; from the moose on, raw
+//  meat 1–2 pieces at 60% and hide at 40%. What is pinned here is what a later
+//  edit could undo without noticing:
 //
 //  - nobody below level 7 meets the rule, whatever they hunt;
 //  - at every player level a deeper beast still pays at least as much as a
 //    shallower one, so depth goes on being what pays;
 //  - the floor is a floor: past it nothing falls further, so the roster's end at
-//    level 15 cannot wall the climb, as 8% a level down to a tenth once did.
+//    level 15 cannot wall the climb, as 8% a level down to a tenth once did;
+//  - the boar and the fox, which newcomers hunt, keep their drops.
 //
 
 import XCTest
@@ -84,6 +86,44 @@ final class OutgrownBeastTests: XCTestCase {
                 XCTAssertLessThan(xp(shallower, at: level, spec), xp(deeper, at: level, spec),
                                   "\(shallower.id) against \(deeper.id) at level \(level)")
             }
+        }
+    }
+
+    // MARK: - The drops
+
+    func testTheDropsFromTheMooseOn() throws {
+        let beasts = try shipped().beasts
+        let meat = ["enemy.wild_moose", "enemy.wild_stag", "enemy.wild_buffalo",
+                    "enemy.wild_tusker", "enemy.wild_bear", "enemy.wild_aurochs"]
+        for beast in beasts where beast.level >= 6 {
+            let hide = try XCTUnwrap(beast.loot.first { $0.itemId == "mat.hide" }, beast.id)
+            XCTAssertEqual(hide.chance, 0.4, beast.id)
+            let raw = beast.loot.first { $0.itemId == "food.raw_meat" }
+            XCTAssertEqual(raw != nil, meat.contains(beast.id), beast.id)
+            if let raw {
+                XCTAssertEqual(raw.chance, 0.6, beast.id)
+                XCTAssertEqual(raw.quantityRange, 1...2, beast.id)
+                XCTAssertEqual(raw.meanQuantity, 1.5, beast.id)
+            }
+        }
+        let boar = try XCTUnwrap(beasts.first { $0.id == "enemy.wild_boar" })
+        XCTAssertEqual(boar.loot.prefix(2).map(\.chance), [0.7, 0.8])
+        XCTAssertEqual(boar.loot.map(\.quantityRange), [1...1, 1...1, 1...1])
+        XCTAssertEqual(beasts.first { $0.id == "enemy.rabid_fox" }?.loot.first?.chance, 0.7)
+    }
+
+    /// The file's three forms — a number, a range, nothing — and back again.
+    func testAQuantityReadsAsANumberOrARange() throws {
+        func read(_ quantity: String) throws -> EnemyLootDropDTO {
+            try JSONDecoder().decode(EnemyLootDropDTO.self,
+                                     from: Data("{\"itemId\": \"mat.hide\", \"chance\": 0.4\(quantity)}".utf8))
+        }
+        XCTAssertEqual(try read("").quantityRange, 1...1)
+        XCTAssertEqual(try read(", \"quantity\": 2").quantityRange, 2...2)
+        XCTAssertEqual(try read(", \"quantity\": {\"min\": 1, \"max\": 2}").quantityRange, 1...2)
+        XCTAssertThrowsError(try read(", \"quantity\": \"two\""))
+        for drop in [try read(", \"quantity\": 2"), try read(", \"quantity\": {\"min\": 1, \"max\": 2}")] {
+            XCTAssertEqual(try JSONDecoder().decode(EnemyLootDropDTO.self, from: JSONEncoder().encode(drop)), drop)
         }
     }
 }

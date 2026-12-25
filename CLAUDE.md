@@ -434,10 +434,11 @@ whose enemy id no longer resolves, which ends the expedition rather than trappin
 every `explore:mode:` / `explore:dur:` / `explore:wear:` tap asks `edgeIsStale` (road · capital ·
 expedition) first — an old edge used to start an expedition from the capital or the road.
 
-**A creature's number is its rung, and a kill pays its full XP at any player level.** Bands run
-km 3N−3…3N+1, the last creature stretched to the horizon at km 49. `xpLevelDiff.perLevel` is 0;
-the knob stays, so the penalty can come back by `/reload`, and so does the damage shift
-(`levelDiff`). The validator guards the ladder: **a creature whose band starts deeper may never
+**A creature's number is its rung, and an outgrown one pays less** (`spec-bestiary.md` §17, 2026-12-25). Bands run
+km 3N−3…3N+1, the last creature stretched to the horizon at km 49. `progression.json` → `xpLevelDiff`: 5 levels of gap free, then
+−5% XP each, **never below 70% — the roster ends at level 15, so a low floor walls the climb** (the old 10% did). From the moose on
+meat drops 1–2 at 60%, hide at 40%; the boar and the fox, the newcomers' beasts, keep their drops. A loot count may be a range. The damage
+shift is `levelDiff`'s own. The validator guards the ladder: **a creature whose band starts deeper may never
 pay less XP than one whose band starts shallower** (`enemy.xp_falls_with_depth`). `simulate`'s
 pace table cannot see any of this — it assumes on-level fights and never walks from the manor;
 `content/spec/spec-bestiary.md` §10.5 describes the expedition model that can. Auto-memory

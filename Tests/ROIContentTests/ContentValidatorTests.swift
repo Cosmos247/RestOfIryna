@@ -45,6 +45,20 @@ final class ContentValidatorTests: XCTestCase {
         XCTAssertEqual(report.errors.first?.rule, "reference.item.unknown")
     }
 
+    /// A drop's count may be a range since 2026-12-25; one the roll cannot draw
+    /// from, or one that could hand over nothing, is refused.
+    func testALootRangeTheRollCannotDrawFromIsAnError() {
+        for (min, max, refused) in [(1, 2, false), (2, 1, true), (0, 2, true), (0, 0, true)] {
+            let enemy = EnemyDTO(id: "enemy.wild_boar", tier: 1, icon: "🐗", xpReward: 5,
+                                 stats: EnemyStatsDTO(hp: 18, attack: 14, defense: 1),
+                                 depth: IntRangeDTO(min: 1, max: 10),
+                                 loot: [EnemyLootDropDTO(itemId: "mat.hide", chance: 0.8,
+                                                         quantity: IntRangeDTO(min: min, max: max))])
+            let report = ContentValidator.validate(bundle(items: [hide()], enemies: [enemy]))
+            XCTAssertEqual(report.errors.contains { $0.rule == "identity.loot.quantity" }, refused, "\(min)...\(max)")
+        }
+    }
+
     func testInvertedDepthRangeIsAnError() {
         let enemy = EnemyDTO(id: "enemy.x", tier: 1, icon: "🐗", xpReward: 1,
                              stats: EnemyStatsDTO(hp: 10, attack: 2, defense: 0),

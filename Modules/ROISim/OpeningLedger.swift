@@ -301,7 +301,7 @@ public enum OpeningLedger {
                     // kitchen recipe — the kitchen being a room of the estate
                     // this stretch ends by unlocking.
                     for drop in enemy.loot {
-                        let expected = drop.chance * Double(drop.quantity)
+                        let expected = drop.chance * drop.meanQuantity
                         let direct = restore(drop.itemId)
                         if direct > 0 { foodPerKill += share * expected * direct }
                         else { lockedPerKill += share * expected * cookedValue(of: drop.itemId) }

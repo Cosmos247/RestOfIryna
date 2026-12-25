@@ -70,7 +70,7 @@ final class TrophyTests: XCTestCase {
 
         func expected(_ enemy: EnemyDTO) -> Double {
             enemy.loot.filter { $0.itemId.hasPrefix(prefix) }
-                .reduce(0) { $0 + $1.chance * Double($1.quantity) }
+                .reduce(0) { $0 + $1.chance * $1.meanQuantity }
         }
         for deep in spawnable {
             let deepMin = deep.depth?.min ?? 0

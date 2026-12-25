@@ -1295,7 +1295,13 @@ enum ContentDigest {
 
     private static func fingerprint(_ enemy: Enemy) -> String {
         let loot = enemy.lootTable
-            .map { "\($0.itemId)@\($0.chance)x\($0.quantity)" }
+            // A fixed count prints as it did before a range could stand here
+            // (2026-12-25), so only a row that rolls moves the half.
+            .map { drop in
+                let count = drop.quantity.count == 1 ? "\(drop.quantity.lowerBound)"
+                    : "\(drop.quantity.lowerBound)-\(drop.quantity.upperBound)"
+                return "\(drop.itemId)@\(drop.chance)x\(count)"
+            }
             .joined(separator: "|")
         return [
             enemy.id, enemy.nameKey, "\(enemy.tier)", "\(enemy.hp)", "\(enemy.attack)",

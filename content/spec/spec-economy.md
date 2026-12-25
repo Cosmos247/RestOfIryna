@@ -150,23 +150,23 @@ an income by the hour that a table by the kill cannot hold.
 | 8 | 3 | 71.0 | 8.7 | 100% | 11.1 | 48 | 97 | 8 | **+58** | +268 |
 | 9 | 3,4 | 86.6 | 8.7 | 100% | 9.1 | 40 | 79 | 9 | **+67** | +170 |
 | 11 | 4 | 110.0 | 8.6 | 100% | 7.2 | 28 | 61 | 11 | **+70** | +70 |
-| 12 | 4,6 | 140.0 | 9.5 | 100% | 5.6 | 22 | 54 | 12 | **+71** | +217 |
-| 14 | 6 | 160.0 | 10.1 | 99% | 4.9 | 19 | 50 | 14 | **+70** | +283 |
-| 15 | 6,7 | 185.0 | 10.7 | 98% | 4.3 | 17 | 45 | 15 | **+71** | +255 |
-| 17 | 7 | 210.0 | 11.2 | 97% | 3.8 | 15 | 42 | 17 | **+71** | +233 |
-| 18 | 7,8 | 227.6 | 12.0 | 83% | 3.5 | 13 | 41 | 18 | **+69** | +219 |
-| 20 | 8 | 270.0 | 13.9 | 50% | 2.9 | 11 | 40 | 20 | **+66** | +192 |
-| 21 | 8,9 | 306.9 | 12.0 | 62% | 2.6 | 9 | 31 | 21 | **+72** | +115 |
+| 12 | 4,6 | 140.0 | 9.5 | 100% | 5.6 | 22 | 54 | 12 | **+71** | +153 |
+| 14 | 6 | 160.0 | 10.1 | 99% | 4.9 | 19 | 50 | 14 | **+70** | +190 |
+| 15 | 6,7 | 185.0 | 10.7 | 98% | 4.3 | 17 | 45 | 15 | **+71** | +175 |
+| 17 | 7 | 210.0 | 11.2 | 97% | 3.8 | 15 | 42 | 17 | **+71** | +162 |
+| 18 | 7,8 | 227.6 | 12.0 | 83% | 3.5 | 13 | 41 | 18 | **+69** | +153 |
+| 20 | 8 | 270.0 | 13.9 | 50% | 2.9 | 11 | 40 | 20 | **+66** | +137 |
+| 21 | 8,9 | 306.9 | 12.0 | 62% | 2.6 | 9 | 31 | 21 | **+72** | +96 |
 | 23 | 9 | 330.0 | 10.8 | 70% | 2.4 | 8 | 26 | 23 | **+74** | +74 |
 | 24 | 9,10 | 366.0 | 12.7 | 64% | 2.2 | 7 | 27 | 24 | **+71** | +71 |
 | 26 | 10 | 390.0 | 13.9 | 60% | 2.0 | 7 | 28 | 26 | **+68** | +68 |
-| 27 | 10,11 | 410.6 | 13.4 | 43% | 1.9 | 7 | 26 | 27 | **+69** | +93 |
-| 29 | 11 | 460.0 | 12.1 | 0% | 1.7 | 6 | 21 | 29 | **+71** | +145 |
-| 30 | 11,12 | 495.0 | 11.7 | 0% | 1.6 | 5 | 19 | 30 | **+72** | +143 |
-| 32 | 12 | 530.0 | 11.3 | 0% | 1.5 | 4 | 17 | 32 | **+71** | +139 |
-| 33 | 12,13 | 570.0 | 11.2 | 0% | 1.4 | 4 | 15 | 33 | **+71** | +134 |
-| 35 | 13 | 610.0 | 11.0 | 0% | 1.3 | 4 | 14 | 35 | **+70** | +129 |
-| 36 | 13,14 | 659.2 | 10.1 | 0% | 1.2 | 4 | 12 | 36 | **+70** | +92 |
+| 27 | 10,11 | 410.6 | 13.4 | 43% | 1.9 | 7 | 26 | 27 | **+69** | +83 |
+| 29 | 11 | 460.0 | 12.1 | 0% | 1.7 | 6 | 21 | 29 | **+71** | +113 |
+| 30 | 11,12 | 495.0 | 11.7 | 0% | 1.6 | 5 | 19 | 30 | **+72** | +111 |
+| 32 | 12 | 530.0 | 11.3 | 0% | 1.5 | 4 | 17 | 32 | **+71** | +107 |
+| 33 | 12,13 | 570.0 | 11.2 | 0% | 1.4 | 4 | 15 | 33 | **+71** | +104 |
+| 35 | 13 | 610.0 | 11.0 | 0% | 1.3 | 4 | 14 | 35 | **+70** | +101 |
+| 36 | 13,14 | 659.2 | 10.1 | 0% | 1.2 | 4 | 12 | 36 | **+70** | +82 |
 | 38 | 14 | 690.0 | 9.5 | 0% | 1.1 | 3 | 11 | 38 | **+70** | +70 |
 | 39 | 14,15 | 705.0 | 9.4 | 0% | 1.1 | 3 | 10 | 39 | **+69** | +69 |
 | 41 | 15 | 780.0 | 8.7 | 0% | 1.0 | 3 | 9 | 41 | **+68** | +68 |
@@ -303,16 +303,16 @@ fails a build on a number the project has agreed to look at first.
 | `enemy.wild_eagle` | 2 | skirmisher | ×1.2 | 0.00 | 0.0 | 0.00 | 0.0 | 0.00 | `mat.trophy_feather` 0.05 |
 | `enemy.wild_boar` | 3 | normal | ×1.0 | 0.70 | 9.8 | 0.80 | 2.4 | 0.80 | `mat.trophy_fang` 0.05 |
 | `enemy.rabid_fox` | 4 | skirmisher | ×1.2 | 0.00 | 0.0 | 0.70 | 2.1 | 0.84 | `mat.trophy_fang` 0.05 |
-| `enemy.wild_moose` | 6 | normal | ×1.0 | 1.60 | 22.4 | 0.70 | 2.1 | 0.70 | `mat.trophy_horn` 0.15 |
-| `enemy.wild_stag` | 7 | normal | ×1.0 | 1.60 | 22.4 | 0.70 | 2.1 | 0.70 | `mat.trophy_horn` 0.15 |
-| `enemy.wild_buffalo` | 8 | brute | ×1.7 | 1.60 | 22.4 | 0.90 | 2.7 | 1.53 | `mat.trophy_horn` 0.15 |
-| `enemy.rabid_lynx` | 9 | skirmisher | ×1.2 | 0.00 | 0.0 | 0.70 | 2.1 | 0.84 | `mat.trophy_claw` 0.15 |
-| `enemy.rabid_wolf` | 10 | normal | ×1.0 | 0.00 | 0.0 | 0.80 | 2.4 | 0.80 | `mat.trophy_fang` 0.15 |
-| `enemy.wild_tusker` | 11 | brute | ×1.7 | 1.60 | 22.4 | 0.90 | 2.7 | 1.53 | `mat.trophy_fang` 0.15 |
-| `enemy.wild_bear` | 12 | brute | ×1.7 | 1.70 | 23.8 | 0.90 | 2.7 | 1.53 | `mat.trophy_claw` 0.15 |
-| `enemy.wild_aurochs` | 13 | brute | ×1.7 | 1.70 | 23.8 | 0.90 | 2.7 | 1.53 | `mat.trophy_horn` 0.15 |
-| `enemy.rabid_pack` | 14 | skirmisher | ×1.2 | 0.00 | 0.0 | 0.80 | 2.4 | 0.96 | `mat.trophy_fang` 0.15 |
-| `enemy.rabid_bear` | 15 | elite | ×3.0 | 0.00 | 0.0 | 1.80 | 5.4 | 5.40 | `mat.trophy_claw` 0.30 |
+| `enemy.wild_moose` | 6 | normal | ×1.0 | 0.90 | 12.6 | 0.40 | 1.2 | 0.40 | `mat.trophy_horn` 0.15 |
+| `enemy.wild_stag` | 7 | normal | ×1.0 | 0.90 | 12.6 | 0.40 | 1.2 | 0.40 | `mat.trophy_horn` 0.15 |
+| `enemy.wild_buffalo` | 8 | brute | ×1.7 | 0.90 | 12.6 | 0.40 | 1.2 | 0.68 | `mat.trophy_horn` 0.15 |
+| `enemy.rabid_lynx` | 9 | skirmisher | ×1.2 | 0.00 | 0.0 | 0.40 | 1.2 | 0.48 | `mat.trophy_claw` 0.15 |
+| `enemy.rabid_wolf` | 10 | normal | ×1.0 | 0.00 | 0.0 | 0.40 | 1.2 | 0.40 | `mat.trophy_fang` 0.15 |
+| `enemy.wild_tusker` | 11 | brute | ×1.7 | 0.90 | 12.6 | 0.40 | 1.2 | 0.68 | `mat.trophy_fang` 0.15 |
+| `enemy.wild_bear` | 12 | brute | ×1.7 | 0.90 | 12.6 | 0.40 | 1.2 | 0.68 | `mat.trophy_claw` 0.15 |
+| `enemy.wild_aurochs` | 13 | brute | ×1.7 | 0.90 | 12.6 | 0.40 | 1.2 | 0.68 | `mat.trophy_horn` 0.15 |
+| `enemy.rabid_pack` | 14 | skirmisher | ×1.2 | 0.00 | 0.0 | 0.40 | 1.2 | 0.48 | `mat.trophy_fang` 0.15 |
+| `enemy.rabid_bear` | 15 | elite | ×3.0 | 0.00 | 0.0 | 0.80 | 2.4 | 2.40 | `mat.trophy_claw` 0.30 |
 
 `lootMult` does not apply today — no award site reads it, so `hide`
 is what the table says regardless of archetype. `hide ×mult` is what
@@ -352,6 +352,10 @@ a loss is not; it is §2.
 > and now meets the player at km 2 instead of km 1; its `lootMultiplier` rose
 > ×0.5 → ×1.0 with the archetype, which changes nothing until §5 wires that
 > multiplier to quantity.
+
+> *Amended 2026-12-25 (`spec-bestiary.md` §17).* From the moose on a kill returns less: 0.90 meat for 1.60–1.70,
+> 0.40 hide for 0.70–0.90. The boar (0.70 and 0.80) is now close behind them in meat, and no beast returns more hide. For the most
+> active player that is about 1,360 → 1,000 🪙 of hide a day.
 
 > *Amended 2026-11-05, with the trophies (`spec-bestiary.md` §15).* The viper and
 > the eagle return something now — a venom and a feather, one kill in twenty — and

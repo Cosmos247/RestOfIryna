@@ -208,12 +208,15 @@
       "level" : 6,
       "loot" : [
         {
-          "chance" : 0.8,
+          "chance" : 0.6,
           "itemId" : "food.raw_meat",
-          "quantity" : 2
+          "quantity" : {
+            "max" : 2,
+            "min" : 1
+          }
         },
         {
-          "chance" : 0.7,
+          "chance" : 0.4,
           "itemId" : "mat.hide",
           "quantity" : 1
         },
@@ -245,12 +248,15 @@
       "level" : 7,
       "loot" : [
         {
-          "chance" : 0.8,
+          "chance" : 0.6,
           "itemId" : "food.raw_meat",
-          "quantity" : 2
+          "quantity" : {
+            "max" : 2,
+            "min" : 1
+          }
         },
         {
-          "chance" : 0.7,
+          "chance" : 0.4,
           "itemId" : "mat.hide",
           "quantity" : 1
         },
@@ -282,12 +288,15 @@
       "level" : 8,
       "loot" : [
         {
-          "chance" : 0.8,
+          "chance" : 0.6,
           "itemId" : "food.raw_meat",
-          "quantity" : 2
+          "quantity" : {
+            "max" : 2,
+            "min" : 1
+          }
         },
         {
-          "chance" : 0.9,
+          "chance" : 0.4,
           "itemId" : "mat.hide",
           "quantity" : 1
         },
@@ -319,7 +328,7 @@
       "level" : 9,
       "loot" : [
         {
-          "chance" : 0.7,
+          "chance" : 0.4,
           "itemId" : "mat.hide",
           "quantity" : 1
         },
@@ -351,7 +360,7 @@
       "level" : 10,
       "loot" : [
         {
-          "chance" : 0.8,
+          "chance" : 0.4,
           "itemId" : "mat.hide",
           "quantity" : 1
         },
@@ -383,12 +392,15 @@
       "level" : 11,
       "loot" : [
         {
-          "chance" : 0.8,
+          "chance" : 0.6,
           "itemId" : "food.raw_meat",
-          "quantity" : 2
+          "quantity" : {
+            "max" : 2,
+            "min" : 1
+          }
         },
         {
-          "chance" : 0.9,
+          "chance" : 0.4,
           "itemId" : "mat.hide",
           "quantity" : 1
         },
@@ -420,12 +432,15 @@
       "level" : 12,
       "loot" : [
         {
-          "chance" : 0.85,
+          "chance" : 0.6,
           "itemId" : "food.raw_meat",
-          "quantity" : 2
+          "quantity" : {
+            "max" : 2,
+            "min" : 1
+          }
         },
         {
-          "chance" : 0.9,
+          "chance" : 0.4,
           "itemId" : "mat.hide",
           "quantity" : 1
         },
@@ -457,12 +472,15 @@
       "level" : 13,
       "loot" : [
         {
-          "chance" : 0.85,
+          "chance" : 0.6,
           "itemId" : "food.raw_meat",
-          "quantity" : 2
+          "quantity" : {
+            "max" : 2,
+            "min" : 1
+          }
         },
         {
-          "chance" : 0.9,
+          "chance" : 0.4,
           "itemId" : "mat.hide",
           "quantity" : 1
         },
@@ -495,7 +513,7 @@
       "level" : 14,
       "loot" : [
         {
-          "chance" : 0.8,
+          "chance" : 0.4,
           "itemId" : "mat.hide",
           "quantity" : 1
         },
@@ -528,7 +546,7 @@
       "level" : 15,
       "loot" : [
         {
-          "chance" : 0.9,
+          "chance" : 0.4,
           "itemId" : "mat.hide",
           "quantity" : 2
         },

@@ -47,9 +47,30 @@ public struct IntRangeDTO: Codable, Sendable, Equatable {
 public struct EnemyLootDropDTO: Codable, Sendable, Equatable {
     public let itemId: String
     public let chance: Double
-    public let quantity: Int
+    /// How many units a drop hands over, both ends inclusive. The file carries
+    /// a plain number for a fixed count (`"quantity" : 1`, and absent means 1)
+    /// or a range the game rolls evenly (`{ "min" : 1, "max" : 2 }`, the meat
+    /// from the moose on — `spec-bestiary.md` §17, 2026-12-25).
+    public let quantity: IntRangeDTO
+
+    /// The range the roll draws from. An inverted range or one below 1 is a
+    /// validator error (`identity.loot.quantity`), so it never reaches the
+    /// game; read here anyway, it is one unit rather than a trap.
+    public var quantityRange: ClosedRange<Int> {
+        guard let range = quantity.closedRange, range.lowerBound >= 1 else { return 1...1 }
+        return range
+    }
+
+    /// What one drop hands over on average — the mean of `quantityRange`.
+    public var meanQuantity: Double {
+        Double(quantityRange.lowerBound + quantityRange.upperBound) / 2
+    }
 
     public init(itemId: String, chance: Double, quantity: Int = 1) {
+        self.init(itemId: itemId, chance: chance, quantity: IntRangeDTO(min: quantity, max: quantity))
+    }
+
+    public init(itemId: String, chance: Double, quantity: IntRangeDTO) {
         self.itemId = itemId
         self.chance = chance
         self.quantity = quantity
@@ -61,7 +82,22 @@ public struct EnemyLootDropDTO: Codable, Sendable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         itemId   = try c.decode(String.self, forKey: .itemId)
         chance   = try c.decode(Double.self, forKey: .chance)
-        quantity = try c.decodeIfPresent(Int.self, forKey: .quantity) ?? 1
+        if let fixed = try? c.decode(Int.self, forKey: .quantity) {
+            quantity = IntRangeDTO(min: fixed, max: fixed)
+        } else {
+            quantity = try c.decodeIfPresent(IntRangeDTO.self, forKey: .quantity) ?? IntRangeDTO(min: 1, max: 1)
+        }
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(itemId, forKey: .itemId)
+        try c.encode(chance, forKey: .chance)
+        if quantity.min == quantity.max {
+            try c.encode(quantity.min, forKey: .quantity)
+        } else {
+            try c.encode(quantity, forKey: .quantity)
+        }
     }
 }
 

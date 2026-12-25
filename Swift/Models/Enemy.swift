@@ -50,9 +50,11 @@ import Foundation
 public struct EnemyLootDrop: Sendable {
     public let itemId: String
     public let chance: Double   // 0.0 ... 1.0
-    public let quantity: Int
+    /// How many units the drop hands over — one number, or a range rolled
+    /// evenly (`EnemyLootDropDTO.quantityRange`).
+    public let quantity: ClosedRange<Int>
 
-    public init(itemId: String, chance: Double, quantity: Int = 1) {
+    public init(itemId: String, chance: Double, quantity: ClosedRange<Int> = 1...1) {
         self.itemId = itemId
         self.chance = chance
         self.quantity = quantity

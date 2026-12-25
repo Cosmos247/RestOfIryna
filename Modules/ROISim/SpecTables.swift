@@ -1434,7 +1434,7 @@ public enum SpecTables {
             where (enemy.depth?.max ?? 0) > 0 {
                 func expected(_ id: String) -> Double {
                     enemy.loot.filter { $0.itemId == id }
-                        .reduce(0.0) { $0 + $1.chance * Double($1.quantity) }
+                        .reduce(0.0) { $0 + $1.chance * $1.meanQuantity }
                 }
                 let meat = expected("food.raw_meat"), hide = expected("mat.hide")
                 let mult = archetypes[enemy.archetype]?.lootMultiplier ?? 1
