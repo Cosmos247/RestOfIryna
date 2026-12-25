@@ -1,7 +1,7 @@
 # The Compass — the last death's bag, found again on its km (2026-12-17)
 
 **Status: DECIDED by two quizzes 2026-12-17, signed off the same day (the owner: «Так, підписую» — the list of §2.6 and the guide's
-paragraph of §6 with it) and BUILT, committed (the commit after `aa63b39`), NOT live.** §2 holds the owner's decisions; §3 is how it plays, approved by the
+paragraph of §6 with it) and BUILT, committed (the commit after `aa63b39`), LIVE since 2026-12-17 23:44.** §2 holds the owner's decisions; §3 is how it plays, approved by the
 sign-off; §6 the copy the sign-off took; §7 the price, the owner's and later; §9 what the build decided. The code says
 `compass`; the player reads «🧭 Компас».
 

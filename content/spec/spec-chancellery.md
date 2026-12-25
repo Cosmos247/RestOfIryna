@@ -1,6 +1,6 @@
 # The Chancellery's charters — the renames (2026-12-16)
 
-**Status: signed off and BUILT 2026-12-16 (the owner: «Так, пиши»), committed 2026-12-17 at PLACEHOLDER prices (the owner: «Закоміть з тимчасовими цінами»), priced by the owner the same evening — 50 / 50 🟡 (§6) — NOT live.** The mechanics (§1) and the copy (§5)
+**Status: signed off and BUILT 2026-12-16 (the owner: «Так, пиши»), committed 2026-12-17 at PLACEHOLDER prices (the owner: «Закоміть з тимчасовими цінами»), priced by the owner the same evening — 50 / 50 🟡 (§6) — LIVE since 2026-12-17 23:44.** The mechanics (§1) and the copy (§5)
 are the owner's quizzes of 2026-12-16; §8 is what the build decided; the prices (§6) are the owner's and come after the mechanics («Давай спочатку зробимо механіку, потім будемо
 вирішувати по вартості»). The Chancellery itself — the zlatnyk, `treasury.json`, the class change — is `spec-economy.md` §7b and
 auto-memory `project-premium-currency-zlatnyk`; the name rules this spec reuses are `spec-names.md`.

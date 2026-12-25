@@ -11,20 +11,21 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-25)* **records of the outgrown beasts**. No restart.
+- *(next commit, 12-25)* **records of the 12-25 21:46 deploy**. No restart.
+- `850363f` (12-25) **records of the outgrown beasts**. No restart.
 - `662ff1e` (12-25) **leaner drops from the moose on** (`spec-bestiary.md` §17) — raw meat 1–2 at 60%, hide 40%; a loot count may be a range; 940 tests. `records` → `e609a6f8882b5c76`,
-  content hash → `de9e56dc`, COMBINED → `10646c0526fbdbad`. NOT live (a restart, no migration).
+  content hash → `de9e56dc`, COMBINED → `10646c0526fbdbad`. LIVE since the 2026-12-25 21:46 restart.
 - `572dbf8` (12-25) **an outgrown beast pays less XP** (`spec-bestiary.md` §17) — `xpLevelDiff.freeLevels` 5, −5% a level, floor 70% (schema **v38**); two guide rows; 937 tests.
-  `tuning` → `2485b3a990a338ea`, content hash → `389744b4`, COMBINED → `4dea0901b58c9933`. NOT live (a restart, no migration).
-- `c1ee777` (12-24) **the carols' bonus in the list of plots** — `CarolMath.bonusMark`, one mark for the list and the card; 925 tests, the digest unmoved. NOT live (a restart).
+  `tuning` → `2485b3a990a338ea`, content hash → `389744b4`, COMBINED → `4dea0901b58c9933`. LIVE since the 2026-12-25 21:46 restart.
+- `c1ee777` (12-24) **the carols' bonus in the list of plots** — `CarolMath.bonusMark`, one mark for the list and the card; 925 tests, the digest unmoved. LIVE since the 2026-12-25 21:46 restart.
 - *(next commit, 12-24 late evening)* **records of the hunter's fire**. No restart.
 - `a0e835e` (12-24) **the hunter's fire roasts potatoes too, three portions in all** — `winter.campfire.roasts` (schema **v37**), `CampfireMath`, one screen for the
-  offer and the receipts; 930 tests. `tuning` → `32fe6a1228cc3cb6`, content hash → `d93f21f2`, COMBINED → `6a64633966fff027`. NOT live (a restart, no migration).
+  offer and the receipts; 930 tests. `tuning` → `32fe6a1228cc3cb6`, content hash → `d93f21f2`, COMBINED → `6a64633966fff027`. LIVE since the 2026-12-25 21:46 restart.
 - `0810564` (12-24) **records of the window's rule**. No restart.
 - `d0a7d67` (12-24) **a window lit once a game day** — `CarolMath.canLight`, `LightResult.doneToday`, `window.done_today` / `window.empty.done`; 926 tests, the
-  digest unmoved. NOT live (a restart).
+  digest unmoved. LIVE since the 2026-12-25 21:46 restart.
 - `7c6e228` (12-24) **the deer's tracks at 0.42** of the steps without a fight (`deer.trackChance`, 0.25 before); `spec events` says which steps; 925 tests.
-  `records` → `ed49ba058dcaca60`, content hash → `0280f1d3`, COMBINED → `2bb97bd5c176edf1`. NOT live (`/reload` or a restart).
+  `records` → `ed49ba058dcaca60`, content hash → `0280f1d3`, COMBINED → `2bb97bd5c176edf1`. LIVE since the 2026-12-25 21:46 restart.
 - `a03800d` (12-24) **`live-ops.md`**: the carols' first evening, the day's answers to players, the post of the release. No restart.
 - `5028448` (12-24) **records of the 12-24 15:02 deploy**. No restart.
 - `0400b2a` (12-24) **records of the carols' three commits**; what production runs since 12-24 15:02. No restart.
@@ -1317,6 +1318,8 @@ Earlier, in the restart of 2026-09-12 19:43 on `aa18f57`:
 
 ## Digest baselines — superseded
 
+- **2026-12-24 15:02 → 2026-12-25 21:46** (`0400b2a`): `records 67c4a443570f74cb` · `tuning ebbb2db1e30ea291` · spawns / quests / king as now, content hash `8925e616`
+  (COMBINED `799ae64730fc7966`).
 - **2026-12-23 11:34 → 2026-12-24 15:02** (`5f6db9c`): `records dd5968289f14a110` · tuning / spawns / quests / king as now, content hash `470821af`
   (COMBINED `04ac3f72f0940421`).
 - **2026-12-22 19:27 → 2026-12-23 11:34** (built 19:24, not read there; the tree's): `records 9d3b452267fbe7b9` · `tuning 43709637b98cd9b8` · spawns /
@@ -1659,6 +1662,18 @@ What the owner asked, in order, and what it came to (the numbers: `rebalance.md`
 What the audits caught: the 🏕 governor planned the whole road home at the Devil's worst step (`roadCost` since); the guide priced the mage's flee
 as two spends; an `index.lock` (Xcode) made one `git add` fail silently inside a commit script, so a spec's lines landed in the next commit —
 the three unpushed commits were redone with a retry. **Check `git show --stat` of every commit a script makes.**
+
+## Deploy — 2026-12-25 21:46 (`0400b2a` → `850363f`, the server) — the outgrown beasts and the four changes of 12-24
+
+The owner pushed 11 commits and asked for the deploy and the restart. `git pull --ff-only`, a detached build (148.6 s), the digest equal to the Mac's (`records
+e609a6f8882b5c76` · `tuning 2485b3a990a338ea`, content hash `de9e56dc`, COMBINED `10646c0526fbdbad`). `pm2 restart ROI` 21:46:40; `ArtaniaChat` left alone (of the content it reads
+`arena.json` only, unchanged). No migration (114), schema v36 → **v38**. 155 registered, the top level 17; 21 walks and 10 fights stood through it. The log: 44 × 403 and one «chat not
+found» from the restart notice, 44 × 403 more from the owner's `/news` at 21:48 (110 of 154 delivered); no `[WATCHDOG]`, `[SCREEN]` or `[PHOTO]`.
+
+**Checked on live walks, ten minutes in:** the XP stored on the walks of players at 7, 10 and 15 equals the new rule's to the unit (384 for five wins, 411 by the old one;
+100 for two, 142 by the old one). Meat and hide fall from the moose and deeper there; too few kills yet to read the chances off them.
+At 22:04: 129 fights by 13 players, 16 harvests, 5 jobs, no error in the log after the `/news`. **The records pass that night** found marks of «NOT live» that older deploys had made untrue (the 12-19 blocks of
+`TODO.md`, ten specs, four FAQ rows) — a deploy's record must sweep the specs too, not only the files it touched.
 
 ## Deploy — 2026-12-24 15:02 (`5f6db9c` → `0400b2a`, the server) — the nine changes of 12-23 and the carols
 

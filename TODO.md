@@ -1526,7 +1526,7 @@ Full plan: `~/.claude/plans/roi-session-primer-eventual-wirth.md`
         - The number is the level (from №5 the number + 1 since 2026-10-30, `spec-bestiary.md` §14), and the band is km 3N−3…3N+1. The rabid bear is stretched
           to km 49, the owner's choice over an empty km 44–49.
         - XP comes from the number alone: every archetype `xpMultiplier` is 1.0.
-        - **The XP level-gap penalty is off** (`xpLevelDiff.perLevel` 0), because a creature's
+        - **The XP level-gap penalty is off** (`xpLevelDiff.perLevel` 0; back since 2026-12-25, milder — `spec-bestiary.md` §17), because a creature's
           number is a depth rung, not a player level. The damage shift `levelDiff` is kept.
         - The validator guard that forbade a zero penalty became `enemy.xp_falls_with_depth`.
 
@@ -2039,7 +2039,7 @@ Full plan: `~/.claude/plans/roi-session-primer-eventual-wirth.md`
       - the header of the screen that sells or spends them: `🟡 Ваші златники: 25`, as the Trader
         prints silver;
       - any price in zlatnyks: `RequirementLine`, `✅ 🟡 Златники  (25/10)`.
-- [x] **The rename charters** (2026-12-16, built, NOT live): «📜 Грамота про зміну імені», «📜 Грамота про зміну назви маєтку» —
+- [x] **The rename charters** (2026-12-16, LIVE since the 2026-12-17 23:44 restart): «📜 Грамота про зміну імені», «📜 Грамота про зміну назви маєтку» —
       `content/spec/spec-chancellery.md`; the prices the owner's.
 - [ ] Premium cosmetics system
 - [ ] Convenience items (slot expansions, speed-ups)
@@ -2061,6 +2061,9 @@ A parking lot for "interesting but not critical" ideas — collected as the proj
 - **Status effects (rabies)** *(was 4.3.5)* — bites from the rabid family (`enemy.rabid_lynx`, `enemy.rabid_wolf`) carry a chance to infect. Effect ticks over time (HP drain, stat penalty, vigor drain — TBD), persists across expeditions, cured at the Capital Chapel (Phase 6 dependency). Needs a generic status-effect system on `User` or a new model.
 - **Class sets** *(concept parked 2026-10-05, nothing approved)* — three branches (warrior / archer / mage) from L10 to L40, five pieces each with a class off-hand, the stats on `tuning/budget.json` → `classProfiles` at 75% growth, ×1.19 on the set's own members, commissioned at the Master piece by piece from the bag. Full tables, recipes, the fight impact (+65–71% survivability at L20) and four unanswered forks: `.memory/class-sets-concept.md`. It is item 1 of the post-rebalance package (the gear ladder), so it ships with the bestiary re-solve, `spec-sets.md`'s own-members multiplier and cap, and a repair price for forged pieces.
 - **Combat log persistence + replay** *(was 4.3.6)* — record round-by-round combat events (damage rolls, hit/miss, technique uses, stance state) into a Codable blob; expose a "view replay" surface. Mostly useful once the Arena (Phase 8) lands, since solo PvE replays have low replay value.
+- **New estate levels and buildings with levels** *(shown 2026-12-24, put aside by the owner the same night, nothing approved)* — the estate past level 7 and rooms that grow, each paid in
+  materials and none paying XP: a watchtower, a trophy hall, the Crown's weekly orders, a crew of workers, a kennel, an old mine … With the resource budget to level 40 and a price
+  ladder: `.memory/rebalance.md` → "What the estate could grow into".
 - *(more items will be added by user as the project grows)*
 
 ## The King's decrees — a tutorial spine (started 2026-09-21)
@@ -2242,27 +2245,28 @@ what shipped when, newest first.
 not. The sale to the fortune teller, the Master's smelt and his lesson
 went out without a database rehearsal (asked 2026-12-23, not answered; the embedded Postgres needs the owner's yes) — each writes silver and items, so a complaint about one is read first.
 
-**Added 2026-12-25 — an outgrown beast pays less, and leaner drops from the moose on (`spec-bestiary.md` §17; `572dbf8` · `662ff1e`; NOT live: Swift, data and Lingo, schema v38, a restart; no migration):**
-- [ ] A win over a beast 6+ levels below: the XP on the victory line is the table's (a stag at level 17 → 158); one 5 or fewer below pays in full. A 🏕 run's XP falls the same way.
+**Added 2026-12-25 — an outgrown beast pays less, and leaner drops from the moose on (`spec-bestiary.md` §17; `572dbf8` · `662ff1e`; LIVE since the 2026-12-25 21:46 restart):**
+- [x] *(2026-12-25 21:56, four live walks of levels 7, 10 and 15: the XP stored equals the rule's to the unit)* A win over a beast 6+ levels below pays the table's XP; one 5 or fewer below pays in full.
+- [ ] A 🏕 run's XP falls the same way.
 - [ ] A moose or deeper gives 1 or 2 🥩, or none; the line, «Принесено:» and the bag agree. The boar still gives one.
 - [ ] «📖 Довідник» → «👤 Персонаж» → «✨ Рівні»: «різниця до 5 рівнів досвіду не зменшує…»; under every page of «🐾 Звірі» one line «📖 — повний досвід…».
 - [ ] About a week after the restart: XP an active hour at levels 14–17 (9,300 before) and the share of their walks past km 25 (17% before).
 
-**Added 2026-12-24, late evening — the hunter's fire (`spec-winter-forest.md` §2.19; `a0e835e`; NOT live: Swift, data and Lingo, schema v37, a restart; no migration):**
+**Added 2026-12-24, late evening — the hunter's fire (`spec-winter-forest.md` §2.19; `a0e835e`; LIVE since the 2026-12-25 21:46 restart):**
 - [ ] 🥩 ×2 and 🥔 ×5 in the bag: «🍗 Засмажити 🥩 ×2» and «🍠 Спекти 🥔 ×3»; the meat first — its receipt, «Жару вистачить ще на 1.», «🍠 Спекти 🥔 ×1»; then both receipts, no buttons.
 - [ ] A double tap on one button roasts once; the next step after a half-used fire takes the buttons and keeps the receipts; «Принесено:» at the door lists 🍗 and 🍠.
 - [ ] Only 🥔 in the bag: the offer comes (a talk before). Neither: a talk, and the fire may come again. With «Мішок картоплі» taken the ⚠️ line stands under the offer.
 
-**Added 2026-12-24, evening — a window lit once a day (`d0a7d67`; NOT live: Swift and Lingo, a restart; no migration):**
+**Added 2026-12-24, evening — a window lit once a day (`d0a7d67`; LIVE since the 2026-12-25 21:46 restart):**
 - [ ] The host after the day's third carol: «🕯 Миска порожня — вікно згасло. Сьогодні у вас уже колядували тричі, засвітити знову можна після 12:00.»; on «🏰 Маєток» the line
       stands and «🕯 Засвітити вікно» does not; an old «Засвітити» in chat answers it in a popup and takes no nuts. After 12:00 the button is back.
 - [ ] A bowl that empties on the day's first or second carol (begun the day before): «Засвітити знову можна тією самою кнопкою», and the button lights it.
 - [ ] A bowl lit twice before the restart: «Вікно світить · … · сьогодні колядували: 3 з 3»; after 12:00 it is on the carolers' list.
 
-**Added 2026-12-24, evening — the deer's tracks at 0.42 (NOT live: data, `/reload` or the next restart):**
+**Added 2026-12-24, evening — the deer's tracks at 0.42 (LIVE since the 2026-12-25 21:46 restart):**
 - [ ] On a walk the deer is out on, about every other quiet step before it carries a tracks line; none under a fight's step, none after a bow.
 
-**Added 2026-12-24, evening — the carols' bonus in the list of plots (`c1ee777`; NOT live: Swift, a restart; no migration):**
+**Added 2026-12-24, evening — the carols' bonus in the list of plots (`c1ee777`; LIVE since the 2026-12-25 21:46 restart):**
 - [ ] «🏰 Маєток» → «🌾 Ділянка» after a carol: «⛏ Ділянка 3 · Рудня, рівень 3 — 2/21 🪨 · 🎶 +8 · 1/12 🟤 · 🎶 +4»; a plot nobody caroled keeps its row; after a harvest the mark is gone.
 
 **Added 2026-12-24 — the carols before their first evening (`event-christmas-2026-part2.md` §9; LIVE since the 2026-12-24 15:02 restart):**
@@ -2362,7 +2366,7 @@ restart** (`20f5681`, schema v29; the holiday's three migrations verified on the
 blocks under them** (the 2026-10-17 wealth board, welcome and leaderboard pages, and the 2026-10-13
 barrier) went live at the 2026-10-17 17:40 restart.
 
-**Added 2026-12-19 — the players' asks (committed `1a764b2` … `7bda056`, NOT live; one restart — new Lingo keys and `AddTripStreak`):**
+**Added 2026-12-19 — the players' asks (committed `1a764b2` … `7bda056`, LIVE since the 2026-12-20 11:47 restart):**
 - [ ] A walk: never three trips (🦵 / in winter 🧊) in a row; two still happen. The 🏕 report's «ожеледь × N» unchanged in shape.
 - [ ] 👤 Профіль with a Compass: «🧭 1 компас» / «2 компаси» / «5 компасів» under the zlatnyks; none without one.
 - [ ] Each Chancellery purchase short of zlatnyks (class, both charters, Бричка, Скакун, Компас): the modal's second line
@@ -2406,7 +2410,7 @@ once-a-walk and the cap LIVE since the 20:02 restart; the two chances Swift + da
 - [ ] The meeting's buttons: [🙇 Вклонитися] [🗡 Вбити] [🚶 Піти] for a warrior, 🏹 for an archer, ⚡ for a mage; the question «🗡 Вбити
       оленя? …» with [🗡 Вбити] [🔙 Ні]; the kill «🗡 Олень падає в сніг…» and the antler line.
 
-**Added 2026-12-20 — every friend on «👥 Запросити друзів» (a player's ask; the owner's pick: twenty a page; NOT live — Swift + uk/en, a restart):**
+**Added 2026-12-20 — every friend on «👥 Запросити друзів» (a player's ask; the owner's pick: twenty a page; LIVE since the 2026-12-20 11:47 restart):**
 - [ ] With 8 friends: all eight listed, no «…і ще», no arrows. With 21+ (a test DB): «21–40 ▶️» under the list; page 2 «◀️ 1–20»; the
       newest first; «🎁 Забрати» and «📤 Поділитися» still under it; an old arrow on a shrunk list lands on the last page.
 
@@ -2418,7 +2422,7 @@ once-a-walk and the cap LIVE since the 20:02 restart; the two chances Swift + da
 - [ ] A cub found on 20.12 shows the puppy on 22.12; the 12:00 message carries its line.
 
 **Added 2026-12-19, late night — the developer's gifts `/silver`, `/give`, `/items` (the owner's picks: onto the warehouse, an id + `/items`,
-a preview first, the player's standard line alone; NOT live — Swift + uk/en, a restart, no migration):**
+a preview first, the player's standard line alone; LIVE since the 2026-12-20 11:47 restart):**
 - [ ] `/silver 500 <a nick>`: «👤 Гравець: … · рівень N», «🪙 Нарахувати 500 срібників? Зараз у гравця: …», «Гравець побачить: 🪙 Вам нараховано
       500 срібників.», «✅ Надіслати» / «❌ Скасувати». ✅: the receipt with the new balance and «Повідомлення доставлено.»; the player gets the line
       and their profile shows the sum even if they tap at once. A second tap on ✅ (or ❌ after ✅): the toast «Вже виконано — дивіться повідомлення.», the receipt stays. ❌: «❌ Скасовано.» After a restart
@@ -2428,11 +2432,11 @@ a preview first, the player's standard line alone; NOT live — Swift + uk/en, a
       with the free count. A class weapon id: refused. A wrong nick, a wrong id, a bare `/silver`: the usage or the reason.
 - [ ] A player who blocked the bot: the gift lands, the receipt says «не доставлено».
 
-**Added 2026-12-19, late night — «💬 Чат гри» (the owner's pick of four; NOT live — uk/en only, but Lingo needs a restart):**
+**Added 2026-12-19, late night — «💬 Чат гри» (the owner's pick of four; LIVE since the 2026-12-20 11:47 restart):**
 - [ ] 🏛 Столиця: the line under the square reads «💬 Чат гри», the emoji inside the link; the tap opens the game's chat.
 
 **Added 2026-12-19, late night — the meal button counts the warehouse at home (a player's ask; the owner's picks: the bag first, the
-short guide line; NOT live — Swift + uk/en, a restart, no migration):**
+short guide line; LIVE since the 2026-12-20 11:47 restart):**
 - [ ] At the manor, 🎒 Сумка → 🍖 Їжа → a food held in both stores (3 in the bag, 20 in the warehouse, Vigor short): the card reads
       «🎒 У сумці: 3» then «📦 На складі: 20», the button «🍴 До повної снаги (N)» counts both. Tap: the bag's units go first, then the
       warehouse's; with the bag emptied the card closes back to the list, the banner names the meal.
@@ -2441,7 +2445,7 @@ short guide line; NOT live — Swift + uk/en, a restart, no migration):**
 - [ ] 📖 Довідник → 🛡 Спорядження → 📦 Склад ends «Удома кнопка «До повної снаги» на картці їжі в сумці бере і зі складу.»
 
 **Added 2026-12-19, night — «📦 Викласти на склад» under a return's list (a player's ask; the owner's picks: exactly the list, both returns,
-the label; NOT live — Swift + uk/en + one migration `CreateHomeHauls`, a restart; rehearse it with `AddTripStreak`):**
+the label; LIVE since the 2026-12-20 11:47 restart):**
 - [ ] Walk home with finds: «👇 Оберіть, куди далі» (the hub's keyboard), then «🏰 Ви повертаєтеся додому…» with «Принесено:» and
       «📦 Викласти на склад» under it. Tap: the same message keeps the list, the button goes, the last line reads «✅ Викладено N одиниць
       на склад · 📦 Склад: M/200 місць»; the bag holds what it did less exactly the listed units (a brus carried from home stays).
@@ -2457,7 +2461,7 @@ the label; NOT live — Swift + uk/en + one migration `CreateHomeHauls`, a resta
 - [ ] Tap it from the forest, on the road or in town: «📦 Склад — у маєтку: …», nothing moves. A double tap moves once.
 - [ ] The warehouse's own «📦 Викласти все» with ONE unit: «Викладено 1 одиницю на склад ⬆️» (was «1 одиниць»).
 
-**Added 2026-12-19, night — a recipe stays in the journal (a player's ask; the owner's picks: recipes only, the cap kept at 3; NOT live — Swift only, a restart, no migration):**
+**Added 2026-12-19, night — a recipe stays in the journal (a player's ask; the owner's picks: recipes only, the cap kept at 3; LIVE since the 2026-12-20 11:47 restart):**
 - [ ] 🏠 Кухня → a dish → «📌 У нотатник», cook it once: 📓 → 📌 Рецепти (1) still lists it, its line counting what the next one lacks; the
       dish's card still reads «📌 Прибрати з нотатника». The same for a workshop craft (🔩 Шматок заліза) and for a tincture brewed at Ворожка.
 - [ ] «❌ <name>» in the journal, or «📌 Прибрати з нотатника» on the card, takes it out; an upgrade's note (Сумка → рівень N) still goes by
@@ -2540,7 +2544,7 @@ Postgres 2026-12-17 with the Skakun's and the Brychka's, `spec-compass.md` §9).
 - [ ] `/start` on any registration step (and Telegram's «Start») → that step again, nothing reset; mid-dog-fight → the dog again at full
       HP. A restart sends nothing to an account in registration (no «бот перезапущено», no «/start» button).
 
-**Added 2026-12-16 — the rename charters in the Chancellery (`7efd29e`, LIVE since the 2026-12-17 23:44 restart, priced 50 / 50, NOT live; Swift + uk/en + `treasury.json`, no migration, schema
+**Added 2026-12-16 — the rename charters in the Chancellery (`7efd29e`, LIVE since the 2026-12-17 23:44 restart, priced 50 / 50; Swift + uk/en + `treasury.json`, no migration, schema
 v35 stays; `spec-chancellery.md`). The owner's prices (12-17): 50 / 50 🟡:**
 - [ ] 🟡 Канцелярія lists «📜 Грамота про зміну імені · 🟡 N» and «📜 Грамота про зміну назви маєтку · 🟡 N» under the class change.
 - [ ] The name's card: the title, «Писар перепише ваше ім'я…», «Зараз: <nick>», `✅ 🟡 Златники (have/N)` (❌ when short),
@@ -4257,7 +4261,7 @@ Moved here from `Prompt.md` on 2026-09-20. Each was raised deliberately and kept
 unrelated commit on purpose.
 
 **After the move (2026-12-15/16) — open, each the owner's; build none unasked** (the readings behind them: `.memory/live-ops.md` → "The move"):
-- **Buttons as wide as their text — committed `dbd2af1`, NOT live; check it on a phone after the restart** (the owner's variant A):
+- **Buttons as wide as their text — `dbd2af1`, LIVE since the 2026-12-20 11:47 restart; still to check on a phone** (the owner's variant A):
   open 🎒 Сумка → 🍖 Їжа and → 🧪 Настоянки, the Market's «🛒 Купити на базарі» and a guild vault picker. Still cut → raise
   `ScreenWidth.fillersPerUnit` (or `buttonPadding`); a blank line under a title → lower it, or `maxUnits`. The owner adds pictures for
   the Market and the Stable later (`Assets/capital/market.jpg`, `stable.jpg` — missing, so both go out as text).

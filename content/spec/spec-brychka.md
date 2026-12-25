@@ -1,7 +1,7 @@
 # The Brychka — the zlatnyk wagon that rides faster (2026-12-16)
 
 **Status: signed off 2026-12-17 (the owner: «Підпис спеку брички») and BUILT the same night, committed at PLACEHOLDER prices (the owner: «Закоміть з тимчасовими цінами»), priced by the owner the same evening — 30 / 150 🟡 for a day /
-a week, the month dropped (§2.4, §6) — NOT live.** §2 holds the owner's decisions from the 2026-12-16 quizzes; §3 is how it plays,
+a week, the month dropped (§2.4, §6) — LIVE since 2026-12-17 23:44.** §2 holds the owner's decisions from the 2026-12-16 quizzes; §3 is how it plays,
 proposed — the sign-off approves it (§3.1's one clock and §3.6's silence already picked by the second quiz); §5 the copy, a draft; §6 the prices, the owner's. The code says `brychka`; the player
 reads «Бричка». It is the wagon of `spec-wagon.md` — the same row, the same cargo, every rule of the town and the home — only faster.
 

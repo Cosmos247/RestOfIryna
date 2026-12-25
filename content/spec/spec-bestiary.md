@@ -1238,7 +1238,7 @@ of five shown.
 
 ### 13.6 Ore in place of iron (2026-11-13)
 
-**Built, NOT live: it ships with plot levels (`spec-progression.md` §9), because the ore exists only in
+**Built, live since the 2026-11-29 17:10 restart: it shipped with plot levels (`spec-progression.md` §9), because the ore exists only in
 content schema v34.**
 
 **What was asked.** Plot levels made the mine yield ore, which only the workshop smelts into iron

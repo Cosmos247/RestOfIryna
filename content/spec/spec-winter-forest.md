@@ -66,7 +66,7 @@ frost, blizzard, the frozen find, the refugee, «Морозе, ходи кутю
     мʼясо і збільшити максимальну кількість до 3»; «Так, роби» on the sample). Meat ×2 and potatoes ×5 in the bag: «🍗 Засмажити 🥩 ×2» and «🍠 Спекти
     🥔 ×3»; after the meat «Жару вистачить ще на 1.» with «🍠 Спекти 🥔 ×1». The fire closes when the embers or the raw things run out, or with the next step —
     which now keeps the receipts. A talk is a fire with neither in the bag (§2.15), so there are fewer: a player had read «🔥 вогнище × 2» in one walk's
-    report, the first a talk. Shown and not taken: three of each; the egg (it is eaten raw, +7 🍖 only). **NOT live** (schema v37, a restart; no migration).
+    report, the first a talk. Shown and not taken: three of each; the egg (it is eaten raw, +7 🍖 only). **LIVE since the 2026-12-25 21:46 restart** (schema v37).
 
 ## 2a. The numbers
 

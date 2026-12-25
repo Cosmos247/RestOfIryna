@@ -1025,10 +1025,10 @@ in the expedition's shape, after a death too; the arena's Honor has five leagues
 a repair at the Master costs half as much, the weapon's too; the workshop smelts for whoever took the Master's lesson.
 **In the same restart**, before the carols opened at 17:00: the carolers' list opens with the nick, ten windows a page; three
 of the carols' lines that read untrue; the star's notice says where to go and what a carol brings.
-**Built 2026-12-24, not live yet** (`c1ee777` · `7c6e228` · `d0a7d67` · `a0e835e`, no migration): a carol's bonus stands in the list of plots, not only on the plot's own card;
+**Live since the 2026-12-25 21:46 restart** (`c1ee777` · `7c6e228` · `d0a7d67` · `a0e835e`, no migration): a carol's bonus stands in the list of plots, not only on the plot's own card;
 the deer's tracks come under one step in four again; a window is lit once a day;
 the hunter's winter fire bakes potatoes too, three portions in all (content schema v37).
-**Built 2026-12-25, not live yet** (`572dbf8` · `662ff1e`, content schema v38, no migration): a beast more than 5 levels below the player pays less XP (−5% a level, never below
+**In the same restart** (`572dbf8` · `662ff1e`, content schema v38): a beast more than 5 levels below the player pays less XP (−5% a level, never below
 70%), and from the moose on a kill gives 1–2 meat at 60% and hide at 40% (`content/spec/spec-bestiary.md` §17).
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 

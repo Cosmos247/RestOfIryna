@@ -6,8 +6,7 @@ from 24.12 17:00. §6 and §7 below are LIVE with it.
 **AMENDED 2026-12-20, afternoon — the deer from 20.12 17:00** with a notice of its own; the star's notice keeps the carols alone (§7; NOT
 live — data + Lingo, a restart).
 
-**AMENDED 2026-12-20 — the host's «🎁 Обдарувати» / «🙏 Подякувати» are gone; the caroler is paid at the carol** (§6; NOT live —
-Swift + Lingo, a restart).
+**AMENDED 2026-12-20 — the host's «🎁 Обдарувати» / «🙏 Подякувати» are gone; the caroler is paid at the carol** (§6; LIVE since the 2026-12-20 11:47 restart).
 
 **DATES SET 2026-12-20 on the owner's word** (the start moved to «20.12 на 12:00», then «всі дати здвинути на 2 дні, включно з
 закінченням», with «Святвечір» kept on its evening — a quiz of three): opens **Sun 20.12 12:00**, part 2 **Thu 24.12 17:00** as designed,
@@ -160,7 +159,7 @@ holding where the build had let it slip, not a new mechanic:
     window's two lines — «у мисці куті: 🥣 N») — the build passed the caroler's carols left today, so the line was
     wrong and «Миска порожня — вікно згасло» went out on the caroler's last carol instead of the bowl's last portion.
 
-## 5. Amended 2026-12-06 — the owner's changes after the first test-bot walk (NOT live)
+## 5. Amended 2026-12-06 — the owner's changes after the first test-bot walk (LIVE since the 2026-12-15 move)
 
 Decided in the chat and by quiz while the test bot ran with the times moved to "now" (a working copy only):
 
@@ -190,7 +189,7 @@ Decided in the chat and by quiz while the test bot ran with the times moved to "
    out after it is neither marked nor first, and has the ordinary one-in-ten chance.
 
 
-## 6. Amended 2026-12-20 — no answer from the host; the caroler paid at the carol (NOT live)
+## 6. Amended 2026-12-20 — no answer from the host; the caroler paid at the carol (LIVE since the 2026-12-20 11:47 restart)
 
 The owner: «Прибираємо кнопку "обдарувати" та "подякувати". Коли колядник заколядував, він автоматично отримує кутю з маєтку, як
 і власник маєтку, коли в нього заколядували, автоматично отримує світло за колядку», and on the gift, «Прибрати обидві кнопки» (a
@@ -210,7 +209,7 @@ quiz of three; not taken: keep «🎁 Обдарувати» as a voluntary gift
    `carol.host.ask`, `carol.guest_word`, `carol.host.gift`, `carol.host.thank`, `carol.host.thanked`, `gift.*`, `carol.thanks`,
    `carol.gifted`, `carol.gift_stored`; new: `carol.done.reward`. No migration (`status` is a string, `host_message_id` stays unwritten).
 
-## 7. Amended 2026-12-20, afternoon — the deer from the first evening (NOT live)
+## 7. Amended 2026-12-20, afternoon — the deer from the first evening (LIVE since the 2026-12-20 17:02 restart)
 
 The owner: «Хочу підкоригувати івент, щоб олень також з'явився 20.12 о 17:00 і під'єднати це до того, що з'явився вовченя» — a quiz
 of three, «Лише сюжетно» (not taken: the deer only for a player with the cub at home; the same with the deer told personally at the find).
@@ -228,7 +227,7 @@ of three, «Лише сюжетно» (not taken: the deer only for a player wit
    its yes; the kill's line loses «Стріла влучає.» (no arrow for a sword or a staff): «Олень падає в сніг, і світло на його рогах гасне.»
 4. Swift + data + Lingo: a build and a RESTART. `EventCubTests` pins the start and the notice's moment.
 
-## 8. Amended 2026-12-21 — «Піти» keeps the deer; one walk in five (in four since 2026-12-22), one in two once left; at most km 20 (1, 2 and 4 LIVE since the 20:02 restart, `86575c9`; the chances of 3 NOT live)
+## 8. Amended 2026-12-21 — «Піти» keeps the deer; one walk in five (in four since 2026-12-22), one in two once left; at most km 20 (1, 2 and 4 LIVE since the 20:02 restart, `86575c9`; the chances of 3 since the 2026-12-23 11:34 one)
 
 The owner: «Треба зробити так, щоб, якщо гравець натискав "піти", олень залишався на тому ж кілометрі до наступного разу. Також треба,
 щоб олень з'являвся в 1 з 8 походів. Дальність появи для кожного гравця треба вираховувати так само, але обмежити максимальну дальність
@@ -254,7 +253,7 @@ The owner: «Треба зробити так, щоб, якщо гравець �
 6. Swift + data: a build and a RESTART (`DeerOutcome.endsDay`, the cap in `DeerMath.kmRange`, the validator's `event.deer_km_range`);
    `EventCubTests` pins 0.125, 20 and the range. The bow's light ceiling is unchanged (one bow a day).
 
-## 9. Amended 2026-12-24 — the carols' lines that read untrue (1–7 LIVE since the 2026-12-24 15:02 restart; 8–10 NOT live)
+## 9. Amended 2026-12-24 — the carols' lines that read untrue (1–7 LIVE since the 2026-12-24 15:02 restart; 8–10 since the 2026-12-25 21:46 one)
 
 Found by reading every carol text against the code before the first evening; the owner took the three and asked for the fourth item:
 

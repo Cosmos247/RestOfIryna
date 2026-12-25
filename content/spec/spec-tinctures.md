@@ -120,9 +120,9 @@ the wipe live in the bot target, which that suite cannot reach**: `TODO.md` → 
 
 The digest names the fee and the three effect kinds in `records`.
 
-## 7. Her job board (2026-11-14, decided and built — `5ea1c2b`, NOT live)
+## 7. Her job board (2026-11-14, decided and built — `5ea1c2b`, live since 2026-11-29)
 
-**Status: DECIDED 2026-11-14 by quiz; built the same day and committed as `5ea1c2b` — NOT live (ships with plot levels).** The owner: «Також запропонуй квести які б можна було
+**Status: DECIDED 2026-11-14 by quiz; built the same day and committed as `5ea1c2b` — LIVE since the 2026-11-29 17:10 restart.** The owner: «Також запропонуй квести які б можна було
 додати до ворожки.» She had cards and the cauldron; the trader, the Master and the tavern each had a board of daily
 jobs and she had none. She becomes the fourth quest NPC, under the same rules as the other three (`CLAUDE.md` →
 Quests and the daily cycle): one job a game day from her pool, taken by hand, one open at a time, rewards authored

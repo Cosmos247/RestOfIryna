@@ -2,7 +2,7 @@
 
 **LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database).
 
-**Status: BUILT 2026-12-06 and committed as `714cb02` (NOT live) from the quiz answers of §1; the filter (§3) DECLINED
+**Status: BUILT 2026-12-06 and committed as `714cb02` (LIVE since the 2026-12-15 move) from the quiz answers of §1; the filter (§3) DECLINED
 the same day; the rule's warning line is the owner's, later (§1.7); the deletion tool is not needed for now (§1.8, the owner,
 2026-12-06).** Asked by the owner on 2026-12-06 («що можна додати в імʼя, але не
 можна у нас в грі, і чи захищена гра від мату та нецензурних слів у імені?»); §1 holds the answers to that day's quiz. The

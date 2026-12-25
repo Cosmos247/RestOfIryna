@@ -442,7 +442,7 @@ shift is `levelDiff`'s own. The validator guards the ladder: **a creature whose 
 pay less XP than one whose band starts shallower** (`enemy.xp_falls_with_depth`). `simulate`'s
 pace table cannot see any of this — it assumes on-level fights and never walks from the manor;
 `content/spec/spec-bestiary.md` §10.5 describes the expedition model that can. Auto-memory
-`project-new-beasts-draft`.
+`project-xp-gap-variant-e`, `project-new-beasts-draft`.
 
 **Never three trips in a row** (the owner, 2026-12-19): after `tuning/exploration.json` → `tripMaxInARow` trips straight a step rolls
 without the trip (`TripStreak`). `rollStep`'s `tripsInARow` is REQUIRED; the walk keeps its count on `exploration_state.trip_streak`, the

@@ -69,7 +69,7 @@ damage     = ATK · (1 − mitigation) · levelDiff · U(0.9, 1.1) · (crit ? 1.
 growth (proportional):  HP ×(1+0.056·(L−1)) · ATK ×(1+0.100·(L−1)) · DEF/ratings ×(1+0.085·(L−1))
 maxVigor(L) = 100 + 5L        regen = maxVigor(L)/6h
 xpToNext(L) = max(11.4·L^3.30, 120L)      mobXP(L) = 26·L^1.55·archXP
-xpLevelDiffMult = clamp(1 − 0.08·(playerLvl − mobLvl), 0.10, 1.00)   // REQUIRED — OFF since 2026-10-02 (perLevel 0, spec-bestiary §10.4)
+xpLevelDiffMult = clamp(1 − 0.08·(playerLvl − mobLvl), 0.10, 1.00)   // REQUIRED — OFF 2026-10-02 → 12-25; since then clamp(1 − 0.05·(gap − 5), 0.70, 1.00), spec-bestiary §17
 value(iLvl, slot, rarity) = 7.9 · slotWeight · iLvl^1.55 · rarityValue
 ```
 
@@ -2850,3 +2850,22 @@ the pick by band and spawn weight, the game's `FightSimulator` with `.techniques
 rung, the Forester +3 to level 17, +4 to 21, +5 after; the estate tier the level allows. An hour is 5.2 s a km and a rest of 15 min × the HP lost + 2.5 min; the depth is the best XP
 an hour with 2% deaths at most; × 0.9. Against the live walks of levels 14–17 to km 20–24: 2,643 XP a walk and 10,000 an hour live; the model at km 21–24 for 15–16, 2,200–3,200 and 9,300–11,800.
 XP an hour by it: 12,500 at 17, 18,800 at 20, 32,000 at 25, 43,500 at 30, 57,800 at 39. **An XP an hour held flat is the trap**: it made the road to 40 three times too long.
+
+## What the estate could grow into — 2026-12-24 (shown, put aside by the owner; nothing approved)
+
+The owner asked for new things to raise, «саме більше локацій, які можна прокачувати», besides plots and the warehouse, then put it aside to finish the XP first.
+**What is there today:** estate levels 5, 6 and 7 open no room; the kitchen and the workshop have no levels; the last level is 7, at player level 19.
+
+- **The budget is the finding.** At seven hours a day the most active player gathers about 45 iron, 310 boards and up to 2,000 🪙 a day (iron: 27 from the forest's ore, the rest from two mines
+  at level 3), against ~800 iron and ~26,000 🪙 for everything the game sells them now. My first price for a building (400 iron, 12,400 🪙 to the top) was three weeks too cheap for a road of
+  most of a year. **Price against the days to level 40, not against the last upgrade.**
+- **The price ladder shown:** building level 1–5 takes 3 / 6 / 12 / 24 / 48 ingots, 100 … 500 boards and as many pebbles, 1,500 / 3,000 / 6,000 / 12,000 / 24,000 🪙 — 930 iron and 46,500 🪙 to the top,
+  about three weeks of that player's gathering. Iron goes in as ingots because a step must fit the warehouse (2,000 at level 7).
+- **New estate levels:** 8–10 at player levels 22 / 25 / 28, or 8–11 at 22 / 27 / 32 / 37: a plot and +400 places each, the forest ×1.7 … ×2.0 (§11's rule by itself). Every new level needs its picture.
+- **The buildings:** 🗼 a watchtower (a cache of ore on a km of its own a day, at km 20 at most — the deer's own-km machinery; it must not pull players to dearer beasts) · 🏆 a trophy hall (shelves paid in
+  trophies, a title, a board) · 📜 the messenger's house (the Crown's weekly orders in bulk materials — the top player had finished 38 of 43 decrees) · 👷 a crew (eats food daily, brings materials: the surplus
+  of food gets a use) · 🛒 a yard that barters hides and stone for iron and clay · 🕳 an old mine (floors with a leader and a material sold nowhere — «Велесова ніч»'s manor machinery) · 🐕 a kennel ·
+  ⚒ an armoury for the three empty slots (off-hand, two accessories — it speeds the climb, so only with stronger beasts) · 🏨 an inn-yard (a guest a day). Also shown: the workshop with levels, and an
+  outpost the whole server builds.
+- **Recommended first:** the watchtower and the messenger's house, at estate levels 5 and 7, which exist.
+- **Beside it:** guilds open at level 30, so there are none yet; the owner set that himself on 2026-10-07 (told, not picked).

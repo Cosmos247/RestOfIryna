@@ -40,12 +40,11 @@ the card, arrival strips the button and deletes the line.
 **2026-12-24 — the carols before their first evening** (`event-christmas-2026-part2.md` §9; `934c00e` · `a54b15d` · `fcec48b`, LIVE since the 2026-12-24 15:02 restart):
 «⏳ Статус» names the host's manor on the way there; a window that went out no longer says none is lit, and the list is redrawn; an empty bowl says carolers come after
 12:00; the list opens with the nick, ten windows a page, with no search; the star's notice is the owner's «Б» — where to go and what a carol brings.
-Built the same evening, NOT live (`c1ee777`, a restart): a carol's bonus stands in the list of plots, « · 🎶 +8», not only on the plot's card; and a window is lit once a game day (`d0a7d67`, `CarolMath.canLight`).
+Built the same evening, LIVE since the 2026-12-25 21:46 restart (`c1ee777`): a carol's bonus stands in the list of plots, « · 🎶 +8», not only on the plot's card; and a window is lit once a game day (`d0a7d67`, `CarolMath.canLight`).
 
-**2026-12-24 — the hunter's fire roasts potatoes too** (`spec-winter-forest.md` §2.19; `winter.campfire.roasts`, `CampfireMath`, content schema **v37**; `a0e835e`, NOT live — the same
-restart, no migration): 🥩 → 🍗 and 🥔 → 🍠, three portions a fire of both together, in as many taps as the player likes (two of the meat alone before).
+**2026-12-24 — the hunter's fire roasts potatoes too** (`spec-winter-forest.md` §2.19; `winter.campfire.roasts`, `CampfireMath`, content schema **v37**; `a0e835e`, LIVE since the 2026-12-25 21:46 restart): 🥩 → 🍗 and 🥔 → 🍠, three portions a fire of both together, in as many taps as the player likes (two of the meat alone before).
 
-**2026-12-25 — what an outgrown beast pays and leaves** (`spec-bestiary.md` §17; content schema **v38**; `572dbf8` · `662ff1e`, NOT live — the same restart, no migration): 5 levels of gap
+**2026-12-25 — what an outgrown beast pays and leaves** (`spec-bestiary.md` §17; content schema **v38**; `572dbf8` · `662ff1e`, LIVE since the 2026-12-25 21:46 restart): 5 levels of gap
 free, then −5% XP a level, never below 70%; from the moose on meat 1–2 pieces at 60% and hide at 40%; the guide says it with the numbers from the content.
 
 **2026-12-23 — the Master teaches smelting** (`spec-master-smelts.md` §8; `88ecf22`, LIVE since the 2026-12-24 15:02 restart): the workshop's own smelt is a learned
@@ -620,7 +619,7 @@ hired for zlatnyks in the Chancellery — a day / a week at 30 / 150 🟡 (the o
 cargo; one wagon clock with a `fast_until` mark (`AddWagonFastUntil`), the fast part first; the door asks nothing; the stable warns;
 the guide names it. `records` → `225c08254917f8b0` (with the charters); 803 tests. Priced 12-17 (above).
 
-**2026-12-16 — the registration funnel** (BUILT, NOT committed, NOT live; auto-memory `project-registration-funnel`): after the read
+**2026-12-16 — the registration funnel** (`d20d0f4`, LIVE since the 2026-12-16 23:24 restart; auto-memory `project-registration-funnel`): after the read
 (30 of 86 accounts stuck — name 11, class 6, the dog 7 with 5 mid-fight, estate 4) — a «✏️ напишіть … у відповідь» line on steps 2 and 6,
 «✅ <Telegram first name>» on step 2 when it passes the rule and is free, «add a word or a digit» when a name is taken, ONE reminder per account after an hour with «▶️ Продовжити» (`AddRegistrationNudge`: `registration_step_at`,
 `registration_nudged_at`; the accounts standing in registration take their creation as the step's start), `[REG]` log lines. Digest:
@@ -974,7 +973,7 @@ validator is code, five locale strings are new and four oblique-case lines were 
   rung, and its band is km 3N−3…3N+1; the rabid bear is stretched to km 49 as the one exception.
 - **XP.** It follows the number alone: every archetype's `xpMultiplier` is 1.0, and the values
   are the `normal` row at two significant figures.
-- **The level gap.** The XP penalty is off (`xpLevelDiff.perLevel` 0). The damage shift
+- **The level gap.** The XP penalty is off (`xpLevelDiff.perLevel` 0) until 2026-12-25 (§17: 5 levels free, −5% each, floor 70%). The damage shift
   `levelDiff` stays, and the validator rule `enemy.xp_falls_with_depth` replaced
   `tuning.progression.xp_level_diff_absent`.
 - **Stat lines.** Tier-1 recipe for №1–4; for №5+, solved against the on-curve kit scaled to the
