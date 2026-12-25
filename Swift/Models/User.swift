@@ -160,6 +160,12 @@ final public class User: Model, @unchecked Sendable {
     @Field(key: "total_km_walked")
     var totalKmWalked: Int
 
+    /// Falls in the forest, a root's or the ice's (2026-12-25) — a tally from the
+    /// day it shipped, raised by `recordFall()` alone. Shown on the chat bot's
+    /// card, which reads it through the view `chat_cards`.
+    @Field(key: "forest_falls")
+    var forestFalls: Int
+
     /// Phase 5.3c — estate tier is now player-controlled, not derived. Starts
     /// at 1 (the wooden hut from the King's grant) and only grows when the
     /// player spends materials at the Estate root via `EstateUpgradeService`.
@@ -417,6 +423,7 @@ final public class User: Model, @unchecked Sendable {
         self.gearAccuracyBonus = 0
         self.deepestKm = 0
         self.totalKmWalked = 0
+        self.forestFalls = 0
         self.estateLevel = 1
         self.bagTier = 1
         self.trainingGroundLevel = 0
@@ -451,6 +458,12 @@ final public class User: Model, @unchecked Sendable {
     /// player still walked it. Caller persists.
     func recordStep() {
         totalKmWalked += 1
+    }
+
+    /// One fall in the forest. Called only where `ExplorationService.rollStep`
+    /// rolls the trip, which the walk and the 🏕 run share. Caller persists.
+    func recordFall() {
+        forestFalls += 1
     }
 
     /// Bank a finished expedition's deepest km against the lifetime record.

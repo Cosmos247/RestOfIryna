@@ -136,7 +136,7 @@ final class ChatGreetingTests: XCTestCase {
 
     private static func card(level: Int, km: Int) -> GovernorCard {
         GovernorCard(nickname: "Мур", gender: "m", characterClass: "mage", level: level, estateName: "Вербівка", estateLevel: 1,
-                     guild: nil, deepestKm: km, honor: 1000, leagueKey: "arena.league.fighter", place: 1,
+                     guild: nil, deepestKm: km, forestFalls: 0, honor: 1000, leagueKey: "arena.league.fighter", place: 1,
                      darts: TavernTally(), dice: TavernTally())
     }
 

@@ -30,6 +30,7 @@ final class ChatBotTests: XCTestCase {
 
             ⚔️ <b>Подвиги</b>
             🌲 Найдальший похід: 8 км
+            🦵 Падінь у лісі: 27
             🎖 Честь: 1000 · ліга «Боєць»
             🏆 Місце в рейтингу: 51
 
@@ -57,7 +58,7 @@ final class ChatBotTests: XCTestCase {
 
     private static let sample = GovernorCard(
         nickname: "Ірина Чемерис", gender: "f", characterClass: "archer", level: 5, estateName: "Харків🌃",
-        estateLevel: 2, guild: nil, deepestKm: 8, honor: 1000, leagueKey: "arena.league.fighter", place: 51,
+        estateLevel: 2, guild: nil, deepestKm: 8, forestFalls: 27, honor: 1000, leagueKey: "arena.league.fighter", place: 51,
         darts: TavernTally(wins: 13, bestStreak: 4, silverWon: 250, silverLost: 100),
         dice: TavernTally(wins: 12, bestStreak: 3, silverWon: 200, silverLost: 200))
 

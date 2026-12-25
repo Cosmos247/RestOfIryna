@@ -23,6 +23,7 @@ public struct GovernorCard: Sendable {
     /// Emblem and name, or nil without a guild.
     public var guild: String?
     public var deepestKm: Int
+    public var forestFalls: Int
     public var honor: Int
     public var leagueKey: String
     /// The place on the game's level board.
@@ -31,8 +32,8 @@ public struct GovernorCard: Sendable {
     public var dice: TavernTally
 
     public init(nickname: String, gender: String?, characterClass: String?, level: Int, estateName: String,
-                estateLevel: Int, guild: String?, deepestKm: Int, honor: Int, leagueKey: String, place: Int,
-                darts: TavernTally, dice: TavernTally) {
+                estateLevel: Int, guild: String?, deepestKm: Int, forestFalls: Int, honor: Int, leagueKey: String,
+                place: Int, darts: TavernTally, dice: TavernTally) {
         self.nickname = nickname
         self.gender = gender
         self.characterClass = characterClass
@@ -41,6 +42,7 @@ public struct GovernorCard: Sendable {
         self.estateLevel = estateLevel
         self.guild = guild
         self.deepestKm = deepestKm
+        self.forestFalls = forestFalls
         self.honor = honor
         self.leagueKey = leagueKey
         self.place = place
@@ -74,6 +76,7 @@ public struct GovernorCard: Sendable {
             "",
             "⚔️ <b>" + line("feats") + "</b>",
             "🌲 " + line("depth", ["km": "\(deepestKm)"]),
+            "🦵 " + line("falls", ["count": "\(forestFalls)"]),
             "🎖 " + line("honor", ["honor": "\(honor)", "league": words(leagueKey, [:])]),
             "🏆 " + line("place", ["place": "\(place)"]),
             "",

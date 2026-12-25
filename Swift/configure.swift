@@ -401,6 +401,9 @@ public func configure(logger: Logger) async throws {
     // The workshop's smelt is taught by the Master (2026-12-23): whoever has the
     // workshop already counts as taught.
     migrations.add(TeachSmeltToWorkshopOwners())
+    // «🦵 Падінь у лісі» on the chat bot's card (2026-12-25): the counter, and the
+    // view with it.
+    migrations.add(AddForestFalls())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

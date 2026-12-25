@@ -39,6 +39,7 @@
   "chatbot.card.guild_none": "Guild: none yet",
   "chatbot.card.feats": "Feats",
   "chatbot.card.depth": "Farthest walk: %{km} km",
+  "chatbot.card.falls": "Falls in the forest: %{count}",
   "chatbot.card.honor": "Honor: %{honor} · %{league} league",
   "chatbot.card.place": "Place in the ranking: %{place}",
   "chatbot.card.tavern": "At the tavern",

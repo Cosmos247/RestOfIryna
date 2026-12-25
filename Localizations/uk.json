@@ -44,6 +44,7 @@
   "chatbot.card.guild_none": "Гільдія: поки немає",
   "chatbot.card.feats": "Подвиги",
   "chatbot.card.depth": "Найдальший похід: %{km} км",
+  "chatbot.card.falls": "Падінь у лісі: %{count}",
   "chatbot.card.honor": "Честь: %{honor} · ліга «%{league}»",
   "chatbot.card.place": "Місце в рейтингу: %{place}",
   "chatbot.card.tavern": "У шинку",

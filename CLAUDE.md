@@ -424,7 +424,8 @@ kinds of step), plus `handleHomeReached` for the last stride. `deepestKm` is a R
 `User.bankDepth(_:)`, only where the player stands at the manor again, from
 `ExplorationState.maxDepthKm` — `stepsDeep` counts back down on the way home. **Every change of
 depth goes through `ExplorationState.moveTo(km:)`**: put a new counter where the thing it
-counts already funnels. Auto-memory `project-depth-is-banked-on-arrival`.
+counts already funnels. `forestFalls` (2026-12-25, the chat bot's card) is a tally too: `User.recordFall()`, at `rollStep`'s trip alone.
+Auto-memory `project-depth-is-banked-on-arrival`.
 
 **The forest is left on foot, or not at all.** `/start` and a stray Cancel re-render the walk
 screen or the fight instead of ending the expedition, on BOTH screens: banking depth at the

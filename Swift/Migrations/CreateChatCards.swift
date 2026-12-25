@@ -14,7 +14,8 @@
 //  view changes with it, in a migration.
 //
 //  Postgres refuses to drop or retype a column a view reads: such a migration
-//  drops this view first and creates it again.
+//  drops this view first and creates it again. The view's CURRENT text is in
+//  `AddForestFalls` (2026-12-25), which added a column to it.
 //
 
 import Fluent

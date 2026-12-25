@@ -11,7 +11,9 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-25)* **the chat bot's ten greetings** (`spec-chat-bot.md` §3.6) — `ChatGreeting`, `Greeter`, nine new keys; 946 tests, no migration, the digest unmoved.
+- *(next commit, 12-25)* **the card's falls in the forest** (`spec-chat-bot.md` §3.2) — `users.forest_falls`, `User.recordFall()`, `AddForestFalls` (with the view's
+  current text), «🦵 Падінь у лісі: N»; 946 tests, the digest unmoved. NOT live: `ROI` first, then `ArtaniaChat`.
+- `f5c8d68` (12-25) **the chat bot's ten greetings** (`spec-chat-bot.md` §3.6) — `ChatGreeting`, `Greeter`, nine new keys; 946 tests, no migration, the digest unmoved.
   NOT live (`ArtaniaChat` alone).
 - `8061126` (12-25) **records of the 12-25 21:46 deploy**. No restart.
 - `850363f` (12-25) **records of the outgrown beasts**. No restart.
@@ -1534,7 +1536,7 @@ owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
 
-## Session — 2026-12-25, late evening (the chat bot's greetings)
+## Session — 2026-12-25, late evening (the chat bot's greetings, the card's falls) — `f5c8d68`
 
 - **The tail of `/card`.** The owner asked to take «@pysar_artanii_bot» off the command. It is Telegram's: the Android and desktop apps put the bot's name after any command picked
   from the list in a supergroup (read in their sources, 12-25), and a hand-typed `/card` already works. The ways round it are in the spec's §4; the quiz was turned away, not answered.
@@ -1543,6 +1545,9 @@ free at once, nothing free, the guild's later; the copy П1–П5), and the owne
 - **The greetings.** Fifteen texts offered, ten picked, one word changed by the owner («хваляться» → «хизуються»). The order was in the offer; the bounds (levels 5 and 15, km 25,
   the hours, every 50th member, 10 seconds) are the build's own and were named in the report.
 - Checks: 946 tests, `validate --strict` clean, the ten texts rendered through Lingo itself in both languages. Not run against Telegram.
+- **The falls.** The owner asked whether the card could count slips; four lines offered, the first picked. One count for the ice and the root, since the game rolls one trip; raised at
+  the trip's one exit in `rollStep`, which the walk and the 🏕 run share. `CREATE OR REPLACE VIEW` appends the column and keeps the GRANT. Checked: the SQL by Postgres's own parser
+  (`pglast`) — the old columns, joins and filter equal to `CreateChatCards`, the new one last, every `users` column in the model. Not run on a database.
 
 ## Session — 2026-12-24 night → 12-25 (what an outgrown beast pays) — `572dbf8` · `662ff1e`
 

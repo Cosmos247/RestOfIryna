@@ -5,7 +5,8 @@
 //  Created by Dmytro Ihnatyuhin on 22.12.2026.
 //
 //  Reads a player's card from the game's `chat_cards` view — the one thing the
-//  chat bot's database role may read (`CreateChatCards`).
+//  chat bot's database role may read (`CreateChatCards`,
+//  `AddForestFalls`).
 //
 
 import Fluent
@@ -29,6 +30,7 @@ struct CardStore: Sendable {
         let estate_name: String?
         let estate_level: Int
         let deepest_km: Int
+        let forest_falls: Int
         let guild_emblem: String?
         let guild_name: String?
         let honor: Int?
@@ -72,6 +74,7 @@ struct CardStore: Sendable {
             estateLevel: row.estate_level,
             guild: row.guild_name.map { name in [row.guild_emblem, name].compactMap { $0 }.joined(separator: " ") },
             deepestKm: row.deepest_km,
+            forestFalls: row.forest_falls,
             honor: honor,
             leagueKey: (arena.leagues.last { honor >= $0.fromHonor } ?? arena.leagues.first)?.key ?? "",
             place: row.place,

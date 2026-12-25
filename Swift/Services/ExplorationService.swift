@@ -387,6 +387,7 @@ public enum ExplorationService {
         // already took the hunger tick off `user.hp`, and it is reported on its
         // own line from `starvationHpLost`.
         user.hp = max(0, user.hp - tripDmg)
+        user.recordFall()
         return step(.trip(hpLost: tripDmg))
     }
 

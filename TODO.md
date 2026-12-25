@@ -5532,6 +5532,8 @@ retry.)*
 - [ ] `/card` in the group's topic: the owner's card as a reply in the same topic; an unregistered account and an anonymous administrator
       each get their line; `/card@artania_gamebot` is not answered.
 - [ ] `/card` as an answer to another player's message: their card; a plain `/card` in a topic: one's own.
+- [ ] «🦵 Падінь у лісі» on the card (2026-12-25, NOT live; the game restarts first, the chat bot second): 0 for everybody at first, one more after
+      a slip on the walk and after each one of a 🏕 report's «🧊 ожеледь × N».
 - [ ] The names: a player gets the game's name beside theirs, an administrator and a non-player nothing; a rename in the game
       changes it within the hour.
 - [ ] The greeting (ten texts since 2026-12-25, NOT live; §3.6): a stranger by day gets one of the three plain ones, at night the 🌙 one; a player up to

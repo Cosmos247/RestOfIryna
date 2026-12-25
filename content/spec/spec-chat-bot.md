@@ -3,7 +3,7 @@
 **Status: BUILT 2026-12-22 and LIVE since 19:28 that evening** as `@pysar_artanii_bot` (pm2 `ArtaniaChat` on the Hetzner server; the game
 restarted 19:27 with `CreateTavernRecords` and `CreateChatCards`). `/card` as an answer (§3.2) since 19:41; the names, the greeting (the
 general topic) and the market (topic 8032) (§3.4, §3.6–3.7) since 19:46, when the group's number went into the server's `.env`. The ten
-greetings (§3.6) are built 2026-12-25, **NOT live**. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
+greetings (§3.6) and the card's falls (§3.2) are built 2026-12-25, **NOT live**. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
 
 ## 1. What was asked
 
@@ -23,10 +23,11 @@ that answers commands, publishes the game's updates and has various fun things f
 **A program of its own** (the owner, 2026-12-22: «щоб він не був в одній збірці»): the `ArtaniaChat` product in `ChatBot/`, a second pm2
 app, a token of its own (`CHAT_BOT_TOKEN`; the game's is refused). Building it does not touch the game's binary. Shared with the game:
 `ROIContent` (the card's drawing, the commands), `ROITelegram` (the HTTP client, the watchdog, `.env`), `Localizations/`, `arena.json`.
-It reads ONE thing from the database, the view `chat_cards` (`CreateChatCards`), through a role that may read nothing else
+It reads ONE thing from the database, the view `chat_cards` (`CreateChatCards`; its current text in `AddForestFalls`), through a role that may read nothing else
 (`CHAT_DB_USER` / `CHAT_DB_PASSWORD`, no fallback to the game's role), and writes nothing. The view holds the level board's rule for the
 place: change `LevelStanding` and the view changes with it, in a migration. Postgres refuses to drop or retype a column the view reads:
-such a migration drops the view first and creates it again.
+such a migration drops the view first and creates it again. A column ADDED at the end needs neither: `CREATE OR REPLACE VIEW` takes it and keeps the GRANT.
+**The game restarts first, the chat bot second**: the bot reads a new column by name, and before the migration every card would fail.
 **`@artania_gamebot` must never be added to the group**: its dispatcher does not tell a group from a
 private chat, so a command there would run as a move in the game, and with the open door it would admit a stranger.
 
@@ -39,6 +40,7 @@ The owner's sample. What the database holds today (read from the models, 2026-12
 | estate's name and level | `users.estate_name`, `estate_level` | yes |
 | guild | `users.guild_id` → `guilds` | yes |
 | deepest walk | `users.deepest_km` | yes |
+| falls in the forest | `users.forest_falls` | since `AddForestFalls` (built 2026-12-25, NOT live); everyone starts from 0 |
 | honor and league | `arena_profiles.honor`, `arena.json` → `leagues` | yes, once the player has opened the arena |
 | place in the rating | the level board's rule (level, then XP) | computed |
 | darts and dice: wins, streak, silver won and lost | `tavern_records` | since this build; everyone starts from 0 |
@@ -46,6 +48,11 @@ The owner's sample. What the database holds today (read from the models, 2026-12
 **Silver won and lost** (the owner, 2026-12-22: «я б ще додав інформацію хто скільки виграв чи програв»): one line under the two games, both
 games together, net of the stake («🪙 Виграно: 450 · програно: 300»). Each game's own sums and the lost rounds are stored too. Read as the
 card's line; a list of all players was not asked about.
+
+**Falls in the forest** (the owner, 2026-12-25: «рахувати скільки разів послизнувся гравець»; the line picked of four): «🦵 Падінь у лісі: 27», under the
+deepest walk. The game's trip, whichever words it wears: the ice in winter, the root the rest of the year; on foot and on the 🏕 run alike, counted
+as it happens, so a death after it takes nothing back. The walks before the build left no count behind. Offered and not picked: two joking
+lines, a count of the ice alone.
 
 **What the build decided, to be confirmed by the owner:** the command is `/card`; «серія» is the BEST streak (the running one is stored
 too, so the other choice is one line); a tie touches no streak; a woman's title is «Картка намісниці» (his sample said «намісника» — the
