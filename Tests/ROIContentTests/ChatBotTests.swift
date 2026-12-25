@@ -110,7 +110,7 @@ final class ChatBotTests: XCTestCase {
             let source = try String(contentsOf: file, encoding: .utf8)
             for match in source.matches(of: /"(chatbot\.[a-z_.]*[a-z])"/) { keys.insert(String(match.1)) }
         }
-        XCTAssertTrue(keys.isSuperset(of: ["chatbot.welcome", "chatbot.start", "chatbot.cmd.card", "chatbot.card.unknown"]))
+        XCTAssertTrue(keys.isSuperset(of: ["chatbot.start", "chatbot.cmd.card", "chatbot.card.unknown"]))
         for language in ["uk", "en"] {
             let copy = try JSONDecoder().decode([String: String].self, from: Data(
                 contentsOf: root.appendingPathComponent("Localizations/\(language).json")))

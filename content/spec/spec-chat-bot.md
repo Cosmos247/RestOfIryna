@@ -2,7 +2,8 @@
 
 **Status: BUILT 2026-12-22 and LIVE since 19:28 that evening** as `@pysar_artanii_bot` (pm2 `ArtaniaChat` on the Hetzner server; the game
 restarted 19:27 with `CreateTavernRecords` and `CreateChatCards`). `/card` as an answer (§3.2) since 19:41; the names, the greeting (the
-general topic) and the market (topic 8032) (§3.4, §3.6–3.7) since 19:46, when the group's number went into the server's `.env`. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
+general topic) and the market (topic 8032) (§3.4, §3.6–3.7) since 19:46, when the group's number went into the server's `.env`. The ten
+greetings (§3.6) are built 2026-12-25, **NOT live**. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
 
 ## 1. What was asked
 
@@ -74,9 +75,31 @@ A list of phrase → answers in data. The bot must see every message of the grou
 stores no messages. One answer per topic in a set time, so it does not flood; silent in Базар and Оновлення.
 
 ### 3.6 The greeting
-One text for every newcomer, the owner's words (2026-12-22), with their Telegram name and no command in it: «👋 Вітаємо в чаті Артанії,
-Олег! Тут гомонять намісники: радяться, торгуються й хваляться здобиччю.» Only in the group of `CHAT_GROUP_ID`; in the topic of
-`CHAT_WELCOME_TOPIC`, or the general one.
+Only in the group of `CHAT_GROUP_ID`; in the topic of `CHAT_WELCOME_TOPIC`, or the general one. The newcomer's Telegram name, and no
+command in the text (the owner, 2026-12-22, when one text served everybody).
+
+**Ten texts, chosen by the circumstances** (the owner, 2026-12-25: picked from fifteen; `ChatGreeting`, `Greeter`):
+
+| When | Text |
+|---|---|
+| anybody | 👋 Вітаємо в чаті Артанії, **Олег**! Тут гомонять намісники: радяться, торгуються й хизуються здобиччю. |
+| anybody | 📜 Писар вмочує перо й виводить новий рядок: «**Олег**». Вітаємо в чаті Артанії! Питайте сміливо, тут люблять давати поради. |
+| anybody | 🏰 Варта біля брами киває: «Проходьте, **Олег**, тут свої». Вітаємо в чаті Артанії! |
+| plays, up to level 5 | 🌱 Вітаємо, **Олег**! Про маєток «Вербівка» тут уже чули. Перші дні в Артанії найважчі, тож питайте: підкажемо. |
+| plays, from level 15 | ⚔️ Розступіться, намісники: **Олег**, рівень 17! Вітаємо в чаті, тут є з ким помірятися походами. |
+| plays, has been past km 25 | 🌲 **Олег** знає ліс аж до 34 км. Вітаємо в чаті! Такі розповіді тут слухають до ранку. |
+| 23:00–4:59 Kyiv | 🌙 Столиця спить, а брама чату відчинена. Вітаємо, **Олег**! Хтось із намісників точно ще сидить біля вогню. |
+| 5:00–8:59 Kyiv | 🌅 Півні ще не докричали, а в чаті вже нове ім'я. Доброго ранку, **Олег**! |
+| several within 10 seconds | 👥 Біля брами одразу кілька нових облич: **Олег**, **Ірина**, **Тарас**. Вітаємо в чаті Артанії! |
+| the group's every 50th member | 🎉 Заходить **Олег**, і нас у чаті вже 100! Вітаємо! |
+
+- **The order**: several people → the round number → the player → the hour → anybody. A text just said gives way to the next circumstance, so
+  none comes twice in a row (several people have the one text; the last text is forgotten at a restart).
+- **The bounds are the build's own, not asked**: levels 5 and 15, km 25, the hours, every 50th, the 10 seconds a newcomer waits for others,
+  ten names a message. Telegram's count holds the bots too.
+- Asked and not answered, so not built: the game's nickname in place of the Telegram name; a line with the game's address for somebody who
+  does not play. Offered and not picked: the innkeeper's and the fire's texts, a guild's, the Christmas one, the one for a member who added them.
+- Whether somebody has been here before is not known: a join does not say it, and the bot stores nothing.
 
 ### 3.7 The market topic (`MarketRules`, `MarketWatch`)
 The owner's rules for «Базар» (2026-12-22): on topic only, one post = a tag (#куплю, #продам, #обмін), the goods, the amount and the price;
@@ -91,6 +114,9 @@ no spam; bargaining in private; honesty. **What the bot holds is one thing**
 Needs the right to delete messages and `CHAT_MARKET_TOPIC`; without the number nothing is ever deleted.
 
 ## 4. Open
+- The «@pysar_artanii_bot» at the end of `/card` (the owner, 2026-12-25): Telegram's own apps add it to a command picked from the list in a
+  group; no setting takes it away. Offered: the word «картка» as well, the command deleted after the answer (both together recommended), the
+  command out of the list, a button under the card. Not answered.
 - Which post of `/news` reaches the topic: every one, or asked each time.
 - The titles, what earns them and where they show (the tag holds the name).
 - The phrases and their answers.

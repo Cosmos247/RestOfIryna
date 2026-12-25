@@ -5534,7 +5534,8 @@ retry.)*
 - [ ] `/card` as an answer to another player's message: their card; a plain `/card` in a topic: one's own.
 - [ ] The names: a player gets the game's name beside theirs, an administrator and a non-player nothing; a rename in the game
       changes it within the hour.
-- [ ] The greeting: a player and a stranger join — the same text, in the right topic.
+- [ ] The greeting (ten texts since 2026-12-25, NOT live; §3.6): a stranger by day gets one of the three plain ones, at night the 🌙 one; a player up to
+      level 5 the 🌱 one with their estate, from 15 the ⚔️ one; two who join within 10 seconds one 👥 message; the right topic; no text twice in a row.
 - [ ] «Базар», from an account that is not an administrator: talk, a sticker and a reply go, with a notice gone in 30 seconds; a tagged post
       and a tagged album stay; an administrator's word stays; `/card` there gets no answer.
 - [ ] Open: updates into the topic, titles, phrases (§4).

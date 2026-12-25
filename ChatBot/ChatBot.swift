@@ -105,16 +105,19 @@ enum ChatBot {
         let topic = try topicNumber("CHAT_WELCOME_TOPIC")
         let marketTopic = try topicNumber("CHAT_MARKET_TOPIC")
         let tags = group.map { NameTags(bot: bot, group: $0, cards: cards, logger: logger) }
+        let words: @Sendable (String, [String: String]) -> String = {
+            lingo.localize($0, locale: ChatBotDispatcher.locale, interpolations: $1)
+        }
+        let greeter = group.map { Greeter(bot: bot, group: $0, topic: topic, cards: cards, logger: logger, words: words) }
         var market: MarketWatch?
         if let group, let marketTopic {
-            market = MarketWatch(bot: bot, group: group, topic: marketTopic, logger: logger) {
-                lingo.localize($0, locale: ChatBotDispatcher.locale, interpolations: $1)
-            }
+            market = MarketWatch(bot: bot, group: group, topic: marketTopic, logger: logger, words: words)
         }
         if group == nil { logger.warning("[CHAT] CHAT_GROUP_ID is not set: /card alone, no names and no greetings") }
 
         try await bot.add(dispatcher: ChatBotDispatcher(bot: bot, username: username, group: group, welcomeTopic: topic,
-                                                         cards: cards, tags: tags, market: market, lingo: lingo, logger: logger))
+                                                         cards: cards, tags: tags, greeter: greeter, market: market,
+                                                         lingo: lingo, logger: logger))
         try await bot.start()
         PollWatchdog.start(logger: logger)
         logger.info("[CHAT] running as @\(username ?? "unknown")")
@@ -143,17 +146,19 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
     private let welcomeTopic: Int?
     private let cards: CardStore
     private let tags: NameTags?
+    private let greeter: Greeter?
     private let market: MarketWatch?
     private let lingo: Lingo
     private let logger: Logger
 
     init(bot: TGBot, username: String?, group: Int64?, welcomeTopic: Int?, cards: CardStore, tags: NameTags?,
-         market: MarketWatch?, lingo: Lingo, logger: Logger) {
+         greeter: Greeter?, market: MarketWatch?, lingo: Lingo, logger: Logger) {
         self.username = username
         self.group = group
         self.welcomeTopic = welcomeTopic
         self.cards = cards
         self.tags = tags
+        self.greeter = greeter
         self.market = market
         self.lingo = lingo
         self.logger = logger
@@ -165,7 +170,10 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
             guard let self, let message = update.message,
                   Date().timeIntervalSince1970 - Double(message.date) < Self.staleAfter else { return }
             if let joined = message.newChatMembers, message.chat.id == self.group {
-                for member in joined where !member.isBot { await self.welcome(member) }
+                let people = joined.filter { !$0.isBot }
+                // The tag first: the greeting waits for others.
+                for member in people { await self.tags?.joined(member.id) }
+                await self.greeter?.joined(people)
                 return
             }
             if let market = self.market, market.holds(message) {
@@ -217,23 +225,6 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
               target.messageId != message.messageThreadId else { return nil }
         if target.senderChat == nil, target.from?.isBot == true { return nil }
         return target
-    }
-
-    // MARK: - Newcomers
-
-    /// One greeting for everybody, by their Telegram name (the owner's words,
-    /// 2026-12-22); a player gets the game's name beside theirs as well.
-    private func welcome(_ member: TGUser) async {
-        guard let group else { return }
-        let text = "👋 " + lingo.localize("chatbot.welcome", locale: Self.locale,
-                                         interpolations: ["name": TelegramHTML.escaped(member.firstName)])
-        do {
-            _ = try await bot.sendMessage(params: TGSendMessageParams(
-                chatId: .chat(group), messageThreadId: welcomeTopic, text: text, parseMode: .html))
-        } catch {
-            logger.error("[CHAT] could not greet a newcomer: \(error)")
-        }
-        await tags?.joined(member.id)
     }
 
     /// Under the command itself, in the topic it was written in.

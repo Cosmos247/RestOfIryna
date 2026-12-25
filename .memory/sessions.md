@@ -11,7 +11,9 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-25)* **records of the 12-25 21:46 deploy**. No restart.
+- *(next commit, 12-25)* **the chat bot's ten greetings** (`spec-chat-bot.md` §3.6) — `ChatGreeting`, `Greeter`, nine new keys; 946 tests, no migration, the digest unmoved.
+  NOT live (`ArtaniaChat` alone).
+- `8061126` (12-25) **records of the 12-25 21:46 deploy**. No restart.
 - `850363f` (12-25) **records of the outgrown beasts**. No restart.
 - `662ff1e` (12-25) **leaner drops from the moose on** (`spec-bestiary.md` §17) — raw meat 1–2 at 60%, hide 40%; a loot count may be a range; 940 tests. `records` → `e609a6f8882b5c76`,
   content hash → `de9e56dc`, COMBINED → `10646c0526fbdbad`. LIVE since the 2026-12-25 21:46 restart.
@@ -1531,6 +1533,16 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-25, late evening (the chat bot's greetings)
+
+- **The tail of `/card`.** The owner asked to take «@pysar_artanii_bot» off the command. It is Telegram's: the Android and desktop apps put the bot's name after any command picked
+  from the list in a supergroup (read in their sources, 12-25), and a hand-typed `/card` already works. The ways round it are in the spec's §4; the quiz was turned away, not answered.
+  Telegram also has ephemeral commands now (Bot API 10.2, `is_ephemeral`): only the sender sees the command, so the card would have to be theirs alone too, and our SDK (4.6.0) does not
+  know the field — not recommended.
+- **The greetings.** Fifteen texts offered, ten picked, one word changed by the owner («хваляться» → «хизуються»). The order was in the offer; the bounds (levels 5 and 15, km 25,
+  the hours, every 50th member, 10 seconds) are the build's own and were named in the report.
+- Checks: 946 tests, `validate --strict` clean, the ten texts rendered through Lingo itself in both languages. Not run against Telegram.
 
 ## Session — 2026-12-24 night → 12-25 (what an outgrown beast pays) — `572dbf8` · `662ff1e`
 
