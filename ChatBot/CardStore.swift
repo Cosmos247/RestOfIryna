@@ -4,9 +4,9 @@
 //
 //  Created by Dmytro Ihnatyuhin on 22.12.2026.
 //
-//  Reads a player's card from the game's `chat_cards` view — the one thing the
-//  chat bot's database role may read (`CreateChatCards`,
-//  `AddForestFalls`).
+//  Reads a player's card from the game's `chat_cards` view (`CreateChatCards`,
+//  `AddForestFalls`) and the thanks they were given (`chat_thanks`) — the two
+//  things the chat bot's database role may read.
 //
 
 import Fluent
@@ -31,6 +31,7 @@ struct CardStore: Sendable {
         let estate_level: Int
         let deepest_km: Int
         let forest_falls: Int
+        let thanks: Int
         let guild_emblem: String?
         let guild_name: String?
         let honor: Int?
@@ -62,8 +63,10 @@ struct CardStore: Sendable {
     /// nil when this Telegram account has not finished registration.
     func card(telegramId: Int64) async throws -> GovernorCard? {
         guard let sql = db as? any SQLDatabase else { return nil }
-        guard let row = try await sql.raw("SELECT * FROM chat_cards WHERE telegram_id = \(bind: telegramId)")
-            .first(decoding: Row.self) else { return nil }
+        guard let row = try await sql.raw("""
+            SELECT c.*, (SELECT COUNT(*) FROM chat_thanks t WHERE t.to_telegram_id = c.telegram_id) AS thanks
+            FROM chat_cards c WHERE c.telegram_id = \(bind: telegramId)
+            """).first(decoding: Row.self) else { return nil }
         let honor = row.honor ?? arena.startingHonor
         return GovernorCard(
             nickname: row.nickname ?? "—",
@@ -75,6 +78,7 @@ struct CardStore: Sendable {
             guild: row.guild_name.map { name in [row.guild_emblem, name].compactMap { $0 }.joined(separator: " ") },
             deepestKm: row.deepest_km,
             forestFalls: row.forest_falls,
+            thanks: row.thanks,
             honor: honor,
             leagueKey: (arena.leagues.last { honor >= $0.fromHonor } ?? arena.leagues.first)?.key ?? "",
             place: row.place,

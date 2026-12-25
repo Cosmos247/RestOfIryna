@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 947 tests (2026-12-25); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 950 tests (2026-12-25); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -221,6 +221,7 @@ RestOfIryna/
 │   │   ├── TeachSmeltToWorkshopOwners.swift # 2026-12-23 — whoever has the workshop counts as taught to smelt
 │   │   ├── CreateChatCards.swift # 2026-12-22 — the view the chat bot reads
 │   │   ├── AddForestFalls.swift # 2026-12-25 — `users.forest_falls` for the chat bot's card, and the view with it
+│   │   ├── CreateChatThanks.swift # 2026-12-25 — `chat_thanks`, the one table the chat bot writes; keyed by Telegram account, kept by a wipe
 │   │   ├── AddExplorationHaul.swift # 2026-10-23 — nullable `haul` on `exploration_state`: what an active walk put in the bag (`ExpeditionHaul` JSON), named at the manor door; no row touched
 │   │   ├── AddTravelCrossing.swift # 2026-11-08 — each trip stamps its crossing (3 min with a hired wagon), which a turn-back reads
 │   │   ├── AddWagonCargoGear.swift # 2026-11-08 — the wagon's cargo carries a piece's tier, wear and enchant; one row per copy

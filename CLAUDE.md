@@ -60,7 +60,7 @@ Tests/ROIContentTests/   # Fast tests — no Fluent/Postgres/Telegram in this gr
 ```
 
 **The players' group has a bot of its own** (`spec-chat-bot.md`): `ChatBot/`, the product `ArtaniaChat`, its own token and process. It
-reads only the view `chat_cards` and writes nothing. **Never add `@artania_gamebot` to a group** (a command there runs as a move in the
+reads only the view `chat_cards` and writes one table, `chat_thanks` (who thanked whom; a wipe keeps it). **Never add `@artania_gamebot` to a group** (a command there runs as a move in the
 game). A migration that drops or retypes a column the view reads re-creates the view and its GRANT; so does a change to `LevelStanding`.
 
 **The combat, progression and budget math lives in `ROISim`, not in the services.**

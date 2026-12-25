@@ -404,6 +404,8 @@ public func configure(logger: Logger) async throws {
     // «🦵 Падінь у лісі» on the chat bot's card (2026-12-25): the counter, and the
     // view with it.
     migrations.add(AddForestFalls())
+    // Thanks in the players' group (2026-12-25), the one table the chat bot writes.
+    migrations.add(CreateChatThanks())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

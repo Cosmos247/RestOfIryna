@@ -93,6 +93,8 @@ struct WipeForRebalance: AsyncMigration {
         // Invitation codes (2026-12-05, `spec-referrals.md` §4.2): links already
         // posted in chats must keep working after a wipe.
         "referral_codes",
+        // Thanks in the players' group (2026-12-25): a person's, not a character's.
+        "chat_thanks",
     ]
 
     enum WipeError: Error, CustomStringConvertible, LocalizedError {

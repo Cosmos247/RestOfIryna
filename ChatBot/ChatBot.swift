@@ -6,7 +6,7 @@
 //
 //  The bot of the players' group (`spec-chat-bot.md`): a program of its own
 //  beside the game, with its own token and a database role that reads one view
-//  (`CardStore`). It writes nothing to the database.
+//  (`CardStore`). The thanks of the group are all it writes (`ThanksBook`).
 //
 //  Not the game's bot, because the game's dispatcher does not tell a group from
 //  a private chat: a command there would run as a move in the game.
@@ -88,6 +88,7 @@ enum ChatBot {
         // Without its name the bot could not tell «/card@itself» from another bot's.
         let username = try await bot.getMe().username
         let cards = CardStore(db: db, arena: arena)
+        let thanks = ThanksBook(db: db)
 
         // The one group whose members are named and greeted. Never learned from an
         // update: anybody can add a bot to a group of theirs.
@@ -116,7 +117,7 @@ enum ChatBot {
         if group == nil { logger.warning("[CHAT] CHAT_GROUP_ID is not set: /card alone, no names and no greetings") }
 
         try await bot.add(dispatcher: ChatBotDispatcher(bot: bot, username: username, group: group, welcomeTopic: topic,
-                                                         cards: cards, tags: tags, greeter: greeter, market: market,
+                                                         cards: cards, thanks: thanks, tags: tags, greeter: greeter, market: market,
                                                          lingo: lingo, logger: logger))
         try await bot.start()
         PollWatchdog.start(logger: logger)
@@ -145,18 +146,20 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
     private let group: Int64?
     private let welcomeTopic: Int?
     private let cards: CardStore
+    private let thanks: ThanksBook
     private let tags: NameTags?
     private let greeter: Greeter?
     private let market: MarketWatch?
     private let lingo: Lingo
     private let logger: Logger
 
-    init(bot: TGBot, username: String?, group: Int64?, welcomeTopic: Int?, cards: CardStore, tags: NameTags?,
-         greeter: Greeter?, market: MarketWatch?, lingo: Lingo, logger: Logger) {
+    init(bot: TGBot, username: String?, group: Int64?, welcomeTopic: Int?, cards: CardStore, thanks: ThanksBook,
+         tags: NameTags?, greeter: Greeter?, market: MarketWatch?, lingo: Lingo, logger: Logger) {
         self.username = username
         self.group = group
         self.welcomeTopic = welcomeTopic
         self.cards = cards
+        self.thanks = thanks
         self.tags = tags
         self.greeter = greeter
         self.market = market
@@ -180,7 +183,10 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
                 await market.watch(message)
                 return
             }
-            guard let command = ChatCommand.parse(message.text, botUsername: self.username) else { return }
+            guard let command = ChatCommand.parse(message.text, botUsername: self.username) else {
+                await self.noteThanks(in: message)
+                return
+            }
             // How the owner finds the numbers for `.env`.
             if self.group == nil || self.welcomeTopic == nil || self.market == nil, message.chat.type != .private {
                 self.logger.info("[CHAT] a command from group \(message.chat.id), topic \(message.messageThreadId ?? 0)")
@@ -217,6 +223,28 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
         }
     }
 
+    // MARK: - Thanks
+
+    /// Counts a thanks given as an answer (`spec-chat-bot.md` §3.8) and says so under
+    /// the message that earned it, so that its author is the one Telegram tells. One
+    /// that does not count is passed over in silence. The players' own group alone:
+    /// in another, anybody could thank themselves famous.
+    private func noteThanks(in message: TGMessage) async {
+        guard message.chat.id == group, ChatThanks.isThanks(message.text ?? message.caption),
+              let answered = Self.answered(by: message),
+              message.senderChat == nil, let from = message.from, !from.isBot,
+              answered.senderChat == nil, let to = answered.from else { return }
+        do {
+            guard let noted = try await thanks.note(from: from.id, to: to.id, message: answered.messageId,
+                                                    at: Date(timeIntervalSince1970: Double(message.date))) else { return }
+            await reply(ChatThanks.text(nickname: noted.nickname, count: noted.count) {
+                self.lingo.localize($0, locale: Self.locale, interpolations: $1)
+            }, to: message, under: answered)
+        } catch {
+            logger.error("[CHAT] could not note a thanks: \(String(reflecting: error))")
+        }
+    }
+
     /// The message a person answered. In a topic Telegram marks EVERY plain
     /// message as an answer to the one that opened the topic; that is no answer.
     /// An answer to a bot (its card, its greeting) asks for one's own card.
@@ -227,15 +255,16 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
         return target
     }
 
-    /// Under the command itself, in the topic it was written in.
-    private func reply(_ text: String, to message: TGMessage) async {
+    /// In the topic `message` was written in, under it — or under `target`, another
+    /// message there.
+    private func reply(_ text: String, to message: TGMessage, under target: TGMessage? = nil) async {
         do {
             _ = try await bot.sendMessage(params: TGSendMessageParams(
                 chatId: .chat(message.chat.id),
                 messageThreadId: message.isTopicMessage == true ? message.messageThreadId : nil,
                 text: text,
                 parseMode: .html,
-                replyParameters: TGReplyParameters(messageId: message.messageId, allowSendingWithoutReply: true)
+                replyParameters: TGReplyParameters(messageId: (target ?? message).messageId, allowSendingWithoutReply: true)
             ))
         } catch {
             logger.error("[CHAT] could not answer in \(message.chat.id): \(error)")

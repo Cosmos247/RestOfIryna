@@ -3,7 +3,7 @@
 **Status: BUILT 2026-12-22 and LIVE since 19:28 that evening** as `@pysar_artanii_bot` (pm2 `ArtaniaChat` on the Hetzner server; the game
 restarted 19:27 with `CreateTavernRecords` and `CreateChatCards`). `/card` as an answer (§3.2) since 19:41; the names, the greeting (the
 general topic) and the market (topic 8032) (§3.4, §3.6–3.7) since 19:46, when the group's number went into the server's `.env`. The ten
-greetings (§3.6), the card's falls and the word «картка» (§3.2) are built 2026-12-25, **NOT live**. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
+greetings (§3.6), the card's falls and the word «картка» (§3.2), and the thanks (§3.8) are built 2026-12-25, **NOT live**. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
 
 ## 1. What was asked
 
@@ -24,7 +24,7 @@ that answers commands, publishes the game's updates and has various fun things f
 app, a token of its own (`CHAT_BOT_TOKEN`; the game's is refused). Building it does not touch the game's binary. Shared with the game:
 `ROIContent` (the card's drawing, the commands), `ROITelegram` (the HTTP client, the watchdog, `.env`), `Localizations/`, `arena.json`.
 It reads ONE thing from the database, the view `chat_cards` (`CreateChatCards`; its current text in `AddForestFalls`), through a role that may read nothing else
-(`CHAT_DB_USER` / `CHAT_DB_PASSWORD`, no fallback to the game's role), and writes nothing. The view holds the level board's rule for the
+(`CHAT_DB_USER` / `CHAT_DB_PASSWORD`, no fallback to the game's role). It writes one table, `chat_thanks` (§3.8). The view holds the level board's rule for the
 place: change `LevelStanding` and the view changes with it, in a migration. Postgres refuses to drop or retype a column the view reads:
 such a migration drops the view first and creates it again. A column ADDED at the end needs neither: `CREATE OR REPLACE VIEW` takes it and keeps the GRANT.
 **The game restarts first, the chat bot second**: the bot reads a new column by name, and before the migration every card would fail.
@@ -48,6 +48,8 @@ The owner's sample. What the database holds today (read from the models, 2026-12
 **Silver won and lost** (the owner, 2026-12-22: «я б ще додав інформацію хто скільки виграв чи програв»): one line under the two games, both
 games together, net of the stake («🪙 Виграно: 450 · програно: 300»). Each game's own sums and the lost rounds are stored too. Read as the
 card's line; a list of all players was not asked about.
+
+**Thanks** («🤝 Подяк: 12», under the falls): §3.8.
 
 **Falls in the forest** (the owner, 2026-12-25: «рахувати скільки разів послизнувся гравець»; the line picked of four): «🦵 Падінь у лісі: 27», under the
 deepest walk. The game's trip, whichever words it wears: the ice in winter, the root the rest of the year; on foot and on the 🏕 run alike, counted
@@ -125,6 +127,26 @@ no spam; bargaining in private; honesty. **What the bot holds is one thing**
 
 Needs the right to delete messages and `CHAT_MARKET_TOPIC`; without the number nothing is ever deleted.
 
+### 3.8 Thanks (`ChatThanks`, `ThanksBook`)
+The owner, 2026-12-25, from the second list of ideas; built that day, NOT live. Somebody answers a player's message with a thanks, and the player gets one:
+«🤝 **Мур**: +1 подяка · тепер 12» — under the message that earned it, so Telegram tells its author. At 10, 25, 50, 100 and every hundred after:
+«🎉 **Мур**: +1 подяка · уже 25!» The name is the game's nickname, as on the card, which shows them all: «🤝 Подяк: 12».
+
+- **The words** are the chat's own. The owner exported the talk topic (07.09 → 25.12, 12,418 messages; the copy was deleted, nothing of it kept): 200 thanks, 109
+  of them as an answer. «дякую» 161, «дякуємо» 21, «дяка» 9, «дяк» 5, «мерсі» 2, «спасіба» and «пасібачкі» 1 each; «спасибі», «спс», «дякс» never — the first two count
+  all the same. «Вдячні» does not count (a request, mostly); «ні, дякую» does not either.
+- **Only an answer counts** (`answered(by:)`): without one the bot would have to guess whom. Guessing by who had just answered was tried on the export and was wrong about
+  half the time.
+- **Reactions do not count** (the owner). ❤️ and 🤝 are given to answers as often as the word.
+- **One good deed, one thanks from each** (the owner, the same evening, in place of the daily limits he had first agreed to: several people may thank for one deed, one person
+  may not shower another for it, and a second deed the same day counts again). A deed is a MESSAGE: one person thanks for it once, any number of people may. Help often takes
+  several messages, so the same two people also wait **an hour** between thanks — the build's number, read off the export: two thanks of one pair stood 0–27 minutes apart, or 93
+  and more. There is no limit a day.
+- Both have to play. Not oneself, not a bot, not in «Базар», not outside the players' group. What does not count is passed over in silence.
+- **No reward and no minus**: either would be the start of trading in them.
+- **They outlive a wipe**: keyed by Telegram account, `chat_thanks` in `WipeForRebalance.preserved`. Everybody starts from 0.
+- The name: «карма», «добре слово», «шана» and others were offered; the owner: «просто подяк».
+
 ## 4. Open
 - Which post of `/news` reaches the topic: every one, or asked each time.
 - The titles, what earns them and where they show (the tag holds the name).
@@ -140,5 +162,6 @@ Needs the right to delete messages and `CHAT_MARKET_TOPIC`; without the number n
    (a migration that re-creates the view must grant again).
 4. The server's `.env`: `CHAT_BOT_TOKEN` (pasted by the owner, never into a chat), `CHAT_DB_USER`, `CHAT_DB_PASSWORD`, `CHAT_GROUP_ID` and,
    if wanted, `CHAT_WELCOME_TOPIC` and `CHAT_MARKET_TOPIC` — while any is unset, the bot logs the group and the topic of every command.
+   `CreateChatThanks` gives the role `artania_chat` its right to `chat_thanks` by itself; a role of another name is given `SELECT, INSERT` on it by hand.
 5. `swift build --product ArtaniaChat`, then a second pm2 app over `.build/debug/ArtaniaChat` with the same `ROI_PROJECT_PATH`.
 Every start is the owner's word, like the game's.
