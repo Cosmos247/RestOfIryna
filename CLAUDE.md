@@ -1135,6 +1135,8 @@ Optional:
   - `pm2 restart ROI` (on the server, `ssh artania@95.217.16.79`), or
   - `/reload` in Telegram when only `content/data` changed — tuning tables included,
     since the catalogs are computed `var`s over the snapshot.
+- **A restart that tells nobody** (2026-12-25, for the night): `touch .quiet-restart` beside `.env` right before it; that one boot skips
+  «Артанія прокидається…» and removes the mark (`QuietRestart`). Otherwise every registered player gets the notice, without a sound.
 - **Builds are exempt** — they disturb nobody. But a build is only ever half the job,
   and saying so is part of the handover.
 - **Production is `@artania_gamebot` on the Hetzner server since 2026-12-15 19:58** (`ArtaniaDB`, the same token as before — no

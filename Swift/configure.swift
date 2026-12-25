@@ -812,7 +812,11 @@ public func configure(logger: Logger) async throws {
     // resting one here would take the button away from exactly the players
     // whose trip `rescheduleInflight` just re-armed.
     let travellingIds = Set((try? await TravelState.allInflight(on: db))?.compactMap { $0.$user.id } ?? [])
-    for tgId in await accessControl.roster(on: db).map(\.telegramId) {
+    let isQuiet = QuietRestart.take(in: projectPath) { error in
+        logger.error("[BOOT] the quiet mark would not go, so the next restart is quiet too: \(error)")
+    }
+    if isQuiet { logger.info("[BOOT] a quiet restart: nobody is told") }
+    for tgId in isQuiet ? [] : await accessControl.roster(on: db).map(\.telegramId) {
         let chatId = TGChatId.chat(tgId)
         let user = try? await User.query(on: db).filter(\.$telegramId, .equal, tgId).first()
         // An account still in registration hears nothing of a restart

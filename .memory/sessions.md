@@ -11,7 +11,8 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-25)* **thanks in the players' group** (`spec-chat-bot.md` §3.8) — `ChatThanks`, `ThanksBook`, `CreateChatThanks` (`chat_thanks`, kept by a wipe), «🤝 Подяк: N» on the
+- *(next commit, 12-25)* **a restart that tells nobody** — `QuietRestart`, the mark `.quiet-restart` beside `.env`, taken away by the boot it silences; 951 tests. NOT live.
+- `ccc7dd0` (12-25) **thanks in the players' group** (`spec-chat-bot.md` §3.8) — `ChatThanks`, `ThanksBook`, `CreateChatThanks` (`chat_thanks`, kept by a wipe), «🤝 Подяк: N» on the
   card; 950 tests, the digest unmoved. NOT live.
 - `bdcd524` (12-25) **the word «картка»** beside `/card` (`spec-chat-bot.md` §3.2) — `ChatCommand.cardWord`; 947 tests. NOT live.
 - `ab584b0` (12-25) **the card's falls in the forest** (`spec-chat-bot.md` §3.2) — `users.forest_falls`, `User.recordFall()`, `AddForestFalls` (with the view's
@@ -1539,7 +1540,7 @@ owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
 
-## Session — 2026-12-25, late evening (the chat bot's greetings, the card's falls, the word «картка», thanks) — `f5c8d68` · `ab584b0` · `bdcd524`
+## Session — 2026-12-25, late evening (the chat bot's greetings, the card's falls, the word «картка», thanks) — `f5c8d68` · `ab584b0` · `bdcd524` · `ccc7dd0`
 
 - **The tail of `/card`.** The owner asked to take «@pysar_artanii_bot» off the command. It is Telegram's: the Android and desktop apps put the bot's name after any command picked
   from the list in a supergroup (read in their sources, 12-25), and a hand-typed `/card` already works. The ways round it are in the spec's §3.2; the quiz was turned away, and later the owner kept the command as it is
@@ -1553,7 +1554,9 @@ free at once, nothing free, the guild's later; the copy П1–П5), and the owne
   the trip's one exit in `rollStep`, which the walk and the 🏕 run share. `CREATE OR REPLACE VIEW` appends the column and keeps the GRANT. Checked: the SQL by Postgres's own parser
   (`pglast`) — the old columns, joins and filter equal to `CreateChatCards`, the new one last, every `users` column in the model. Not run on a database. **The owner holds the deploy for now.**
 - **Thanks.** Two lists of ideas (eight each); the first taken in nothing, of the second the sixth. The words were read off the owner's own export of the topic, which corrected
-  my list: «дяк» is a thanks here and «спасибі» is never written; guessing the addressee without an answer was measured and dropped. The daily limits gave way the same evening to «one message, one thanks from each» and an hour's pause. The telegram app on the Mac does export
+  my list: «дяк» is a thanks here and «спасибі» is never written; guessing the addressee without an answer was measured and dropped. The daily limits gave way the same evening to «one message, one thanks from each» and an hour's pause.
+- **The quiet restart.** The owner wants the night's update without the game's notice, this once. The notice goes without a sound already (`disableNotification`), but it goes to
+  everybody; a rule by the hour was offered, a mark for one restart was wanted. The telegram app on the Mac does export
   (HTML, a chat or a topic). Checked: the SQL parsed, its columns against the view and the table; five builds of the rules, four of them broken on purpose and all four caught. Not run on a database.
 
 ## Session — 2026-12-24 night → 12-25 (what an outgrown beast pays) — `572dbf8` · `662ff1e`
