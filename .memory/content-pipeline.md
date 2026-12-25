@@ -409,7 +409,7 @@ a forage weight of 2 → 3 moved `spawns` alone, while the plot-slot ladder (T7
 carry a `quantity` range (the ore's 2–4; absent = `ForageEntryDTO.defaultQuantity`, 1–2), read by
 `rollLoot`, `OpeningLedger` (each row at its mean) and the digest, which hashes every row's range
 as read — the ore at 2–5 moved `spawns` alone, and the id replay draws as before. A herb row may
-not carry one (`zone.herb_quantity_unread`). The enemy half of
+not carry one (`zone.herb_quantity_unread`). A beast's `loot.quantity` is a number or such a range since v38 (absent = 1; `identity.loot.quantity`). The enemy half of
 the spawn replay is unchanged across the phase, which the printed distribution
 shows directly — the same seven counts as before, with the forage rows appended.
 

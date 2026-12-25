@@ -45,6 +45,9 @@ Built the same evening, NOT live (`c1ee777`, a restart): a carol's bonus stands 
 **2026-12-24 — the hunter's fire roasts potatoes too** (`spec-winter-forest.md` §2.19; `winter.campfire.roasts`, `CampfireMath`, content schema **v37**; `a0e835e`, NOT live — the same
 restart, no migration): 🥩 → 🍗 and 🥔 → 🍠, three portions a fire of both together, in as many taps as the player likes (two of the meat alone before).
 
+**2026-12-25 — what an outgrown beast pays and leaves** (`spec-bestiary.md` §17; content schema **v38**; `572dbf8` · `662ff1e`, NOT live — the same restart, no migration): 5 levels of gap
+free, then −5% XP a level, never below 70%; from the moose on meat 1–2 pieces at 60% and hide at 40%; the guide says it with the numbers from the content.
+
 **2026-12-23 — the Master teaches smelting** (`spec-master-smelts.md` §8; `88ecf22`, LIVE since the 2026-12-24 15:02 restart): the workshop's own smelt is a learned
 recipe; from estate level 3 «🔥 Урок: плавити руду» sells it for 4 🟤 + 2 🪵 + 30 🪙 and leaves the piece; whoever has a workshop already counts as taught
 (`TeachSmeltToWorkshopOwners`); his paid smelt stays.

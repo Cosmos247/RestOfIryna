@@ -11,6 +11,11 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- *(next commit, 12-25)* **records of the outgrown beasts**. No restart.
+- `662ff1e` (12-25) **leaner drops from the moose on** (`spec-bestiary.md` §17) — raw meat 1–2 at 60%, hide 40%; a loot count may be a range; 940 tests. `records` → `e609a6f8882b5c76`,
+  content hash → `de9e56dc`, COMBINED → `10646c0526fbdbad`. NOT live (a restart, no migration).
+- `572dbf8` (12-25) **an outgrown beast pays less XP** (`spec-bestiary.md` §17) — `xpLevelDiff.freeLevels` 5, −5% a level, floor 70% (schema **v38**); two guide rows; 937 tests.
+  `tuning` → `2485b3a990a338ea`, content hash → `389744b4`, COMBINED → `4dea0901b58c9933`. NOT live (a restart, no migration).
 - `c1ee777` (12-24) **the carols' bonus in the list of plots** — `CarolMath.bonusMark`, one mark for the list and the card; 925 tests, the digest unmoved. NOT live (a restart).
 - *(next commit, 12-24 late evening)* **records of the hunter's fire**. No restart.
 - `a0e835e` (12-24) **the hunter's fire roasts potatoes too, three portions in all** — `winter.campfire.roasts` (schema **v37**), `CampfireMath`, one screen for the
@@ -1523,6 +1528,20 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-24 night → 12-25 (what an outgrown beast pays) — `572dbf8` · `662ff1e`
+
+- **The ask:** slow the climb, by XP from beasts that falls with the estate, a smaller drop perhaps, and new things for estates to grow into.
+- **Read off production** (read-only, on the owner's word): every fight, the levels, plots, stocks, jobs and decrees. 152 registered on 12-25 01:26, 84 active that day.
+- **Advised against the estate as the key** (§17.1) and offered the level gap; the owner asked for all players to be counted, then for softer variants, and approved −5% / 70%.
+- **Two of my own estimates were wrong and said so:** the days to 40 (the first model held XP an hour flat; it grows fourfold with depth), and the meat's effect (foraged food left out).
+- **Built:** the rule, the range of a loot count, the validator's two rules, the printed table, the guide's two rows, ten tests. Told: the bear and the aurochs at 60% like
+  the rest (65% was offered), the rabid bear's two hides kept, both as the owner's numbers read.
+- **Put aside by the owner:** new estate levels past 7 and buildings with levels (a watchtower, a trophy hall, the Crown's weekly orders …) — nothing approved.
+- Checks: 940 tests, `validate --strict` clean, `simulate --strict` 0 broken bands, the digest moved in `records` and `tuning` alone. Not walked.
+- **The owner's audit before the commit** found no defect in the code and seven loose lines: the guide's page named wrongly in three places; «нічого не змінює» for a gap that does
+  change the blows (the line speaks of XP alone now, uk/en, the reply and the post too); the meat and the hide claimed for everyone where only 13+ were measured; the
+  count of players; the boar's hide; the estate variant's «earned the same»; README's lists. Both commits were built and tested apart; numbers broken on purpose failed the tests.
 
 ## Session — 2026-12-24, night (the carols read before their first evening) — `934c00e` · `a54b15d` · `fcec48b`
 

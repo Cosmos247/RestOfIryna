@@ -2829,3 +2829,24 @@ fight most pay 39% of it, the weapon is 16% of it.
 - The shave was named again (a jerkin mended every 10 points carries ~0.7 🪙 a point of its own rebuy, a +5 one ~6) and **kept**, a third time.
 - Every repair also charges for the point it shaves off: 20/50 pays for 30 and becomes 49/49. Told to the owner, left as it is.
 - To compare after the restart: the SQL is `.memory/live-ops.md` → "Wear and repair".
+
+## What an outgrown beast pays — 2026-12-25 (the owner's pick: 5 levels free, −5% a level, floor 70%)
+
+Asked: XP from beasts falling with the estate tier, a smaller drop perhaps, something new for estates to grow into. The tables: `spec-bestiary.md` §17.4.
+
+- **Why not the estate tier:** at −10% a tier the replay hit a level-17 player by 37% and a level-15 one who had stayed at tier 4 by 27%, though the second earned five sixths as much.
+  Staying low would have paid.
+- **Offered, days from level 1 to 20 / 40** (7 h a day; today 19 / 133): −10% / 50% 27 / 252 · −10% / 40% 28 / 306 · −7% / 60% 24 / 212 · **−5% / 70% 22 / 184** ·
+  −3% / 75% 21 / 171. For 2 h a day (today 69 / 504): 96 / 943 · 99 / 1,135 · 86 / 796 · **80 / 693** · 76 / 645.
+- **It brakes by level, not by hours:** a player of 2 h a day is slowed by the same share, later. Nothing here tells a heavy player from a light one.
+- **`xpCurve.late.max` 2 → 3** is felt only from level 22; with −7% / 60% it made 290 days of 212. Shown, not picked; raise it only while nobody stands at 22.
+- **Where the XP comes from** (all accounts, all time): levels 4–6 forest 79% · jobs 10% · decrees 3% · the rest 8%; 7–9 87 / 7 / 1 / 6; 10–12 96 / 3 / 0 / 1; 13–17 95 / 1 / 2 / 2.
+- **Hours a day** of the 84 active: 0.5 / 2.1 / 3.7 / 6.2 at the 25th, 50th, 75th and 90th centile.
+- **What the estate still sells a level-17 player:** about 800 iron, 3,600 boards and 26,000 🪙 to have everything; iron is the only one they wait for. A tier is bought 1–2 days
+  after the level that opens it. Of 26 plots built by players of 13 and up none is a farm and two are coops: the forest feeds them.
+
+**The walk model.** A scratch package copies `ROIContent` and `ROISim`; one executable walks whole trips: an encounter on 40% of the steps out and 52% home, the roots 5%,
+the pick by band and spawn weight, the game's `FightSimulator` with `.techniques`, HP carried from fight to fight, home at the target km or at half HP. The player: class line, the weapon's
+rung, the Forester +3 to level 17, +4 to 21, +5 after; the estate tier the level allows. An hour is 5.2 s a km and a rest of 15 min × the HP lost + 2.5 min; the depth is the best XP
+an hour with 2% deaths at most; × 0.9. Against the live walks of levels 14–17 to km 20–24: 2,643 XP a walk and 10,000 an hour live; the model at km 21–24 for 15–16, 2,200–3,200 and 9,300–11,800.
+XP an hour by it: 12,500 at 17, 18,800 at 20, 32,000 at 25, 43,500 at 30, 57,800 at 39. **An XP an hour held flat is the trap**: it made the road to 40 three times too long.

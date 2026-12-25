@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 930 tests (2026-12-24); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 940 tests (2026-12-25); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -718,7 +718,7 @@ and the wipe in one, everyone from level 1; `820f710` runs since the 2026-12-16 
   split into two streets, and the King's 39-decree chain; the technique rework with a log of every
   forest fight, and the Training Ground as a room of the house;
 - since the 2026-10-06 restart: tier 2 of the bestiary (fourteen creatures numbered by depth, a
-  kill paying its full XP at any player level); the forest growing with the manor (a creature's HP
+  kill paying its full XP at any player level — until 2026-12-25); the forest growing with the manor (a creature's HP
   and ATK +10% per estate tier); the arena duel in simultaneous rounds as a cycle of three; the
   quest board as a scroll; the weapon following the player level with its first reforge a lesson
   at the Master; a tarot card phrased once; notices for a Vigor reward that will not fit and for
@@ -1028,6 +1028,8 @@ of the carols' lines that read untrue; the star's notice says where to go and wh
 **Built 2026-12-24, not live yet** (`c1ee777` · `7c6e228` · `d0a7d67` · `a0e835e`, no migration): a carol's bonus stands in the list of plots, not only on the plot's own card;
 the deer's tracks come under one step in four again; a window is lit once a day;
 the hunter's winter fire bakes potatoes too, three portions in all (content schema v37).
+**Built 2026-12-25, not live yet** (`572dbf8` · `662ff1e`, content schema v38, no migration): a beast more than 5 levels below the player pays less XP (−5% a level, never below
+70%), and from the moose on a kill gives 1–2 meat at 60% and hide at 40% (`content/spec/spec-bestiary.md` §17).
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

@@ -2242,6 +2242,12 @@ what shipped when, newest first.
 not. The sale to the fortune teller, the Master's smelt and his lesson
 went out without a database rehearsal (asked 2026-12-23, not answered; the embedded Postgres needs the owner's yes) — each writes silver and items, so a complaint about one is read first.
 
+**Added 2026-12-25 — an outgrown beast pays less, and leaner drops from the moose on (`spec-bestiary.md` §17; `572dbf8` · `662ff1e`; NOT live: Swift, data and Lingo, schema v38, a restart; no migration):**
+- [ ] A win over a beast 6+ levels below: the XP on the victory line is the table's (a stag at level 17 → 158); one 5 or fewer below pays in full. A 🏕 run's XP falls the same way.
+- [ ] A moose or deeper gives 1 or 2 🥩, or none; the line, «Принесено:» and the bag agree. The boar still gives one.
+- [ ] «📖 Довідник» → «👤 Персонаж» → «✨ Рівні»: «різниця до 5 рівнів досвіду не зменшує…»; under every page of «🐾 Звірі» one line «📖 — повний досвід…».
+- [ ] About a week after the restart: XP an active hour at levels 14–17 (9,300 before) and the share of their walks past km 25 (17% before).
+
 **Added 2026-12-24, late evening — the hunter's fire (`spec-winter-forest.md` §2.19; `a0e835e`; NOT live: Swift, data and Lingo, schema v37, a restart; no migration):**
 - [ ] 🥩 ×2 and 🥔 ×5 in the bag: «🍗 Засмажити 🥩 ×2» and «🍠 Спекти 🥔 ×3»; the meat first — its receipt, «Жару вистачить ще на 1.», «🍠 Спекти 🥔 ×1»; then both receipts, no buttons.
 - [ ] A double tap on one button roasts once; the next step after a half-used fire takes the buttons and keeps the receipts; «Принесено:» at the door lists 🍗 and 🍠.
