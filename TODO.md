@@ -5531,6 +5531,7 @@ retry.)*
       without the stake.
 - [ ] `/card` in the group's topic: the owner's card as a reply in the same topic; an unregistered account and an anonymous administrator
       each get their line; `/card@artania_gamebot` is not answered.
+- [ ] «картка» alone (2026-12-25, NOT live) does what `/card` does, as an answer too; «моя картка» and a sentence with the word get nothing.
 - [ ] `/card` as an answer to another player's message: their card; a plain `/card` in a topic: one's own.
 - [ ] «🦵 Падінь у лісі» on the card (2026-12-25, NOT live; the game restarts first, the chat bot second): 0 for everybody at first, one more after
       a slip on the walk and after each one of a 🏕 report's «🧊 ожеледь × N».

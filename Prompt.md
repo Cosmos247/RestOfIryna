@@ -32,13 +32,13 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 | players | **155 registered at 2026-12-25 21:44** (130 at 12-24 15:04), the top level 17, 72 fought within a day (12-25 01:26); the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to two players on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **946 tests**, `validate --strict` clean. **NOT live (12-25): the chat bot's ten greetings and the card's «🦵 Падінь у лісі»** — one migration, `AddForestFalls` (the 115th): build both on the server, `pm2 restart ROI` FIRST, then `pm2 restart ArtaniaChat`. Everything else is LIVE since the 2026-12-25 21:46 restart, most of it unwalked — `TODO.md` → Walk list, the 12-19 → 12-25 blocks |
+| the tree | **947 tests**, `validate --strict` clean. **NOT live (12-25): the chat bot's ten greetings, the card's «🦵 Падінь у лісі» and the word «картка» beside `/card`** (the owner holds the deploy, 12-25) — one migration, `AddForestFalls` (the 115th): build both on the server, `pm2 restart ROI` FIRST, then `pm2 restart ArtaniaChat`. Everything else is LIVE since the 2026-12-25 21:46 restart, most of it unwalked — `TODO.md` → Walk list, the 12-19 → 12-25 blocks |
 
 ### Where the last sessions stopped
 
-**12-25 late evening — the chat bot's greetings** (`spec-chat-bot.md` §3.6; `.memory/sessions.md`): ten texts the owner picked, chosen by the circumstances. Three questions
-asked and not answered, nothing built for them: the game's nickname or the Telegram name, a line with the game's address for a non-player, the «@pysar_artanii_bot» tail of
-`/card` (§4). Then **the card counts falls** (§3.2, variant 1 of four): `users.forest_falls`, from 0 for everybody. Before the restart its migration may be run on `artania_test` in a
+**12-25 late evening — the chat bot's greetings** (`spec-chat-bot.md` §3.6; `.memory/sessions.md`): ten texts the owner picked, chosen by the circumstances. Two questions
+asked and not answered, nothing built for them: the game's nickname or the Telegram name, a line with the game's address for a non-player. The «@pysar_artanii_bot»
+tail of `/card` is Telegram's own: the command stays, the word «картка» stands beside it (§3.2). Then **the card counts falls** (§3.2, variant 1 of four): `users.forest_falls`, from 0 for everybody. Before the restart its migration may be run on `artania_test` in a
 rolled-back transaction, as `AddRegistrationNudge` was: here only its SQL was parsed (no Postgres on the Mac).
 
 **12-24 night → 12-25 — what an outgrown beast pays and leaves** (`572dbf8` · `662ff1e`; `spec-bestiary.md` §17; `.memory/sessions.md` → the 12-25 entry and the deploy's): the owner wanted the climb
@@ -126,7 +126,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 946 tests, ~15s
+swift test                                   # 947 tests, ~15s
 ```
 
 A `<!-- generated: … -->` block often quotes PART of its command's output — refresh the rows that moved, never paste the whole

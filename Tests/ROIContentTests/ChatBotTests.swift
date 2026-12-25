@@ -126,6 +126,15 @@ final class ChatBotTests: XCTestCase {
         XCTAssertEqual(ChatCommand.parse("/start", botUsername: nil), .start)
     }
 
+    func testTheWordAloneAsksForTheCard() {
+        for text in ["картка", "Картка", "КАРТКА", " картка \n"] {
+            XCTAssertEqual(ChatCommand.parse(text, botUsername: nil), .card, text)
+        }
+        for text in ["моя картка", "картка гарна", "де картка?", "картки", "#картка", "картка@ArtaniaChatBot", "/картка"] {
+            XCTAssertNil(ChatCommand.parse(text, botUsername: "ArtaniaChatBot"), text)
+        }
+    }
+
     func testAnythingElseIsNotOurs() {
         XCTAssertNil(ChatCommand.parse("/card@artania_gamebot", botUsername: "ArtaniaChatBot"))
         XCTAssertNil(ChatCommand.parse("/card@ArtaniaChatBot", botUsername: nil))

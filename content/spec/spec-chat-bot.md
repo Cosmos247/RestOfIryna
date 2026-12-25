@@ -3,7 +3,7 @@
 **Status: BUILT 2026-12-22 and LIVE since 19:28 that evening** as `@pysar_artanii_bot` (pm2 `ArtaniaChat` on the Hetzner server; the game
 restarted 19:27 with `CreateTavernRecords` and `CreateChatCards`). `/card` as an answer (§3.2) since 19:41; the names, the greeting (the
 general topic) and the market (topic 8032) (§3.4, §3.6–3.7) since 19:46, when the group's number went into the server's `.env`. The ten
-greetings (§3.6) and the card's falls (§3.2) are built 2026-12-25, **NOT live**. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
+greetings (§3.6), the card's falls and the word «картка» (§3.2) are built 2026-12-25, **NOT live**. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
 
 ## 1. What was asked
 
@@ -58,6 +58,11 @@ lines, a count of the ice alone.
 too, so the other choice is one line); a tie touches no streak; a woman's title is «Картка намісниці» (his sample said «намісника» — the
 gendered-noun rule); a player never at the arena shows the honor it opens with; the card is Ukrainian for everyone. The player is found by
 the Telegram id. A command older than ten minutes (the bot was stopped) is not answered.
+
+**The word «картка»** (the owner, 2026-12-25: «нашу наявну команду не змінювати, а просто додати ще слово»; built, NOT live): the same as `/card`, an answer to
+a player's message included, when it is the whole message in any case of letters. It is there because Telegram's own apps put «@pysar_artanii_bot» after a command
+picked from the list in a group, and no setting takes that away. Offered and not picked: deleting the command after the answer, taking it out of the list, a
+button under the card. The bot hears the word because it is an administrator.
 
 **Another player's card** (the owner, 2026-12-22): `/card` as an answer to a player's message shows that player's card, the silver won and
 lost with it; anybody may ask. An answer to a bot's message shows one's own. In a topic Telegram marks every plain message as an answer
@@ -121,9 +126,6 @@ no spam; bargaining in private; honesty. **What the bot holds is one thing**
 Needs the right to delete messages and `CHAT_MARKET_TOPIC`; without the number nothing is ever deleted.
 
 ## 4. Open
-- The «@pysar_artanii_bot» at the end of `/card` (the owner, 2026-12-25): Telegram's own apps add it to a command picked from the list in a
-  group; no setting takes it away. Offered: the word «картка» as well, the command deleted after the answer (both together recommended), the
-  command out of the list, a button under the card. Not answered.
 - Which post of `/news` reaches the topic: every one, or asked each time.
 - The titles, what earns them and where they show (the tag holds the name).
 - The phrases and their answers.
