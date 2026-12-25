@@ -1255,30 +1255,36 @@ public struct MobXPDTO: Codable, Sendable, Equatable {
 }
 
 /// XP scaling for out-levelling a monster:
-/// `clamp(1 − perLevel · (playerLevel − monsterLevel), min, max)`.
+/// `clamp(1 − perLevel · (gap − freeLevels), min, max)`, where the gap is
+/// `playerLevel − monsterLevel` and its first `freeLevels` cost nothing.
 ///
-/// REQUIRED, not optional polish. Without it a level-40 player farming level-30
-/// monsters keeps 67% of the XP for a fight that is 35% faster and 40% safer —
-/// shallow farming becomes strictly optimal and the entire depth ladder turns
-/// into dead content.
+/// Off between 2026-10-02 and 2026-12-25 (`perLevel` 0); since then 5 free
+/// levels, −5% for each one past them and never below 70%
+/// (`spec-bestiary.md` §17). A creature near the player's own level pays in
+/// full, so the rule is not met before level 7.
 public struct XPLevelDiffDTO: Codable, Sendable, Equatable {
     public let perLevel: Double
+    /// How many levels the player may stand above a creature and still be paid
+    /// in full. 0 makes the first level of gap cost already.
+    public let freeLevels: Int
     public let min: Double
     public let max: Double
 
-    public init(perLevel: Double, min: Double, max: Double) {
+    public init(perLevel: Double, freeLevels: Int = 0, min: Double, max: Double) {
         self.perLevel = perLevel
+        self.freeLevels = freeLevels
         self.min = min
         self.max = max
     }
 
-    private enum CodingKeys: String, CodingKey { case perLevel, min, max }
+    private enum CodingKeys: String, CodingKey { case perLevel, freeLevels, min, max }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        perLevel = try c.decode(Double.self, forKey: .perLevel)
-        min      = try c.decode(Double.self, forKey: .min)
-        max      = try c.decode(Double.self, forKey: .max)
+        perLevel   = try c.decode(Double.self, forKey: .perLevel)
+        freeLevels = try c.decode(Int.self, forKey: .freeLevels)
+        min        = try c.decode(Double.self, forKey: .min)
+        max        = try c.decode(Double.self, forKey: .max)
     }
 }
 

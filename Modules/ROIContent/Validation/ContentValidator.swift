@@ -2495,13 +2495,13 @@ public enum ContentValidator {
 
         // MARK: XP never falls with depth
         //
-        // Since 2026-10-02 a kill pays its full `xpReward` whatever the player's level
-        // (`xpLevelDiff.perLevel` is 0, `spec-bestiary.md` §10.4). What used to stop a
-        // player farming the shallow end was that penalty; what stops it now is that
-        // every trip walks out from the manor through the weaker bands and a deeper
-        // creature pays more. That second half is a property of the roster, so it is
-        // checked here: a creature whose band starts deeper may not pay less than one
-        // whose band starts shallower. Creatures sharing a starting km are not ordered.
+        // Every trip walks out from the manor through the weaker bands, and a deeper
+        // creature pays more: that is what makes depth worth walking. The level-gap rule
+        // (`xpLevelDiff`, `spec-bestiary.md` §17) only sharpens it, and its floor leaves
+        // the ratio between two creatures as authored — so the ladder itself is a
+        // property of the roster and is checked here: a creature whose band starts deeper
+        // may not pay less than one whose band starts shallower. Creatures sharing a
+        // starting km are not ordered.
         let spawning = bundle.enemies.compactMap { enemy -> (id: String, km: Int, xp: Int)? in
             guard let range = enemy.depth?.closedRange, range != 0...0 else { return nil }
             return (enemy.id, range.lowerBound, enemy.xpReward)
@@ -2971,15 +2971,19 @@ public enum ContentValidator {
                     "tuning.progression.mob_xp_outruns_curve",
                     "monster XP grows at L^\(mob.exponent) against a curve of L^\(curve.exponent) — kills per level would fall as the player levels up")
 
-            // Zero is a legal penalty since 2026-10-02 (`spec-bestiary.md` §10.4): a kill
-            // pays its full XP at any player level, and the depth ladder is guarded by
-            // `enemy.xp_falls_with_depth` instead. This rule used to demand a positive
-            // penalty; what it still refuses is a negative one, which would PAY extra for
-            // farming below your level.
+            // Zero is a legal penalty and the off switch (2026-10-02 to 2026-12-25,
+            // `spec-bestiary.md` §10.4 and §17): the depth ladder is guarded by
+            // `enemy.xp_falls_with_depth` either way. What this refuses is a negative
+            // one, which would PAY extra for farming below your level, and a negative
+            // count of free levels, which would charge a creature of the player's own
+            // level.
             let xpGap = progression.xpLevelDiff
             require(xpGap.perLevel >= 0, file, "xpLevelDiff.perLevel",
                     "tuning.progression.xp_level_diff_negative",
                     "a negative per-level penalty pays extra for every level the player stands above the creature, which rewards farming the shallowest band")
+            require(xpGap.freeLevels >= 0, file, "xpLevelDiff.freeLevels",
+                    "tuning.progression.xp_level_diff_free_levels",
+                    "expected 0 or more levels paid in full, found \(xpGap.freeLevels)")
             require(xpGap.min >= 0 && xpGap.min <= xpGap.max, file, "xpLevelDiff",
                     "tuning.progression.xp_level_diff_range",
                     "expected 0 <= min <= max, found \(xpGap.min) / \(xpGap.max)")

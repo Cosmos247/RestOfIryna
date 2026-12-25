@@ -485,9 +485,8 @@ final public class User: Model, @unchecked Sendable {
 
     /// XP multiplier for killing a monster this far below your level.
     ///
-    /// Required, not polish: without it, farming ten levels down keeps 67% of
-    /// the XP for a fight that is 35% faster and 40% safer, which makes shallow
-    /// farming strictly optimal and the whole depth ladder dead content.
+    /// Full for a creature up to `freeLevels` below the player, then less with
+    /// every level, down to the floor (`spec-bestiary.md` §17).
     public static func xpMultiplier(playerLevel: Int, monsterLevel: Int) -> Double {
         ProgressionMath.xpMultiplier(playerLevel: playerLevel, monsterLevel: monsterLevel,
                                      spec: Catalogs.current.tuningProgression.xpLevelDiff)

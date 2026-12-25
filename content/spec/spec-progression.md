@@ -42,7 +42,8 @@ the rest of the document leans on them.
 > is 0, so a kill pays its full reward at any player level, and the archetype multiplier
 > is 1.0 for every archetype, so XP depends on the creature's number alone
 > (`spec-bestiary.md` §10.2, §10.4). The table above is the state this spec was approved
-> in.
+> in. *Amended 2026-12-25:* the level gap scales it again — 5 levels free, then −5% each, never
+> below 70% (`spec-bestiary.md` §17).
 
 > *Amended 2026-12-22 (the owner).* The late levels cost more. Leaving level L costs
 > `max(round(11.4 · L^3.30 · late), 120 · L)`, where `late = min(2, 1 + 0.15 · (L − 15))` above

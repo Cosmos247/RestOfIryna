@@ -859,7 +859,40 @@ public enum SpecTables {
                            + " | " + String(format: "%.0f%%", archetype.hpLossPercent) + " |")
             }
         }
+        out.append("")
+        out.append(contentsOf: outgrown(content: content, progression: tuning.progression))
         return out.joined(separator: "\n")
+    }
+
+    /// What each creature of the forest pays a player who has outgrown it, and
+    /// what it leaves (`spec-bestiary.md` §17) — through the game's own
+    /// `xpFromKill`, so the table is the rule rather than a copy of it.
+    private static func outgrown(content: GameContent, progression: ProgressionTuningDTO) -> [String] {
+        let spec = progression.xpLevelDiff
+        guard spec.perLevel > 0 else { return ["**XP by the level gap** — off: every kill pays in full"] }
+        func xp(_ enemy: EnemyDTO, _ level: Int) -> Int {
+            ProgressionMath.xpFromKill(xpReward: enemy.xpReward, monsterLevel: enemy.level,
+                                       playerLevel: level, spec: spec)
+        }
+        func isFloor(_ enemy: EnemyDTO, _ level: Int) -> Bool {
+            ProgressionMath.xpMultiplier(playerLevel: level, monsterLevel: enemy.level, spec: spec) <= spec.min
+        }
+        let beasts = content.enemies.filter { ($0.depth?.max ?? 0) > 0 }.sorted { $0.level < $1.level }
+        // Past this level every creature stands on the floor and nothing moves.
+        let last = (1...progression.maxLevel).first { level in beasts.allSatisfy { isFloor($0, level) } }
+            ?? progression.maxLevel
+        let columns = [10, 13, 15, 17, 20, 23].filter { $0 < last }
+        var out = ["**XP by the level gap** — the first \(spec.freeLevels) levels free, then "
+                   + String(format: "−%.0f%% a level, never below %.0f%%", spec.perLevel * 100, spec.min * 100), ""]
+        out.append("| creature | L | full XP | full up to L | floor from L |"
+                   + columns.map { " L\($0) |" }.joined() + " L\(last)–\(progression.maxLevel) |")
+        out.append("|---|---|---|---|---|" + String(repeating: "---|", count: columns.count + 1))
+        for enemy in beasts {
+            let floor = (1...progression.maxLevel).first { isFloor(enemy, $0) }.map(String.init) ?? "—"
+            out.append("| `\(enemy.id)` | \(enemy.level) | \(enemy.xpReward) | \(enemy.level + spec.freeLevels) | \(floor) |"
+                       + (columns + [last]).map { " \(xp(enemy, $0)) |" }.joined())
+        }
+        return out
     }
 
     // MARK: - Items

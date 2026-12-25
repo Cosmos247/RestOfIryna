@@ -246,6 +246,13 @@ public struct HelpBook {
         v["maxLevel"] = "\(tuning.progression.maxLevel)"
         v["vigorBase"] = "\(pool.base)"
         v["vigorPerLevel"] = "\(pool.perLevel)"
+        // The XP of a beast the player has outgrown (2026-12-25), or nothing
+        // while the rule is off (`perLevel` 0).
+        let gap = tuning.progression.xpLevelDiff
+        v["outgrown"] = gap.perLevel > 0
+            ? "\n\n" + row(.outgrown, ["free": "\(gap.freeLevels)", "step": percent(gap.perLevel), "floor": percent(gap.min)])
+            : ""
+        v["outgrownNote"] = gap.perLevel > 0 ? "\n\n" + row(.outgrownNote, [:]) : ""
         v["critTimes"] = decimal(tuning.combat.critMultiplier)
         v["step"] = "\(drain.walkRoom)"
         v["attack"] = "\(drain.combatAttack)"

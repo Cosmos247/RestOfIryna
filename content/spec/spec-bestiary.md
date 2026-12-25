@@ -4,7 +4,9 @@
 in the same pass. **§10 — tier 2, fourteen creatures numbered in order — was approved
 and applied on 2026-10-02.** §3–§4 describe the roster before it. **§11 — creature
 strength by estate tier — was approved and applied on 2026-10-03.** **§12 — the forest past
-its horizon at km 49 — was decided and applied on 2026-10-20.**
+its horizon at km 49 — was decided and applied on 2026-10-20.** **§17 — what an outgrown beast
+pays and leaves — was decided and applied on 2026-12-25; it brings back the XP penalty §10.4
+took out, in a milder shape.**
 
 Scope: **levels 1–25**, the authored band fixed in `spec-progression.md`. Levels
 26–40 stay a generated draft from the same archetype table.
@@ -593,6 +595,10 @@ rule that replaces it guards exactly that: **no creature may pay less XP than on
 band starts shallower.** It ships with its failing case in the same commit. The
 `xpLevelDiff` knob stays in the data, so if live play shows shallow farming after all,
 the penalty comes back with one number and a `/reload`.
+
+> *Superseded 2026-12-25 by §17.* Live play showed it: the players of level 13 and up take 68% of
+> their XP from №5–8, seven to nine levels below them. The penalty is back with 5 free levels and
+> a floor of 70%, so the wall measured above does not return.
 
 ### 10.5 Measured, not reproducible from `roi-content` yet
 
@@ -1600,3 +1606,101 @@ St John's wort, wormwood, pasque flower.
 - The digest: `records`, `tuning`, `spawns` and the content hash; `quests` and `king` held.
 - `validate --strict` 0 warnings; `swift test` 561, the eleven of `HerbTests` new.
 - Nothing is migrated. A v30 binary refuses the bundle at the handshake, so the Pi needs a build.
+
+---
+
+## 17. What an outgrown beast pays and leaves (2026-12-25)
+
+**Status: decided by the owner on 2026-12-24/25 on the tables of §17.4, built 2026-12-25.**
+
+### 17.1 What was asked
+
+The climb is faster than the game has things to climb to. The owner's first idea was XP falling
+with the ESTATE tier. It was measured and advised against: an upgrade already makes the forest 10%
+stronger (§11), so one that also cost XP would be an upgrade not worth buying. The gap between the
+player and the beast says the same thing without touching the estate. The drops came with it: for
+the players of level 13 and up the forest's meat alone covered all the Vigor their walks cost, and hide
+sold to the trader was worth up to 1,360 🪙 a day (what was really sold is not logged).
+
+### 17.2 Decided (the owner)
+
+1. **XP:** the first 5 levels of gap are free; each level past them takes 5%; never below 70%.
+   Shown with it: −10% / 40 or 50%, −7% / 60%, −3% / 75%.
+2. **Raw meat, from the moose on:** 1 or 2 pieces, evenly, at 60% (two pieces at 80–85% before).
+3. **Hide, from the moose on:** 40% (70–90% before).
+4. **The boar and the fox keep their drops**, and so do the trophies, the ore, the boards and the clay.
+
+### 17.3 The rule
+
+- `tuning/progression.json` → `xpLevelDiff`: `freeLevels` 5, `perLevel` 0.05, `min` 0.7, `max` 1.0.
+  `ProgressionMath.xpMultiplier` is the one reading, for the walk, the 🏕 run (× its own 0.7), the
+  cub's chase-off (its share of the result) and `spec opening`.
+- A creature above the player spends no free levels: `max` still caps what it pays.
+- A beast's `loot.quantity` is a number or a range (`{ "min" : 1, "max" : 2 }`), rolled evenly.
+- The deepest beasts are the last to fall, and past the floor the ratio between two of them is the
+  authored one, so depth goes on paying (`OutgrownBeastTests` checks every level 1–40).
+- Nobody below level 7 meets the rule, whatever they hunt.
+- The guide says it under «👤 Персонаж» → «✨ Рівні», with the numbers from the content, and a line under the
+  beasts, whose 📖 is the full XP. No other screen announces it.
+
+<!-- generated: roi-content spec bestiary -->
+**XP by the level gap** — the first 5 levels free, then −5% a level, never below 70%
+
+| creature | L | full XP | full up to L | floor from L | L10 | L13 | L15 | L17 | L20 | L23 | L26–40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `enemy.wild_viper` | 1 | 13 | 6 | 12 | 10 | 9 | 9 | 9 | 9 | 9 | 9 |
+| `enemy.wild_eagle` | 2 | 38 | 7 | 13 | 32 | 27 | 27 | 27 | 27 | 27 | 27 |
+| `enemy.wild_boar` | 3 | 71 | 8 | 14 | 64 | 53 | 50 | 50 | 50 | 50 | 50 |
+| `enemy.rabid_fox` | 4 | 110 | 9 | 15 | 105 | 88 | 77 | 77 | 77 | 77 | 77 |
+| `enemy.wild_moose` | 6 | 160 | 11 | 17 | 160 | 144 | 128 | 112 | 112 | 112 | 112 |
+| `enemy.wild_stag` | 7 | 210 | 12 | 18 | 210 | 200 | 179 | 158 | 147 | 147 | 147 |
+| `enemy.wild_buffalo` | 8 | 270 | 13 | 19 | 270 | 270 | 243 | 216 | 189 | 189 | 189 |
+| `enemy.rabid_lynx` | 9 | 330 | 14 | 20 | 330 | 330 | 314 | 281 | 231 | 231 | 231 |
+| `enemy.rabid_wolf` | 10 | 390 | 15 | 21 | 390 | 390 | 390 | 351 | 293 | 273 | 273 |
+| `enemy.wild_tusker` | 11 | 460 | 16 | 22 | 460 | 460 | 460 | 437 | 368 | 322 | 322 |
+| `enemy.wild_bear` | 12 | 530 | 17 | 23 | 530 | 530 | 530 | 530 | 451 | 371 | 371 |
+| `enemy.wild_aurochs` | 13 | 610 | 18 | 24 | 610 | 610 | 610 | 610 | 549 | 458 | 427 |
+| `enemy.rabid_pack` | 14 | 690 | 19 | 25 | 690 | 690 | 690 | 690 | 656 | 552 | 483 |
+| `enemy.rabid_bear` | 15 | 780 | 20 | 26 | 780 | 780 | 780 | 780 | 780 | 663 | 546 |
+<!-- /generated -->
+
+### 17.4 Measured
+
+On every fight of the four days to 2026-12-24 (89 players), read-only:
+
+| levels | XP | meat | hide |
+|---|---|---|---|
+| 1–6 | 0% | −7% at most | −2% at most |
+| 7–9 | −2% | −17% | −7% |
+| 10–12 | −8% | −29% | −15% |
+| 13–15 | −14% | −36% | −26% |
+| 16–17 | −18% | −36% | −26% |
+
+Meat and hide are read for 13–17 together. All players lose 10% of the forest's XP, twelve of them
+more than 5%. Of the XP of the players at 13 and up 95% is forest kills, 1% the Master's jobs, 2%
+decrees, so nothing else was cut.
+
+Days from level 1, before → after. Up to 16 at the speed of the live fights, past it by a model that
+walks whole trips with the game's own fights; it gives 9–12 thousand XP an hour at km 21–24 for
+levels 15–16, against 10 thousand live:
+
+| hours a day | L15 | L20 | L25 | L30 | L40 |
+|---|---|---|---|---|---|
+| 2 (the median active player) | 35 → 37 | 69 → 80 | 136 → 173 | 224 → 297 | 504 → 693 |
+| 4 | 18 → 19 | 35 → 41 | 70 → 89 | 114 → 152 | 256 → 353 |
+| 7 | 10 → 11 | 19 → 22 | 37 → 47 | 60 → 80 | 133 → 184 |
+
+- **The share assumes the same hunting.** A walk past km 30 already pays 1.8 times the XP an hour of
+  one to km 20–24 (five walks only), so a player who goes deeper loses less.
+- **Food.** Forest food against the Vigor spent, now → with the meat cut: 91 → 85% at 7–9, 120 → 100%
+  at 10–12, 163 → 125% at 13 and up. A chance below 60% was advised against for the first of them.
+
+The model and its recipe: `.memory/rebalance.md` → "What an outgrown beast pays".
+
+### 17.5 What moved
+
+- Content schema v38: `xpLevelDiff.freeLevels` is required and a loot count may be a range. No
+  migration. `/reload` moves every number of the rule once the new binary runs.
+- The digest: `records` and `tuning`; `spawns`, `quests` and `king` held.
+- `simulate --strict` 0 broken bands, 14 warnings, the pace unmoved (it fights on level and never
+  sees a gap). `spec opening`: only the «if cooked» column from km 12 on.

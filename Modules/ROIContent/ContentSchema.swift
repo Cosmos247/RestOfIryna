@@ -233,5 +233,7 @@ public enum ContentSchema {
     /// v37 (2026-12-24): the hunter's fire roasts a LIST (`spec-winter-forest.md` §2.19) —
     /// `tuning/exploration.json` → `winter.campfire.roasts` in place of one `input` and
     /// `output`. Neither side can read the other's fire.
-    public static let current: Int = 37
+    /// v38 (2026-12-25): the XP of outgrown beasts (`spec-bestiary.md` §17).
+    /// `tuning/progression.json` → `xpLevelDiff.freeLevels` is required.
+    public static let current: Int = 38
 }

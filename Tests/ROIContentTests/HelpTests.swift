@@ -212,6 +212,27 @@ final class HelpTests: XCTestCase {
         XCTAssertTrue(bare.contains("вдвічі більше.\n\n<b>Звідки взяти</b>"), bare)
     }
 
+    /// The XP of an outgrown beast (2026-12-25) under «Рівні», one line under the
+    /// beasts — and no trace of either once the rule is off.
+    func testTheOutgrownBeastsRuleStandsWhereXPIsExplained() throws {
+        let reader = Reader(try table("uk"), locale: "uk")
+        func texts(_ content: GameContent) throws -> (levels: String, beasts: String) {
+            let all = pages(try book(reader, content))
+            return (try XCTUnwrap(all.first { $0.path == "character:levels" }?.text),
+                    try XCTUnwrap(all.first { $0.path.hasPrefix("forest:beasts:") }?.text))
+        }
+        let on = try texts(GameContent(try bundle()))
+        XCTAssertTrue(on.levels.contains("різниця до 5 рівнів досвіду не зменшує. Кожен рівень понад це забирає 5%, але менше ніж 70% не буде."), on.levels)
+        XCTAssertTrue(on.beasts.contains("📖 — повний досвід."), on.beasts)
+        let off = try texts(try edited("tuning/progression.json") {
+            var gap = $0["xpLevelDiff"] as? [String: Any]
+            gap?["perLevel"] = 0.0
+            $0["xpLevelDiff"] = gap
+        })
+        XCTAssertTrue(off.levels.contains("більше за нього досвіду.\n\nСмерть досвіду не забирає."), off.levels)
+        XCTAssertFalse(off.beasts.contains("повний досвід"), off.beasts)
+    }
+
     /// The rest at the estate (the owner's, 2026-12-22: 10 → 15 minutes). The
     /// guide prints the whole time from the rate, so a rate rounded carelessly
     /// (0.067) reads «14хв 56сек» there while the profile says 15. The reader

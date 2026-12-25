@@ -72,6 +72,11 @@ public enum HelpPages {
         case plotLater = "plot_later"
         /// The King's ration under the Vigor prices, while there is one.
         case ration
+        /// What an outgrown beast pays (`spec-bestiary.md` §17), while the rule
+        /// is on: the rule itself under «✨ Рівні», and one line under the
+        /// beasts, whose 📖 is the full XP.
+        case outgrown
+        case outgrownNote = "outgrown_note"
         /// What a page of the estate's levels is called — in its title and on
         /// the arrows that lead to it (2026-12-19): «рівні 1–5», «рівень 6».
         case partLevels = "part_levels"

@@ -831,12 +831,12 @@ enum ContentDigest {
                 problems.append("xpToNext(L\(level - 1)): got \(Int(got)), design says \(Int(want))")
             }
         }
-        // Out-levelling costs no XP since 2026-10-02 (`xpLevelDiff.perLevel` is 0,
-        // `spec-bestiary.md` §10.4): a level-40 player gets the full reward from a
-        // level-1 creature. If the penalty ever comes back, the second anchor goes
-        // back to expecting `xpLevelDiff.min` — this is the line that will say so.
+        // Out-levelling costs XP again since 2026-12-25 (`spec-bestiary.md` §17):
+        // 5 levels of gap are free, then 5% each, down to 70%.
         near(User.xpMultiplier(playerLevel: 10, monsterLevel: 10), 1.0, 0.001, "xp parity")
-        near(User.xpMultiplier(playerLevel: 40, monsterLevel: 1), 1.0, 0.001, "xp at any gap")
+        near(User.xpMultiplier(playerLevel: 15, monsterLevel: 10), 1.0, 0.001, "xp at the last free level")
+        near(User.xpMultiplier(playerLevel: 16, monsterLevel: 10), 0.95, 0.001, "xp one level past the free ones")
+        near(User.xpMultiplier(playerLevel: 40, monsterLevel: 1), 0.70, 0.001, "xp at the floor")
 
         if problems.isEmpty {
             print("combat model: ✅ mitigation, dodge, levelDiff, the estate scaling and the XP curve all reproduce the design anchors")
@@ -1061,8 +1061,9 @@ enum ContentDigest {
         // above, so it is hashed beside it.
         let mobXP = Catalogs.current.tuningProgression.mobXP
         d.combine("mobXP \(mobXP.coefficient)^\(mobXP.exponent)")
-        // The level-gap scaling, replayed across both clamps.
-        for gap in [-20, -5, 0, 5, 20] {
+        // The level-gap scaling, replayed across both clamps and every level
+        // between the free ones and the floor (2026-12-25).
+        for gap in [-20, -5, 0, 5, 6, 7, 8, 9, 10, 11, 12, 20] {
             d.combine("xpGap\(gap):\(User.xpMultiplier(playerLevel: 20 + gap, monsterLevel: 20))")
         }
         for cls in CharacterClass.allCases {

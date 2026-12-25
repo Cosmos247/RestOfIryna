@@ -78,3 +78,6 @@ there are; which recipe comes when; the stances' numbers; the Christmas event's 
 
 *Added 2026-12-22:* «🍖 Снага» carries the King's ration (`{ration}`, the row `help.row.ration`, empty without one) and the chance to spare Vigor; «Розвідка»
 says a fifth of the finds on worn ground. `HelpTests` pins all three and the 15-minute rest.
+
+*Added 2026-12-25:* «✨ Рівні» carries what an outgrown beast pays (`{outgrown}`, the row `help.row.outgrown`), and every page of «🐾 Звірі» a line that 📖 is the full XP
+(`{outgrownNote}`, `help.row.outgrown_note`); both empty while `xpLevelDiff.perLevel` is 0 (`spec-bestiary.md` §17). `HelpTests` pins both states.

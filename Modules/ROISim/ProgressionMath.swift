@@ -110,17 +110,21 @@ public enum ProgressionMath {
 
     /// XP multiplier for killing a monster this far below your level.
     ///
-    /// Switched off by data since 2026-10-02 (`xpLevelDiff.perLevel` is 0,
-    /// `spec-bestiary.md` §10.4), and kept rather than deleted so the penalty can
-    /// come back with one number and a `/reload`. It was added because farming
-    /// ten levels down kept 67% of the XP for a fight that was 35% faster and 40%
-    /// safer, which made shallow farming optimal and the depth ladder dead
-    /// content. What guards the ladder now is the roster: every trip walks out
-    /// through the weaker bands, a deeper creature pays more, and the validator's
-    /// `enemy.xp_falls_with_depth` keeps it that way.
+    /// The first `freeLevels` of the gap cost nothing, each one past them takes
+    /// `perLevel`, and `min` is the floor (`spec-bestiary.md` §17, 2026-12-25).
+    /// Between 2026-10-02 and that day it was off (`perLevel` 0); before, it
+    /// took 8% from the first level down to a tenth, and a roster that ends at
+    /// level 15 walled the climb from about level 22. The floor is what keeps
+    /// that from coming back: past it a deeper creature is still worth as many
+    /// times a shallow one as its own reward says, so depth goes on paying.
+    ///
+    /// A creature ABOVE the player spends no free levels: its gap is negative
+    /// and `max` caps what it may pay on top.
     public static func xpMultiplier(playerLevel: Int, monsterLevel: Int,
                                     spec: XPLevelDiffDTO) -> Double {
-        let raw = 1 - spec.perLevel * Double(playerLevel - monsterLevel)
+        let gap = playerLevel - monsterLevel
+        let counted = gap > 0 ? Swift.max(0, gap - spec.freeLevels) : gap
+        let raw = 1 - spec.perLevel * Double(counted)
         return Swift.max(spec.min, Swift.min(spec.max, raw))
     }
 

@@ -147,7 +147,7 @@ final class TuningTests: XCTestCase {
 
     private func progression(maxLevel: Int = 40, coefficient: Double = 11.4,
                              exponent: Double = 3.30, floorPerLevel: Int = 120, late: XPLateDTO? = nil,
-                             mobExponent: Double = 1.55, xpGapPerLevel: Double = 0.08,
+                             mobExponent: Double = 1.55, xpGapPerLevel: Double = 0.08, xpGapFree: Int = 0,
                              hpRate: Double = 0.056, atkRate: Double = 0.100,
                              ratingRate: Double = 0.085,
                              vigorBase: Int = 100, vigorPerLevel: Int = 5,
@@ -158,7 +158,7 @@ final class TuningTests: XCTestCase {
             xpCurve: XPCurveDTO(coefficient: coefficient, exponent: exponent,
                                 floorPerLevel: floorPerLevel, late: late),
             mobXP: MobXPDTO(coefficient: 26, exponent: mobExponent),
-            xpLevelDiff: XPLevelDiffDTO(perLevel: xpGapPerLevel, min: 0.10, max: 1.00),
+            xpLevelDiff: XPLevelDiffDTO(perLevel: xpGapPerLevel, freeLevels: xpGapFree, min: 0.10, max: 1.00),
             statGrowth: StatGrowthDTO(hpPerLevel: hpRate, attackPerLevel: atkRate,
                                       ratingPerLevel: ratingRate),
             vigorPool: VigorPoolDTO(base: vigorBase, perLevel: vigorPerLevel),
@@ -764,13 +764,18 @@ final class TuningTests: XCTestCase {
                    bundle(progression: progression(exponent: 3.3, mobExponent: 4.0)))
     }
 
-    /// A zero level-gap penalty is legal since 2026-10-02 — every kill pays its
-    /// full XP and the depth ladder is guarded by `enemy.xp_falls_with_depth`
+    /// A zero level-gap penalty is legal, and the rule's off switch — the depth
+    /// ladder is guarded by `enemy.xp_falls_with_depth` either way
     /// (`BestiaryTests`). A NEGATIVE one would pay extra for farming below your
-    /// level, and is still refused.
+    /// level, and is refused; so is a negative count of free levels.
     func testNegativeXPLevelDiffIsAnError() {
         assertRule("tuning.progression.xp_level_diff_negative",
                    bundle(progression: progression(xpGapPerLevel: -0.01)))
+    }
+
+    func testNegativeFreeLevelsAreAnError() {
+        assertRule("tuning.progression.xp_level_diff_free_levels",
+                   bundle(progression: progression(xpGapFree: -1)))
     }
 
     func testZeroXPLevelDiffIsLegal() {
