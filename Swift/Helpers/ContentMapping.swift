@@ -301,7 +301,7 @@ extension FortuneEffectDTO {
 extension FortuneCardDTO {
     /// `FortuneCard.init` derives all three locale keys from the id, so the
     /// file carries none of them and they cannot drift from the convention.
-    var domain: FortuneCard { FortuneCard(id: id, effect: effect.domain) }
+    var domain: FortuneCard { FortuneCard(id: id, effect: effect.domain, minLevel: minLevel, fade: fade) }
 }
 
 // MARK: - Quest

@@ -1528,8 +1528,32 @@ public enum ContentValidator {
                 }
             }
 
+            // A level nobody can draw at: the draw would take nothing and say the
+            // player is short of silver.
+            let cap = bundle.tuning?.progression.maxLevel ?? 1
+            if !fortune.cards.isEmpty,
+               let bare = (1...max(1, cap)).first(where: { level in fortune.cards.allSatisfy { $0.weight(atLevel: level) <= 0 } }) {
+                issues.append(.init(severity: .error, file: file, path: "cards", id: nil,
+                                    rule: "fortune.deck_empty_at_level",
+                                    message: "no card can be drawn at level \(bare)"))
+            }
+
             for (index, card) in fortune.cards.enumerated() {
                 let path = "cards[\(index)]"
+                require(card.minLevel >= 1, file: file, path: "\(path).minLevel", id: card.id,
+                        rule: "fortune.min_level", "minLevel is \(card.minLevel) — the first level is 1")
+                if let maxLevel = bundle.tuning?.progression.maxLevel, card.minLevel > maxLevel {
+                    issues.append(.init(severity: .error, file: file, path: "\(path).minLevel", id: card.id,
+                                        rule: "fortune.min_level",
+                                        message: "minLevel \(card.minLevel) is above the level cap \(maxLevel) — nobody can draw it"))
+                }
+                if let fade = card.fade {
+                    // Above 1 would make the card COMMONER with the level and 0
+                    // would take it out of the deck: `fade` says neither.
+                    require(fade.fromLevel >= 1 && fade.toLevel > fade.fromLevel && fade.weight > 0 && fade.weight < 1,
+                            file: file, path: "\(path).fade", id: card.id, rule: "fortune.fade_range",
+                            "fade goes from level \(fade.fromLevel) to \(fade.toLevel) down to \(fade.weight) — it needs fromLevel < toLevel and a weight between 0 and 1")
+                }
                 // The id is both a locale-key suffix and a PNG filename under
                 // `Assets/capital/fortune/`, so a stray separator would build a
                 // path outside the asset directory.

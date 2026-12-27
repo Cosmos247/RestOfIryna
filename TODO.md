@@ -390,7 +390,7 @@ Decision (2026-05-11): keep single source of truth on `User.level`/`User.xp` (St
 
 ### 6.4 Fortune Teller (Ворожка) *(landed)*
 - [x] `FortuneCatalog` — 22 Major Arcana cards (0_fool through 21_world) + `FortuneEffect` struct (14 optional fields covering stat bonuses + multipliers + one-shots + Wheel-style random)
-- [x] `FortuneService.draw(for:on:)` — 24h cooldown gate + 10g gold + uniform random draw + one-shot apply + state stamp *(the 24 h went on 2026-10-09: the next card waits for the later of the card's 6 h and the next 12:00 — `User.fortuneAvailableAt`, `248dc43`)*
+- [x] `FortuneService.draw(for:on:)` — 24h cooldown gate + 10g gold + uniform random draw + one-shot apply + state stamp *(by the odds of the player's level since 2026-12-27; the 24 h went on 2026-10-09: the next card waits for the later of the card's 6 h and the next 12:00 — `User.fortuneAvailableAt`, `248dc43`)*
 - [x] 3 new User fields + 2 migrations (`AddFortuneFields` + `AddFortuneCooldownField`; split fields after 6h-buff vs 24h-cooldown design call)
 - [x] Effect hooks in 5 sites: User.effectiveAttack/Defense/Crit/Dodge/Accuracy, User.grantXP, ExplorationService.rollStep (loot weight), VigorService.drain (drain multiplier composes with stance)
 - [x] UI: showFortune (3 render states — can-draw / cooldown-with-buff / cooldown-only), reveal screen with card portrait + lore meaning + buff description + 6h countdown
@@ -2246,6 +2246,9 @@ what shipped when, newest first.
 not. The sale to the fortune teller, the Master's smelt and his lesson
 went out without a database rehearsal (asked 2026-12-23, not answered; the embedded Postgres needs the owner's yes) — each writes silver and items, so a complaint about one is read first.
 
+**Added 2026-12-27 — the tarot's odds by level (`spec-vigor-chance.md` §7; NOT live: Swift and content, a restart):**
+- [ ] «🔮 Ворожка»: a card is dealt as before, the free one and the second.
+
 **Added 2026-12-27 — the ratings' first fifty (NOT live: Swift, a restart):**
 - [ ] 📓 → 🏆 Рейтинги → ⚔️ Рівень: «◀️ 1/5 ▶️», ◀️ from page 1 opens 5/5, its last row the 50th; an account below it reads its own line under every page.
 - [ ] An old «▶️» left in chat on a page past the fifth opens the fifth.
@@ -2261,7 +2264,7 @@ Postgres's own parser alone, so walk it with two accounts first:**
       player, a double tap eats one; full pools eat nothing.
 - [ ] The board: a win, a step, a 🏕 run and a job move it; 401 wins of one player count for 400; «🎁 Забрати» pays once; Monday 12:00 turns the week and last week's silver waits.
 - [ ] Handing over: the question, both told, the old leader an officer; disbanding asks first. «🏰 Гільдії» in the ratings, no medals.
-- [ ] `/content`: schema v39, hash `f46c3144`; the guide's «🏰 Гільдії».
+- [ ] `/content`: schema v39, hash `6f517b78` (the tarot's odds with it); the guide's «🏰 Гільдії».
 
 **Added 2026-12-25 — an outgrown beast pays less, and leaner drops from the moose on (`spec-bestiary.md` §17; `572dbf8` · `662ff1e`; LIVE since the 2026-12-25 21:46 restart):**
 - [x] *(2026-12-25 21:56, four live walks of levels 7, 10 and 15: the XP stored equals the rule's to the unit)* A win over a beast 6+ levels below pays the table's XP; one 5 or fewer below pays in full.

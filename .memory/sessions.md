@@ -11,7 +11,9 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-27)* **the ratings end at the first fifty** — `LeaderboardPaging.topRows`, every board; one's own place stays under the page; 961 tests, no migration, the digest
+- *(next commit, 12-27)* **the tarot's odds follow the level** (`spec-vigor-chance.md` §7) — `FortuneDeck`, `fortune.json` → `minLevel` / `fade` (v39 still), three validator rules;
+  970 tests, no migration. `records` → `73baa241df204085`, content hash → `6f517b78`, COMBINED → `6d7ac84c1079cf4a`. NOT live (a restart).
+- `bc02303` (12-27) **the ratings end at the first fifty** — `LeaderboardPaging.topRows`, every board; one's own place stays under the page; 961 tests, no migration, the digest
   unmoved. NOT live (a restart).
 - *(e01bdce, 12-27)* **the guild's house, stage one** (`spec-guild-house.md`) — `GuildRules`, `GuildHouseService`, `GuildTaskService`, `GuildController+House`,
   `CreateGuildHouse`; 960 tests. `records` → `d3557e01f9baac35`, content hash → `f46c3144`, COMBINED → `01e694189f96c57a`. NOT live (a restart AND a migration).
@@ -1544,6 +1546,17 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-27, evening (the ratings' first fifty; the tarot's odds by level) — `bc02303` · the commit of this entry
+
+- **The ratings:** «Обмеж рейтинги до першої 50-ки» — one cap in `LeaderboardPaging.pageCount`, so every board, the guilds' too. «перші 50» in the subtitle was offered; the owner took it as it is.
+- **The tarot, the first step of a pass the owner calls «псевдорандом»:** beginners never the Devil, the leaders seldom a card that spares Vigor. The mechanism and a table to level 40 first, then a
+  quiz of three: the Devil from 10, the slope 10 → 20 to 2%, the Lovers and the World left alone. Death was my addition; the owner asked what it does and took it out below 10 as well.
+  Shared by all, what the two left gave the Vigor savers 10% below level 10; the owner saw it in the report's table and it goes past them now.
+- **Nothing of this pass goes into the guide** (the owner's word, about a line I had drafted): the draft, its placeholders and its test came out.
+- **The audit found** four records that still said a card is drawn uniformly (README ×2, the file map ×2).
+- Checks: 970 tests, `validate --strict` clean, the digest moved in `records` alone. Not walked: no card has been drawn in a bot.
+- Another session worked on the guild's screens in the same tree; the commits here hold this work's lines alone.
 
 ## Session — 2026-12-23 → 12-27 (the guild's house, stage one) — `e01bdce`
 

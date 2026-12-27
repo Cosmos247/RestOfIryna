@@ -124,24 +124,56 @@ public struct FortuneEffectDTO: Codable, Sendable, Equatable {
     }
 }
 
+/// A card that grows rare with the player's level (2026-12-27): it weighs 1 up
+/// to `fromLevel`, then less with every level in a straight line, and `weight`
+/// from `toLevel` on. Read by `FortuneDeck.weight`.
+public struct FortuneFadeDTO: Codable, Sendable, Equatable {
+    public let fromLevel: Int
+    public let toLevel: Int
+    public let weight: Double
+
+    public init(fromLevel: Int, toLevel: Int, weight: Double) {
+        self.fromLevel = fromLevel
+        self.toLevel = toLevel
+        self.weight = weight
+    }
+}
+
 public struct FortuneCardDTO: Codable, Sendable, Equatable {
     /// Doubles as the locale-key suffix and the PNG filename, so it has to stay
     /// filesystem-safe.
     public let id: String
     public let effect: FortuneEffectDTO
+    /// The first player level that can draw it; absent, 1 — everybody.
+    public let minLevel: Int
+    /// Absent, the card is as likely at level 40 as at `minLevel`.
+    public let fade: FortuneFadeDTO?
 
-    public init(id: String, effect: FortuneEffectDTO = FortuneEffectDTO()) {
+    public init(id: String, effect: FortuneEffectDTO = FortuneEffectDTO(), minLevel: Int = 1, fade: FortuneFadeDTO? = nil) {
         self.id = id
         self.effect = effect
+        self.minLevel = minLevel
+        self.fade = fade
     }
 
-    private enum CodingKeys: String, CodingKey { case id, effect }
+    private enum CodingKeys: String, CodingKey { case id, effect, minLevel, fade }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id     = try c.decode(String.self, forKey: .id)
         // A card with no effect at all is legal data, not a corrupt row.
         effect = try c.decodeIfPresent(FortuneEffectDTO.self, forKey: .effect) ?? FortuneEffectDTO()
+        minLevel = try c.decodeIfPresent(Int.self, forKey: .minLevel) ?? 1
+        fade     = try c.decodeIfPresent(FortuneFadeDTO.self, forKey: .fade)
+    }
+
+    /// `minLevel` is written only when it says something, like the effect's fields.
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(effect, forKey: .effect)
+        if minLevel != 1 { try c.encode(minLevel, forKey: .minLevel) }
+        try c.encodeIfPresent(fade, forKey: .fade)
     }
 }
 
@@ -175,7 +207,7 @@ public struct FortuneFileDTO: Codable, Sendable {
     /// `cooldownSeconds` that sat here is gone.
     public let buffDurationSeconds: Double
     /// Traditional numbering, Fool (0) through World (21). Order is preserved
-    /// because the draw indexes into this array.
+    /// because the draw indexes into this array (`FortuneDeck.index`).
     public let cards: [FortuneCardDTO]
     /// What she buys, in the order her list shows it: the herbs and the trophies
     /// of her tinctures, and the claw.

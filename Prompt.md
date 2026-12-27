@@ -32,7 +32,7 @@ ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (aut
 | players | **155 registered at 2026-12-25 21:44** (130 at 12-24 15:04), the top level 17, 72 fought within a day (12-25 01:26); the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to two players on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **961 tests**, `validate --strict` clean. **NOT live: the ratings' first fifty** (12-27, Swift alone), **the guild's house** (12-27, `e01bdce`, `spec-guild-house.md`; schema **v39**, hash `f46c3144`, ONE migration `CreateGuildHouse`) **and a thanks by a tag** (12-26; `ArtaniaChat` alone: build it, `pm2 restart ArtaniaChat`). Everything else is LIVE — the chat bot's evening of 12-25 since the 2026-12-26 00:13 restart, the rest since 12-25 21:46, most of it unwalked — `TODO.md` → Walk list, the 12-19 → 12-25 blocks |
+| the tree | **970 tests**, `validate --strict` clean. **NOT live: the tarot's odds by level** (12-27, `spec-vigor-chance.md` §7), **the ratings' first fifty** (12-27, Swift alone), **the guild's house** (12-27, `e01bdce`, `spec-guild-house.md`; schema **v39**, hash `6f517b78` with the tarot, ONE migration `CreateGuildHouse`) **and a thanks by a tag** (12-26; `ArtaniaChat` alone: build it, `pm2 restart ArtaniaChat`). Everything else is LIVE — the chat bot's evening of 12-25 since the 2026-12-26 00:13 restart, the rest since 12-25 21:46, most of it unwalked — `TODO.md` → Walk list, the 12-19 → 12-25 blocks |
 
 ### Where the last sessions stopped
 
@@ -53,7 +53,7 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 ### Next action
 
 **00000 — The guild's house** (`spec-guild-house.md`, built 12-27, `e01bdce`): **rehearse its SQL on a database before the release** (asked; the server's `artania_test` in a rolled-back
-transaction was the way on 12-24), then the owner's push and a restart. The digest COMBINED `01e694189f96c57a`. Walk it with two accounts (`TODO.md` → Walk list, 12-27).
+transaction was the way on 12-24), then the owner's push and a restart. The digest COMBINED `6d7ac84c1079cf4a` (the tarot's odds with it). Walk it with two accounts (`TODO.md` → Walk list, 12-27).
 
 **0000 — After the 12-25 21:46 deploy** (the owner's `/news` went out at 21:48: 110 of 154): about 01-01 compare XP an active hour at levels 14–17 (9,300 before,
 about 7,900 expected if they hunt as they did) and the share of their walks past km 25 (17%); walk the 12-24 evening and the 12-25 blocks (`TODO.md` → Walk list).
@@ -111,7 +111,7 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 
 **Production since 2026-12-25 21:46 (`850363f`, schema v38), and the tree's:** `records e609a6f8882b5c76` · `tuning 2485b3a990a338ea` ·
 `spawns 4f775c420e668ab1` · `quests 6d21077acd388ca1` · `king 274b31695b6c84f1`, content hash `de9e56dc`, COMBINED `10646c0526fbdbad`. The tree since the guild's house (v39, not live): `records
-d3557e01f9baac35`, content hash `f46c3144`, COMBINED `01e694189f96c57a`.
+73baa241df204085`, content hash `6f517b78`, COMBINED `6d7ac84c1079cf4a` (the tarot's odds, 12-27, in it).
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).
@@ -130,7 +130,7 @@ swift run roi-content validate --strict      # content integrity; exit 1 on any 
 swift run -c release roi-content simulate    # balance sweep; --runs/--seed/--levels, --strict gates
 swift run roi-content spec <table>           # progression · gates · bestiary · items · sets · economy · opening · king · tinctures · wagon · horse · stars · referrals · winter · events [--event <id>] · plots
 swift run RestOfIryna --content-digest       # confirm ONLY the intended change moved
-swift test                                   # 961 tests, ~15s
+swift test                                   # 970 tests, ~15s
 ```
 
 A `<!-- generated: … -->` block often quotes PART of its command's output — refresh the rows that moved, never paste the whole

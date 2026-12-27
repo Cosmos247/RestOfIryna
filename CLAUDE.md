@@ -202,7 +202,7 @@ is the judge, a refused save is a taken name) — **change what the key reads an
 **The player's guide says no number of its own** (`spec-help.md`: `/help`, «⚙️ → 📖 Довідник»): `HelpBook` fills `{name}` from the live
 content and `{=key}` with a button's own label. **A change to a mechanic changes its page in the same commit**; `HelpTests` pins the claims
 made in words («вдвічі дорожче») and fails when the tuning breaks one. Never put into it what the owner keeps off the screens (the estate's
-scaling, the count of decrees, which recipe comes when).
+scaling, the count of decrees, which recipe comes when, the odds that follow the level).
 
 ### Quests and the daily cycle
 
@@ -1032,7 +1032,8 @@ the fortune screen, `FortuneService.draw` and the watchman all read it. Auto-mem
 duration effect; only then is ONE «🔮 Друга карта» on sale, and it is final. `FortuneStage` answers both questions for the
 screen, its buttons and `FortuneService`; the dispel KEEPS the stamped window, so the free card never comes sooner. **No
 dispel of a one-shot or of the second card, no second card after a card that ran out** — do not
-add one without asking. Auto-memory `project-fortune-dispel-and-second-card`.
+add one without asking. **The deck's odds follow the player's level** (2026-12-27, `spec-vigor-chance.md` §7): no Devil or Death below 10, the Vigor savers
+never above their 1 in 22 and down to 2% together by 20 — `fortune.json` → `minLevel` / `fade`, dealt only through `FortuneCatalog.draw(atLevel:)`, never `randomElement()`. Auto-memory `project-fortune-dispel-and-second-card`.
 
 ### Player-visible photos (capital / estate / location backdrops / registration / lore)
 

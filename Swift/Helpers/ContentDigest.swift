@@ -1247,7 +1247,9 @@ enum ContentDigest {
             "\(e.randomSilverPositive)/\(e.randomSilverNegative)",
             // Derived, not stored — a field added to `FortuneEffect` and left
             // out of `hasDurationEffect` would show up here and nowhere else.
-            "duration:\(e.hasDurationEffect)"
+            "duration:\(e.hasDurationEffect)",
+            // Who can draw it, and how rare it grows (2026-12-27).
+            "from\(card.minLevel)" + (card.fade.map { " fade\($0.fromLevel)-\($0.toLevel)x\($0.weight)" } ?? "")
         ].joined(separator: " · ")
     }
 

@@ -99,17 +99,23 @@ public struct FortuneEffect: Sendable {
     }
 }
 
-public struct FortuneCard: Sendable {
+public struct FortuneCard: Sendable, FortuneOdds {
     public let id: String
     public let nameKey: String
     public let meaningKey: String
     public let effect: FortuneEffect
+    /// The first player level that can draw it, and how it grows rare with the
+    /// level (2026-12-27) — read through `FortuneCatalog.draw(atLevel:)`.
+    public let minLevel: Int
+    public let fade: FortuneFadeDTO?
 
-    public init(id: String, effect: FortuneEffect) {
+    public init(id: String, effect: FortuneEffect, minLevel: Int = 1, fade: FortuneFadeDTO? = nil) {
         self.id = id
         self.nameKey     = "fortune.card.\(id).name"
         self.meaningKey  = "fortune.card.\(id).meaning"
         self.effect = effect
+        self.minLevel = minLevel
+        self.fade = fade
     }
 }
 
@@ -138,8 +144,8 @@ public enum FortuneCatalog {
     public static var buys: [FortuneBuyDTO] { Catalogs.current.fortuneBuys }
 
     /// All 22 Major Arcana, in traditional numbering (Fool = 0 through
-    /// World = 21). `FortuneService.draw` picks with `randomElement()`, so the
-    /// deck's ORDER decides which card a given roll returns — the loader never
+    /// World = 21). The draw walks it in this order (`FortuneDeck.index`), so
+    /// the ORDER decides which card a given roll returns — the loader never
     /// sorts it.
     ///
     /// Computed, never a `static let`. The old `lookup` here WAS a
@@ -147,6 +153,16 @@ public enum FortuneCatalog {
     /// would have run at type-init and trapped before `ContentBootstrap.load`.
     /// The dictionary lives in `DomainContent` now.
     public static var all: [FortuneCard] { Catalogs.current.fortuneCards }
+
+    /// One card for a player of `level`, by the cards' weights at that level
+    /// (`FortuneDeck`): no Devil or Death below their `minLevel`, the Vigor savers rare
+    /// high up, the rest alike. Nil only for a deck with nothing to draw,
+    /// which the validator refuses.
+    public static func draw(atLevel level: Int) -> FortuneCard? {
+        let cards = all
+        let weights = FortuneDeck.weights(of: cards, atLevel: level)
+        return FortuneDeck.index(weights: weights, roll: .random(in: 0..<1)).map { cards[$0] }
+    }
 
     public static func find(_ cardId: String) -> FortuneCard? {
         return Catalogs.current.fortuneCardsById[cardId]

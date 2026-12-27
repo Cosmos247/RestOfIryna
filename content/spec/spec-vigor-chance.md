@@ -1,6 +1,6 @@
 # Sparing Vigor is a chance (2026-12-22)
 
-**Status: DECIDED by the owner and BUILT 2026-12-22, LIVE since the 2026-12-23 11:34 restart.** §3's lines are his except the guide's paragraph, a draft for his look.
+**Status: DECIDED by the owner and BUILT 2026-12-22, LIVE since the 2026-12-23 11:34 restart; §7 (the cards' odds by level) built 2026-12-27, not live.** §3's lines are his except the guide's paragraph, a draft for his look.
 
 ## 1. What was asked
 
@@ -67,3 +67,31 @@ holds. The owner picked the text of three. Why: 25 of the 29 players at 0 Vigor 
 «Міцна настоянка тепер повинна давати 25% шансу та на 30 хвилин» (`items.json` → `potion.thyme_strong`: 25, 1800 s; live since 2026-12-24 15:02). The +30% of the pool, the recipe and her
 30 🪙 stay. In the same play it spares a quarter of what it did: half the chance for half the time. The cards keep their 50%. A bottle already drunk runs as it was
 stamped; one still in the bag gives the new effect. Worn ground's finds stay at 10 in 100: pacing under a card and the tincture costs 0.75 a step now.
+
+## 7. The cards' odds follow the level (2026-12-27, the owner)
+
+«Для гравців початківців взагалі не повинна випадати карта Диявол, а для гравців високих рівнів шанс випадіння карти на зменшення снаги [має бути] дуже
+маленьким.» Until then every card was one in 22 at every level. **Built 2026-12-27, not live.**
+
+- **The Devil is not in the deck below level 10** (`fortune.json` → `minLevel`; 6 and 15 were offered). From 10 he is a card like the rest.
+- **Nor is Death** (−10 attack, −10 defence for the window; proposed, the owner's yes the same day): it takes 10 of a level-1 warrior's 19 attack and a quarter of a
+  level-10 one's 39.
+- **The Chariot and the Hanged Man grow rare between 10 and 20** (`fade`: the weight slides from 1 at level 10 to 0.2 at level 20 in a straight line). Of three
+  curves the owner took «Б»; to 1% on the same slope and a cut to 1% at once from 15 were offered.
+- **The Lovers and the World, which fill the pool at once, stay as they were** (asked).
+- **The Chariot and the Hanged Man are never likelier than they were** (the owner: «Не треба давати Колісниці чи повішеному збільшеного шансу»): what the Devil and
+  Death leave below 10 goes to the other eighteen cards alone. What the two lose from 11 on the rest share equally.
+- The free card and the second one are dealt by the same odds (`FortuneDeck`, `FortuneCatalog.draw(atLevel:)`).
+
+| level | the Devil, and as much Death | the Chariot or the Hanged Man | every other card |
+|---|---|---|---|
+| 1–9 | — | 9.1% | 5.1% |
+| 10 | 4.5% | 9.1% | 4.5% |
+| 12 | 4.6% | 7.7% | 4.6% |
+| 15 | 4.7% | 5.7% | 4.7% |
+| 17 | 4.8% | 4.2% | 4.8% |
+| 20–40 | 4.9% | 2.0% | 4.9% |
+
+- **No screen says it, the guide neither** (the owner: «туда взагалі в цих змінах псевдорандома нічого додавати не потрібно»).
+- Two validator rules for the fields and one for a level at which nothing could be drawn (`fortune.min_level`, `fortune.fade_range`,
+  `fortune.deck_empty_at_level`); `FortuneDeckTests` pins the table. Both numbers are a `/reload` once v39 is live.

@@ -5,8 +5,8 @@
 //  Created by Dmytro Ihnatyuhin on 17.05.2026.
 //
 //  Phase 6.4 — pure orchestrator for the tarot draw. Validates cooldown
-//  + silver, debits the draw price, picks a card uniformly at random from
-//  `FortuneCatalog.all`, applies one-shot components immediately, stamps
+//  + silver, debits the draw price, picks a card by the odds of the player's
+//  level (`FortuneCatalog.draw(atLevel:)`), applies one-shot components immediately, stamps
 //  the User's `activeFortuneCardId` + `activeFortuneExpiresAt` so the
 //  duration-based components are visible to later stat computations.
 //
@@ -69,7 +69,7 @@ public enum FortuneService {
     /// Draw the free card. Validates the wait for the next card
     /// (`User.fortuneAvailableAt`) and silver (must afford
     /// `FortuneCatalog.drawPrice`). On success: debits the draw fee, picks a
-    /// card uniformly, applies one-shot effects, stamps `activeFortuneCardId` +
+    /// card, applies one-shot effects, stamps `activeFortuneCardId` +
     /// `activeFortuneExpiresAt`, and starts the stage over at `free`.
     public static func draw(for user: User, on db: any Database) async throws -> DrawResult {
         // The wait — the later of the previous card's window and the next
@@ -137,11 +137,11 @@ public enum FortuneService {
         user.lastFortuneDrawAt.map { Int($0.timeIntervalSince1970.rounded()) }
     }
 
-    /// Debit `price`, pick a card uniformly, land its one-shot half, stamp the
+    /// Debit `price`, pick a card by the player's level, land its one-shot half, stamp the
     /// card and its window, and set `stage`. The caller has checked the gates
     /// and saves. Nil only for an empty deck, which the validator refuses.
     private static func deal(to user: User, price: Int, stage: FortuneStage) -> (FortuneCard, OneShotApplied)? {
-        guard let card = FortuneCatalog.all.randomElement() else { return nil }
+        guard let card = FortuneCatalog.draw(atLevel: user.level) else { return nil }
         user.silver -= price
         let effect = card.effect
 
