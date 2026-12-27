@@ -2246,6 +2246,10 @@ what shipped when, newest first.
 not. The sale to the fortune teller, the Master's smelt and his lesson
 went out without a database rehearsal (asked 2026-12-23, not answered; the embedded Postgres needs the owner's yes) — each writes silver and items, so a complaint about one is read first.
 
+**Added 2026-12-27 — the ratings' first fifty (NOT live: Swift, a restart):**
+- [ ] 📓 → 🏆 Рейтинги → ⚔️ Рівень: «◀️ 1/5 ▶️», ◀️ from page 1 opens 5/5, its last row the 50th; an account below it reads its own line under every page.
+- [ ] An old «▶️» left in chat on a page past the fifth opens the fifth.
+
 **Added 2026-12-27 — the guild's house (`spec-guild-house.md`; NOT live: schema v39, Swift, Lingo and a MIGRATION, a restart). None of its SQL has met a database: it was parsed by
 Postgres's own parser alone, so walk it with two accounts first:**
 - [ ] Founding: from level 10, 1,000 🪙; the name, then the tag («вв», «вв1», a taken one, «BBK» beside «ВВК» are refused and asked again, nothing paid); `[ВВК]` on every rating.

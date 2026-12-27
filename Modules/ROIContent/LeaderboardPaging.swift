@@ -26,10 +26,18 @@ public enum LeaderboardPaging {
     /// Rows on one page — the board's top ten, now on every page.
     public static let pageSize: Int = 10
 
-    /// How many pages `entries` rows fill. Never 0: an empty board is still
-    /// one page, the one that says it is empty.
+    /// How deep a board can be read (2026-12-27, the owner: «Обмеж рейтинги до
+    /// першої 50-ки»): the first fifty rows, so five pages at most. It cuts the
+    /// PAGES, never the ranking — a viewer below it still reads their own place
+    /// under the rule. A whole number of pages, since a page is always read
+    /// `pageSize` rows long (`LeaderboardPagingTests`).
+    public static let topRows: Int = 50
+
+    /// How many pages a board of `entries` rows shows: what they fill, up to
+    /// `topRows`. Never 0: an empty board is still one page, the one that says
+    /// it is empty.
     public static func pageCount(entries: Int) -> Int {
-        max(1, (entries + pageSize - 1) / pageSize)
+        max(1, (min(entries, topRows) + pageSize - 1) / pageSize)
     }
 
     /// The page actually shown for a requested one. A button left in chat can

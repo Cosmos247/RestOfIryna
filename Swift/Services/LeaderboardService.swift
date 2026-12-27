@@ -37,7 +37,9 @@
 //  rank is COUNTED (strictly better + 1), never its offset + 1, because a tie
 //  can straddle the page edge. The arithmetic is `LeaderboardPaging`'s. Every
 //  sort ends on the row id, so equal rows keep one order between two taps and
-//  a player cannot turn up on two pages, or on none.
+//  a player cannot turn up on two pages, or on none. Since 2026-12-27 every
+//  board, the guilds' too, shows its first fifty rows and no more
+//  (`LeaderboardPaging.topRows`); a viewer below them keeps their own line.
 //
 //  COST — a COUNT of the board (for the page count) and the page itself,
 //  whatever the player count: the rest of the page's ranks derive from its

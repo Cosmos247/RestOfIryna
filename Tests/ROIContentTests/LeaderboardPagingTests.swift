@@ -52,6 +52,22 @@ final class LeaderboardPagingTests: XCTestCase {
         XCTAssertEqual(LeaderboardPaging.pageCount(entries: 37), 4)
     }
 
+    /// The owner's 2026-12-27: the boards end at the first fifty, however many
+    /// players there are, and a button left on page 16 opens the last page.
+    func testABoardEndsAtTheFirstFifty() {
+        XCTAssertEqual(LeaderboardPaging.topRows, 50)
+        XCTAssertEqual(LeaderboardPaging.pageCount(entries: 49), 5)
+        XCTAssertEqual(LeaderboardPaging.pageCount(entries: 50), 5)
+        XCTAssertEqual(LeaderboardPaging.pageCount(entries: 51), 5)
+        XCTAssertEqual(LeaderboardPaging.pageCount(entries: 3_000), 5)
+        // A page is always read `pageSize` rows long, so a cut that is no whole
+        // number of pages would show rows past it on the last one.
+        XCTAssertEqual(LeaderboardPaging.topRows % LeaderboardPaging.pageSize, 0)
+        let last = LeaderboardPaging.clamp(16, pageCount: LeaderboardPaging.pageCount(entries: 155))
+        XCTAssertEqual(LeaderboardPaging.offset(ofPage: last) + LeaderboardPaging.pageSize, 50)
+        XCTAssertEqual(LeaderboardPaging.next(last, pageCount: 5), 1)
+    }
+
     /// A stale button can name a page the board no longer has, or nonsense;
     /// both land inside the board.
     func testARequestedPageLandsInsideTheBoard() {
@@ -128,7 +144,8 @@ final class LeaderboardPagingTests: XCTestCase {
 
     /// Across page edges, every row's paged rank equals the rank counted the
     /// way the database counts it (strictly ahead, plus one) — on a board of
-    /// 57 seeded standings sorted as the service sorts them.
+    /// 57 random standings sorted as the service sorts them, whose last seven
+    /// rows no page shows.
     func testPagedStandingRanksMatchTheCountedRank() {
         var rng = SystemRandomNumberGenerator()
         for _ in 0..<20 {
@@ -144,7 +161,7 @@ final class LeaderboardPagingTests: XCTestCase {
                 let first = offset == 0 ? 1 : board.filter { $0.isAhead(of: slice[0]) }.count + 1
                 paged += LeaderboardPaging.ranks(of: slice, firstRank: first, offset: offset)
             }
-            XCTAssertEqual(paged, counted)
+            XCTAssertEqual(paged, Array(counted.prefix(LeaderboardPaging.topRows)))
         }
     }
 }

@@ -11,6 +11,8 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- *(next commit, 12-27)* **the ratings end at the first fifty** — `LeaderboardPaging.topRows`, every board; one's own place stays under the page; 961 tests, no migration, the digest
+  unmoved. NOT live (a restart).
 - *(e01bdce, 12-27)* **the guild's house, stage one** (`spec-guild-house.md`) — `GuildRules`, `GuildHouseService`, `GuildTaskService`, `GuildController+House`,
   `CreateGuildHouse`; 960 tests. `records` → `d3557e01f9baac35`, content hash → `f46c3144`, COMBINED → `01e694189f96c57a`. NOT live (a restart AND a migration).
 - *(the commit before it, 12-26)* **records of the 12-26 00:13 deploy**. No restart.

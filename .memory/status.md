@@ -37,6 +37,9 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
+**2026-12-27 — the ratings end at the first fifty** (Swift alone, no migration, NOT live): five pages of ten on every board, the guilds' too; a player below the fiftieth row
+still has their own line under the page. `LeaderboardPaging.topRows`.
+
 **2026-12-27 — the guild's house, stage one** (`content/spec/spec-guild-house.md`; content schema **v39**, `CreateGuildHouse`; `e01bdce`, NOT live): founding from level 10 for
 1,000 🪙, joining from 5; three levels (10 / 13 / 16 members, a vault of 1,000 / 1,200 / 1,400) built by all into one heap; the common table (a pot of ten portions); three
 tasks a week at 50 🪙; the tag `[ВВК]` in the ratings and a board of guilds; handing over. Under the guild's row lock (`GuildHouseService.locked`).

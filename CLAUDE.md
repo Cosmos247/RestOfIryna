@@ -416,7 +416,8 @@ MEANING changed). **One ladder, one implementation:** the Arena's «Найкра
 same `LeaderboardService.view(.honor,…)` as the journal's board. **The level board ranks on the level, then the XP within it**
 (`LevelStanding`, 2026-12-17: «вище той, кому менше досвіду до наступного рівня»); its row prints the level alone, so two equal numbers on
 different places are the owner's pick, not a defect. «🪙 Багатство» shows other players' places, never
-their sums (`showsOthersValues`). Auto-memory `project-leaderboards-will-go-seasonal`.
+their sums (`showsOthersValues`). Every board shows its first 50 rows (`LeaderboardPaging.topRows`, 2026-12-27), and a player below them
+still reads their own place. Auto-memory `project-leaderboards-will-go-seasonal`.
 
 **A lifetime counter has exactly one writer — and WHEN it writes is half the rule.**
 `totalKmWalked` is a tally: `User.recordStep()` from `ExplorationService.rollStep` (all three
