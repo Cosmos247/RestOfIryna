@@ -460,7 +460,8 @@ Decision (2026-05-11): keep single source of truth on `User.level`/`User.xp` (St
 - [ ] Guild chat (bot-proxied broadcast) — deferred (rate-limit-aware fan-out)
 - [ ] Guild banner on estate (cosmetic) — deferred
 - [-] Non-aggression pacts — **closed 2026-09-15** with its only dependency: territorial PvP (7.2) is off the roadmap
-- [ ] Leadership transfer (currently the leader must disband; no hand-off)
+- [x] Leadership transfer *(built 2026-12-27, not live)*
+- [ ] **The guild's house, stage one** *(built 2026-12-27, not live — `content/spec/spec-guild-house.md`)*. Later: trophies, a rating by merit, a shared giant beast, levels past 3
 
 ### 7.2 Territorial Warfare — **removed from the roadmap (2026-09-15)**
 - [-] Territorial challenge / win-loss counters / tile loss / cooldown / counter reset —
@@ -2244,6 +2245,19 @@ what shipped when, newest first.
 **2026-12-24:** the migration's statement and the window's `UPDATE … RETURNING` ran on the server's `artania_test` in a rolled-back transaction before the restart; the sale and the smelt did
 not. The sale to the fortune teller, the Master's smelt and his lesson
 went out without a database rehearsal (asked 2026-12-23, not answered; the embedded Postgres needs the owner's yes) — each writes silver and items, so a complaint about one is read first.
+
+**Added 2026-12-27 — the guild's house (`spec-guild-house.md`; NOT live: schema v39, Swift, Lingo and a MIGRATION, a restart). None of its SQL has met a database: it was parsed by
+Postgres's own parser alone, so walk it with two accounts first:**
+- [ ] Founding: from level 10, 1,000 🪙; the name, then the tag («вв», «вв1», a taken one, «BBK» beside «ВВК» are refused and asked again, nothing paid); `[ВВК]` on every rating.
+- [ ] An invitation to a player below level 5 is refused, and so is accepting one; the eleventh member at house level 1.
+- [ ] «🏰 Дім»: a gift by the button, by a typed number, a number over what is missing; a second tap gives nothing; silver from the purse and, for the leader, from the treasury;
+      «Найбільше доклали». Two members giving the last boards at once: the house grows once and nobody pays for what was not missing.
+- [ ] The last piece: every member is told, «🍲 Трапезна» opens at 2 and «📜 Дошка справ» at 3; a new heap is empty.
+- [ ] The pot: only the dishes one knows; two choosing at once — one pot; the officer's cancel puts the food into the vault, a full vault refuses; ten portions, several by one
+      player, a double tap eats one; full pools eat nothing.
+- [ ] The board: a win, a step, a 🏕 run and a job move it; 401 wins of one player count for 400; «🎁 Забрати» pays once; Monday 12:00 turns the week and last week's silver waits.
+- [ ] Handing over: the question, both told, the old leader an officer; disbanding asks first. «🏰 Гільдії» in the ratings, no medals.
+- [ ] `/content`: schema v39, hash `f46c3144`; the guide's «🏰 Гільдії».
 
 **Added 2026-12-25 — an outgrown beast pays less, and leaner drops from the moose on (`spec-bestiary.md` §17; `572dbf8` · `662ff1e`; LIVE since the 2026-12-25 21:46 restart):**
 - [x] *(2026-12-25 21:56, four live walks of levels 7, 10 and 15: the XP stored equals the rule's to the unit)* A win over a beast 6+ levels below pays the table's XP; one 5 or fewer below pays in full.
@@ -4321,6 +4335,13 @@ unrelated commit on purpose.
 - **A defect: the estate name can take a combat button's label** — «⚡ Удар магією» became 💅Sh1bob1💅's estate: a fast second tap on
   the dog fight's attack arrives at step 6 after the first one won. Offered: refuse any game button's label at that step and ask again.
   The rename to «⛩️Tokyo⛩️» is the owner's `/rename estate Sh1bob1 | ⛩️Tokyo⛩️` (whether it was typed is not recorded).
+- [ ] **A short filter of obscene names** (the owner, 2026-12-27: the list now, the filter later — build it on their word). The list and how it
+  matches: `content/spec/spec-names.md` §3.2, measured on 3.96 M Ukrainian word forms. A data file (`content/data/names.json`, `/reload`), one
+  `NameFilter` in `ROIContent`, asked at registration's two steps, the guild's founding, the two charters and `/rename`. A new data file is a schema
+  move: a build and a restart first. Needs from the owner: group 4 («сука», «курва» …) in or out, and the refusal line. Until then — `/rename`.
+  **The guild's three-letter tag has a list of its own** (§3.3, 163 whole tags), asked at the founding's tag step and `/rename tag`; group 4 and group 5
+  (the enemy's marks, hatred) are the owner's yes or no.
+  - [ ] The rules' page (telegra.ph, the owner's) says nothing of names, only of the chats (point 6): a line on nicknames, estates and guilds. Offered.
 - **Newcomers walking deep at level 1** (two died to the moose at km 14 on their first walk): a warning at the forest edge, offered.
   **Built 2026-12-17** (the players' read: fifteen first deaths at levels 1–2 deeper than decree #1's 3 km — the boar at 6–10 km 11
   times, the moose at 12–16 km 3): «🧭 Поки рівень невисокий, тримайтеся перших кількох кілометрів…» on the forest edge up to level 3

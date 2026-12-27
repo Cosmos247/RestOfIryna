@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 951 tests (2026-12-25); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 960 tests (2026-12-27); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -155,6 +155,7 @@ RestOfIryna/
 │   │   ├── CapitalController+Carols.swift # 2026-12-03 — «🌟 Колядувати» at the palace: the lit windows by nick, ten a page (2026-12-24), the plot picked before the road
 │   │   ├── MainController+Carols.swift # 2026-12-06 — the caroler's «🎶 Заколядувати» at the host's window from any screen (`crs:`); the host's «🙏 Подякувати» / «🎁 Обдарувати» (`crl:`) went 2026-12-20
 │   │   ├── InventoryController.swift     # tree nav root → category; inline Use/Eat/Equip action buttons; while a passive run is out the bag is the governor's — shown, never changed (2026-10-12)
+│   │   ├── GuildController+House.swift # 2026-12-27 — the guild's house: the building, the common table, the week's tasks, handing over (`content/spec/spec-guild-house.md`)
 │   │   ├── GuildController.swift         # Phase 7.1 — capital Guildhall (routerName "guild"): found/invite/roster/kick/promote/demote/leave/disband + item vault + silver treasury
 │   │   └── ArenaController.swift        # Phase 8.3 — capital Arena (Ристалище), routerName "arena": lobby challenge, real-time duel in simultaneous rounds (lines from the viewer's side, the result screen opens with the final round), Honor ELO, daily fight budget on the GameDay boundary
 │   │
@@ -203,6 +204,7 @@ RestOfIryna/
 │   │   ├── MarketListing.swift   # Phase 6.5 — Fluent model: one live player-to-player lot (seller_id, item_id, quantity, price, created_at). unitPrice computed; read helpers (allActive/forSeller/forItem/find/activeCount/itemSummaries for the item-grouped board). Escrow lives on the row.
 │   │   ├── MarketCatalog.swift   # Phase 6.5 — Market tuning constants: listingFee 5🪙 (flat silver sink), maxActiveLots 5 (per seller). Pure data.
 │   │   ├── Guild.swift           # Phase 7.1 — Fluent model: one guild (name unique, tag [admin-assigned, may be empty], emblem, leader_id, treasury silver, motto). Read helpers: find/named(ILIKE)/all/members/memberCount/officerCount.
+│   │   ├── GuildHouse.swift # 2026-12-27 — the rows of the guild's house
 │   │   ├── GuildCatalog.swift    # Phase 7.1 — tuning (memberCap 20, maxOfficers 2, foundCost 500🪙, foundLevelGate 30 (was 5 until 2026-10-07), nameMin/Max 3/24, vaultUnitCap 3000) + GuildRole enum (leader/officer/member; canManageMembers/canWithdrawVault). Pure data.
 │   │   ├── GuildInvite.swift     # Phase 7.1 — Fluent model: pending (guild, invitee, inviter) invitation. Helpers: find/forInvitee/exists/clearAll. Deleted on accept/decline.
 │   │   ├── GuildVaultEntry.swift # Phase 7.1 — Fluent model: shared guild item storage (guild_id, item_id, quantity). Mirrors WarehouseEntry; stackables only. add/list/totalQuantity/totalUnits/remove.
@@ -218,6 +220,7 @@ RestOfIryna/
 │   │   ├── AddZlatnyks.swift # 2026-10-11 — `users.zlatnyks` (the premium currency, «златник»; NOT NULL, default 0, CHECK ≥ 0) and `users.zlatnyks_announced` (the watchman's marker); two columns, no row rewritten
 │   │   ├── CreateHomeHauls.swift # 2026-12-19 — `home_hauls` (one a player, cascading); a new table only
 │   │   ├── CreateTavernRecords.swift # 2026-12-22 — `tavern_records`; a new table only
+│   │   ├── CreateGuildHouse.swift # 2026-12-27 — the house's level, the tag's key and five tables
 │   │   ├── TeachSmeltToWorkshopOwners.swift # 2026-12-23 — whoever has the workshop counts as taught to smelt
 │   │   ├── CreateChatCards.swift # 2026-12-22 — the view the chat bot reads
 │   │   ├── AddForestFalls.swift # 2026-12-25 — `users.forest_falls` for the chat bot's card, and the view with it
@@ -353,6 +356,8 @@ RestOfIryna/
 │   │   ├── MarketService.swift     # Phase 6.5 (2026-05-28) — player-to-player Market, DB-only (no bot I/O). createListing (escrows units off the bag + flat listing fee) / buyListing (debit buyer, credit seller, deliver, delete lot, returns seller info for the push) / cancelListing (returns units, fee kept). Typed result enums; mirrors TraderService.
 │   │   ├── TradeStore.swift        # (2026-12-08: the invite's message id kept, so every ending closes it) Phase 6.5 (2026-06-10) — in-memory actor for the synchronous player-to-player Trade (Market → 🤝 Обмін): lobby presence + live sessions (keyed by UUID) + byUser busy-index, TTL sweeper. Methods return decision-snapshots (Telegram I/O stays in the controller). `mutateBuilding` resets only the editor's stage-1 ready-flag (2026-06-15). Not persisted — restart cancels in-flight trades.
 │   │   ├── TradeService.swift      # Phase 6.5 (2026-06-10) — DB side of the Trade. tradeableBagItems (non-equipped, non-bound bag rows; stackables summed, gear as rows) + atomic commit (validate-everything-first, then remove stacks → reassign gear rows preserving enchant/durability/tier → add stacks → swap silver — no Fluent transaction needed).
+│   │   ├── GuildHouseService.swift # 2026-12-27 — the guild's row lock, the building and the pot as heaps
+│   │   ├── GuildTaskService.swift # 2026-12-27 — the week's tasks: counting, the board, the reward
 │   │   ├── GuildService.swift      # Phase 7.1 — DB side of guilds (no bot I/O): found / leave / disband / invite / acceptInvite / declineInvite / kick / setOfficer / depositToVault / withdrawFromVault / depositSilver / withdrawSilver. Validate-then-mutate; typed result enums; findTarget resolves @username then nickname (ILIKE).
 │   │   ├── TavernCleanupService.swift # 2026-05-20 — deletes tavern dice/darts clutter on a 24h delay (Telegram forbids deleting a private-chat dice message until it's >24h old). record(messageIds:telegramId:on:) persists a round's message ids; startSweeper(on:bot:) (in configure.swift, mirrors PlotProductionService) runs a Task.detached loop — catch-up sweep on boot + every 30 min — deleting each message + row once created_at passes deletableAfter (24h + 60s). Dice stay in chat as history until then.
 │   │   ├── ArenaService.swift     # Phase 8.3 — DB side of the Arena: match validation, Honor ELO, stake settlement (loser→winner minus the Crown's tithe), plus the background sweeper for challenge expiry and the round clocks (a round nobody finished choosing is played with a forced Defend)
@@ -1032,6 +1037,8 @@ the deer's tracks come under one step in four again; a window is lit once a day;
 the hunter's winter fire bakes potatoes too, three portions in all (content schema v37).
 **In the same restart** (`572dbf8` · `662ff1e`, content schema v38): a beast more than 5 levels below the player pays less XP (−5% a level, never below
 70%), and from the moose on a kill gives 1–2 meat at 60% and hide at 40% (`content/spec/spec-bestiary.md` §17).
+**Built 2026-12-27, not live yet** (one migration, `CreateGuildHouse`; content schema v39): **the guild's house** (`content/spec/spec-guild-house.md`) — founding from level 10,
+three levels built by all members into one heap, a common table, three tasks a week, a tag `[ВВК]` by the name in the ratings, a board of guilds, handing the guild over.
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

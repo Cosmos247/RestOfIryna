@@ -11,7 +11,10 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-25)* **a restart that tells nobody** — `QuietRestart`, the mark `.quiet-restart` beside `.env`, taken away by the boot it silences; 951 tests. NOT live.
+- *(e01bdce, 12-27)* **the guild's house, stage one** (`spec-guild-house.md`) — `GuildRules`, `GuildHouseService`, `GuildTaskService`, `GuildController+House`,
+  `CreateGuildHouse`; 960 tests. `records` → `d3557e01f9baac35`, content hash → `f46c3144`, COMBINED → `01e694189f96c57a`. NOT live (a restart AND a migration).
+- *(the commit before it, 12-26)* **records of the 12-26 00:13 deploy**. No restart.
+- `ec357d6` (12-25) **a restart that tells nobody** — `QuietRestart`, the mark `.quiet-restart` beside `.env`, taken away by the boot it silences; 951 tests. LIVE (12-26 00:13).
 - `ccc7dd0` (12-25) **thanks in the players' group** (`spec-chat-bot.md` §3.8) — `ChatThanks`, `ThanksBook`, `CreateChatThanks` (`chat_thanks`, kept by a wipe), «🤝 Подяк: N» on the
   card; 950 tests, the digest unmoved. NOT live.
 - `bdcd524` (12-25) **the word «картка»** beside `/card` (`spec-chat-bot.md` §3.2) — `ChatCommand.cardWord`; 947 tests. NOT live.
@@ -1539,6 +1542,17 @@ last fetch or save) — her last write was 15:58, her last move 12:21. A credit 
 owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled the renames (only the price limits them, the old nick
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
+
+## Session — 2026-12-23 → 12-27 (the guild's house, stage one) — `e01bdce`
+
+- **The ask:** what guilds could grow into, a house in the capital for each. Found first: a guild was founded from level 30, and the top level was 16 — nobody could.
+- **How it was agreed:** three ways shown (a common purse, rooms, fame), the prices raised tenfold on the owner's word, then stage one by three quizzes: joining from 5,
+  any member eats as much as they like, all three tasks at once, silver to people alone and equally, 50 🪙, a tag of three letters in place of an emblem, handing over.
+- **A trap named before the build:** the busiest player's 1,000 wins a day would have closed the hunt of sixteen alone in three days, hence the cap of two shares.
+- **Signed off** with one addition: the leader and the officers may add silver from the treasury. The vault, asked in the same line, went unanswered and is not built.
+- **Built** with a lock on the guild's row; the vault, the treasury, the last place and the roles were moved under it, since they lost a change when two members acted at once.
+- **Not checked against a database.** 23 statements passed Postgres's own parser; no gift, pot or reward has run. Asked: a rehearsal before the release.
+- Checks: 960 tests, `validate --strict` clean, the digest moved in `records` alone. Not walked.
 
 ## Session — 2026-12-25, late evening (the chat bot's greetings, the card's falls, the word «картка», thanks) — `f5c8d68` · `ab584b0` · `bdcd524` · `ccc7dd0`
 
