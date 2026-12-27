@@ -866,7 +866,10 @@ public enum PassiveExpeditionService {
         if killsThisRun > 0 {
             try? await QuestService.record(.beastKill, amount: killsThisRun, for: user, on: db)
             try? await KingService.record(.beastKill, amount: killsThisRun, for: user, on: db)
+            try? await GuildTaskService.record(.hunt, amount: killsThisRun, for: user, on: db)
         }
+        // Every stride of his was a kilometre walked (`User.recordStep`).
+        try? await GuildTaskService.record(.paths, amount: run.strides, for: user, on: db)
 
         let report = PassiveReport(
             stepsTaken: run.strides,

@@ -15,11 +15,33 @@
 import Foundation
 
 public enum GuildCatalog {
-    /// Max members in a guild (leader + officers + members), GDD suggested 20–50.
-    public static var memberCap: Int { Catalogs.current.guild.memberCap }
-    /// Max officers (the leader's deputies). The leader is separate and never
-    /// counted here. User-chosen: 2.
-    public static var maxOfficers: Int { Catalogs.current.guild.maxOfficers }
+    private static var file: GuildFileDTO { Catalogs.current.guild }
+
+    /// The house at `level` (2026-12-27): its members, officers and vault. The
+    /// fallback is for a compiler that cannot know the validator refuses an
+    /// empty ladder.
+    static func house(at level: Int) -> GuildLevelDTO {
+        file.house(at: level) ?? GuildLevelDTO(memberCap: 1, maxOfficers: 0, vaultUnitCap: 1)
+    }
+    /// What the level above `level` is built of, nil at the top.
+    static func costAbove(_ level: Int) -> GuildCostDTO? { file.costAbove(level) }
+
+    /// The player level an invitation asks for.
+    public static var joinLevelGate: Int { file.joinLevelGate }
+    /// Letters in the tag beside a member's name.
+    public static var tagLength: Int { file.tagLength }
+
+    /// The house level the common table opens at, and the pot's portions.
+    public static var tableLevel: Int { file.tableLevel }
+    public static var potPortions: Int { file.potPortions }
+
+    /// The board of tasks: its house level, the tasks in the file's order, what
+    /// one member counts for at most, in shares, and what a finished task pays.
+    public static var boardLevel: Int { file.boardLevel }
+    static var tasks: [(kind: GuildTaskKind, share: Int)] { file.tasks.compactMap { task in task.kind.map { ($0, task.share) } } }
+    public static var taskCapShares: Int { file.taskCapShares }
+    public static var taskSilver: Int { file.taskSilver }
+
     /// Flat silver cost to found a guild — a silver sink, paid from the leader's
     /// balance and burned, NOT seeded into the guild treasury.
     public static var foundCost: Int { Catalogs.current.guild.foundCost }
@@ -31,10 +53,6 @@ public enum GuildCatalog {
     /// Guild-name validation bounds (mirrors the registration nickname rules).
     public static var nameMinLength: Int { Catalogs.current.guild.nameMinLength }
     public static var nameMaxLength: Int { Catalogs.current.guild.nameMaxLength }
-
-    /// Total units the shared vault can hold across all item rows (per-unit
-    /// counting, same policy as the personal warehouse/bag).
-    public static var vaultUnitCap: Int { Catalogs.current.guild.vaultUnitCap }
 }
 
 /// A member's standing inside their guild. Stored as the raw value in

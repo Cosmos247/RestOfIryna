@@ -36,7 +36,17 @@ final public class Guild: Model, @unchecked Sendable {
     @Parent(key: "leader_id")
     public var leader: User
 
-    /// Shared silver pool (deposits + future guild-level costs). Distinct from
+    /// What makes the tag unique (`GuildTag.uniqueKey`), under a UNIQUE index:
+    /// the index is the judge, a refused save is a taken tag. Nil without a tag.
+    @OptionalField(key: "tag_key")
+    public var tagKey: String?
+
+    /// The house (2026-12-27, `spec-guild-house.md`): 1 from the founding on.
+    /// Raised by `GuildHouseService` alone.
+    @Field(key: "house_level")
+    public var houseLevel: Int
+
+    /// Shared silver pool (deposits + what the house is built from). Distinct from
     /// the item vault (`GuildVaultEntry`).
     @Field(key: "treasury")
     public var treasury: Int
@@ -55,6 +65,8 @@ final public class Guild: Model, @unchecked Sendable {
     public init(name: String, tag: String, emblem: String = GuildCatalog.defaultEmblem, leaderID: UUID, treasury: Int = 0, motto: String? = nil) {
         self.name = name
         self.tag = tag
+        self.tagKey = tag.isEmpty ? nil : GuildTag.uniqueKey(tag)
+        self.houseLevel = 1
         self.emblem = emblem
         self.$leader.id = leaderID
         self.treasury = treasury
@@ -87,6 +99,16 @@ extension Guild {
             .replacingOccurrences(of: "_", with: "\\_")
     }
 
+    /// The tags of these guilds, for a page of players (a rating's rows).
+    static func tags(of ids: Set<UUID>, on db: any Database) async throws -> [UUID: String] {
+        guard !ids.isEmpty else { return [:] }
+        return try await Guild.query(on: db).filter(\.$id ~~ Array(ids)).all()
+            .reduce(into: [:]) { out, guild in if let id = guild.id { out[id] = guild.tag } }
+    }
+
+    /// The house as the content has it at this guild's level.
+    var house: GuildLevelDTO { GuildCatalog.house(at: houseLevel) }
+
     /// Every guild, newest first — powers the browse/join list.
     public static func all(on db: any Database) async throws -> [Guild] {
         try await Guild.query(on: db).sort(\.$createdAt, .descending).all()
@@ -103,7 +125,7 @@ extension Guild {
         return try await User.query(on: db).filter(\.$guild.$id, .equal, id).count()
     }
 
-    /// Current officer count — gates `GuildCatalog.maxOfficers` on promotion.
+    /// Current officer count — gates the house's `maxOfficers` on promotion.
     public func officerCount(on db: any Database) async throws -> Int {
         guard let id else { return 0 }
         return try await User.query(on: db)

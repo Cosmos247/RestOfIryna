@@ -412,7 +412,9 @@ the draft band lives and where content arrives after the rebalance.
 | the Master's smelt | 10 | a piece of iron, the player's ore, no board |
 | repair | 25% of value | per repair, ongoing; a weapon 0.5 a point |
 | raise one plot to its top level | 2750 | ×6 built plots = 16500; materials 2472–3772 a plot at buy prices; `hazel` 550 + 900 |
-| found a guild | 500 | one-off, level 30 |
+| found a guild | 1000 | one-off, level 10 |
+| raise the guild's house to level 2 | 2000 | the whole guild; materials 6400 at buy prices |
+| raise the guild's house to level 3 | 6000 | the whole guild; materials 19000 at buy prices |
 | market listing | 5 | per lot, up to 5 |
 | arena tithe | 10% of the stake | the only PvP drain |
 | tavern food | 25–180 | per dish |

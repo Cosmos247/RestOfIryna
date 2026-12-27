@@ -5,17 +5,25 @@
 //  Created by Dmytro Ihnatyuhin on 16.06.2026.
 //
 //  Phase 7.1 — the database side of guilds. Membership lives on the `User` row
-//  (`guild_id` + `guild_role`), so these transactions mutate both the `Guild`
-//  record and the affected users. No Fluent transaction wrapper (consistent with
-//  Market/Trade): validate first, then mutate. Bot I/O stays in the controller.
+//  (`guild_id` + `guild_role`), so these mutate both the `Guild` record and the
+//  affected users. Bot I/O stays in the controller.
 //
-//  v1 scope: found / leave / disband. Invites + vault land in later increments.
+//  Since the house (2026-12-27, `spec-guild-house.md`) whatever two members can
+//  change at once — the places, the vault, the treasury, the leader — runs under
+//  the guild's row lock (`GuildHouseService.locked`), and another member's row is
+//  changed through their live session (`live`). The house, the pot and the tasks
+//  are `GuildHouseService` and `GuildTaskService`.
 //
 
 import Fluent
 import Foundation
 
 public enum GuildService {
+
+    /// The member's session object when one is cached, the row otherwise:
+    /// `saveAndCache` installs what it saved as the session, and a copy read
+    /// from the table would undo the player's last tap.
+    private static func live(_ row: User) async -> User { await sessionCache.peek(telegramId: row.telegramId) ?? row }
 
     // MARK: - Found
 
@@ -25,13 +33,15 @@ public enum GuildService {
         case levelTooLow(need: Int)
         case notEnoughSilver(have: Int, need: Int)
         case nameTaken
+        case tagTaken
     }
 
     /// Found a new guild led by `user`. Charges `GuildCatalog.foundCost` (burned,
     /// not seeded into the treasury), creates the `Guild`, and stamps the leader's
-    /// membership. The name is assumed pre-trimmed/validated by the caller; the
-    /// tag is auto-derived from it (player tag-editing is a later concern).
-    public static func found(name: String, for user: User, on db: any Database) async throws -> FoundResult {
+    /// membership. The name is assumed pre-trimmed/validated by the caller, the
+    /// tag read by `GuildTag.read`; both are unique, and the tag's index is the
+    /// judge when two founders type one at the same moment.
+    public static func found(name: String, tag: String, for user: User, on db: any Database) async throws -> FoundResult {
         guard user.$guild.id == nil else { return .alreadyInGuild }
         guard let userId = user.id else { return .alreadyInGuild }
         if user.level < GuildCatalog.foundLevelGate {
@@ -44,11 +54,15 @@ public enum GuildService {
             return .nameTaken
         }
 
-        // The tag is left empty on creation — the game creator assigns it
-        // manually (via DB) to avoid bad/abusive abbreviations. Display code
-        // omits the `[TAG]` suffix while the tag is empty.
-        let guild = Guild(name: name, tag: "", leaderID: userId)
-        try await guild.save(on: db)
+        if try await tagIsTaken(tag, on: db) { return .tagTaken }
+
+        let guild = Guild(name: name, tag: tag, leaderID: userId)
+        do {
+            try await guild.save(on: db)
+        } catch {
+            guard NameService.isTakenByIndex(error) else { throw error }
+            return try await Guild.named(name, on: db) != nil ? .nameTaken : .tagTaken
+        }
         guard let guildId = guild.id else { return .alreadyInGuild }
 
         user.silver -= GuildCatalog.foundCost
@@ -56,7 +70,12 @@ public enum GuildService {
         user.guildRole = GuildRole.leader.rawValue
         try await user.saveAndCache(in: db)
 
-        return .success(guildId: guildId, name: name, tag: "")
+        return .success(guildId: guildId, name: name, tag: tag)
+    }
+
+    static func tagIsTaken(_ tag: String, except guildId: UUID? = nil, on db: any Database) async throws -> Bool {
+        let holder = try await Guild.query(on: db).filter(\.$tagKey == GuildTag.uniqueKey(tag)).first()
+        return holder != nil && holder?.id != guildId
     }
 
     // MARK: - Leave
@@ -67,8 +86,8 @@ public enum GuildService {
         case leaderMustDisband
     }
 
-    /// A non-leader leaves their guild. The leader can't simply leave — they must
-    /// disband (leadership transfer is a future feature).
+    /// A non-leader leaves their guild. The leader can't simply leave — they hand
+    /// the guild over first (`handOver`), or disband it.
     public static func leave(user: User, on db: any Database) async throws -> LeaveResult {
         guard let guildId = user.$guild.id else { return .notInGuild }
         if user.guildRole == GuildRole.leader.rawValue { return .leaderMustDisband }
@@ -102,7 +121,8 @@ public enum GuildService {
         }
 
         let members = try await guild.members(on: db)
-        for member in members {
+        for row in members {
+            let member = await live(row)
             member.$guild.id = nil
             member.guildRole = nil
             try await member.saveAndCache(in: db)
@@ -120,6 +140,7 @@ public enum GuildService {
         case targetNotFound
         case targetSelf
         case targetInGuild
+        case targetLevelTooLow(need: Int)
         case guildFull(cap: Int)
         case alreadyInvited
     }
@@ -135,7 +156,8 @@ public enum GuildService {
         guard let target = try await findTarget(targetIdentifier, on: db), let targetId = target.id else { return .targetNotFound }
         if targetId == actorId { return .targetSelf }
         if target.$guild.id != nil { return .targetInGuild }
-        if try await guild.memberCount(on: db) >= GuildCatalog.memberCap { return .guildFull(cap: GuildCatalog.memberCap) }
+        if target.level < GuildCatalog.joinLevelGate { return .targetLevelTooLow(need: GuildCatalog.joinLevelGate) }
+        if try await guild.memberCount(on: db) >= guild.house.memberCap { return .guildFull(cap: guild.house.memberCap) }
         if try await GuildInvite.exists(guildID: guildId, inviteeID: targetId, on: db) { return .alreadyInvited }
 
         try await GuildInvite(guildID: guildId, inviteeID: targetId, inviterID: actorId).save(on: db)
@@ -166,6 +188,7 @@ public enum GuildService {
         case joined(guildName: String, guildTag: String)
         case inviteGone
         case alreadyInGuild
+        case levelTooLow(need: Int)
         case guildFull(cap: Int)
     }
 
@@ -177,10 +200,33 @@ public enum GuildService {
             try await invite.delete(on: db)
             return .inviteGone
         }
-        if try await guild.memberCount(on: db) >= GuildCatalog.memberCap { return .guildFull(cap: GuildCatalog.memberCap) }
+        // An invitation sent before the gate, or to a character a wipe took.
+        if user.level < GuildCatalog.joinLevelGate { return .levelTooLow(need: GuildCatalog.joinLevelGate) }
 
-        user.$guild.id = guildId
-        user.guildRole = GuildRole.member.rawValue
+        // The last place, under the lock: two players accepting at once count
+        // one after the other.
+        let cap: Int??
+        do {
+            cap = try await GuildHouseService.locked(guildId, on: db) { tx, _, locked -> Int? in
+                let cap = GuildCatalog.house(at: locked.houseLevel).memberCap
+                guard try await guild.memberCount(on: tx) < cap else { return cap }
+                user.$guild.id = guildId
+                user.guildRole = GuildRole.member.rawValue
+                try await user.save(on: tx)
+                return nil
+            }
+        } catch {
+            // The session is the cached `User`: a place that was not given must
+            // not be saved by the next tap.
+            user.$guild.id = nil
+            user.guildRole = nil
+            throw error
+        }
+        switch cap {
+        case .none:           return .inviteGone
+        case .some(.some(let cap)): return .guildFull(cap: cap)
+        case .some(.none):    break
+        }
         try await user.saveAndCache(in: db)
         try await GuildInvite.clearAll(forInvitee: userId, on: db)   // drop their other invites too
         return .joined(guildName: guild.name, guildTag: guild.tag)
@@ -209,7 +255,8 @@ public enum GuildService {
         let actorRole = actor.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
         guard actorRole.canManageMembers else { return .notPermitted }
         if targetUserId == actorId { return .cannotKickRank }
-        guard let target = try await User.find(targetUserId, on: db), target.$guild.id == guildId else { return .targetNotInGuild }
+        guard let row = try await User.find(targetUserId, on: db), row.$guild.id == guildId else { return .targetNotInGuild }
+        let target = await live(row)
 
         let targetRole = target.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
         if targetRole == .leader { return .cannotKickRank }
@@ -238,7 +285,8 @@ public enum GuildService {
     public static func setOfficer(targetUserId: UUID, makeOfficer: Bool, by leader: User, on db: any Database) async throws -> RoleChangeResult {
         guard let guildId = leader.$guild.id, leader.guildRole == GuildRole.leader.rawValue else { return .notLeader }
         if targetUserId == leader.id { return .invalidTransition }
-        guard let target = try await User.find(targetUserId, on: db), target.$guild.id == guildId else { return .targetNotInGuild }
+        guard let row = try await User.find(targetUserId, on: db), row.$guild.id == guildId else { return .targetNotInGuild }
+        let target = await live(row)
         let targetRole = target.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
         let guild = try await Guild.find(id: guildId, on: db)
         let guildName = guild?.name ?? "—"
@@ -246,7 +294,8 @@ public enum GuildService {
         if makeOfficer {
             guard targetRole == .member else { return .invalidTransition }
             let officers = try await guild?.officerCount(on: db) ?? 0
-            if officers >= GuildCatalog.maxOfficers { return .officerCapReached(max: GuildCatalog.maxOfficers) }
+            let cap = guild?.house.maxOfficers ?? 0
+            if officers >= cap { return .officerCapReached(max: cap) }
             target.guildRole = GuildRole.officer.rawValue
             try await target.saveAndCache(in: db)
             return .promoted(nick: target.nickname ?? "—", telegramId: target.telegramId, locale: target.locale, guildName: guildName)
@@ -255,6 +304,49 @@ public enum GuildService {
             target.guildRole = GuildRole.member.rawValue
             try await target.saveAndCache(in: db)
             return .demoted(nick: target.nickname ?? "—", telegramId: target.telegramId, locale: target.locale, guildName: guildName)
+        }
+    }
+
+    // MARK: - Handing over (2026-12-27, `spec-guild-house.md` §8)
+
+    public enum HandOverResult: Sendable {
+        case handed(nick: String, telegramId: Int64, locale: String, guildName: String)
+        case notLeader
+        case targetNotInGuild
+    }
+
+    /// The leader gives the guild to a member. The old leader becomes an officer
+    /// while there is room for one, otherwise a member.
+    public static func handOver(to targetUserId: UUID, by leader: User, on db: any Database) async throws -> HandOverResult {
+        guard let guildId = leader.$guild.id, leader.guildRole == GuildRole.leader.rawValue, targetUserId != leader.id else { return .notLeader }
+        guard let row = try await User.find(targetUserId, on: db) else { return .targetNotInGuild }
+        let target = await live(row)
+        let before = (leader: leader.guildRole, target: target.guildRole)
+        do {
+            let name = try await GuildHouseService.locked(guildId, on: db) { tx, _, locked -> String? in
+                guard target.$guild.id == guildId, let guild = try await Guild.find(id: guildId, on: tx) else { return nil }
+                // Counted without the new leader, whose own place it may free.
+                let officers = try await guild.members(on: tx)
+                    .filter { $0.guildRole == GuildRole.officer.rawValue && $0.id != targetUserId }.count
+                let room = officers < GuildCatalog.house(at: locked.houseLevel).maxOfficers
+                guild.$leader.id = targetUserId
+                target.guildRole = GuildRole.leader.rawValue
+                leader.guildRole = (room ? GuildRole.officer : .member).rawValue
+                try await guild.save(on: tx)
+                try await target.save(on: tx)
+                try await leader.save(on: tx)
+                return guild.name
+            } ?? nil
+            guard let name else { return .targetNotInGuild }
+            try await target.saveAndCache(in: db)
+            try await leader.saveAndCache(in: db)
+            return .handed(nick: target.nickname ?? "—", telegramId: target.telegramId, locale: target.locale, guildName: name)
+        } catch {
+            // Both are cached sessions: a role the transaction rolled back must
+            // not be saved by the next tap.
+            leader.guildRole = before.leader
+            target.guildRole = before.target
+            throw error
         }
     }
 
@@ -281,15 +373,15 @@ public enum GuildService {
         let inBag = try await WagonService.townTotal(of: itemId, for: user, on: db)
         if inBag < quantity { return .notEnoughInBag(have: inBag) }
 
-        let free = GuildCatalog.vaultUnitCap - (try await GuildVaultEntry.totalUnits(for: guildId, on: db))
-        if quantity > free { return .vaultFull(free: max(0, free)) }
-
-        let removed = try await db.transaction { tx in
-            try await WagonService.take(itemId, quantity: quantity, from: user, wagonInTown: wagonInTown, on: tx)
-        }
-        guard removed else { return .notEnoughInBag(have: inBag) }
-        try await GuildVaultEntry.add(itemId, quantity: quantity, to: guildId, on: db)
-        return .deposited(itemId: itemId, quantity: quantity)
+        return try await GuildHouseService.locked(guildId, on: db) { tx, _, locked -> DepositResult in
+            let free = GuildCatalog.house(at: locked.houseLevel).vaultUnitCap - (try await GuildVaultEntry.totalUnits(for: guildId, on: tx))
+            if quantity > free { return .vaultFull(free: max(0, free)) }
+            guard try await WagonService.take(itemId, quantity: quantity, from: user, wagonInTown: wagonInTown, on: tx) else {
+                return .notEnoughInBag(have: inBag)
+            }
+            try await GuildVaultEntry.add(itemId, quantity: quantity, to: guildId, on: tx)
+            return .deposited(itemId: itemId, quantity: quantity)
+        } ?? .notInGuild
     }
 
     public enum WithdrawResult: Sendable {
@@ -320,12 +412,13 @@ public enum GuildService {
                             withWagon: wagonInTown && WagonService.carries(itemId))
         }
 
-        let removed = try await GuildVaultEntry.remove(itemId, quantity: quantity, from: guildId, on: db)
-        guard removed else { return .notEnoughInVault(have: inVault) }
-        try await db.transaction { tx in
+        return try await GuildHouseService.locked(guildId, on: db) { tx, _, _ -> WithdrawResult in
+            guard try await GuildVaultEntry.remove(itemId, quantity: quantity, from: guildId, on: tx) else {
+                return .notEnoughInVault(have: try await GuildVaultEntry.totalQuantity(of: itemId, for: guildId, on: tx))
+            }
             _ = try await WagonService.put(itemId, quantity: quantity, to: user, wagonInTown: wagonInTown, on: tx)
-        }
-        return .withdrawn(itemId: itemId, quantity: quantity)
+            return .withdrawn(itemId: itemId, quantity: quantity)
+        } ?? .notInGuild
     }
 
     // MARK: - Treasury (shared silver pool)
@@ -340,13 +433,8 @@ public enum GuildService {
     public static func depositSilver(amount: Int, by user: User, on db: any Database) async throws -> TreasuryDepositResult {
         guard let guildId = user.$guild.id else { return .notInGuild }
         guard amount > 0, user.silver >= amount else { return .notEnoughSilver(have: user.silver) }
-        guard let guild = try await Guild.find(id: guildId, on: db) else { return .notInGuild }
-
-        user.silver -= amount
-        try await user.saveAndCache(in: db)
-        guild.treasury += amount
-        try await guild.save(on: db)
-        return .deposited(amount: amount, balance: guild.treasury)
+        guard let balance = try await moveSilver(amount, guildId: guildId, user: user, on: db) else { return .notInGuild }
+        return .deposited(amount: amount, balance: balance)
     }
 
     public enum TreasuryWithdrawResult: Sendable {
@@ -362,13 +450,30 @@ public enum GuildService {
         let role = user.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
         guard role.canWithdrawVault else { return .notPermitted }
         guard amount > 0 else { return .notEnoughTreasury(have: 0) }
-        guard let guild = try await Guild.find(id: guildId, on: db) else { return .notInGuild }
-        if guild.treasury < amount { return .notEnoughTreasury(have: guild.treasury) }
+        guard let balance = try await moveSilver(-amount, guildId: guildId, user: user, on: db) else { return .notInGuild }
+        // Below zero is what it would have been: nothing moved.
+        return balance < 0 ? .notEnoughTreasury(have: balance + amount) : .withdrawn(amount: amount, balance: balance)
+    }
 
-        guild.treasury -= amount
-        try await guild.save(on: db)
-        user.silver += amount
-        try await user.saveAndCache(in: db)
-        return .withdrawn(amount: amount, balance: guild.treasury)
+    /// `amount` from the player to the treasury, or back when negative, in one
+    /// transaction. Returns the treasury after it — negative, with nothing moved,
+    /// when it does not hold that much; nil when the guild is gone.
+    private static func moveSilver(_ amount: Int, guildId: UUID, user: User, on db: any Database) async throws -> Int? {
+        let before = user.silver
+        do {
+            let balance = try await GuildHouseService.locked(guildId, on: db) { tx, sql, locked -> Int in
+                let balance = locked.treasury + amount
+                guard balance >= 0 else { return balance }
+                try await sql.raw("UPDATE guilds SET treasury = \(bind: balance) WHERE id = \(bind: guildId)").run()
+                user.silver -= amount
+                try await user.save(on: tx)
+                return balance
+            }
+            if let balance, balance >= 0 { try await user.saveAndCache(in: db) }
+            return balance
+        } catch {
+            user.silver = before
+            throw error
+        }
     }
 }

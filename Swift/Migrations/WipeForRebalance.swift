@@ -62,6 +62,8 @@ struct WipeForRebalance: AsyncMigration {
         "event_light", "event_deer", "event_windows", "event_carols",
         "market_listings",
         "guilds", "guild_invites", "guild_vault",
+        // The guild's house (2026-12-27).
+        "guild_heaps", "guild_gifts", "guild_pots", "guild_weeks", "guild_work",
         "tavern_game_messages",
         "wagons", "wagon_cargo",
         "horses",

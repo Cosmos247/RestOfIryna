@@ -329,7 +329,12 @@ public actor EphemeralChatState {
     public struct PendingGuildInput: Sendable {
         public enum Kind: Sendable, Equatable {
             case foundName
+            /// The tag, asked once the name is read (2026-12-27).
+            case foundTag(name: String)
             case inviteName
+            /// How much to add to a heap of the guild's house.
+            case heapItem(heap: GuildHeap, itemId: String)
+            case heapSilver(fromTreasury: Bool)
             case vaultDeposit(itemId: String)
             case vaultWithdraw(itemId: String)
             case treasuryDeposit

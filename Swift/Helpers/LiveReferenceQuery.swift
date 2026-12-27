@@ -74,6 +74,12 @@ public enum LiveReferenceQuery {
                         try await MarketListing.query(on: db).unique().all(\.$itemId)))
         live.append(ids("guild_vault", "item_id", .item,
                         try await GuildVaultEntry.query(on: db).unique().all(\.$itemId)))
+        // The guild's two heaps and its pot (2026-12-27). The site's silver is a
+        // row too, and no item. `guild_work.task` is a Swift enum's raw value.
+        live.append(ids("guild_heaps", "item_id", .item,
+                        try await GuildHeapItem.query(on: db).filter(\.$itemId != GuildHeap.silverId).unique().all(\.$itemId)))
+        live.append(ids("guild_pots", "recipe_id", .recipe,
+                        try await GuildPot.query(on: db).unique().all(\.$recipeId)))
         // What is on a hired wagon (2026-11-08) — cargo like the warehouse's.
         live.append(ids("wagon_cargo", "item_id", .item,
                         try await WagonCargoEntry.query(on: db).unique().all(\.$itemId)))

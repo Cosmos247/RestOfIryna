@@ -81,6 +81,9 @@ public enum HelpPages {
         /// the arrows that lead to it (2026-12-19): «рівні 1–5», «рівень 6».
         case partLevels = "part_levels"
         case partLevel = "part_level"
+        /// One level of the guild's house, and a task of its week (2026-12-27).
+        case guildHouse = "guild_house"
+        case guildTask = "guild_task"
 
         public var key: String { "help.row.\(rawValue)" }
     }

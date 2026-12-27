@@ -350,7 +350,8 @@ final class GlobalCommandsController: @unchecked Sendable {
     // MARK: - /rename (2026-12-06, `spec-names.md` §5)
 
     /// Dev-only: `/rename <nick> | <new nick>`, `/rename estate <nick> | <new
-    /// name>`, `/rename guild <guild> | <new name>`. The new name meets the
+    /// name>`, `/rename guild <guild> | <new name>`, `/rename tag <guild> |
+    /// <new tag>` (2026-12-27: the founder types it). The new name meets the
     /// character rule and, for a nickname, is not another player's; the
     /// player — every member, for a guild — is told by the King's Chancellery.
     /// A cached session is renamed in place (a background writer takes the
@@ -375,10 +376,36 @@ final class GlobalCommandsController: @unchecked Sendable {
         } else if lowered.hasPrefix("guild ") {
             kind = .guild; rest = String(rest.dropFirst("guild ".count)).trimmingCharacters(in: .whitespaces)
         }
+        let isTag = lowered.hasPrefix("tag ")
+        if isTag { rest = String(rest.dropFirst("tag ".count)).trimmingCharacters(in: .whitespaces) }
         let halves = rest.split(separator: "|", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
         guard halves.count == 2, !halves[0].isEmpty, !halves[1].isEmpty else { try await reply("rename.usage"); return }
         let target = halves[0]
         let newName = PlayerNameRules.normalized(halves[1])
+
+        if isTag {
+            guard let tag = GuildTag.read(halves[1], length: GuildCatalog.tagLength) else {
+                try await reply("rename.invalid", ["name": TelegramHTML.escaped(halves[1])]); return
+            }
+            guard let guild = try await Guild.named(target, on: db) else {
+                try await reply("rename.not_found", ["name": TelegramHTML.escaped(target)]); return
+            }
+            if try await GuildService.tagIsTaken(tag, except: guild.id, on: db) {
+                try await reply("rename.taken", ["name": tag]); return
+            }
+            let old = guild.tag
+            guard old != tag else { try await reply("rename.unchanged"); return }
+            guild.tag = tag
+            guild.tagKey = GuildTag.uniqueKey(tag)
+            try await guild.save(on: db)
+            appState?.logger.info("[RENAME] guild tag «\(old)» → «\(tag)» by \(fromId.id)")
+            for member in try await guild.members(on: db) {
+                let text = "✏️ " + lingo.localize("rename.notice.tag", locale: member.locale, interpolations: ["name": tag])
+                _ = try? await bot.sendMessage(params: TGSendMessageParams(chatId: .chat(member.telegramId), text: text, parseMode: .html))
+            }
+            try await reply("rename.done", ["old": TelegramHTML.escaped(old), "new": tag])
+            return
+        }
 
         let length: ClosedRange<Int>
         switch kind {

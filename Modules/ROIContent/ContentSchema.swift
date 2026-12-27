@@ -237,5 +237,8 @@ public enum ContentSchema {
     /// (`spec-bestiary.md` §17). `tuning/progression.json` → `xpLevelDiff.freeLevels`
     /// is required, and a beast's `loot.quantity` may be a range — a v37 binary
     /// would stop on the moose's `{ "min" : 1, "max" : 2 }`.
-    public static let current: Int = 38
+    /// v39 (2026-12-27): the guild's house (`spec-guild-house.md`). `guild.json` holds
+    /// `levels`, the tag, the pot and the week's `tasks` in place of `memberCap`,
+    /// `maxOfficers` and `vaultUnitCap`. Neither side can read the other's file.
+    public static let current: Int = 39
 }

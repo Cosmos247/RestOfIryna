@@ -578,6 +578,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         Self.recordStep(result, on: state)
         try await state.save(on: context.db)
         try await context.session.saveAndCache(in: context.db)
+        try? await GuildTaskService.record(.paths, for: context.session, on: context.db)
 
         if context.session.hp <= 0 {
             try await handleDeath(context: context, result: result)
@@ -646,6 +647,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         Self.recordStep(result, on: state)
         try await state.save(on: context.db)
         try await context.session.saveAndCache(in: context.db)
+        try? await GuildTaskService.record(.paths, for: context.session, on: context.db)
 
         if context.session.hp <= 0 {
             try await handleDeath(context: context, result: result)
@@ -925,6 +927,7 @@ final class ExplorationController: TGControllerBase, @unchecked Sendable {
         // opened the expedition screen and turned round without leaving.
         if state.stepsDeep >= 1 {
             context.session.recordStep()
+            try? await GuildTaskService.record(.paths, for: context.session, on: context.db)
         }
         // The door is the ONLY place an active run banks its depth. Everything
         // above this line is a walk; only this line is a return.

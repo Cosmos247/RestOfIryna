@@ -859,16 +859,68 @@ public enum ContentValidator {
         // MARK: Guild
         if let guild = bundle.guild {
             let file = "guild.json"
-            require(guild.memberCap >= 1, file: file, path: "memberCap",
-                    rule: "guild.member_cap", "memberCap must be >= 1, found \(guild.memberCap)")
-            require(guild.maxOfficers >= 0, file: file, path: "maxOfficers",
-                    rule: "guild.officers_negative", "maxOfficers must not be negative")
-            // The leader is not counted in `maxOfficers`, so officers must leave
-            // room for at least the leader — otherwise promotion logic can fill
-            // a guild with deputies and no rank left to manage.
-            require(guild.maxOfficers < guild.memberCap, file: file, path: "maxOfficers",
-                    rule: "guild.officers_exceed_cap",
-                    "maxOfficers \(guild.maxOfficers) leaves no room under memberCap \(guild.memberCap)")
+            require(!guild.levels.isEmpty, file: file, path: "levels",
+                    rule: "guild.no_levels", "a guild with no level holds nobody")
+            for (index, level) in guild.levels.enumerated() {
+                let path = "levels[\(index)]"
+                require(level.memberCap >= 1, file: file, path: "\(path).memberCap",
+                        rule: "guild.member_cap", "memberCap must be >= 1, found \(level.memberCap)")
+                require(level.maxOfficers >= 0, file: file, path: "\(path).maxOfficers",
+                        rule: "guild.officers_negative", "maxOfficers must not be negative")
+                // The leader is not an officer, so officers filling the cap means
+                // a guild with deputies and no rank left to manage.
+                require(level.maxOfficers < level.memberCap, file: file, path: "\(path).maxOfficers",
+                        rule: "guild.officers_exceed_cap",
+                        "maxOfficers \(level.maxOfficers) leaves no room under memberCap \(level.memberCap)")
+                require(level.vaultUnitCap >= 1, file: file, path: "\(path).vaultUnitCap",
+                        rule: "guild.vault_cap", "vaultUnitCap must be >= 1, found \(level.vaultUnitCap)")
+                // The first level is the founding's, every later one is built: a
+                // level with no price would stand empty for good, for its heap has
+                // nothing to fill.
+                if index == 0 {
+                    require(level.cost == nil, file: file, path: "\(path).cost",
+                            rule: "guild.level_cost", "the first level comes with the founding and takes nothing")
+                    continue
+                }
+                let below = guild.levels[index - 1]
+                require(level.memberCap >= below.memberCap && level.maxOfficers >= below.maxOfficers
+                        && level.vaultUnitCap >= below.vaultUnitCap, file: file, path: path,
+                        rule: "guild.level_shrinks", "a raised house may not hold less than the one below it")
+                let inputs = level.cost?.inputs ?? []
+                require(!inputs.isEmpty && inputs.allSatisfy { $0.quantity >= 1 } && (level.cost?.silver ?? 0) >= 1,
+                        file: file, path: "\(path).cost", rule: "guild.level_cost",
+                        "a level is built of materials and silver, each at least 1")
+                require(Set(inputs.map(\.itemId)).count == inputs.count, file: file, path: "\(path).cost",
+                        rule: "guild.level_cost", "a material is named twice")
+                for input in inputs {
+                    require(bundle.items.contains { $0.id == input.itemId && $0.stackable }, file: file, path: "\(path).cost",
+                            rule: "guild.level_cost", "\"\(input.itemId)\" is no stackable item")
+                }
+            }
+            for (path, opens) in [("tableLevel", guild.tableLevel), ("boardLevel", guild.boardLevel)] {
+                require((1...max(1, guild.levels.count)).contains(opens), file: file, path: path,
+                        rule: "guild.room_level", "\(path) \(opens) is no level of the house — the room would never open")
+            }
+            require(guild.potPortions >= 1, file: file, path: "potPortions",
+                    rule: "guild.pot_portions", "a pot must hold a portion, found \(guild.potPortions)")
+            require((1...guild.foundLevelGate).contains(guild.joinLevelGate), file: file, path: "joinLevelGate",
+                    rule: "guild.join_gate", "joinLevelGate \(guild.joinLevelGate) is outside 1...foundLevelGate")
+            require((1...8).contains(guild.tagLength), file: file, path: "tagLength",
+                    rule: "guild.tag_length", "tagLength \(guild.tagLength) is outside 1...8")
+            // A task is a hook in the game, so one the code does not know is never
+            // counted, and one named twice would pay twice.
+            for (index, task) in guild.tasks.enumerated() {
+                require(task.kind != nil, file: file, path: "tasks[\(index)]",
+                        rule: "guild.task_unknown", "nothing in the game counts \"\(task.id)\"")
+                require(task.share >= 1, file: file, path: "tasks[\(index)].share",
+                        rule: "guild.task_share", "a share must be >= 1, found \(task.share)")
+            }
+            require(Set(guild.tasks.map(\.id)).count == guild.tasks.count, file: file, path: "tasks",
+                    rule: "guild.task_twice", "a task is named twice")
+            require(guild.taskCapShares >= 1, file: file, path: "taskCapShares",
+                    rule: "guild.task_cap", "with less than a share a member no task could be finished")
+            require(guild.taskSilver >= 1, file: file, path: "taskSilver",
+                    rule: "guild.task_silver", "taskSilver must be >= 1, found \(guild.taskSilver)")
             require(guild.foundCost >= 0, file: file, path: "foundCost",
                     rule: "guild.negative_cost", "foundCost must not be negative")
             require(guild.foundLevelGate >= 1, file: file, path: "foundLevelGate",
@@ -880,8 +932,6 @@ public enum ContentValidator {
             require(guild.nameMaxLength >= guild.nameMinLength, file: file, path: "nameMaxLength",
                     rule: "guild.name_bounds",
                     "nameMaxLength \(guild.nameMaxLength) is below nameMinLength \(guild.nameMinLength) — no name could ever be valid")
-            require(guild.vaultUnitCap >= 1, file: file, path: "vaultUnitCap",
-                    rule: "guild.vault_cap", "vaultUnitCap must be >= 1, found \(guild.vaultUnitCap)")
         }
 
         // MARK: Arena
@@ -1818,6 +1868,12 @@ public enum ContentValidator {
                 issues.append(.init(severity: .error, file: "\(locale).json", path: path, id: id,
                                     rule: "locale.key.missing", message: "missing key \"\(key)\""))
             }
+        }
+
+        // A task of the week (2026-12-27): its line on the guild's board.
+        for (index, task) in (bundle.guild?.tasks ?? []).enumerated() {
+            guard let kind = task.kind else { continue }
+            requireKey(kind.nameKey, file: "guild.json", path: "tasks[\(index)]", id: task.id)
         }
 
         // A Treasury entry's name: its button in the Treasury's list and the

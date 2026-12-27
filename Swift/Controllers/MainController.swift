@@ -460,6 +460,17 @@ final class MainController: TGControllerBase, @unchecked Sendable {
     // because `rating` already means crit / dodge / accuracy here.
 
     func showLeaderboard(context: Context, board: LeaderboardBoard, page: Int = 1, editMessageId: Int) async throws {
+        if board == .guilds {
+            let guilds = try await LeaderboardService.guilds(page: page, for: context.session, on: context.db)
+            await editScreen(
+                chatId: .chat(context.session.telegramId), messageId: editMessageId, isPhoto: false,
+                text: renderGuildBoard(guilds.rows, lingo: context.lingo, locale: context.session.locale),
+                replyMarkup: leaderboardKeyboard(active: board, page: guilds.page, pageCount: guilds.pageCount,
+                                                 lingo: context.lingo, locale: context.session.locale),
+                bot: context.bot
+            )
+            return
+        }
         let view = try await LeaderboardService.view(board, page: page, for: context.session, on: context.db)
         await editScreen(
             chatId: .chat(context.session.telegramId),
@@ -497,7 +508,8 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         var rows = [
             [tab(.level), tab(.honor)],
             [tab(.depth), tab(.distance)],
-            [tab(.wealth)]
+            // The guilds' beside it since 2026-12-27.
+            [tab(.wealth), tab(.guilds)]
         ]
         // A holiday's flask (2026-10-29), while one is open (2026-11-02) — on a
         // row of its own under the five, so none of them moves under the thumb.
@@ -513,6 +525,23 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         }
         rows.append([back])
         return TGInlineKeyboardMarkup(inlineKeyboard: rows)
+    }
+
+    /// «1. [ВВК] Вовки — рівень 3 · 14 гравців» (2026-12-27, `spec-guild-house.md`
+    /// §7). No medals: the order is only who was founded first. The viewer's own
+    /// guild is bold, as the viewer is on the other boards.
+    private func renderGuildBoard(_ rows: [GuildBoardRow], lingo: Lingo, locale: String) -> String {
+        let board = LeaderboardBoard.guilds
+        var lines = ["🏆 <b>\(lingo.localize("leaderboard.title", locale: locale))</b> · \(board.icon) <b>\(lingo.localize(board.titleKey, locale: locale))</b>",
+                     "<i>\(lingo.localize(board.subtitleKey, locale: locale))</i>", ""]
+        if rows.isEmpty { lines.append("<i>" + lingo.localize("leaderboard.guilds_empty", locale: locale) + "</i>") }
+        for row in rows {
+            let tag = row.tag.isEmpty ? "" : "[\(TelegramHTML.escaped(row.tag))] "
+            let name = TelegramHTML.escaped(row.name)
+            lines.append("\(row.place). \(tag)" + lingo.localize("leaderboard.guild_row", count: row.members, locale: locale, interpolations: [
+                "name": row.isViewers ? "<b>\(name)</b>" : name, "level": "\(row.level)", "count": "\(row.members)"]))
+        }
+        return lines.joined(separator: "\n")
     }
 
     private func renderLeaderboard(_ view: LeaderboardView, board: LeaderboardBoard,
@@ -570,8 +599,8 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         // top ten — the number a player came for should not need hunting.
         // The class before the name (2026-12-19): «🥇 🏹 Teren — 11», «23. ⚔️ Ви —
         // 6» — outside the bold, which marks only the viewer's name.
-        let icon = entry.classIcon.isEmpty ? "" : entry.classIcon + " "
-        let shown = icon + (entry.isViewer ? "<b>\(name)</b>" : name)
+        // The guild's tag stands between them since 2026-12-27: «🥇 🏹 [ВВК] Teren — 11».
+        let shown = entry.prefix + (entry.isViewer ? "<b>\(name)</b>" : name)
         // A board that keeps other players' numbers private prints their place
         // and name only; the viewer's own row still carries theirs.
         guard entry.isViewer || board.showsOthersValues else { return "\(place) \(shown)" }

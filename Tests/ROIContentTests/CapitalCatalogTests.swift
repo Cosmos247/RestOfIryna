@@ -23,10 +23,11 @@ final class CapitalCatalogTests: XCTestCase {
     // MARK: - Strictness
 
     func testGuildFileRejectsAMissingScalar() {
-        // Everything but `vaultUnitCap`.
+        // Everything but `joinLevelGate`.
         let json = Data(#"""
-        {"memberCap":20,"maxOfficers":2,"foundCost":500,"foundLevelGate":5,
-         "defaultEmblem":"🛡","nameMinLength":3,"nameMaxLength":24}
+        {"foundCost":500,"foundLevelGate":5,"defaultEmblem":"🛡","nameMinLength":3,"nameMaxLength":24,"tagLength":3,
+         "levels":[{"memberCap":10,"maxOfficers":2,"vaultUnitCap":1000}],"tableLevel":1,"boardLevel":1,"potPortions":10,
+         "tasks":[],"taskCapShares":2,"taskSilver":50}
         """#.utf8)
         XCTAssertThrowsError(try JSONDecoder().decode(GuildFileDTO.self, from: json),
                              "a missing tuning scalar must fail the load, never fall back to a default")
@@ -87,10 +88,13 @@ final class CapitalCatalogTests: XCTestCase {
         var v = ["memberCap": 20, "maxOfficers": 2, "foundCost": 500, "foundLevelGate": 5,
                  "nameMinLength": 3, "nameMaxLength": 24, "vaultUnitCap": 3000]
         mutate(&v)
-        return GuildFileDTO(memberCap: v["memberCap"]!, maxOfficers: v["maxOfficers"]!,
-                            foundCost: v["foundCost"]!, foundLevelGate: v["foundLevelGate"]!,
-                            defaultEmblem: "🛡", nameMinLength: v["nameMinLength"]!,
-                            nameMaxLength: v["nameMaxLength"]!, vaultUnitCap: v["vaultUnitCap"]!)
+        return GuildFileDTO(foundCost: v["foundCost"]!, foundLevelGate: v["foundLevelGate"]!, joinLevelGate: 1,
+                            defaultEmblem: "🛡", nameMinLength: v["nameMinLength"]!, nameMaxLength: v["nameMaxLength"]!,
+                            tagLength: 3,
+                            levels: [GuildLevelDTO(memberCap: v["memberCap"]!, maxOfficers: v["maxOfficers"]!,
+                                                   vaultUnitCap: v["vaultUnitCap"]!)],
+                            tableLevel: 1, boardLevel: 1, potPortions: 10,
+                            tasks: [GuildTaskDTO(id: "hunt", share: 200)], taskCapShares: 2, taskSilver: 50)
     }
 
     private func validArena(leagues: [ArenaLeagueDTO]? = nil, minHonor: Int = 0,

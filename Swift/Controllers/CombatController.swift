@@ -1235,6 +1235,7 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         // victory flow.
         try? await QuestService.record(.beastKill, for: context.session, on: context.db)
         try? await KingService.record(.beastKill, for: context.session, on: context.db)
+        try? await GuildTaskService.record(.hunt, for: context.session, on: context.db)
 
         // Phase 5.3a: grant XP from the kill, append level-up + estate-up
         // banners to the victory message. Training dummies have xpReward = 0
@@ -1293,6 +1294,7 @@ final class CombatController: TGControllerBase, @unchecked Sendable {
         let broke = try await GearConditionService.wear(.victory, for: context.session, on: context.db)
         try? await QuestService.record(.beastKill, for: context.session, on: context.db)
         try? await KingService.record(.beastKill, for: context.session, on: context.db)
+        try? await GuildTaskService.record(.hunt, for: context.session, on: context.db)
         let xpResult = context.session.grantXP(User.xpFromKill(enemy, playerLevel: context.session.level))
         state.recordHaul { $0.meet(.won); $0.gainXP(xpResult.xpAwarded) }
 

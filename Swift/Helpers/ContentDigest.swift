@@ -238,14 +238,21 @@ enum ContentDigest {
         digest.combine(MarketCatalog.listingFee)
         digest.combine(MarketCatalog.maxActiveLots)
 
-        digest.combine(GuildCatalog.memberCap)
-        digest.combine(GuildCatalog.maxOfficers)
+        // The house (2026-12-27) — replayed past both ends of the ladder.
+        for level in 0...6 {
+            let house = GuildCatalog.house(at: level), cost = GuildCatalog.costAbove(level)
+            digest.combine("house\(level) \(house.memberCap)/\(house.maxOfficers)/\(house.vaultUnitCap)")
+            digest.combine(cost.map { "\($0.inputs.map { "\($0.itemId)×\($0.quantity)" }.joined(separator: ",")) @\($0.silver)" } ?? "-")
+        }
+        digest.combine("table\(GuildCatalog.tableLevel) pot\(GuildCatalog.potPortions) board\(GuildCatalog.boardLevel)")
+        for task in GuildCatalog.tasks { digest.combine("\(task.kind.rawValue)×\(task.share)") }
+        digest.combine("cap\(GuildCatalog.taskCapShares) pays\(GuildCatalog.taskSilver)")
+        digest.combine("join\(GuildCatalog.joinLevelGate) tag\(GuildCatalog.tagLength)")
         digest.combine(GuildCatalog.foundCost)
         digest.combine(GuildCatalog.foundLevelGate)
         digest.combine(GuildCatalog.defaultEmblem)
         digest.combine(GuildCatalog.nameMinLength)
         digest.combine(GuildCatalog.nameMaxLength)
-        digest.combine(GuildCatalog.vaultUnitCap)
 
         for stake in ArenaCatalog.stakeTiers { digest.combine(stake) }
         digest.combine(ArenaCatalog.tithePercent)

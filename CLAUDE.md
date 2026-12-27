@@ -610,6 +610,13 @@ stake picker and the challenge refuse a player off the arena's router**
 (`challengeAllowedHere`): a picker stays in the chat and `acceptChallenge` moves only the side
 that answers. «Скасувати» strips the picker. Auto-memory `project-arena-technique-cycle`.
 
+**A guild has a house, and what two members do at once runs under the guild's lock** (`spec-guild-house.md`, 2026-12-27: three levels, `guild.json` → `levels`).
+Everything that changes a guild — a gift, the pot, a portion, a reward, the last place, the vault, the treasury, the leader — goes through
+`GuildHouseService.locked` (`FOR UPDATE`) and writes by single statements, never a save of a stale `Guild`; another member's row through `GuildService.live`.
+**A heap takes no more than is missing and gives nothing back.** The week's tasks count through `GuildTaskService.record` beside the counter each reads (`QuestService`,
+the step); one member counts for two shares. **Never a bonus to attack, health or XP for being in a guild.** The tag `[ВВК]` stands before the name through
+`LeaderboardEntry.prefix`, unique by `GuildTag.uniqueKey` under an index. Auto-memory `project-guild-house`.
+
 ### Gear, inventory and storage
 
 **A death takes the bag, never the class weapon.** `InventoryEntry.wipeOnDeath` is the ONE

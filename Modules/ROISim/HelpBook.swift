@@ -655,9 +655,22 @@ public struct HelpBook {
         if let guild = content.guild {
             v["guildLevel"] = "\(guild.foundLevelGate)"
             v["guildCost"] = "\(guild.foundCost)"
-            v["guildMembers"] = "\(guild.memberCap)"
-            v["guildOfficers"] = "\(guild.maxOfficers)"
-            v["guildVault"] = "\(guild.vaultUnitCap)"
+            v["guildJoin"] = "\(guild.joinLevelGate)"
+            v["guildTag"] = "\(guild.tagLength)"
+            v["guildTop"] = "\(guild.levels.count)"
+            v["guildTable"] = "\(guild.tableLevel)"
+            v["guildBoard"] = "\(guild.boardLevel)"
+            v["guildPot"] = "\(guild.potPortions)"
+            v["guildTaskSilver"] = "\(guild.taskSilver)"
+            v["guildTaskCap"] = "\(guild.taskCapShares)"
+            v["guildHouses"] = rows(Array(guild.levels.enumerated())) {
+                row(.guildHouse, ["level": "\($0.offset + 1)", "members": "\($0.element.memberCap)",
+                                  "officers": "\($0.element.maxOfficers)", "vault": "\($0.element.vaultUnitCap)"])
+            }
+            v["guildTasks"] = rows(guild.tasks.filter { $0.kind != nil }) {
+                row(.guildTask, ["name": voice.text("guild.task.\($0.id)"), "share": "\($0.share)",
+                                 "half": "\(GuildTaskMath(share: $0.share, capShares: guild.taskCapShares, members: 1).half)"])
+            }
         }
         v["friends"] = (content.referrals?.milestones).map { milestones in
             rows(milestones.sorted { $0.level < $1.level }) { milestone in

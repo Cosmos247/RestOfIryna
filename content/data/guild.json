@@ -1,10 +1,79 @@
 {
+  "boardLevel" : 3,
   "defaultEmblem" : "🛡",
-  "foundCost" : 500,
-  "foundLevelGate" : 30,
-  "maxOfficers" : 2,
-  "memberCap" : 20,
+  "foundCost" : 1000,
+  "foundLevelGate" : 10,
+  "joinLevelGate" : 5,
+  "levels" : [
+    {
+      "maxOfficers" : 2,
+      "memberCap" : 10,
+      "vaultUnitCap" : 1000
+    },
+    {
+      "cost" : {
+        "inputs" : [
+          {
+            "itemId" : "mat.pine_lumber",
+            "quantity" : 1000
+          },
+          {
+            "itemId" : "mat.river_pebble",
+            "quantity" : 600
+          },
+          {
+            "itemId" : "mat.hide",
+            "quantity" : 200
+          }
+        ],
+        "silver" : 2000
+      },
+      "maxOfficers" : 3,
+      "memberCap" : 13,
+      "vaultUnitCap" : 1200
+    },
+    {
+      "cost" : {
+        "inputs" : [
+          {
+            "itemId" : "mat.pine_lumber",
+            "quantity" : 3000
+          },
+          {
+            "itemId" : "mat.river_pebble",
+            "quantity" : 2000
+          },
+          {
+            "itemId" : "mat.iron",
+            "quantity" : 150
+          }
+        ],
+        "silver" : 6000
+      },
+      "maxOfficers" : 4,
+      "memberCap" : 16,
+      "vaultUnitCap" : 1400
+    }
+  ],
   "nameMaxLength" : 24,
   "nameMinLength" : 3,
-  "vaultUnitCap" : 3000
+  "potPortions" : 10,
+  "tableLevel" : 2,
+  "tagLength" : 3,
+  "taskCapShares" : 2,
+  "taskSilver" : 50,
+  "tasks" : [
+    {
+      "id" : "hunt",
+      "share" : 200
+    },
+    {
+      "id" : "paths",
+      "share" : 300
+    },
+    {
+      "id" : "jobs",
+      "share" : 10
+    }
+  ]
 }

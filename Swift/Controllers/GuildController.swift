@@ -10,12 +10,13 @@
 //
 //  Top-level navigation is a reply keyboard that branches on membership:
 //    • guildless → [➕ Found] [📜 List] / [🔙 Capital]
-//    • in guild  → [👥 Members] [⚙️ Manage] / [🔙 Capital]
+//    • in guild  → [👥 Members] [🏦 Vault] / [🏰 House] [🪙 Treasury] /
+//                  [⚙️ Manage] [🔙 Capital]
 //  Drill-downs (found-name prompt, manage actions) use inline buttons + a
 //  text-prompt via `EphemeralChatState.PendingGuildInput`.
 //
-//  v1 scope: found / leave / disband / roster / browse. Invites (how others
-//  join) + the shared vault land in the next increments.
+//  The house, the common table, the board of tasks and the handing over are
+//  `GuildController+House` (2026-12-27, `content/spec/spec-guild-house.md`).
 //
 
 import Foundation
@@ -39,6 +40,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
                 router[lingo.localize("guild.button.manage",   locale: locale)] = onManageTapped
                 router[lingo.localize("guild.button.vault",    locale: locale)] = onVaultTapped
                 router[lingo.localize("guild.button.treasury", locale: locale)] = onTreasuryTapped
+                router[lingo.localize("guild.button.house",    locale: locale)] = onHouseTapped
             }
 
             router[.callback_query(data: nil)] = GuildController.onCallbackQuery
@@ -61,9 +63,12 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
                 TGKeyboardButton(text: lingo.localize("guild.button.roster", locale: loc)),
                 TGKeyboardButton(text: lingo.localize("guild.button.vault",  locale: loc))
             ], [
-                TGKeyboardButton(text: lingo.localize("guild.button.treasury", locale: loc)),
-                TGKeyboardButton(text: lingo.localize("guild.button.manage",   locale: loc))
-            ], [back]]
+                TGKeyboardButton(text: lingo.localize("guild.button.house",    locale: loc)),
+                TGKeyboardButton(text: lingo.localize("guild.button.treasury", locale: loc))
+            ], [
+                TGKeyboardButton(text: lingo.localize("guild.button.manage",   locale: loc)),
+                back
+            ]]
         }
         return .replyKeyboardMarkup(TGReplyKeyboardMarkup(keyboard: rows, resizeKeyboard: true))
     }
@@ -77,6 +82,9 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
            let pending = await EphemeralChatState.shared.peekPendingGuildInput(telegramId: context.session.telegramId) {
             switch pending.kind {
             case .foundName:  try await handleFoundNameInput(text: text, pending: pending, context: context)
+            case .foundTag(let name): try await handleFoundTagInput(text: text, name: name, pending: pending, context: context)
+            case .heapItem(let heap, let itemId): try await handleHeapInput(text: text, .item(heap, itemId), pending: pending, context: context)
+            case .heapSilver(let fromTreasury): try await handleHeapInput(text: text, .silver(fromTreasury: fromTreasury), pending: pending, context: context)
             case .inviteName: try await handleInviteNameInput(text: text, pending: pending, context: context)
             case .vaultDeposit(let itemId):  try await handleVaultQtyInput(text: text, itemId: itemId, deposit: true, pending: pending, context: context)
             case .vaultWithdraw(let itemId): try await handleVaultQtyInput(text: text, itemId: itemId, deposit: false, pending: pending, context: context)
@@ -155,8 +163,9 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         let count = try await guild.memberCount(on: context.db)
         var body = "🏰 \(guild.emblem) <b>\(guild.name)</b>\(tagSuffix(guild.tag))"
         body += "\n\n👥 " + lingo.localize("guild.home.members_line", locale: locale, interpolations: [
-            "count": "\(count)", "cap": "\(GuildCatalog.memberCap)"
+            "count": "\(count)", "cap": "\(guild.house.memberCap)"
         ])
+        body += "\n🏠 " + lingo.localize("guild.home.house_line", locale: locale, interpolations: ["level": "\(guild.houseLevel)"])
         body += "\n🪙 " + lingo.localize("guild.home.treasury_line", locale: locale, interpolations: ["silver": "\(guild.treasury)"])
         body += "\n" + lingo.localize("guild.home.your_role", locale: locale, interpolations: [
             "role": roleDisplay(viewer.guildRole, lingo: lingo, locale: locale)
@@ -242,7 +251,43 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         _ = await EphemeralChatState.shared.takePendingGuildInput(telegramId: telegramId)
         _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(chatId: .chat(telegramId), messageId: pending.promptMessageId))
 
-        let result = try await GuildService.found(name: name, for: context.session, on: context.db)
+        // The name is asked about before the tag, so nobody types a tag for a
+        // name that is taken; `found` asks both again.
+        if try await Guild.named(name, on: context.db) != nil {
+            await postStatusBanner("❌ \(lingo.localize("guild.err.name_taken", locale: locale))", context: context)
+            return
+        }
+        try await askGuild(tagPrompt(name: name, lingo: lingo, locale: locale), kind: .foundTag(name: name), context: context)
+    }
+
+    private func tagPrompt(name: String, lingo: Lingo, locale: String) -> String {
+        lingo.localize("guild.found.tag_prompt", locale: locale, interpolations: ["name": name, "length": "\(GuildCatalog.tagLength)"])
+    }
+
+    /// The three letters beside every member's name (§7), the founding's last
+    /// step: a bad or taken tag is asked again in the same message, and nothing
+    /// is paid until one is right.
+    private func handleFoundTagInput(text: String, name: String, pending: EphemeralChatState.PendingGuildInput, context: Context) async throws {
+        let lingo = context.lingo, locale = context.session.locale
+        let telegramId = context.session.telegramId
+        let tag = GuildTag.read(text, length: GuildCatalog.tagLength)
+        var refusal: String?
+        if let tag {
+            if try await GuildService.tagIsTaken(tag, on: context.db) { refusal = lingo.localize("guild.err.tag_taken", locale: locale) }
+        } else {
+            refusal = lingo.localize("guild.found.tag_invalid", locale: locale, interpolations: ["length": "\(GuildCatalog.tagLength)"])
+        }
+        guard let tag, refusal == nil else {
+            await editScreen(chatId: .chat(telegramId), messageId: pending.promptMessageId, isPhoto: false,
+                             text: tagPrompt(name: name, lingo: lingo, locale: locale) + "\n\n❌ \(refusal ?? "")",
+                             replyMarkup: cancelKeyboard(lingo: lingo, locale: locale), bot: context.bot)
+            return
+        }
+
+        _ = await EphemeralChatState.shared.takePendingGuildInput(telegramId: telegramId)
+        _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(chatId: .chat(telegramId), messageId: pending.promptMessageId))
+
+        let result = try await GuildService.found(name: name, tag: tag, for: context.session, on: context.db)
         switch result {
         case .success(_, let gname, let tag):
             await postStatusBanner("✅ \(lingo.localize("guild.found.success", locale: locale, interpolations: ["name": gname, "tag": tagSuffix(tag)]))", context: context)
@@ -255,7 +300,30 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             await postStatusBanner("❌ \(lingo.localize("guild.err.not_enough_silver", locale: locale, interpolations: ["need": "\(need)", "have": "\(have)"]))", context: context)
         case .nameTaken:
             await postStatusBanner("❌ \(lingo.localize("guild.err.name_taken", locale: locale))", context: context)
+        case .tagTaken:
+            await postStatusBanner("❌ \(lingo.localize("guild.err.tag_taken", locale: locale))", context: context)
         }
+    }
+
+    // MARK: - A typed answer
+
+    func cancelKeyboard(extra: [[TGInlineKeyboardButton]] = [], lingo: Lingo, locale: String) -> TGInlineKeyboardMarkup {
+        TGInlineKeyboardMarkup(inlineKeyboard: extra + [[TGInlineKeyboardButton(
+            text: lingo.localize("guild.found.cancel", locale: locale), callbackData: "guild:cancelfound")]])
+    }
+
+    /// Ask for typed text in a message of its own: the question goes out first,
+    /// then the older one closes, then this one is what the bot waits for.
+    func askGuild(_ prompt: String, kind: EphemeralChatState.PendingGuildInput.Kind, extra: [[TGInlineKeyboardButton]] = [],
+                  context: Context) async throws {
+        let kb = cancelKeyboard(extra: extra, lingo: context.lingo, locale: context.session.locale)
+        let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
+            chatId: .chat(context.session.telegramId), text: widenedForButtons(prompt, .inlineKeyboardMarkup(kb)), parseMode: .html,
+            replyMarkup: .inlineKeyboardMarkup(kb)))
+        await Self.closeOpenQuestions(context: context)
+        await EphemeralChatState.shared.setPendingGuildInput(
+            telegramId: context.session.telegramId,
+            input: EphemeralChatState.PendingGuildInput(kind: kind, promptMessageId: sent.messageId))
     }
 
     // MARK: - Browse / roster
@@ -312,6 +380,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             rows.append([TGInlineKeyboardButton(text: lingo.localize("guild.manage.members_btn", locale: locale), callbackData: "guild:managemembers")])
         }
         if role == .leader {
+            rows.append([TGInlineKeyboardButton(text: lingo.localize("guild.manage.handover_btn", locale: locale), callbackData: "guild:handover")])
             rows.append([TGInlineKeyboardButton(text: lingo.localize("guild.manage.disband_btn", locale: locale), callbackData: "guild:disband")])
         } else {
             rows.append([TGInlineKeyboardButton(text: lingo.localize("guild.manage.leave_btn", locale: locale), callbackData: "guild:leave")])
@@ -387,6 +456,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         case .targetNotFound: await postStatusBanner("❌ \(lingo.localize("guild.err.target_not_found", locale: locale))", context: context)
         case .targetSelf:    await postStatusBanner("❌ \(lingo.localize("guild.err.target_self", locale: locale))", context: context)
         case .targetInGuild: await postStatusBanner("❌ \(lingo.localize("guild.err.target_in_guild", locale: locale))", context: context)
+        case .targetLevelTooLow(let need): await postStatusBanner("❌ \(lingo.localize("guild.err.target_level_too_low", locale: locale, interpolations: ["need": "\(need)"]))", context: context)
         case .guildFull(let cap): await postStatusBanner("❌ \(lingo.localize("guild.err.guild_full", locale: locale, interpolations: ["cap": "\(cap)"]))", context: context)
         case .alreadyInvited: await postStatusBanner("❌ \(lingo.localize("guild.err.already_invited", locale: locale))", context: context)
         }
@@ -403,6 +473,8 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             try await showGuildHome(context: context)
         case .alreadyInGuild:
             await postStatusBanner("❌ \(lingo.localize("guild.err.already_in", locale: locale))", context: context)
+        case .levelTooLow(let need):
+            await postStatusBanner("❌ \(lingo.localize("guild.err.join_level_too_low", locale: locale, interpolations: ["need": "\(need)"]))", context: context)
         case .guildFull(let cap):
             await postStatusBanner("❌ \(lingo.localize("guild.err.guild_full", locale: locale, interpolations: ["cap": "\(cap)"]))", context: context)
         }
@@ -438,7 +510,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             let nick = m.nickname ?? "—"
             var row: [TGInlineKeyboardButton] = []
             if actorRole == .leader {
-                if mRole == .member, officerCount < GuildCatalog.maxOfficers {
+                if mRole == .member, officerCount < guild.house.maxOfficers {
                     row.append(TGInlineKeyboardButton(text: "🎖 \(nick)", callbackData: "guild:promote:\(mid.uuidString)"))
                 } else if mRole == .officer {
                     row.append(TGInlineKeyboardButton(text: "⬇️ \(nick)", callbackData: "guild:demote:\(mid.uuidString)"))
@@ -491,7 +563,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
     }
 
     /// Fire-and-forget push to another player's chat (invite / kick / role notices).
-    private func push(_ text: String, toTelegramId tg: Int64, context: Context) async {
+    func push(_ text: String, toTelegramId tg: Int64, context: Context) async {
         _ = try? await context.bot.sendMessage(params: TGSendMessageParams(chatId: .chat(tg), text: text, parseMode: .html))
     }
 
@@ -504,7 +576,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
 
     func showVault(context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale
-        guard let guildId = context.session.$guild.id else {
+        guard let guildId = context.session.$guild.id, let guild = try await Guild.find(id: guildId, on: context.db) else {
             await postStatusBanner("❌ \(lingo.localize("guild.err.not_in_guild", locale: locale))", context: context)
             return
         }
@@ -514,7 +586,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         let used = rows.reduce(0) { $0 + $1.quantity }
 
         var body = "<b>\(lingo.localize("guild.vault.title", locale: locale))</b>"
-        body += "\n" + lingo.localize("guild.vault.cap_line", locale: locale, interpolations: ["used": "\(used)", "cap": "\(GuildCatalog.vaultUnitCap)"])
+        body += "\n" + lingo.localize("guild.vault.cap_line", locale: locale, interpolations: ["used": "\(used)", "cap": "\(guild.house.vaultUnitCap)"])
         if rows.isEmpty {
             body += "\n\n<i>\(lingo.localize("guild.vault.empty", locale: locale))</i>"
         } else {
@@ -824,7 +896,12 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         case data == "guild:leave":
             await ack(); try await ctrl.handleLeave(context: context); return true
         case data == "guild:disband":
-            await ack(); try await ctrl.handleDisband(context: context); return true
+            // Asked since the house (2026-12-27): it goes with the guild, for good.
+            await ack(); try await ctrl.askDisband(messageId: query.message?.messageId, context: context); return true
+        case data == "guild:disbandok":
+            await ack()
+            if let messageId = query.message?.messageId { await Self.stripButtons(messageId: messageId, chatId: .chat(context.session.telegramId), bot: context.bot) }
+            try await ctrl.handleDisband(context: context); return true
         case data == "guild:invite":
             await ack(); try await ctrl.startInvitePrompt(context: context); return true
         case data == "guild:managemembers":
@@ -856,6 +933,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         case data.hasPrefix("guild:demote:"):
             await ack(); if let id = uuid("guild:demote:") { try await ctrl.handleSetOfficer(targetId: id, makeOfficer: false, context: context) }; return true
         default:
+            if try await ctrl.onHouseCallback(data, query: query, context: context) { return true }
             // Unknown (e.g. a stale inline button) — hand to MainController, same as
             // CapitalController, instead of shouting "unsupported content".
             return try await MainController.onCallbackQuery(context: context)
@@ -864,8 +942,8 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
 
     // MARK: - Role display helpers
 
-    /// ` [TAG]` suffix, or empty while the guild has no tag yet (the creator
-    /// assigns it manually). Keeps display clean instead of showing `[]`.
+    /// ` [TAG]` suffix, or empty for a guild from before the founder chose one.
+    /// Keeps display clean instead of showing `[]`.
     private func tagSuffix(_ tag: String) -> String {
         tag.isEmpty ? "" : " [\(tag)]"
     }
@@ -884,7 +962,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
     }
 
     /// Sort order for the roster: leader, then officers, then members.
-    private func roleRank(_ raw: String?) -> Int {
+    func roleRank(_ raw: String?) -> Int {
         switch raw.flatMap({ GuildRole(rawValue: $0) }) ?? .member {
         case .leader:  return 0
         case .officer: return 1

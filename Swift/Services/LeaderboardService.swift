@@ -65,6 +65,10 @@ public enum LeaderboardBoard: String, CaseIterable, Sendable {
     /// for the holiday open now (`EventCatalog.open`). Its tab shows only
     /// while one is (`isShown`).
     case blood
+    /// The guilds themselves (2026-12-27, `spec-guild-house.md` §7) — for now
+    /// in the order of founding, so without medals. Its rows are no players:
+    /// `LeaderboardService.guilds` is its reading, `view` has none.
+    case guilds
 
     /// Short, stable callback token. Kept separate from `rawValue` so a board
     /// can be renamed without invalidating every button already on a player's
@@ -77,6 +81,7 @@ public enum LeaderboardBoard: String, CaseIterable, Sendable {
         case .distance: return "dst"
         case .wealth:   return "wlt"
         case .blood:    return "bld"
+        case .guilds:   return "gld"
         }
     }
 
@@ -101,6 +106,7 @@ public enum LeaderboardBoard: String, CaseIterable, Sendable {
         // Silver's own sign; 💰 is what a player GETS (a reward, a claim).
         case .wealth:   return "🪙"
         case .blood:    return "🩸"
+        case .guilds:   return "🏰"
         }
     }
 
@@ -114,7 +120,7 @@ public enum LeaderboardBoard: String, CaseIterable, Sendable {
         case .depth, .distance: return "leaderboard.unit.km"
         case .wealth:           return "leaderboard.unit.silver"
         case .blood:            return "leaderboard.unit.blood"
-        case .level, .honor:    return nil
+        case .level, .honor, .guilds: return nil
         }
     }
 
@@ -137,8 +143,18 @@ public struct LeaderboardEntry: Sendable {
     /// owner's yes). Empty for a row with no class, which a finished
     /// registration never is.
     public let classIcon: String
+    /// The guild's tag, «[ВВК]» before the name since 2026-12-27, from the moment
+    /// a player joins; empty without a guild. Filled for a whole page at once
+    /// (`LeaderboardService.view`), off `guildId`.
+    public fileprivate(set) var tag = ""
+    fileprivate let guildId: UUID?
     public let value: Int
     public let isViewer: Bool
+
+    /// What stands before the name on every board: the class, then the tag.
+    public var prefix: String {
+        [classIcon, tag.isEmpty ? "" : "[\(TelegramHTML.escaped(tag))]"].filter { !$0.isEmpty }.map { $0 + " " }.joined()
+    }
 
     /// Every row is built from its player's own `User`, so the name and the
     /// class cannot come from two places. The name is the registration
@@ -149,9 +165,20 @@ public struct LeaderboardEntry: Sendable {
         self.rank = rank
         self.name = user.nickname ?? "—"
         self.classIcon = CharacterClass(rawValue: user.characterClass ?? "")?.icon() ?? ""
+        self.guildId = user.$guild.id
         self.value = value
         self.isViewer = isViewer
     }
+}
+
+/// One guild on the guilds' board.
+struct GuildBoardRow: Sendable {
+    let place: Int
+    let name: String
+    let tag: String
+    let level: Int
+    let members: Int
+    let isViewers: Bool
 }
 
 /// What one board render needs: one page of rows, where that page sits, and
@@ -179,7 +206,33 @@ public enum LeaderboardService {
     /// stale button naming a page that no longer exists shows the last one.
     public static func view(_ board: LeaderboardBoard, page: Int = 1,
                             for user: User, on db: any Database) async throws -> LeaderboardView {
+        let view = try await rows(of: board, page: page, for: user, on: db)
+        let ids = Set((view.rows + [view.viewer].compactMap { $0 }).compactMap(\.guildId))
+        let tags = try await Guild.tags(of: ids, on: db)
+        func tagged(_ entry: LeaderboardEntry) -> LeaderboardEntry {
+            var entry = entry
+            entry.tag = entry.guildId.flatMap { tags[$0] } ?? ""
+            return entry
+        }
+        return LeaderboardView(rows: view.rows.map(tagged), viewer: view.viewer.map(tagged), page: view.page, pageCount: view.pageCount)
+    }
+
+    /// The guilds, the first founded first, ten a page.
+    static func guilds(page requested: Int, for user: User, on db: any Database) async throws -> (rows: [GuildBoardRow], page: Int, pageCount: Int) {
+        let at = place(requested, entries: try await Guild.query(on: db).count())
+        let page = try await Guild.query(on: db).sort(\.$createdAt, .ascending).sort(\.$id)
+            .offset(at.offset).limit(LeaderboardPaging.pageSize).all()
+        var rows: [GuildBoardRow] = []
+        for (index, guild) in page.enumerated() {
+            rows.append(GuildBoardRow(place: at.offset + index + 1, name: guild.name, tag: guild.tag, level: guild.houseLevel,
+                                      members: try await guild.memberCount(on: db), isViewers: guild.id == user.$guild.id))
+        }
+        return (rows, at.page, at.pageCount)
+    }
+
+    private static func rows(of board: LeaderboardBoard, page: Int, for user: User, on db: any Database) async throws -> LeaderboardView {
         switch board {
+        case .guilds:   return LeaderboardView(rows: [], viewer: nil, page: 1, pageCount: 1)
         case .level:    return try await levelView(page: page, for: user, on: db)
         case .honor:    return try await honorView(page: page, for: user, on: db)
         case .depth:    return try await userMetricView(page: page, for: user, on: db, metric: \.$deepestKm, tiebreak: \.$totalKmWalked)

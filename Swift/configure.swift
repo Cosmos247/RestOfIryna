@@ -401,6 +401,8 @@ public func configure(logger: Logger) async throws {
     // The workshop's smelt is taught by the Master (2026-12-23): whoever has the
     // workshop already counts as taught.
     migrations.add(TeachSmeltToWorkshopOwners())
+    // The guild's house (2026-12-27, `spec-guild-house.md`).
+    migrations.add(CreateGuildHouse())
     // «🦵 Падінь у лісі» on the chat bot's card (2026-12-25): the counter, and the
     // view with it.
     migrations.add(AddForestFalls())

@@ -1300,7 +1300,13 @@ public enum SpecTables {
                 out.append("| raise one plot to its top level | \(silver) | \(note) |")
             }
         }
-        if let g = content.guild { out.append("| found a guild | \(g.foundCost) | one-off, level \(g.foundLevelGate) |") }
+        if let g = content.guild {
+            out.append("| found a guild | \(g.foundCost) | one-off, level \(g.foundLevelGate) |")
+            for (index, level) in g.levels.enumerated() {
+                guard let cost = level.cost else { continue }
+                out.append("| raise the guild's house to level \(index + 1) | \(cost.silver) | the whole guild; materials \(Int(priced(cost.inputs).rounded())) at buy prices |")
+            }
+        }
         if let mk = content.market { out.append("| market listing | \(mk.listingFee) | per lot, up to \(mk.maxActiveLots) |") }
         if let a = content.arena { out.append("| arena tithe | \(a.tithePercent)% of the stake | the only PvP drain |") }
         if let t = content.tavern {

@@ -157,50 +157,105 @@ public struct MarketFileDTO: Codable, Sendable {
 
 // MARK: - Guild
 
-/// Top-level shape of `guild.json`. The role model (`GuildRole` and its
-/// permissions) deliberately stays in Swift: it is a DB raw value plus
-/// authorization logic, not content.
-public struct GuildFileDTO: Codable, Sendable {
+/// What raising the house to a level takes: one heap everybody adds to.
+public struct GuildCostDTO: Codable, Sendable, Equatable {
+    public let inputs: [MaterialCostDTO]
+    public let silver: Int
+
+    public init(inputs: [MaterialCostDTO], silver: Int) {
+        self.inputs = inputs
+        self.silver = silver
+    }
+}
+
+/// One level of the guild's house. The first comes with the founding and has
+/// no `cost`; every later one must have it.
+public struct GuildLevelDTO: Codable, Sendable, Equatable {
     public let memberCap: Int
     /// Deputies. The leader is separate and never counted here.
     public let maxOfficers: Int
+    /// Total units the shared vault holds across all item rows.
+    public let vaultUnitCap: Int
+    public let cost: GuildCostDTO?
+
+    public init(memberCap: Int, maxOfficers: Int, vaultUnitCap: Int, cost: GuildCostDTO? = nil) {
+        self.memberCap = memberCap
+        self.maxOfficers = maxOfficers
+        self.vaultUnitCap = vaultUnitCap
+        self.cost = cost
+    }
+}
+
+/// A task of the week: which one (`GuildTaskKind`), and one member's share.
+public struct GuildTaskDTO: Codable, Sendable, Equatable {
+    public let id: String
+    public let share: Int
+
+    public init(id: String, share: Int) {
+        self.id = id
+        self.share = share
+    }
+
+    public var kind: GuildTaskKind? { GuildTaskKind(rawValue: id) }
+}
+
+/// Top-level shape of `guild.json` (`spec-guild-house.md`). The role model
+/// (`GuildRole` and its permissions) deliberately stays in Swift: it is a DB raw
+/// value plus authorization logic, not content.
+public struct GuildFileDTO: Codable, Sendable {
     /// Silver burned to found a guild — not seeded into the treasury.
     public let foundCost: Int
     public let foundLevelGate: Int
+    /// The player level an invitation asks for.
+    public let joinLevelGate: Int
     /// Cosmetic emblem used when the founder doesn't pick one.
     public let defaultEmblem: String
     public let nameMinLength: Int
     public let nameMaxLength: Int
-    /// Total units the shared vault holds across all item rows.
-    public let vaultUnitCap: Int
+    /// Letters in the tag beside a member's name.
+    public let tagLength: Int
+    /// The house, level 1 first.
+    public let levels: [GuildLevelDTO]
+    /// The house level the common table opens at, and the board of tasks.
+    public let tableLevel: Int
+    public let boardLevel: Int
+    /// Portions in one pot.
+    public let potPortions: Int
+    public let tasks: [GuildTaskDTO]
+    /// The most one member counts for in a task, in shares.
+    public let taskCapShares: Int
+    /// What a finished task pays each member who did half of a share.
+    public let taskSilver: Int
 
-    public init(memberCap: Int, maxOfficers: Int, foundCost: Int, foundLevelGate: Int,
-                defaultEmblem: String, nameMinLength: Int, nameMaxLength: Int, vaultUnitCap: Int) {
-        self.memberCap = memberCap
-        self.maxOfficers = maxOfficers
+    public init(foundCost: Int, foundLevelGate: Int, joinLevelGate: Int, defaultEmblem: String,
+                nameMinLength: Int, nameMaxLength: Int, tagLength: Int, levels: [GuildLevelDTO],
+                tableLevel: Int, boardLevel: Int, potPortions: Int, tasks: [GuildTaskDTO],
+                taskCapShares: Int, taskSilver: Int) {
         self.foundCost = foundCost
         self.foundLevelGate = foundLevelGate
+        self.joinLevelGate = joinLevelGate
         self.defaultEmblem = defaultEmblem
         self.nameMinLength = nameMinLength
         self.nameMaxLength = nameMaxLength
-        self.vaultUnitCap = vaultUnitCap
+        self.tagLength = tagLength
+        self.levels = levels
+        self.tableLevel = tableLevel
+        self.boardLevel = boardLevel
+        self.potPortions = potPortions
+        self.tasks = tasks
+        self.taskCapShares = taskCapShares
+        self.taskSilver = taskSilver
     }
 
-    private enum CodingKeys: String, CodingKey {
-        case memberCap, maxOfficers, foundCost, foundLevelGate
-        case defaultEmblem, nameMinLength, nameMaxLength, vaultUnitCap
+    /// The house at `level`, clamped into the ladder: a level the content no
+    /// longer has reads as its top one.
+    public func house(at level: Int) -> GuildLevelDTO? {
+        levels.isEmpty ? nil : levels[min(max(1, level), levels.count) - 1]
     }
 
-    public init(from decoder: any Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        memberCap      = try c.decode(Int.self, forKey: .memberCap)
-        maxOfficers    = try c.decode(Int.self, forKey: .maxOfficers)
-        foundCost      = try c.decode(Int.self, forKey: .foundCost)
-        foundLevelGate = try c.decode(Int.self, forKey: .foundLevelGate)
-        defaultEmblem  = try c.decode(String.self, forKey: .defaultEmblem)
-        nameMinLength  = try c.decode(Int.self, forKey: .nameMinLength)
-        nameMaxLength  = try c.decode(Int.self, forKey: .nameMaxLength)
-        vaultUnitCap   = try c.decode(Int.self, forKey: .vaultUnitCap)
+    /// What the next level takes, nil at the top.
+    public func costAbove(_ level: Int) -> GuildCostDTO? {
+        level >= 1 && level < levels.count ? levels[level].cost : nil
     }
 }
 

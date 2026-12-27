@@ -501,6 +501,7 @@ public enum QuestService {
         row.claimed = true
         try await row.save(on: db)
         try? await KingService.record(.questTurnedIn, for: user, on: db)
+        try? await GuildTaskService.record(.jobs, for: user, on: db)
         return .paid(def: def, payout: payout)
     }
 
