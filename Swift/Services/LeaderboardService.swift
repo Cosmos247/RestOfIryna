@@ -178,8 +178,6 @@ struct GuildBoardRow: Sendable {
     let place: Int
     let name: String
     let tag: String
-    let level: Int
-    let members: Int
     let isViewers: Bool
 }
 
@@ -224,10 +222,8 @@ public enum LeaderboardService {
         let at = place(requested, entries: try await Guild.query(on: db).count())
         let page = try await Guild.query(on: db).sort(\.$createdAt, .ascending).sort(\.$id)
             .offset(at.offset).limit(LeaderboardPaging.pageSize).all()
-        var rows: [GuildBoardRow] = []
-        for (index, guild) in page.enumerated() {
-            rows.append(GuildBoardRow(place: at.offset + index + 1, name: guild.name, tag: guild.tag, level: guild.houseLevel,
-                                      members: try await guild.memberCount(on: db), isViewers: guild.id == user.$guild.id))
+        let rows = page.enumerated().map { index, guild in
+            GuildBoardRow(place: at.offset + index + 1, name: guild.name, tag: guild.tag, isViewers: guild.id == user.$guild.id)
         }
         return (rows, at.page, at.pageCount)
     }

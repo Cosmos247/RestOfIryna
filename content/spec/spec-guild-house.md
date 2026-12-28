@@ -1,7 +1,7 @@
 # The guild and its house, stage one (2026-12-27)
 
 **Status: SIGNED OFF («Затверджую, лідер і офіцери можуть докладати зі скарбниці», 2026-12-27) and BUILT the same day; NOT live** (content schema v39, Swift and
-Lingo, one migration). §2 holds the owner's decisions, §10 what the build did.
+Lingo, one migration). §2 holds the owner's decisions, §10 what the build did, §11 what he changed the same evening, having seen every screen.
 
 ## 1. What was asked
 
@@ -59,8 +59,6 @@ A lumberyard of the first level gives 15 🪵 in 5 hours, so the wood of level 2
 ✅ 600× 🪨 Річкова галька  (600/600)
 ❌ 200× 🟫 Шкура  (120/200)
 ❌ 🪙 Срібло  (1350/2000)
-
-Найбільше доклали: Остап, Марічка, Гнат
 
 [🪵 Покласти брус · у вас 38]
 [🟫 Покласти шкури · у вас 6]
@@ -128,8 +126,8 @@ A lumberyard of the first level gives 15 🪵 in 5 hours, so the wood of level 2
 ```
 🏰 Гільдії
 
-1. [ВВК] Вовки — рівень 3 · 14 гравців
-2. [КРИ] Вільні крила — рівень 1 · 6 гравців
+1. [ВВК] Вовки
+2. [КРИ] Вільні крила
 ```
 
 ## 8. Handing over
@@ -156,10 +154,31 @@ in a guild — whoever has none would be the weaker for it.
   place in the guild, the vault, the treasury and the handing over. Another member's row is changed through their live session.
 - **The week's size is set at its first deed or first look**, not by a clock at noon: one statement in `GuildTaskService.record` opens the week and counts the work.
 - **Two tags that look alike are one** («BBK» and «ВВК», the nickname's key). `/rename tag <guild> | <tag>` corrects a bad one (developer-only).
-- **Who gave most** is counted in silver at the trader's prices, and begins anew with each level. What came from the treasury is nobody's gift.
 - **A disband is asked** since the house: one tap used to do it.
 
 **Where the words differ from the sample, and why.** The gift buttons read «🪵 Сосновий брус · у вас 38»: the game keeps one form of a name and cannot decline «шкура». Beside a
 member's work who has done half, the board says «для нагороди досить», not «частку зроблено», because 126 of a share of 200 is more than half and not the share.
 
 **Offered, not built:** a message to the members when the pot is ready or a task is finished; food and materials straight from the vault.
+
+## 11. The owner's changes to the screens (2026-12-27, evening; every screen shown to him first)
+
+- **Who gave most is not said, but is kept**: the line «Найбільше доклали» is gone from the screen, and the table `guild_gifts` still counts each member's gifts to the house in
+  silver at the trader's prices (the owner: «Поверни»). It sums over all the levels — a raised house does not clear it, as the first build did — and no screen reads it. What
+  came from the treasury is nobody's gift.
+- **A guild is only its name** in «📜 Список гільдій» (`🛡 Вовки [ВВК]`) and on the ratings' board (`1. [ВВК] Вовки`): no count of members, no level.
+- **«👥 Учасники»** is a list of names, no buttons; a sign stands by the leader (👑) and the officers (🎖) alone. The buttons are behind «⚙️ Керування» → «👥 Керувати».
+- A task whose silver was taken reads «нагороду отримано».
+- **An expulsion and a leaving are asked**, as a disband is: one tap did either. The yes to leaving and to disbanding names the guild (`guild:leaveok:<guild>`,
+  `guild:disbandok:<guild>`), the yes to an expulsion the member (`guild:kickok:<member>`), and the old callbacks became the questions, so a list left in chat is safe.
+- **«👥 Керувати» is a list of people, and a person has a card** (2026-12-28, picked over a word on the button, another sign, and expulsion on a screen of its own): one button a
+  name, 🎖 before an officer's; the card says the rank and has each deed in words — «🎖 Призначити хорунжим / хорунжою» while a place is free («Хорунжих: 2/2» stands in its place when none is), «⬇️ Зняти з хорунжих»,
+  «👢 Вигнати з гільдії» (asked) — and «🔙 Назад». The leader sees everybody, an officer the plain members alone. Everything draws over the one message (`showMember`,
+  `guild:member:<member>`), and the second tap of a double tap leaves the first one's receipt: it used to put «❌ Недостатньо прав.» in its place.
+- «👑 Кому передати гільдію?» has «🔙 Назад», to «⚙️ Керування» over the same message.
+- The treasury's gift button wears the treasury's 🪙, not the vault's 🏦: «🪙 Зі скарбниці · 500».
+- The heap's questions are worded as the vault's and the trade's: «Скільки «Сосновий брус» покласти? (у вас 38, бракує 360)».
+- **The ranks have names of the game's own** (2026-12-28, picked over the other sets shown): 👑 Ватажок · 🎖 Хорунжий / Хорунжа · 🧑 Ратник / Ратниця, all three of a warband (en
+  Chieftain · Ensign · Warrior). «Лідер», «Офіцер» and «Член» are gone from every line and from the guide; the code keeps `leader` · `officer` · `member`, and «👥 Учасники»
+  stays the word for all of them. A rank agrees with the one who bears it, so `RoleChangeResult` carries their gender. The name's length takes its form by the
+  number («3–24 символи»).

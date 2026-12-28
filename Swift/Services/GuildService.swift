@@ -274,8 +274,9 @@ public enum GuildService {
     // MARK: - Promote / demote (leader only)
 
     public enum RoleChangeResult: Sendable {
-        case promoted(nick: String, telegramId: Int64, locale: String, guildName: String)
-        case demoted(nick: String, telegramId: Int64, locale: String, guildName: String)
+        // `gender`: the rank agrees with the one who bears it («хорунжий / хорунжа»).
+        case promoted(nick: String, gender: String?, telegramId: Int64, locale: String, guildName: String)
+        case demoted(nick: String, gender: String?, telegramId: Int64, locale: String, guildName: String)
         case notLeader
         case targetNotInGuild
         case officerCapReached(max: Int)
@@ -298,12 +299,12 @@ public enum GuildService {
             if officers >= cap { return .officerCapReached(max: cap) }
             target.guildRole = GuildRole.officer.rawValue
             try await target.saveAndCache(in: db)
-            return .promoted(nick: target.nickname ?? "—", telegramId: target.telegramId, locale: target.locale, guildName: guildName)
+            return .promoted(nick: target.nickname ?? "—", gender: target.gender, telegramId: target.telegramId, locale: target.locale, guildName: guildName)
         } else {
             guard targetRole == .officer else { return .invalidTransition }
             target.guildRole = GuildRole.member.rawValue
             try await target.saveAndCache(in: db)
-            return .demoted(nick: target.nickname ?? "—", telegramId: target.telegramId, locale: target.locale, guildName: guildName)
+            return .demoted(nick: target.nickname ?? "—", gender: target.gender, telegramId: target.telegramId, locale: target.locale, guildName: guildName)
         }
     }
 

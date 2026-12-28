@@ -46,6 +46,8 @@ still has their own line under the page. `LeaderboardPaging.topRows`.
 **2026-12-27 — the guild's house, stage one** (`content/spec/spec-guild-house.md`; content schema **v39**, `CreateGuildHouse`; `e01bdce`, NOT live): founding from level 10 for
 1,000 🪙, joining from 5; three levels (10 / 13 / 16 members, a vault of 1,000 / 1,200 / 1,400) built by all into one heap; the common table (a pot of ten portions); three
 tasks a week at 50 🪙; the tag `[ВВК]` in the ratings and a board of guilds; handing over. Under the guild's row lock (`GuildHouseService.locked`).
+**The screens after the owner's look** (12-27 → 12-28, §11): the ranks Ватажок · Хорунжий / Хорунжа · Ратник / Ратниця, a member's card behind «Керувати», an expulsion and a
+leaving asked, names alone in the list and on the board; `guild_gifts` kept unseen.
 
 **2026-12-24 — the carols before their first evening** (`event-christmas-2026-part2.md` §9; `934c00e` · `a54b15d` · `fcec48b`, LIVE since the 2026-12-24 15:02 restart):
 «⏳ Статус» names the host's manor on the way there; a window that went out no longer says none is lit, and the list is redrawn; an empty bowl says carolers come after

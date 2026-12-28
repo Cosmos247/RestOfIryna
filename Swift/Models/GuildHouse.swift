@@ -5,10 +5,11 @@
 //  Created by Dmytro Ihnatyuhin on 27.12.2026.
 //
 //  The rows of a guild's house (`content/spec/spec-guild-house.md`): what lies in
-//  its two heaps, who gave how much, the pot, and the week's work. They are
-//  written by single SQL statements under the guild's own row lock
-//  (`GuildHouseService.locked`): two members add at the same moment, and a save
-//  of a stale row would lose one of them. The models are for reading.
+//  its two heaps, the pot, and the week's work. They are written by single SQL
+//  statements under the guild's own row lock (`GuildHouseService.locked`): two
+//  members add at the same moment, and a save of a stale row would lose one of
+//  them. The models are for reading. What each member gave, `guild_gifts`, has no
+//  model: it is written and no screen reads it (`GuildHouseService.thank`).
 //
 
 import Fluent
@@ -29,23 +30,6 @@ final public class GuildHeapItem: Model, @unchecked Sendable {
     public var itemId: String
     @Field(key: "quantity")
     public var quantity: Int
-
-    public init() {}
-}
-
-/// What a member has given to the site being built, in silver's worth
-/// (`GuildHeapMath.worth`) — for «Найбільше доклали» alone.
-final public class GuildGift: Model, @unchecked Sendable {
-    public static let schema = "guild_gifts"
-
-    @ID(key: .id)
-    public var id: UUID?
-    @Parent(key: "guild_id")
-    public var guild: Guild
-    @Parent(key: "user_id")
-    public var user: User
-    @Field(key: "worth")
-    public var worth: Int
 
     public init() {}
 }

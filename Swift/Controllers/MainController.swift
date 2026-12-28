@@ -527,9 +527,9 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         return TGInlineKeyboardMarkup(inlineKeyboard: rows)
     }
 
-    /// «1. [ВВК] Вовки — рівень 3 · 14 гравців» (2026-12-27, `spec-guild-house.md`
-    /// §7). No medals: the order is only who was founded first. The viewer's own
-    /// guild is bold, as the viewer is on the other boards.
+    /// «1. [ВВК] Вовки» (2026-12-27, `spec-guild-house.md` §7) — the name alone,
+    /// the owner's word. No medals: the order is only who was founded first. The
+    /// viewer's own guild is bold, as the viewer is on the other boards.
     private func renderGuildBoard(_ rows: [GuildBoardRow], lingo: Lingo, locale: String) -> String {
         let board = LeaderboardBoard.guilds
         var lines = ["🏆 <b>\(lingo.localize("leaderboard.title", locale: locale))</b> · \(board.icon) <b>\(lingo.localize(board.titleKey, locale: locale))</b>",
@@ -538,8 +538,7 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         for row in rows {
             let tag = row.tag.isEmpty ? "" : "[\(TelegramHTML.escaped(row.tag))] "
             let name = TelegramHTML.escaped(row.name)
-            lines.append("\(row.place). \(tag)" + lingo.localize("leaderboard.guild_row", count: row.members, locale: locale, interpolations: [
-                "name": row.isViewers ? "<b>\(name)</b>" : name, "level": "\(row.level)", "count": "\(row.members)"]))
+            lines.append("\(row.place). \(tag)" + (row.isViewers ? "<b>\(name)</b>" : name))
         }
         return lines.joined(separator: "\n")
     }

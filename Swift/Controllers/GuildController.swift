@@ -168,7 +168,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         body += "\n🏠 " + lingo.localize("guild.home.house_line", locale: locale, interpolations: ["level": "\(guild.houseLevel)"])
         body += "\n🪙 " + lingo.localize("guild.home.treasury_line", locale: locale, interpolations: ["silver": "\(guild.treasury)"])
         body += "\n" + lingo.localize("guild.home.your_role", locale: locale, interpolations: [
-            "role": roleDisplay(viewer.guildRole, lingo: lingo, locale: locale)
+            "role": roleDisplay(viewer, lingo: lingo, locale: locale)
         ])
         if let motto = guild.motto, !motto.isEmpty { body += "\n\n<i>\(motto)</i>" }
         return body
@@ -193,9 +193,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             return true
         }
 
-        let prompt = lingo.localize("guild.found.name_prompt", locale: locale, interpolations: [
-            "min": "\(GuildCatalog.nameMinLength)", "max": "\(GuildCatalog.nameMaxLength)", "cost": "🪙 \(GuildCatalog.foundCost)"
-        ])
+        let prompt = namePrompt(lingo: lingo, locale: locale)
         let cancel = lingo.localize("guild.found.cancel", locale: locale)
         let kb = TGInlineKeyboardMarkup(inlineKeyboard: [[TGInlineKeyboardButton(text: cancel, callbackData: "guild:cancelfound")]])
         let sent = try await context.bot.sendMessage(params: TGSendMessageParams(
@@ -224,7 +222,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             let err: String
             switch violation {
             case .tooShort, .tooLong:
-                err = lingo.localize("guild.found.invalid", locale: locale, interpolations: [
+                err = lingo.localize("guild.found.invalid", count: GuildCatalog.nameMaxLength, locale: locale, interpolations: [
                     "min": "\(GuildCatalog.nameMinLength)", "max": "\(GuildCatalog.nameMaxLength)"
                 ])
             case .consecutiveSpaces:
@@ -232,9 +230,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             case .edgeSpace, .invalidCharacters:
                 err = lingo.localize("guild.found.invalid_chars", locale: locale)
             }
-            let base = lingo.localize("guild.found.name_prompt", locale: locale, interpolations: [
-                "min": "\(GuildCatalog.nameMinLength)", "max": "\(GuildCatalog.nameMaxLength)", "cost": "🪙 \(GuildCatalog.foundCost)"
-            ])
+            let base = namePrompt(lingo: lingo, locale: locale)
             let cancel = lingo.localize("guild.found.cancel", locale: locale)
             let kb = TGInlineKeyboardMarkup(inlineKeyboard: [[TGInlineKeyboardButton(text: cancel, callbackData: "guild:cancelfound")]])
             await editScreen(
@@ -258,6 +254,11 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             return
         }
         try await askGuild(tagPrompt(name: name, lingo: lingo, locale: locale), kind: .foundTag(name: name), context: context)
+    }
+
+    private func namePrompt(lingo: Lingo, locale: String) -> String {
+        lingo.localize("guild.found.name_prompt", count: GuildCatalog.nameMaxLength, locale: locale, interpolations: [
+            "min": "\(GuildCatalog.nameMinLength)", "max": "\(GuildCatalog.nameMaxLength)", "cost": "🪙 \(GuildCatalog.foundCost)"])
     }
 
     private func tagPrompt(name: String, lingo: Lingo, locale: String) -> String {
@@ -335,13 +336,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         if guilds.isEmpty {
             body += "\n\n<i>\(lingo.localize("guild.list.empty", locale: locale))</i>"
         } else {
-            for g in guilds.prefix(30) {
-                let count = try await g.memberCount(on: context.db)
-                let row = lingo.localize("guild.list.row", locale: locale, interpolations: [
-                    "name": g.name, "tag": tagSuffix(g.tag), "members": "👥 \(count)"
-                ])
-                body += "\n\(g.emblem) \(row)"
-            }
+            for g in guilds.prefix(30) { body += "\n\(g.emblem) \(g.name)\(tagSuffix(g.tag))" }
         }
         try await context.bot.sendMessage(session: context.session, text: body, parseMode: .html, replyMarkup: nil)
         return true
@@ -357,9 +352,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         let ordered = members.sorted { roleRank($0.guildRole) < roleRank($1.guildRole) }
         var body = "<b>👥 \(lingo.localize("guild.roster.title", locale: locale, interpolations: ["name": guild.name]))</b>\n"
         for m in ordered {
-            body += "\n" + lingo.localize("guild.roster.row", locale: locale, interpolations: [
-                "badge": roleBadge(m.guildRole), "nick": m.nickname ?? "—"
-            ])
+            body += "\n" + rankSign(m.guildRole) + (m.nickname ?? "—")
         }
         try await context.bot.sendMessage(session: context.session, text: body, parseMode: .html, replyMarkup: nil)
         return true
@@ -373,7 +366,12 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             await postStatusBanner("❌ \(lingo.localize("guild.err.not_in_guild", locale: locale))", context: context)
             return true
         }
-        let role = context.session.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
+        try await send(manageScreen(for: context.session, lingo: lingo, locale: locale), context: context)
+        return true
+    }
+
+    func manageScreen(for user: User, lingo: Lingo, locale: String) -> Screen {
+        let role = user.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
         var rows: [[TGInlineKeyboardButton]] = []
         if role.canManageMembers {
             rows.append([TGInlineKeyboardButton(text: lingo.localize("guild.manage.invite_btn", locale: locale), callbackData: "guild:invite")])
@@ -385,9 +383,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         } else {
             rows.append([TGInlineKeyboardButton(text: lingo.localize("guild.manage.leave_btn", locale: locale), callbackData: "guild:leave")])
         }
-        let body = "<b>\(lingo.localize("guild.manage.title", locale: locale))</b>"
-        try await context.bot.sendMessage(session: context.session, text: body, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: rows)))
-        return true
+        return ("<b>\(lingo.localize("guild.manage.title", locale: locale))</b>", rows)
     }
 
     func handleLeave(context: Context) async throws {
@@ -488,7 +484,9 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
 
     // MARK: - Member management (kick / promote / demote)
 
-    func sendMemberManagement(context: Context) async throws {
+    /// The list as a message of its own, or drawn over `messageId` — the way back from
+    /// a member's card, and what is left after an expulsion.
+    func showMemberManagement(over messageId: Int? = nil, context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale
         guard let guildId = context.session.$guild.id, let guild = try await Guild.find(id: guildId, on: context.db) else {
             await postStatusBanner("❌ \(lingo.localize("guild.err.not_in_guild", locale: locale))", context: context)
@@ -499,66 +497,99 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             await postStatusBanner("❌ \(lingo.localize("guild.err.not_permitted", locale: locale))", context: context)
             return
         }
-        let members = try await guild.members(on: context.db).sorted { roleRank($0.guildRole) < roleRank($1.guildRole) }
-        let officerCount = try await guild.officerCount(on: context.db)
-
-        var rows: [[TGInlineKeyboardButton]] = []
-        for m in members {
-            guard let mid = m.id, mid != context.session.id else { continue }
-            let mRole = m.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
-            if mRole == .leader { continue }   // the leader is untouchable
-            let nick = m.nickname ?? "—"
-            var row: [TGInlineKeyboardButton] = []
-            if actorRole == .leader {
-                if mRole == .member, officerCount < guild.house.maxOfficers {
-                    row.append(TGInlineKeyboardButton(text: "🎖 \(nick)", callbackData: "guild:promote:\(mid.uuidString)"))
-                } else if mRole == .officer {
-                    row.append(TGInlineKeyboardButton(text: "⬇️ \(nick)", callbackData: "guild:demote:\(mid.uuidString)"))
-                }
-                row.append(TGInlineKeyboardButton(text: "👢 \(nick)", callbackData: "guild:kick:\(mid.uuidString)"))
-            } else if mRole == .member {   // officer can only kick plain members
-                row.append(TGInlineKeyboardButton(text: "👢 \(nick)", callbackData: "guild:kick:\(mid.uuidString)"))
+        // Those the viewer has a say over: everybody for the leader, plain members for
+        // an officer. One button a person; what can be done is on their card.
+        let rows = try await guild.members(on: context.db)
+            .sorted { roleRank($0.guildRole) < roleRank($1.guildRole) }
+            .filter { $0.id != context.session.id && roleRank($0.guildRole) > roleRank(context.session.guildRole) }
+            .compactMap { member in
+                member.id.map { [TGInlineKeyboardButton(text: rankSign(member.guildRole) + (member.nickname ?? "—"),
+                                                        callbackData: "guild:member:\($0.uuidString)")] }
             }
-            if !row.isEmpty { rows.append(row) }
-        }
 
-        if rows.isEmpty {
-            let body = "<b>\(lingo.localize("guild.members.title", locale: locale))</b>\n\n<i>\(lingo.localize("guild.members.empty", locale: locale))</i>"
-            try await context.bot.sendMessage(session: context.session, text: body, parseMode: .html, replyMarkup: nil)
+        var body = "<b>\(lingo.localize("guild.members.title", locale: locale))</b>"
+        if rows.isEmpty { body += "\n\n<i>\(lingo.localize("guild.members.empty", locale: locale))</i>" }
+        if let messageId {
+            await edit((body, rows), messageId: messageId, context: context)
         } else {
-            let body = "<b>\(lingo.localize("guild.members.title", locale: locale))</b>"
-            try await context.bot.sendMessage(session: context.session, text: body, parseMode: .html, replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: rows)))
+            try await send((body, rows), context: context)
         }
     }
 
-    func handleKick(targetId: UUID, context: Context) async throws {
+    /// A member's card (the owner's pick, 2026-12-28): the rank, and each deed in words.
+    func showMember(_ targetId: UUID, over messageId: Int?, context: Context) async throws {
+        guard let messageId, let guild = try await myGuild(context: context) else { return }
+        let lingo = context.lingo, locale = context.session.locale
+        let actorRole = context.session.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
+        guard actorRole.canManageMembers else {
+            return await postStatusBanner("❌ \(lingo.localize("guild.err.not_permitted", locale: locale))", context: context)
+        }
+        guard let target = try await User.find(targetId, on: context.db), target.$guild.id == guild.id else {
+            try await showMemberManagement(over: messageId, context: context)
+            return await postStatusBanner("❌ \(lingo.localize("guild.err.target_not_in_guild", locale: locale))", context: context)
+        }
+        let targetRole = target.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
+        func row(_ text: String, _ data: String) -> [TGInlineKeyboardButton] { [TGInlineKeyboardButton(text: text, callbackData: data)] }
+        var rows: [[TGInlineKeyboardButton]] = []
+        var lines = ["<b>\(target.nickname ?? "—")</b>",
+                     lingo.localize("guild.member.rank", locale: locale, interpolations: ["rank": roleDisplay(target, lingo: lingo, locale: locale)])]
+        if actorRole == .leader, targetRole == .officer {
+            rows.append(row(lingo.localize("guild.member.demote", locale: locale), "guild:demote:\(targetId.uuidString)"))
+        } else if actorRole == .leader, targetRole == .member {
+            let officers = try await guild.officerCount(on: context.db), places = guild.house.maxOfficers
+            if officers < places {
+                rows.append(row(lingo.localize("guild.member.promote", gender: target.gender, locale: locale), "guild:promote:\(targetId.uuidString)"))
+            } else {
+                // Why the button is not there.
+                lines.append(lingo.localize("guild.member.places", locale: locale, interpolations: ["count": "\(officers)", "max": "\(places)"]))
+            }
+        }
+        if roleRank(target.guildRole) > roleRank(context.session.guildRole) {
+            rows.append(row(lingo.localize("guild.member.kick", locale: locale), "guild:kick:\(targetId.uuidString)"))
+        }
+        rows.append(row(lingo.localize("guild.back", locale: locale), "guild:members"))
+        await edit((lines.joined(separator: "\n"), rows), messageId: messageId, context: context)
+    }
+
+    /// The yes under `askKick`, whose message becomes the list again.
+    func handleKick(targetId: UUID, messageId: Int?, context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale
         switch try await GuildService.kick(targetUserId: targetId, by: context.session, on: context.db) {
         case .kicked(let nick, let tg, let loc, let gname):
             await push("👢 " + lingo.localize("guild.kick.push", locale: loc, interpolations: ["name": gname]), toTelegramId: tg, context: context)
+            try await showMemberManagement(over: messageId, context: context)
             await postStatusBanner("👢 \(lingo.localize("guild.kicked", locale: locale, interpolations: ["nick": nick]))", context: context)
-            try await sendMemberManagement(context: context)
         case .notPermitted:     await postStatusBanner("❌ \(lingo.localize("guild.err.not_permitted", locale: locale))", context: context)
-        case .targetNotInGuild: await postStatusBanner("❌ \(lingo.localize("guild.err.target_not_in_guild", locale: locale))", context: context)
-        case .cannotKickRank:   await postStatusBanner("❌ \(lingo.localize("guild.err.cannot_kick_rank", locale: locale))", context: context)
+        // The second tap of a double tap: the list, and the first one's receipt stays.
+        case .targetNotInGuild: try await showMemberManagement(over: messageId, context: context)
+        case .cannotKickRank:
+            try await showMemberManagement(over: messageId, context: context)
+            await postStatusBanner("❌ \(lingo.localize("guild.err.cannot_kick_rank", locale: locale))", context: context)
         }
     }
 
-    func handleSetOfficer(targetId: UUID, makeOfficer: Bool, context: Context) async throws {
+    /// 🎖 and ⬇️ of the card: it is drawn over itself, and the receipt goes under it.
+    func handleSetOfficer(targetId: UUID, makeOfficer: Bool, messageId: Int?, context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale
-        switch try await GuildService.setOfficer(targetUserId: targetId, makeOfficer: makeOfficer, by: context.session, on: context.db) {
-        case .promoted(let nick, let tg, let loc, let gname):
-            await push(lingo.localize("guild.promoted.push", locale: loc, interpolations: ["name": gname]), toTelegramId: tg, context: context)
-            await postStatusBanner("🎖 \(lingo.localize("guild.promoted", locale: locale, interpolations: ["nick": nick]))", context: context)
-            try await sendMemberManagement(context: context)
-        case .demoted(let nick, let tg, let loc, let gname):
-            await push(lingo.localize("guild.demoted.push", locale: loc, interpolations: ["name": gname]), toTelegramId: tg, context: context)
-            await postStatusBanner("⬇️ \(lingo.localize("guild.demoted", locale: locale, interpolations: ["nick": nick]))", context: context)
-            try await sendMemberManagement(context: context)
+        let result = try await GuildService.setOfficer(targetUserId: targetId, makeOfficer: makeOfficer, by: context.session, on: context.db)
+        switch result {
+        case .promoted(_, let gender, let tg, let loc, let gname):
+            await push(lingo.localize("guild.promoted.push", gender: gender, locale: loc, interpolations: ["name": gname]), toTelegramId: tg, context: context)
+        case .demoted(_, let gender, let tg, let loc, let gname):
+            await push(lingo.localize("guild.demoted.push", gender: gender, locale: loc, interpolations: ["name": gname]), toTelegramId: tg, context: context)
+        case .notLeader, .targetNotInGuild, .officerCapReached, .invalidTransition: break
+        }
+        try await showMember(targetId, over: messageId, context: context)
+        switch result {
+        case .promoted(let nick, let gender, _, _, _):
+            await postStatusBanner("🎖 \(lingo.localize("guild.promoted", gender: gender, locale: locale, interpolations: ["nick": nick]))", context: context)
+        case .demoted(let nick, let gender, _, _, _):
+            await postStatusBanner("⬇️ \(lingo.localize("guild.demoted", gender: gender, locale: locale, interpolations: ["nick": nick]))", context: context)
         case .notLeader:         await postStatusBanner("❌ \(lingo.localize("guild.err.not_permitted", locale: locale))", context: context)
-        case .targetNotInGuild:  await postStatusBanner("❌ \(lingo.localize("guild.err.target_not_in_guild", locale: locale))", context: context)
+        case .targetNotInGuild:  break   // `showMember` has said so
         case .officerCapReached(let max): await postStatusBanner("❌ \(lingo.localize("guild.err.officer_cap", locale: locale, interpolations: ["max": "\(max)"]))", context: context)
-        case .invalidTransition: await postStatusBanner("❌ \(lingo.localize("guild.err.not_permitted", locale: locale))", context: context)
+        // The rank is as asked already: the second tap of a double tap. The first one's receipt stays.
+        case .invalidTransition: break
         }
     }
 
@@ -889,23 +920,42 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
 
         switch true {
         case data == "guild:cancelfound":
-            // «❌ Скасувати» of all four questions: the name, the invite, the vault and the treasury.
+            // «❌ Скасувати» of every question here: those that wait for text, and the leaving and the disband.
             await ack()
             if let message = query.message { await cancelQuestion(messageId: message.messageId, context: context) }
             return true
+        case data == "guild:manage":
+            // «🔙 Назад» of the list of heirs, drawn over the same message.
+            await ack()
+            if let messageId = query.message?.messageId, try await ctrl.myGuild(context: context) != nil {
+                await ctrl.edit(ctrl.manageScreen(for: context.session, lingo: context.lingo, locale: context.session.locale),
+                                messageId: messageId, context: context)
+            }
+            return true
         case data == "guild:leave":
-            await ack(); try await ctrl.handleLeave(context: context); return true
+            // Asked since 2026-12-27, as an expulsion is: only an invitation undoes either.
+            await ack(); try await ctrl.askLeave(messageId: query.message?.messageId, context: context); return true
+        case data.hasPrefix("guild:leaveok:"):
+            await ack()
+            if let messageId = query.message?.messageId { await Self.stripButtons(messageId: messageId, chatId: .chat(context.session.telegramId), bot: context.bot) }
+            // The yes names the guild it was asked about; for another it changes nothing,
+            // and the second tap of a double tap finds no guild and says nothing.
+            if uuid("guild:leaveok:") == context.session.$guild.id { try await ctrl.handleLeave(context: context) }
+            else if context.session.$guild.id != nil { try await ctrl.showGuildHome(context: context) }
+            return true
         case data == "guild:disband":
             // Asked since the house (2026-12-27): it goes with the guild, for good.
             await ack(); try await ctrl.askDisband(messageId: query.message?.messageId, context: context); return true
-        case data == "guild:disbandok":
+        case data.hasPrefix("guild:disbandok:"):
             await ack()
             if let messageId = query.message?.messageId { await Self.stripButtons(messageId: messageId, chatId: .chat(context.session.telegramId), bot: context.bot) }
-            try await ctrl.handleDisband(context: context); return true
+            if uuid("guild:disbandok:") == context.session.$guild.id { try await ctrl.handleDisband(context: context) }
+            else if context.session.$guild.id != nil { try await ctrl.showGuildHome(context: context) }
+            return true
         case data == "guild:invite":
             await ack(); try await ctrl.startInvitePrompt(context: context); return true
         case data == "guild:managemembers":
-            await ack(); try await ctrl.sendMemberManagement(context: context); return true
+            await ack(); try await ctrl.showMemberManagement(context: context); return true
         case data == "guild:vault":
             await ack(); try await ctrl.showVault(context: context); return true
         case data == "guild:vaultdeposit":
@@ -926,12 +976,18 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             await ack(); if let id = uuid("guild:acceptinv:") { try await ctrl.handleAcceptInvite(inviteId: id, context: context) }; return true
         case data.hasPrefix("guild:declineinv:"):
             await ack(); if let id = uuid("guild:declineinv:") { try await ctrl.handleDeclineInvite(inviteId: id, context: context) }; return true
+        case data == "guild:members":
+            await ack(); try await ctrl.showMemberManagement(over: query.message?.messageId, context: context); return true
+        case data.hasPrefix("guild:member:"):
+            await ack(); if let id = uuid("guild:member:") { try await ctrl.showMember(id, over: query.message?.messageId, context: context) }; return true
         case data.hasPrefix("guild:kick:"):
-            await ack(); if let id = uuid("guild:kick:") { try await ctrl.handleKick(targetId: id, context: context) }; return true
+            await ack(); if let id = uuid("guild:kick:") { try await ctrl.askKick(targetId: id, messageId: query.message?.messageId, context: context) }; return true
+        case data.hasPrefix("guild:kickok:"):
+            await ack(); if let id = uuid("guild:kickok:") { try await ctrl.handleKick(targetId: id, messageId: query.message?.messageId, context: context) }; return true
         case data.hasPrefix("guild:promote:"):
-            await ack(); if let id = uuid("guild:promote:") { try await ctrl.handleSetOfficer(targetId: id, makeOfficer: true, context: context) }; return true
+            await ack(); if let id = uuid("guild:promote:") { try await ctrl.handleSetOfficer(targetId: id, makeOfficer: true, messageId: query.message?.messageId, context: context) }; return true
         case data.hasPrefix("guild:demote:"):
-            await ack(); if let id = uuid("guild:demote:") { try await ctrl.handleSetOfficer(targetId: id, makeOfficer: false, context: context) }; return true
+            await ack(); if let id = uuid("guild:demote:") { try await ctrl.handleSetOfficer(targetId: id, makeOfficer: false, messageId: query.message?.messageId, context: context) }; return true
         default:
             if try await ctrl.onHouseCallback(data, query: query, context: context) { return true }
             // Unknown (e.g. a stale inline button) — hand to MainController, same as
@@ -956,9 +1012,16 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         }
     }
 
-    private func roleDisplay(_ raw: String?, lingo: Lingo, locale: String) -> String {
-        let role = raw.flatMap { GuildRole(rawValue: $0) } ?? .member
-        return "\(roleBadge(raw)) \(lingo.localize("guild.role.\(role.rawValue)", locale: locale))"
+    /// What stands before a name in a list: only the leader and the officers wear a
+    /// sign there (the owner, 2026-12-27).
+    private func rankSign(_ raw: String?) -> String { roleRank(raw) < roleRank(nil) ? roleBadge(raw) + " " : "" }
+
+    private func roleDisplay(_ user: User, lingo: Lingo, locale: String) -> String {
+        let role = user.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
+        let key = "guild.role.\(role.rawValue)"
+        // «Хорунжий / Хорунжа», «Ратник / Ратниця»; «Ватажок» has one form (the owner, 2026-12-28).
+        let name = role == .leader ? lingo.localize(key, locale: locale) : lingo.localize(key, gender: user.gender, locale: locale)
+        return "\(roleBadge(user.guildRole)) \(name)"
     }
 
     /// Sort order for the roster: leader, then officers, then members.

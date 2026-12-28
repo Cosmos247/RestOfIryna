@@ -54,12 +54,11 @@ enum GuildHouseService {
         var missing: Int { max(0, need - have) }
     }
 
-    /// The site of the next level: what lies there, and who gave most. Nil at
-    /// the top of the ladder.
+    /// The site of the next level and what lies there. Nil at the top of the
+    /// ladder.
     struct Site: Sendable {
         let level: Int
         let lines: [Line]
-        let givers: [String]
     }
 
     enum Finished: Sendable {
@@ -78,10 +77,7 @@ enum GuildHouseService {
 
     static func site(of guild: Guild, on db: any Database) async throws -> Site? {
         guard let guildId = guild.id, let cost = GuildCatalog.costAbove(guild.houseLevel) else { return nil }
-        let givers = try await GuildGift.query(on: db).filter(\.$guild.$id == guildId).filter(\.$worth > 0)
-            .with(\.$user).sort(\.$worth, .descending).sort(\.$id).limit(3).all()
-        return Site(level: guild.houseLevel + 1, lines: try await lines(of: .site, needs: needs(cost), guildId: guildId, on: db),
-                    givers: givers.map { $0.user.nickname ?? "—" })
+        return Site(level: guild.houseLevel + 1, lines: try await lines(of: .site, needs: needs(cost), guildId: guildId, on: db))
     }
 
     private static func needs(_ cost: GuildCostDTO) -> [(itemId: String, need: Int)] {
@@ -137,7 +133,7 @@ enum GuildHouseService {
     }
 
     /// Silver for the site: the giver's own, or the treasury's by the leader and
-    /// the officers — nobody's gift, so it stands in no list of givers.
+    /// the officers — nobody's gift, so it stands by no one in `guild_gifts`.
     static func giveSilver(_ amount: Int, fromTreasury: Bool, by user: User, on db: any Database) async throws -> GiveResult {
         guard let guildId = user.$guild.id, let userId = user.id else { return .gone }
         if fromTreasury, !(user.guildRole.flatMap(GuildRole.init(rawValue:)) ?? .member).canWithdrawVault { return .notPermitted }
@@ -175,6 +171,9 @@ enum GuildHouseService {
             """).run()
     }
 
+    /// What each member has given to the house, in silver's worth, over all its
+    /// levels. **No screen reads it, on the owner's word** (2026-12-27): it is kept
+    /// for a dispute, a reward or a board to come, and could not be counted later.
     private static func thank(_ userId: UUID, worth: Int, guildId: UUID, on sql: any SQLDatabase) async throws {
         try await sql.raw("""
             INSERT INTO guild_gifts (id, guild_id, user_id, worth)
@@ -192,7 +191,6 @@ enum GuildHouseService {
         switch heap {
         case .site:
             try await sql.raw("UPDATE guilds SET house_level = house_level + 1 WHERE id = \(bind: guild.id)").run()
-            try await sql.raw("DELETE FROM guild_gifts WHERE guild_id = \(bind: guild.id)").run()
             return .raised(level: guild.houseLevel + 1)
         case .pot:
             guard let pot = try await GuildPot.query(on: tx).filter(\.$guild.$id == guild.id).first() else { return nil }

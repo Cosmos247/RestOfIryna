@@ -33,7 +33,7 @@ extension GuildController {
         }
     }
 
-    private typealias Screen = (text: String, rows: [[TGInlineKeyboardButton]])
+    typealias Screen = (text: String, rows: [[TGInlineKeyboardButton]])
 
     // MARK: - Entry
 
@@ -44,18 +44,18 @@ extension GuildController {
     }
 
     /// The viewer's guild, or its absence told.
-    private func myGuild(context: Context) async throws -> Guild? {
+    func myGuild(context: Context) async throws -> Guild? {
         if let guildId = context.session.$guild.id, let guild = try await Guild.find(id: guildId, on: context.db) { return guild }
         await postStatusBanner("❌ \(context.lingo.localize("guild.err.not_in_guild", locale: context.session.locale))", context: context)
         return nil
     }
 
-    private func send(_ screen: Screen, context: Context) async throws {
-        try await context.bot.sendMessage(session: context.session, text: screen.text, parseMode: .html,
-                                          replyMarkup: .inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: screen.rows)))
+    func send(_ screen: Screen, context: Context) async throws {
+        let keyboard = screen.rows.isEmpty ? nil : TGReplyMarkup.inlineKeyboardMarkup(TGInlineKeyboardMarkup(inlineKeyboard: screen.rows))
+        try await context.bot.sendMessage(session: context.session, text: screen.text, parseMode: .html, replyMarkup: keyboard)
     }
 
-    private func edit(_ screen: Screen, messageId: Int, context: Context) async {
+    func edit(_ screen: Screen, messageId: Int, context: Context) async {
         await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: false, text: screen.text,
                          replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: screen.rows), bot: context.bot)
     }
@@ -218,14 +218,11 @@ extension GuildController {
         if let site = try await GuildHouseService.site(of: guild, on: context.db) {
             lines += ["🔨 " + lingo.localize("guild.house.building", locale: locale, interpolations: ["level": "\(site.level)"]), ""]
             lines += requirementLines(site.lines, lingo: lingo, locale: locale)
-            if !site.givers.isEmpty {
-                lines += ["", lingo.localize("guild.house.top", locale: locale, interpolations: ["names": site.givers.joined(separator: ", ")])]
-            }
             rows += try await giveRows(site.lines, heap: .site, context: context)
             if let silver = site.lines.first(where: { $0.itemId == GuildHeap.silverId }), silver.missing > 0 {
                 if user.silver > 0 { rows.append([button(lingo.localize("guild.house.give_silver", locale: locale), "guild:gives:o")]) }
                 if role(user).canWithdrawVault, guild.treasury > 0 {
-                    rows.append([button(lingo.localize("guild.house.give_treasury", locale: locale) + " · 🪙 \(guild.treasury)", "guild:gives:t")])
+                    rows.append([button(lingo.localize("guild.house.give_treasury", locale: locale) + " · \(guild.treasury)", "guild:gives:t")])
                 }
             }
         } else {
@@ -294,13 +291,14 @@ extension GuildController {
 
     private func giftPrompt(_ gift: Gift, held: Int, missing: Int, context: Context) -> String {
         let lingo = context.lingo, locale = context.session.locale
-        let values = ["have": "\(held)", "missing": "\(missing)"]
         switch gift {
         case .item(_, let itemId):
-            return lingo.localize("guild.heap.ask", locale: locale,
-                                  interpolations: values.merging(["item": itemName(itemId, context: context)]) { $1 })
+            // Worded as the vault's question and the trade's are: the bare name in «».
+            let name = ItemCatalog.find(itemId).map { lingo.localize($0.nameKey, locale: locale) } ?? itemId
+            return lingo.localize("guild.heap.ask", locale: locale, interpolations: ["item": name, "have": "\(held)", "missing": "\(missing)"])
         case .silver(let fromTreasury):
-            return lingo.localize(fromTreasury ? "guild.heap.ask_treasury" : "guild.heap.ask_silver", locale: locale, interpolations: values)
+            return lingo.localize(fromTreasury ? "guild.heap.ask_treasury" : "guild.heap.ask_silver", locale: locale,
+                                  interpolations: ["have": "🪙 \(held)", "missing": "🪙 \(missing)"])
         }
     }
 
@@ -521,24 +519,50 @@ extension GuildController {
         return (lines.joined(separator: "\n"), claim + [[button(say("guild.back"), "guild:house")]])
     }
 
-    // MARK: - Handing over and disbanding (§8)
+    // MARK: - Handing over, leaving, expelling, disbanding (§8)
 
     private func handOverScreen(_ guild: Guild, context: Context) async throws -> Screen {
         let lingo = context.lingo, locale = context.session.locale
         let members = try await guild.members(on: context.db).filter { $0.id != context.session.id }
             .sorted { roleRank($0.guildRole) < roleRank($1.guildRole) }
         let rows = members.compactMap { member in member.id.map { [button(member.nickname ?? "—", "guild:handto:\($0.uuidString)")] } }
-        guard !rows.isEmpty else {
-            return ("<b>\(lingo.localize("guild.handover.title", locale: locale))</b>\n\n<i>\(lingo.localize("guild.members.empty", locale: locale))</i>", [])
+        var text = "<b>\(lingo.localize("guild.handover.title", locale: locale))</b>"
+        if rows.isEmpty { text += "\n\n<i>\(lingo.localize("guild.members.empty", locale: locale))</i>" }
+        return (text, rows + [[button(lingo.localize("guild.back", locale: locale), "guild:manage")]])
+    }
+
+    func askLeave(messageId: Int?, context: Context) async throws {
+        // The leader has no such button; an old message's gets its refusal, not a question.
+        guard role(context.session) != .leader else { return try await handleLeave(context: context) }
+        guard let messageId, let guild = try await myGuild(context: context), let guildId = guild.id else { return }
+        let lingo = context.lingo, locale = context.session.locale
+        await edit((text: "🚪 " + lingo.localize("guild.leave.ask", locale: locale, interpolations: ["name": guild.name]),
+                    rows: [[button(lingo.localize("guild.leave.yes", locale: locale), "guild:leaveok:\(guildId.uuidString)")],
+                           [button(lingo.localize("guild.found.cancel", locale: locale), "guild:cancelfound")]]),
+                   messageId: messageId, context: context)
+    }
+
+    func askKick(targetId: UUID, messageId: Int?, context: Context) async throws {
+        guard let messageId, let guild = try await myGuild(context: context) else { return }
+        let lingo = context.lingo, locale = context.session.locale
+        guard role(context.session).canManageMembers else {
+            return await postStatusBanner("❌ " + lingo.localize("guild.err.not_permitted", locale: locale), context: context)
         }
-        return ("<b>\(lingo.localize("guild.handover.title", locale: locale))</b>", rows)
+        guard let target = try await User.find(targetId, on: context.db), target.$guild.id == guild.id else {
+            try await showMemberManagement(over: messageId, context: context)
+            return await postStatusBanner("❌ " + lingo.localize("guild.err.target_not_in_guild", locale: locale), context: context)
+        }
+        await edit((text: "👢 " + lingo.localize("guild.kick.ask", locale: locale, interpolations: ["nick": target.nickname ?? "—"]),
+                    rows: [[button(lingo.localize("guild.kick.yes", locale: locale), "guild:kickok:\(targetId.uuidString)")],
+                           [button(lingo.localize("guild.back", locale: locale), "guild:member:\(targetId.uuidString)")]]),
+                   messageId: messageId, context: context)
     }
 
     func askDisband(messageId: Int?, context: Context) async throws {
-        guard let messageId, let guild = try await myGuild(context: context) else { return }
+        guard let messageId, let guild = try await myGuild(context: context), let guildId = guild.id else { return }
         let lingo = context.lingo, locale = context.session.locale
         await edit((text: "💥 " + lingo.localize("guild.disband.ask", locale: locale, interpolations: ["name": guild.name]),
-                    rows: [[button(lingo.localize("guild.disband.yes", locale: locale), "guild:disbandok")],
+                    rows: [[button(lingo.localize("guild.disband.yes", locale: locale), "guild:disbandok:\(guildId.uuidString)")],
                            [button(lingo.localize("guild.found.cancel", locale: locale), "guild:cancelfound")]]),
                    messageId: messageId, context: context)
     }

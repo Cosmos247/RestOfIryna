@@ -2258,12 +2258,16 @@ Postgres's own parser alone, so walk it with two accounts first:**
 - [ ] Founding: from level 10, 1,000 🪙; the name, then the tag («вв», «вв1», a taken one, «BBK» beside «ВВК» are refused and asked again, nothing paid); `[ВВК]` on every rating.
 - [ ] An invitation to a player below level 5 is refused, and so is accepting one; the eleventh member at house level 1.
 - [ ] «🏰 Дім»: a gift by the button, by a typed number, a number over what is missing; a second tap gives nothing; silver from the purse and, for the leader, from the treasury;
-      «Найбільше доклали». Two members giving the last boards at once: the house grows once and nobody pays for what was not missing.
+      Two members giving the last boards at once: the house grows once and nobody pays for what was not missing.
 - [ ] The last piece: every member is told, «🍲 Трапезна» opens at 2 and «📜 Дошка справ» at 3; a new heap is empty.
 - [ ] The pot: only the dishes one knows; two choosing at once — one pot; the officer's cancel puts the food into the vault, a full vault refuses; ten portions, several by one
       player, a double tap eats one; full pools eat nothing.
 - [ ] The board: a win, a step, a 🏕 run and a job move it; 401 wins of one player count for 400; «🎁 Забрати» pays once; Monday 12:00 turns the week and last week's silver waits.
-- [ ] Handing over: the question, both told, the old leader an officer; disbanding asks first. «🏰 Гільдії» in the ratings, no medals.
+- [ ] Handing over: the question, both told, the old leader an officer; «🔙 Назад» of the list draws «⚙️ Керування» over it. «🏰 Гільдії» in the ratings: names alone, no medals.
+- [ ] Disbanding, leaving and 👢 ask first; «🔙 Назад» under the expulsion's question brings the card back, the card's own the list; two fast taps on «👢 Так, вигнати» expel once and keep the receipt.
+- [ ] «👥 Керувати»: one button a person, the card behind it; 🎖 / ⬇️ redraw the same card, two fast taps change the rank once and «… тепер хорунжий.» stays; with every place
+      taken the card says «Хорунжих: 2/2» and has no 🎖; an officer sees plain members alone, with 👢 alone.
+- [ ] «👥 Учасники»: 👑 and 🎖 alone, a plain member's name bare. «Ваше звання»: 👑 Ватажок, 🎖 Хорунжий / Хорунжа, 🧑 Ратник / Ратниця; a woman raised and lowered reads «хорунжа» in both messages.
 - [ ] `/content`: schema v39, hash `6f517b78` (the tarot's odds with it); the guide's «🏰 Гільдії».
 
 **Added 2026-12-25 — an outgrown beast pays less, and leaner drops from the moose on (`spec-bestiary.md` §17; `572dbf8` · `662ff1e`; LIVE since the 2026-12-25 21:46 restart):**
