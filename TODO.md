@@ -5563,9 +5563,9 @@ retry.)*
       without the stake.
 - [ ] `/card` in the group's topic: the owner's card as a reply in the same topic; an unregistered account and an anonymous administrator
       each get their line; `/card@artania_gamebot` is not answered.
-- [ ] «картка» alone (2026-12-25, NOT live) does what `/card` does, as an answer too; «моя картка» and a sentence with the word get nothing.
+- [ ] «картка» alone (LIVE since 2026-12-26 00:13) does what `/card` does, as an answer too; «моя картка» and a sentence with the word get nothing.
 - [ ] `/card` as an answer to another player's message: their card; a plain `/card` in a topic: one's own.
-- [ ] «🦵 Падінь у лісі» on the card (2026-12-25, NOT live; the game restarts first, the chat bot second): 0 for everybody at first, one more after
+- [ ] «🦵 Падінь у лісі» on the card (LIVE since 2026-12-26 00:13): 0 for everybody at first, one more after
       a slip on the walk and after each one of a 🏕 report's «🧊 ожеледь × N».
 - [ ] A thanks by a tag (2026-12-26, NOT live; §3.8): «@нік дякую» without an answer → +1 for the tagged player, the line under the thanks; somebody without a username, tagged
       by name; two tags → the first alone; an answer with a tag → the one answered; a tag and «Дякую» on different lines → silence.
@@ -5573,7 +5573,7 @@ retry.)*
       message or within an hour, «ні, дякую», a thanks without an answer, to oneself, to the bot, to somebody who does not play → silence.
 - [ ] The names: a player gets the game's name beside theirs, an administrator and a non-player nothing; a rename in the game
       changes it within the hour.
-- [ ] The greeting (ten texts since 2026-12-25, NOT live; §3.6): a stranger by day gets one of the three plain ones, at night the 🌙 one; a player up to
+- [ ] The greeting (ten texts, LIVE since 2026-12-26 00:13; §3.6): a stranger by day gets one of the three plain ones, at night the 🌙 one; a player up to
       level 5 the 🌱 one with their estate, from 15 the ⚔️ one; two who join within 10 seconds one 👥 message; the right topic; no text twice in a row.
 - [ ] «Базар», from an account that is not an administrator: talk, a sticker and a reply go, with a notice gone in 30 seconds; a tagged post
       and a tagged album stay; an administrator's word stays; `/card` there gets no answer.

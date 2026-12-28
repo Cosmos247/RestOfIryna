@@ -3,7 +3,7 @@
 **LIVE since the move of 2026-12-15 19:58** (`@artania_gamebot` on a Hetzner server, a fresh database).
 
 **Status: BUILT 2026-12-06 and committed as `714cb02` (LIVE since the 2026-12-15 move) from the quiz answers of §1; the filter (§3) DECLINED
-the same day; the rule's warning line is the owner's, later (§1.7); the deletion tool is not needed for now (§1.8, the owner,
+the same day and **put on the TODO on 2026-12-27 with a new, shorter list (§3.2) — not built**; the rule's warning line is the owner's, later (§1.7); the deletion tool is not needed for now (§1.8, the owner,
 2026-12-06).** Asked by the owner on 2026-12-06 («що можна додати в імʼя, але не
 можна у нас в грі, і чи захищена гра від мату та нецензурних слів у імені?»); §1 holds the answers to that day's quiz. The
 lists in §3 are a first draft for the owner to cut and extend; §8 holds what is still open. Ships before the wipe: everyone
@@ -52,7 +52,13 @@ After this spec:
 - **The core** — the name without its emoji — keeps today's lengths: nickname 2–20, estate 2–30, guild 3–24. An emoji does not
   count towards them. (The draft's "at least two letters" was not asked and is not built: «12» stays a valid nickname, as today.)
 
-## 3. The filter — DECLINED 2026-12-06 (kept as the record; do not build it unasked)
+## 3. The filter — DECLINED 2026-12-06, on the TODO since 2026-12-27 (NOT built; the owner says when)
+
+**2026-12-27.** An estate with an obscene name turned up, and the owner asked how to prevent such names, asked for a list and put the
+filter on the TODO. Two gaps behind the 12-06 decision: the rules' page forbids obscene language in the CHATS (its point 6) and says
+nothing of names, and registration shows a newcomer neither the rules nor a warning (§1.7). **The list to build from is §3.2**; §3.1 stays
+as the record — it would refuse «Дебальцеве», «стебло», «люблять», «рахує».
+
 
 **Where it lives**: `content/data/names.json`, data like every list (`/reload`, no restart; Lingo untouched). Three lists:
 
@@ -101,6 +107,68 @@ class, glass, mass, pass, grass.
 The lists are proved two ways before they ship (§5): every root must refuse a name made of it, and a corpus of ordinary
 names and words must pass. Players' current nicks and estate names on the Pi can be run through it as a third check — a
 read of the production database, asked first.
+
+### 3.2 The list of 2026-12-27 (shown to the owner; not approved yet)
+
+Three ways to match, because one root is safe anywhere and another only at a word's start:
+- **anywhere** in a word · **start** — a word begins with it · **whole** — the word is exactly it.
+
+A word is what a space, a hyphen, an underscore or a dot parts; pieces are glued together when one of them is a single letter or all are
+of two at most («х.у.й», «Х у й»). An apostrophe is dropped. A letter repeated is read as one («хууууй»). Folded as in §3 (і ї й → и, є → е,
+ґ → г), except the row marked *as typed*. A name with a Cyrillic letter, or made of look-alike Latin letters alone, is also read by
+SHAPE («Xyй», «пи3да», «cyka»); Latin words are matched as Latin («huy», «sh1t»), never transliterated letter by letter — that reading
+refused «Oxygen»-like words, «Huey» and «Curve».
+
+| Group | Way | Roots |
+|---|---|---|
+| **1. Obscene, uk / ru** | anywhere | пизд пезд бляд пидорас пидарас педерас мудак мудил гандон гондон хуило хуесос хуяр хуяч |
+| | anywhere, *as typed* | їб йоб зєб боєб |
+| | start | хуи хуе хуя хую ахуе ахуи охуе охуи нахуи нахуя похуи похую нихуя нихуи дохуя захуя нехуи схуя вихуя перехуя · мудоз блят пидар · ебат ебан ебал ебуч ебло еблан ебну ебош заеб наеб доеб виеб проеб разеб розеб уебан уебок уебищ |
+| | whole | бля пидор пидори пидорок пидр залупа залупи залупу залупою залупка |
+| **2. The same in Latin letters** | anywhere | pizd blyad bliad pidoras pidaras gandon zalupa mudak nahuy nahui nahuj pohuy pohui huylo huilo khuylo |
+| | start | yoban ioban joban ebat ebal zaeb blyat bliat |
+| | whole | huy hui huj xuy xui xuj khuy khui blya pidor pidar pidr |
+| **3. English** | anywhere | fuck faggot whore bitch |
+| | start | shit cunt nigger |
+| | whole | nigga niggas pussy dick cock fuk fck slut sluts porn porno ass asshole |
+| **4. Abuse short of obscene** (the owner's yes or no) | anywhere | шлюх шльондр шалав |
+| | start | сукабл |
+| | whole | сука суки суку суко сукою сучка сучки сучара курва курви курво курву курвою педик педики педрила дрочер дрочила · suka suki kurva kurwa shlyuha shluha |
+
+**Exceptions:** караїб · найоб (найобачніший) · райоб (крайобраз) · shiite.
+**Left out on purpose** — ask before adding: хер, жопа, срака, гівно, лайно; words about peoples; Гітлер, Путін, 1488; «адмін», «Король».
+
+**Measured 2026-12-27** with a scratch prototype (not in the repo) against VESUM 6.8.6 (3,960,859 Ukrainian word forms), 237,284 English
+words and the game's own 8,687: beyond abuse, it refuses «Нінся-Хуейський», «ХУІ» typed in Cyrillic as a numeral, «Йоббік», «наїб», «Hui»
+and the name «Dick»; nothing of the game's. It lets through «пиз да» and «хй»: `/rename` stays for the rest. A `боєб` / `йоб` / `зєб` root is
+never shortened to `єб`: that refused «Змієборець». The build repeats the check, plus the names players hold today (a read of production,
+asked first).
+
+**Where it is asked:** registration's nickname (typed and the Telegram-name button) and estate, the guild's founding, the Chancellery's two
+charters, `/rename`. The refusal line is the owner's copy, not chosen. Names already taken are not touched by it.
+
+### 3.3 The guild's tag — its own list of 2026-12-27 (shown to the owner; not approved yet)
+
+The tag is exactly three letters, typed by the founder (`spec-guild-house.md` §7), so it is held against a list of whole tags, never roots.
+A Cyrillic entry is compared by `GuildTag.uniqueKey` — one entry covers its look-alikes («XYЙ», «HAX» = «НАХ») and й / и, ї / і; a Latin
+entry is compared as typed, a tag in Latin letters alone.
+
+| Group | Tags |
+|---|---|
+| **1. Obscene, uk / ru** | ХУЙ ХУИ ХУІ ХУЇ ХУЯ ХУЮ ХУЄ ХУЕ ХЙЛ ХЛО НХЙ НХУ ПХЙ ПНХ ІНХ НАХ ПОХ БЛЯ БЛТ БЛД ПІЗ ПИЗ ПЗД ПЗЦ ЇБА ЇБЕ ЇБИ ЇБО ЇБУ ЇБЛ ЇБН ЇБТ ЄБА ЄБЕ ЄБЄ ЄБИ ЄБІ ЄБО ЄБУ ЄБЛ ЄБН ЄБТ ЕБА ЕБЕ ЕБИ ЕБІ ЕБО ЕБУ ЕБЛ ЕБН ЕБТ ЙОБ ЙБН УЄБ УЕБ УЇБ МДК МУД МНД ГНД ДЛБ ПИД ФАК |
+| **2. The same in Latin letters** | HUY HUI HUJ XUY XUI XUJ NHY NHU NXY NXU NAX PNH PNX BLY BLT PZD PZC EBU EBL EBN EBT YOB MDK |
+| **3. English** | FUK FUC FUQ FCK FKU GFY KYS ASS TIT CUM COK DIK DCK CNT FAG FGT NIG NGR NGA JIZ PIS SEX SHT SLT BCH VAG WNK XXX ANL PRN RPE |
+| **4. Abuse short of obscene** (the owner's yes or no) | СУК ШЛЮ ПЕД ЛОХ ЧМО ЖОП ЖПА СРА СРИ СРУ ГВН ПУК ХЕР ХЄР ФАП ДРЧ ДБЛ ППЦ · SUK LOH LOX |
+| **5. The enemy's marks and hatred** (the owner's yes or no) | ЗОВ ЗЗЗ СВО ДНР ЛНР ФСБ КГБ ЧВК СРС ССР ПТН ККК ЖИД ХАЧ ЦИГ ХОХ · ZOV ZZZ SVO DNR LNR FSB KGB PTN JEW |
+
+**Left out, because each is also an ordinary tag** — ask before adding: ПІД, ПДР (traffic rules), КАЛ (Калина), КРВ (кров), ШЛХ (шлях), СКА (скеля),
+СРІ (срібло), ПІС (пісня), ПИС (писар), ПОП, ГЕЙ, ДУП, БИЧ, РУС (Русь), ГРУ, ВВП, NAZ (Назар), VVV, HOE, HOR, GAY, WTF.
+
+**Measured 2026-12-27** with a scratch prototype (not in the repo) against the 2,912 three-letter words and abbreviations of VESUM 6.8.6 that it does not
+mark as abuse or slang, 1,427 English ones and the game's own 449: the ordinary ones it refuses are «сук», «шлю», «лох» (the shrub), «пук», «ФАП», «ібн», «ЄБА», English «tit»
+and «lox»; nothing of the game's.
+
+**Where it is asked:** the founding's tag step (`handleFoundTagInput`, before anything is paid) and `/rename tag`. The refusal line is the owner's copy, not chosen.
 
 ## 4. Uniqueness
 
@@ -155,6 +223,7 @@ and the carols' search (gone 2026-12-24) use it (the invite's `@username` lookup
 ## 8. Open — the owner's
 
 1. The rule's warning line under the three prompts (§1.7) — the owner writes it.
+2. The filter (§3.2 the names, §3.3 the guild's tag; 2026-12-27): group 4 of each and the tag's group 5 in or out, the refusal lines, when to build. A line about names on the rules' page — offered.
 
 Answered 2026-12-06, later (the review's two raised items): a nickname saved at registration's step 2 by someone who never
 finishes stays taken — **left as is** (the owner: «Це не страшно»); two registrations in the same instant can both pass the check

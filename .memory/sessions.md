@@ -11,21 +11,25 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(next commit, 12-27)* **the tarot's odds follow the level** (`spec-vigor-chance.md` §7) — `FortuneDeck`, `fortune.json` → `minLevel` / `fade` (v39 still), three validator rules;
+- `71ad448` (12-28) **the guild's screens after the owner's look** (`spec-guild-house.md` §11) — the ranks 👑 Ватажок · 🎖 Хорунжий / Хорунжа · 🧑 Ратник / Ратниця, a
+  member's card behind «Керувати», 👢 and «🚪 Вийти» asked, names alone in the list and on the board, «Найбільше доклали» off the screen with `guild_gifts` kept unseen. 970
+  tests, the digest unmoved. NOT live (goes with `e01bdce`).
+- `d56584b` (12-27) **the tarot's odds follow the level** (`spec-vigor-chance.md` §7) — `FortuneDeck`, `fortune.json` → `minLevel` / `fade` (v39 still), three validator rules;
   970 tests, no migration. `records` → `73baa241df204085`, content hash → `6f517b78`, COMBINED → `6d7ac84c1079cf4a`. NOT live (a restart).
 - `bc02303` (12-27) **the ratings end at the first fifty** — `LeaderboardPaging.topRows`, every board; one's own place stays under the page; 961 tests, no migration, the digest
   unmoved. NOT live (a restart).
 - *(e01bdce, 12-27)* **the guild's house, stage one** (`spec-guild-house.md`) — `GuildRules`, `GuildHouseService`, `GuildTaskService`, `GuildController+House`,
   `CreateGuildHouse`; 960 tests. `records` → `d3557e01f9baac35`, content hash → `f46c3144`, COMBINED → `01e694189f96c57a`. NOT live (a restart AND a migration).
+- `8357e92` (12-26, committed 12-28) **a thanks by a tag** (`spec-chat-bot.md` §3.8) — `ChatThanks.thankedTag`, `Usernames`; 952 tests, no migration. NOT live (`ArtaniaChat` alone).
 - *(the commit before it, 12-26)* **records of the 12-26 00:13 deploy**. No restart.
 - `ec357d6` (12-25) **a restart that tells nobody** — `QuietRestart`, the mark `.quiet-restart` beside `.env`, taken away by the boot it silences; 951 tests. LIVE (12-26 00:13).
 - `ccc7dd0` (12-25) **thanks in the players' group** (`spec-chat-bot.md` §3.8) — `ChatThanks`, `ThanksBook`, `CreateChatThanks` (`chat_thanks`, kept by a wipe), «🤝 Подяк: N» on the
-  card; 950 tests, the digest unmoved. NOT live.
-- `bdcd524` (12-25) **the word «картка»** beside `/card` (`spec-chat-bot.md` §3.2) — `ChatCommand.cardWord`; 947 tests. NOT live.
+  card; 950 tests, the digest unmoved. LIVE (12-26 00:13).
+- `bdcd524` (12-25) **the word «картка»** beside `/card` (`spec-chat-bot.md` §3.2) — `ChatCommand.cardWord`; 947 tests. LIVE (12-26 00:13).
 - `ab584b0` (12-25) **the card's falls in the forest** (`spec-chat-bot.md` §3.2) — `users.forest_falls`, `User.recordFall()`, `AddForestFalls` (with the view's
-  current text), «🦵 Падінь у лісі: N»; 946 tests, the digest unmoved. NOT live: `ROI` first, then `ArtaniaChat`.
+  current text), «🦵 Падінь у лісі: N»; 946 tests, the digest unmoved. LIVE (12-26 00:13).
 - `f5c8d68` (12-25) **the chat bot's ten greetings** (`spec-chat-bot.md` §3.6) — `ChatGreeting`, `Greeter`, nine new keys; 946 tests, no migration, the digest unmoved.
-  NOT live (`ArtaniaChat` alone).
+  LIVE (12-26 00:13).
 - `8061126` (12-25) **records of the 12-25 21:46 deploy**. No restart.
 - `850363f` (12-25) **records of the outgrown beasts**. No restart.
 - `662ff1e` (12-25) **leaner drops from the moose on** (`spec-bestiary.md` §17) — raw meat 1–2 at 60%, hide 40%; a loot count may be a range; 940 tests. `records` → `e609a6f8882b5c76`,
@@ -1547,7 +1551,21 @@ owner: the mechanics first, the prices after, items 1 and 2. Two quizzes settled
 free at once, nothing free, the guild's later; the copy П1–П5), and the owner's rule «Всі грамоти повинні починатись з Грамота про
 зміну». `content/spec/spec-chancellery.md` written, signed off («Так, пиши») and built — not committed, not live (§8 of the spec).
 
-## Session — 2026-12-27, evening (the ratings' first fifty; the tarot's odds by level) — `bc02303` · the commit of this entry
+## Session — 2026-12-27 → 12-28 (the guild's screens, every one shown to the owner) — `71ad448`
+
+The owner asked to see every screen of the guild, then changed them by number (`spec-guild-house.md` §11). What the look found that no test had: an expulsion and a leaving went off
+at one tap; the list of heirs had no way back; 🎖 tapped twice put «❌ Недостатньо прав.» in the place of «… тепер офіцер.»; «Лише лідер може розпустити гільдію.» answered a
+handing over too; a «Так, розпустити» left in chat would have disbanded whichever guild its owner led by then.
+
+- **The ledger of gifts went and came back.** The line «Найбільше доклали» was removed at the owner's word and `guild_gifts` with it, as a table only it read; told that the past
+  could not be counted later, he had it back. It no longer empties when the house grows — it did, so by level 3 nobody would have known who built level 2.
+- **The ranks took five rounds.** «Чи схожі по сенсу?» settled it: a hunt's word («Ловчий») beside a war's («Ратник») is a mixed set, however well the two sound together.
+- The audit before the commit: «🔙 Назад» of the heirs was dumb for whoever had left the guild meanwhile, and two fast yeses to a leaving sent the hall twice. Both fixed.
+- Two sessions worked in one tree. What was only mine was built in a copy of HEAD once; a test that failed there and then was the other session's page, half-written.
+
+**Not done:** none of the house's SQL has met a database, and no screen has been opened in Telegram.
+
+## Session — 2026-12-27, evening (the ratings' first fifty; the tarot's odds by level) — `bc02303` · `d56584b`
 
 - **The ratings:** «Обмеж рейтинги до першої 50-ки» — one cap in `LeaderboardPaging.pageCount`, so every board, the guilds' too. «перші 50» in the subtitle was offered; the owner took it as it is.
 - **The tarot, the first step of a pass the owner calls «псевдорандом»:** beginners never the Devil, the leaders seldom a card that spares Vigor. The mechanism and a table to level 40 first, then a
@@ -1718,6 +1736,16 @@ What the owner asked, in order, and what it came to (the numbers: `rebalance.md`
 What the audits caught: the 🏕 governor planned the whole road home at the Devil's worst step (`roadCost` since); the guide priced the mage's flee
 as two spends; an `index.lock` (Xcode) made one `git add` fail silently inside a commit script, so a spec's lines landed in the next commit —
 the three unpushed commits were redone with a retry. **Check `git show --stat` of every commit a script makes.**
+
+## Deploy — 2026-12-26 00:13 (`850363f` → `ec357d6`, the server) — the chat bot's evening, and a restart that told nobody
+
+The owner pushed 6 commits. `git pull --ff-only`, a detached build of both products (119.7 s + 11.5 s), the digest equal to the Mac's (unmoved: COMBINED `10646c0526fbdbad`). Both
+migrations and the thanks' own statement ran first on `artania_test` in one rolled-back transaction, the SQL taken out of the Swift files by a script: nine cases (the same message
+twice, five minutes and two hours on, a second person, thanks back, a stranger on either side), all as written; the chat bot's role reads the view after `CREATE OR REPLACE` and
+may read and add thanks, not change or delete them.
+`touch .quiet-restart`, `pm2 restart ROI` 00:13:41 — up in three seconds, `AddForestFalls` and `CreateChatThanks` in batch 8 (**116 migrations**), «a quiet restart: nobody is told»,
+the mark gone, no error. `pm2 restart ArtaniaChat` 00:13:53. Its log fills with `PARTICIPANT_ID_INVALID` for a minute after every start — the names' sweep meeting players who are
+not in the group (94 lines on 12-24, 88 now), not a fault. 58 fights in the quarter of an hour before it, nobody on the arena.
 
 ## Deploy — 2026-12-25 21:46 (`0400b2a` → `850363f`, the server) — the outgrown beasts and the four changes of 12-24
 

@@ -22,24 +22,23 @@ its own message (`CLAUDE.md` → the zlatnyk rule; auto-memory `project-tester-r
 the palace's Chancellery (the class change, 50 🟡 since the owner's prices of 12-17 — 100 before); class sets are parked (`.memory/class-sets-concept.md`); the armour's enchant
 ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (auto-memory `project-post-rebalance-package`).
 
-### Where things stand right now (read 2026-12-25 ~21:55 — read it off the machine before acting on it)
+### Where things stand right now (read 2026-12-26 ~00:15 — read it off the machine before acting on it)
 
 | | |
 |---|---|
-| HEAD | `main` at `850363f` + the deploy's records + the chat bot's commits of 12-25 (production stands at `850363f`). Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is `850363f` (the owner, 2026-12-25). Push is the owner's |
-| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI` (the game) and `ArtaniaChat` (the players' chat bot), checkout and the game's binary at **`850363f`** (restarted 2026-12-25 21:46:40 on the owner's word; `ArtaniaChat` since 2026-12-24 15:03:35, its binary of 12-22). `ArtaniaDB` fresh since 2026-12-15 19:58: **114 migrations**, content schema **v38**, hash **`de9e56dc`**. Auto-memory `project-hetzner-server` |
+| HEAD | `main` at `ec357d6` + the deploy's records (production stands at `ec357d6`). Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is `ec357d6` (the owner, 2026-12-26). Push is the owner's |
+| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI` (the game) and `ArtaniaChat` (the players' chat bot), checkout and both binaries at **`ec357d6`** (the game restarted 2026-12-26 00:13:41, quietly, `ArtaniaChat` 00:13:53, both on the owner's word). `ArtaniaDB` fresh since 2026-12-15 19:58: **116 migrations**, content schema **v38**, hash **`de9e56dc`**. Auto-memory `project-hetzner-server` |
 | players | **155 registered at 2026-12-25 21:44** (130 at 12-24 15:04), the top level 17, 72 fought within a day (12-25 01:26); the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to two players on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **970 tests**, `validate --strict` clean. **NOT live: the tarot's odds by level** (12-27, `spec-vigor-chance.md` §7), **the ratings' first fifty** (12-27, Swift alone), **the guild's house** (12-27, `e01bdce`, `spec-guild-house.md`; schema **v39**, hash `6f517b78` with the tarot, ONE migration `CreateGuildHouse`) **and a thanks by a tag** (12-26; `ArtaniaChat` alone: build it, `pm2 restart ArtaniaChat`). Everything else is LIVE — the chat bot's evening of 12-25 since the 2026-12-26 00:13 restart, the rest since 12-25 21:46, most of it unwalked — `TODO.md` → Walk list, the 12-19 → 12-25 blocks |
+| the tree | **970 tests**, `validate --strict` clean. **NOT live: the tarot's odds by level** (12-27, `spec-vigor-chance.md` §7), **the ratings' first fifty** (12-27, Swift alone), **the guild's house** (12-27, `e01bdce`, and its screens after the owner's look, §11; `spec-guild-house.md`; schema **v39**, hash `6f517b78` with the tarot, ONE migration `CreateGuildHouse`) **and a thanks by a tag** (12-26; `ArtaniaChat` alone: build it, `pm2 restart ArtaniaChat`). Everything else is LIVE — the chat bot's evening of 12-25 since the 2026-12-26 00:13 restart, the rest since 12-25 21:46, most of it unwalked — `TODO.md` → Walk list, the 12-19 → 12-25 blocks |
 
 ### Where the last sessions stopped
 
 **12-25 late evening — the chat bot's greetings** (`spec-chat-bot.md` §3.6; `.memory/sessions.md`): ten texts the owner picked, chosen by the circumstances. Two questions
 asked and not answered, nothing built for them: the game's nickname or the Telegram name, a line with the game's address for a non-player. The «@pysar_artanii_bot»
-tail of `/card` is Telegram's own: the command stays, the word «картка» stands beside it (§3.2). Then **the card counts falls** (§3.2, variant 1 of four): `users.forest_falls`, from 0 for everybody. Then **thanks** (§3.8): a «дякую» as an answer counts for the one answered. Before the restart both migrations may be run on `artania_test` in a
-rolled-back transaction, as `AddRegistrationNudge` was: here only their SQL was parsed (no Postgres on the Mac).
+tail of `/card` is Telegram's own: the command stays, the word «картка» stands beside it (§3.2). Then **the card counts falls** (§3.2, variant 1 of four): `users.forest_falls`, from 0 for everybody. Then **thanks** (§3.8): a «дякую» as an answer counts for the one answered. LIVE since 26.12 00:13. The owner has the players' post (chat or `/news`), not sent when written.
 
 **12-24 night → 12-25 — what an outgrown beast pays and leaves** (`572dbf8` · `662ff1e`; `spec-bestiary.md` §17; `.memory/sessions.md` → the 12-25 entry and the deploy's): the owner wanted the climb
 slower. XP: 5 levels of gap free, then −5% each, never below 70%; from the moose on meat 1–2 pieces at 60%, hide at 40%; the guide says it. New estate levels past 7 and
