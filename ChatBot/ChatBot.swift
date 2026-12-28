@@ -89,6 +89,7 @@ enum ChatBot {
         let username = try await bot.getMe().username
         let cards = CardStore(db: db, arena: arena)
         let thanks = ThanksBook(db: db)
+        let usernames = Usernames()
 
         // The one group whose members are named and greeted. Never learned from an
         // update: anybody can add a bot to a group of theirs.
@@ -105,7 +106,7 @@ enum ChatBot {
         }
         let topic = try topicNumber("CHAT_WELCOME_TOPIC")
         let marketTopic = try topicNumber("CHAT_MARKET_TOPIC")
-        let tags = group.map { NameTags(bot: bot, group: $0, cards: cards, logger: logger) }
+        let tags = group.map { NameTags(bot: bot, group: $0, cards: cards, usernames: usernames, logger: logger) }
         let words: @Sendable (String, [String: String]) -> String = {
             lingo.localize($0, locale: ChatBotDispatcher.locale, interpolations: $1)
         }
@@ -117,7 +118,7 @@ enum ChatBot {
         if group == nil { logger.warning("[CHAT] CHAT_GROUP_ID is not set: /card alone, no names and no greetings") }
 
         try await bot.add(dispatcher: ChatBotDispatcher(bot: bot, username: username, group: group, welcomeTopic: topic,
-                                                         cards: cards, thanks: thanks, tags: tags, greeter: greeter, market: market,
+                                                         cards: cards, thanks: thanks, usernames: usernames, tags: tags, greeter: greeter, market: market,
                                                          lingo: lingo, logger: logger))
         try await bot.start()
         PollWatchdog.start(logger: logger)
@@ -147,6 +148,7 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
     private let welcomeTopic: Int?
     private let cards: CardStore
     private let thanks: ThanksBook
+    private let usernames: Usernames
     private let tags: NameTags?
     private let greeter: Greeter?
     private let market: MarketWatch?
@@ -154,12 +156,13 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
     private let logger: Logger
 
     init(bot: TGBot, username: String?, group: Int64?, welcomeTopic: Int?, cards: CardStore, thanks: ThanksBook,
-         tags: NameTags?, greeter: Greeter?, market: MarketWatch?, lingo: Lingo, logger: Logger) {
+         usernames: Usernames, tags: NameTags?, greeter: Greeter?, market: MarketWatch?, lingo: Lingo, logger: Logger) {
         self.username = username
         self.group = group
         self.welcomeTopic = welcomeTopic
         self.cards = cards
         self.thanks = thanks
+        self.usernames = usernames
         self.tags = tags
         self.greeter = greeter
         self.market = market
@@ -172,6 +175,9 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
         await add(TGBaseHandler({ [weak self] update in
             guard let self, let message = update.message,
                   Date().timeIntervalSince1970 - Double(message.date) < Self.staleAfter else { return }
+            if message.chat.id == self.group {
+                for person in [message.from].compactMap({ $0 }) + (message.newChatMembers ?? []) { await self.usernames.learn(person) }
+            }
             if let joined = message.newChatMembers, message.chat.id == self.group {
                 let people = joined.filter { !$0.isBot }
                 // The tag first: the greeting waits for others.
@@ -225,24 +231,39 @@ final class ChatBotDispatcher: TGDefaultDispatcher, @unchecked Sendable {
 
     // MARK: - Thanks
 
-    /// Counts a thanks given as an answer (`spec-chat-bot.md` §3.8) and says so under
-    /// the message that earned it, so that its author is the one Telegram tells. One
-    /// that does not count is passed over in silence. The players' own group alone:
-    /// in another, anybody could thank themselves famous.
+    /// Counts a thanks given as an answer or by a tag (`spec-chat-bot.md` §3.8) and says
+    /// so. One that does not count is passed over in silence. The players' own group
+    /// alone: in another, anybody could thank themselves famous.
     private func noteThanks(in message: TGMessage) async {
         guard message.chat.id == group, ChatThanks.isThanks(message.text ?? message.caption),
-              let answered = Self.answered(by: message),
               message.senderChat == nil, let from = message.from, !from.isBot,
-              answered.senderChat == nil, let to = answered.from else { return }
+              let thanked = await whomIsThanked(in: message, by: from) else { return }
         do {
-            guard let noted = try await thanks.note(from: from.id, to: to.id, message: answered.messageId,
+            guard let noted = try await thanks.note(from: from.id, to: thanked.id, message: thanked.deed.messageId,
                                                     at: Date(timeIntervalSince1970: Double(message.date))) else { return }
             await reply(ChatThanks.text(nickname: noted.nickname, count: noted.count) {
                 self.lingo.localize($0, locale: Self.locale, interpolations: $1)
-            }, to: message, under: answered)
+            }, to: message, under: thanked.deed)
         } catch {
             logger.error("[CHAT] could not note a thanks: \(String(reflecting: error))")
         }
+    }
+
+    /// The author of the message answered: the deed is that message, and the bot's line
+    /// goes under it, so that its author is the one Telegram tells. Otherwise the FIRST
+    /// tag: the deed is the thanks itself, and the tag has told them already.
+    private func whomIsThanked(in message: TGMessage, by from: TGUser) async -> (id: Int64, deed: TGMessage)? {
+        if let answered = Self.answered(by: message), answered.from?.id != from.id {
+            guard answered.senderChat == nil, let to = answered.from else { return nil }
+            return (to.id, answered)
+        }
+        let tag = (message.entities ?? message.captionEntities ?? [])
+            .filter { $0.type == .mention || $0.type == .textMention }.min { $0.offset < $1.offset }
+        guard let tag, let name = ChatThanks.thankedTag(in: message.text ?? message.caption, at: tag.offset,
+                                                        length: tag.length) else { return nil }
+        // Somebody without a username is tagged by their account.
+        guard let id = tag.type == .textMention ? tag.user?.id : await usernames.id(of: name) else { return nil }
+        return (id, message)
     }
 
     /// The message a person answered. In a topic Telegram marks EVERY plain

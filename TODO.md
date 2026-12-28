@@ -5563,7 +5563,9 @@ retry.)*
 - [ ] `/card` as an answer to another player's message: their card; a plain `/card` in a topic: one's own.
 - [ ] «🦵 Падінь у лісі» on the card (2026-12-25, NOT live; the game restarts first, the chat bot second): 0 for everybody at first, one more after
       a slip on the walk and after each one of a 🏕 report's «🧊 ожеледь × N».
-- [ ] Thanks (2026-12-25, NOT live; §3.8): «дякую» as an answer to a player → «🤝 …: +1 подяка» under THEIR message and one more on their card; the same person under the same
+- [ ] A thanks by a tag (2026-12-26, NOT live; §3.8): «@нік дякую» without an answer → +1 for the tagged player, the line under the thanks; somebody without a username, tagged
+      by name; two tags → the first alone; an answer with a tag → the one answered; a tag and «Дякую» on different lines → silence.
+- [ ] Thanks (LIVE since 2026-12-26 00:13; §3.8): «дякую» as an answer to a player → «🤝 …: +1 подяка» under THEIR message and one more on their card; the same person under the same
       message or within an hour, «ні, дякую», a thanks without an answer, to oneself, to the bot, to somebody who does not play → silence.
 - [ ] The names: a player gets the game's name beside theirs, an administrator and a non-player nothing; a rename in the game
       changes it within the hour.

@@ -32,6 +32,17 @@ public enum ChatThanks {
             .range(of: forms, options: .regularExpression) != nil
     }
 
+    /// The tag a message thanks, given as Telegram gives it: a stretch of UTF-16. nil
+    /// when its own line holds no thanks — a question that opens with a name and ends in
+    /// «Дякую.» thanks nobody.
+    public static func thankedTag(in text: String?, at offset: Int, length: Int) -> String? {
+        guard let text, offset >= 0, length > 0,
+              let start = text.utf16.index(text.startIndex, offsetBy: offset, limitedBy: text.endIndex),
+              let end = text.utf16.index(start, offsetBy: length, limitedBy: text.endIndex),
+              isThanks(String(text[text.lineRange(for: start..<end)])) else { return nil }
+        return String(text[start..<end])
+    }
+
     /// 10, 25, 50, 100 and every hundred after.
     static func isRound(_ count: Int) -> Bool {
         [10, 25, 50].contains(count) || (count > 0 && count.isMultiple(of: 100))

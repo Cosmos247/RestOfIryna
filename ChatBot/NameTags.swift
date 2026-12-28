@@ -28,6 +28,7 @@ actor NameTags {
     private let bot: TGBot
     private let group: Int64
     private let cards: CardStore
+    private let usernames: Usernames
     private let logger: Logger
     /// The tag each player is known to wear.
     private var worn: [Int64: String] = [:]
@@ -35,10 +36,11 @@ actor NameTags {
     /// lets no bot tag: not asked about again until a restart or a join.
     private var untaggable: Set<Int64> = []
 
-    init(bot: TGBot, group: Int64, cards: CardStore, logger: Logger) {
+    init(bot: TGBot, group: Int64, cards: CardStore, usernames: Usernames, logger: Logger) {
         self.bot = bot
         self.group = group
         self.cards = cards
+        self.usernames = usernames
         self.logger = logger
     }
 
@@ -116,8 +118,15 @@ actor NameTags {
             return .absent      // somebody the group has never seen
         }
         switch member {
-        case .chatMemberOwner, .chatMemberAdministrator: return .administrator
-        case .chatMemberMember(let value): return value.status == "member" ? .member(tag: value.tag) : .absent
+        case .chatMemberOwner(let value):
+            await usernames.learn(value.user)
+            return .administrator
+        case .chatMemberAdministrator(let value):
+            await usernames.learn(value.user)
+            return .administrator
+        case .chatMemberMember(let value):
+            await usernames.learn(value.user)
+            return value.status == "member" ? .member(tag: value.tag) : .absent
         case .chatMemberRestricted(let value): return value.isMember ? .member(tag: value.tag) : .absent
         case .chatMemberLeft, .chatMemberBanned: return .absent
         }

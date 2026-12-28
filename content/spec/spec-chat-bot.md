@@ -3,7 +3,7 @@
 **Status: BUILT 2026-12-22 and LIVE since 19:28 that evening** as `@pysar_artanii_bot` (pm2 `ArtaniaChat` on the Hetzner server; the game
 restarted 19:27 with `CreateTavernRecords` and `CreateChatCards`). `/card` as an answer (§3.2) since 19:41; the names, the greeting (the
 general topic) and the market (topic 8032) (§3.4, §3.6–3.7) since 19:46, when the group's number went into the server's `.env`. The ten
-greetings (§3.6), the card's falls and the word «картка» (§3.2), and the thanks (§3.8) are built 2026-12-25, **NOT live**. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
+greetings (§3.6), the card's falls and the word «картка» (§3.2), and the thanks (§3.8) are built 2026-12-25 and **LIVE since 2026-12-26 00:13**. Updates and phrases (§3.3, §3.5) are not built; §4 is open.
 
 ## 1. What was asked
 
@@ -40,7 +40,7 @@ The owner's sample. What the database holds today (read from the models, 2026-12
 | estate's name and level | `users.estate_name`, `estate_level` | yes |
 | guild | `users.guild_id` → `guilds` | yes |
 | deepest walk | `users.deepest_km` | yes |
-| falls in the forest | `users.forest_falls` | since `AddForestFalls` (built 2026-12-25, NOT live); everyone starts from 0 |
+| falls in the forest | `users.forest_falls` | since `AddForestFalls` (2026-12-26 00:13); everyone starts from 0 |
 | honor and league | `arena_profiles.honor`, `arena.json` → `leagues` | yes, once the player has opened the arena |
 | place in the rating | the level board's rule (level, then XP) | computed |
 | darts and dice: wins, streak, silver won and lost | `tavern_records` | since this build; everyone starts from 0 |
@@ -61,7 +61,7 @@ too, so the other choice is one line); a tie touches no streak; a woman's title 
 gendered-noun rule); a player never at the arena shows the honor it opens with; the card is Ukrainian for everyone. The player is found by
 the Telegram id. A command older than ten minutes (the bot was stopped) is not answered.
 
-**The word «картка»** (the owner, 2026-12-25: «нашу наявну команду не змінювати, а просто додати ще слово»; built, NOT live): the same as `/card`, an answer to
+**The word «картка»** (the owner, 2026-12-25: «нашу наявну команду не змінювати, а просто додати ще слово»; LIVE since 2026-12-26 00:13): the same as `/card`, an answer to
 a player's message included, when it is the whole message in any case of letters. It is there because Telegram's own apps put «@pysar_artanii_bot» after a command
 picked from the list in a group, and no setting takes that away. Offered and not picked: deleting the command after the answer, taking it out of the list, a
 button under the card. The bot hears the word because it is an administrator.
@@ -128,14 +128,18 @@ no spam; bargaining in private; honesty. **What the bot holds is one thing**
 Needs the right to delete messages and `CHAT_MARKET_TOPIC`; without the number nothing is ever deleted.
 
 ### 3.8 Thanks (`ChatThanks`, `ThanksBook`)
-The owner, 2026-12-25, from the second list of ideas; built that day, NOT live. Somebody answers a player's message with a thanks, and the player gets one:
+The owner, 2026-12-25, from the second list of ideas; built that day, LIVE since 2026-12-26 00:13. Somebody answers a player's message with a thanks — or tags them in it — and the player gets one:
 «🤝 **Мур**: +1 подяка · тепер 12» — under the message that earned it, so Telegram tells its author. At 10, 25, 50, 100 and every hundred after:
 «🎉 **Мур**: +1 подяка · уже 25!» The name is the game's nickname, as on the card, which shows them all: «🤝 Подяк: 12».
 
 - **The words** are the chat's own. The owner exported the talk topic (07.09 → 25.12, 12,418 messages; the copy was deleted, nothing of it kept): 200 thanks, 109
   of them as an answer. «дякую» 161, «дякуємо» 21, «дяка» 9, «дяк» 5, «мерсі» 2, «спасіба» and «пасібачкі» 1 each; «спасибі», «спс», «дякс» never — the first two count
   all the same. «Вдячні» does not count (a request, mostly); «ні, дякую» does not either.
-- **Only an answer counts** (`answered(by:)`): without one the bot would have to guess whom. Guessing by who had just answered was tried on the export and was wrong about
+- **A tag counts too** (the owner, 2026-12-26: «якщо я хочу подякувати новачку, тегнувши його»; one tag, picked over up to three; built, NOT live): «@mur дякую за залізо!» gives
+  one to whoever is tagged, and the line stands under the thanks. The first tag alone; an answer comes before a tag, so a message never counts twice; the deed is the thanks
+  itself. The thanks has to stand in the tag's own LINE (the build's rule: in the export a question opened with a name and ended in «Дякую.»). Telegram gives a bot the name and
+  no account, so `Usernames` learns whose is whose from the names' sweep and from everybody who writes; for a minute or two after a restart a tag may go unheard.
+- **Otherwise only an answer** (`answered(by:)`): without either the bot would have to guess whom. Guessing by who had just answered was tried on the export and was wrong about
   half the time.
 - **Reactions do not count** (the owner). ❤️ and 🤝 are given to answers as often as the word.
 - **One good deed, one thanks from each** (the owner, the same evening, in place of the daily limits he had first agreed to: several people may thank for one deed, one person

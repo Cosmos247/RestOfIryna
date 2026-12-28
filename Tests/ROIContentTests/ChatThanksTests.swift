@@ -23,6 +23,21 @@ final class ChatThanksTests: XCTestCase {
         XCTAssertFalse(ChatThanks.isThanks(nil))
     }
 
+    /// The stretch is counted in UTF-16, as Telegram counts it: an emoji is two.
+    func testATagIsThankedInItsOwnLine() {
+        func tag(_ text: String, _ name: String) -> String? {
+            let place = (text as NSString).range(of: name)
+            return ChatThanks.thankedTag(in: text, at: place.location, length: place.length)
+        }
+        XCTAssertEqual(tag("@mur дякую за залізо!", "@mur"), "@mur")
+        XCTAssertEqual(tag("🤗❤️ дякую @Mur_1 ))", "@Mur_1"), "@Mur_1")
+        XCTAssertEqual(tag("Привіт!\nвеличезне дякую, @mur\nДо завтра", "@mur"), "@mur")
+        XCTAssertNil(tag("@mur\nне зрозумів, як діє прийом?\nДякую.", "@mur"))
+        XCTAssertNil(tag("ні, дякую @mur", "@mur"))
+        XCTAssertNil(ChatThanks.thankedTag(in: "дякую", at: 3, length: 9))
+        XCTAssertNil(ChatThanks.thankedTag(in: nil, at: 0, length: 1))
+    }
+
     /// Between the chat's own longest gap for one help and its shortest for two.
     func testThePauseTellsOneDeedFromTwo() {
         XCTAssertGreaterThan(ChatThanks.pause, 27 * 60)
