@@ -252,6 +252,7 @@ public struct HelpBook {
         v["outgrown"] = gap.perLevel > 0
             ? "\n\n" + row(.outgrown, ["free": "\(gap.freeLevels)", "step": percent(gap.perLevel), "floor": percent(gap.min)])
             : ""
+        v["roamingNote"] = tuning.exploration.roaming.each > 0 ? "\n\n" + row(.roamingNote, [:]) : ""
         v["outgrownNote"] = gap.perLevel > 0 ? "\n\n" + row(.outgrownNote, [:]) : ""
         v["critTimes"] = decimal(tuning.combat.critMultiplier)
         v["step"] = "\(drain.walkRoom)"

@@ -77,6 +77,9 @@ public enum HelpPages {
         /// beasts, whose 📖 is the full XP.
         case outgrown
         case outgrownNote = "outgrown_note"
+        /// Under the beasts too: the km beside a beast is its home, not its wall
+        /// (`spec-bestiary.md` §18), while the rule is on.
+        case roamingNote = "roaming_note"
         /// What a page of the estate's levels is called — in its title and on
         /// the arrows that lead to it (2026-12-19): «рівні 1–5», «рівень 6».
         case partLevels = "part_levels"

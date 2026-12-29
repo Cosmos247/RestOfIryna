@@ -2888,6 +2888,13 @@ public enum ContentValidator {
                           "tuning.exploration.trip_damage_range")
             // A cap of 0 would take the trip out of the forest altogether — a
             // weight of 0 says that, and says it in the table where it is read.
+            // A share of every meeting: 1 would leave a km's own beasts none, and
+            // `most` below `each` would cut the very first beast behind.
+            let roaming = exploration.roaming
+            require(roaming.each >= 0 && roaming.each < 1 && roaming.most >= 0 && roaming.most < 1
+                        && roaming.each <= roaming.most,
+                    file, "roaming", "tuning.exploration.roaming_range",
+                    "roaming gives \(roaming.each) to each beast behind and \(roaming.most) to all — expected 0 ≤ each ≤ most < 1")
             if let cap = exploration.tripMaxInARow {
                 require(cap >= 1, file, "tripMaxInARow", "tuning.exploration.trip_cap_range",
                         "the most trips in a row must be at least 1, found \(cap) — to remove the trip, give it weight 0")

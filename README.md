@@ -76,7 +76,7 @@ ROI is built on a router–controller state machine. Each controller represents 
 
 ```
 Modules/                          # Content pipeline (Foundation-only — no Fluent, no Telegram)
-├── ROIContent/                   # DTOs · ContentLoader · ContentValidator · GameData snapshot · LocaleIndex · pure rules the tests reach (`QuestCarryOver`, `WeaponLadderRules`, `KingChainReseat`, `EnchantLadderRules`, `FortuneStage`, `FortuneDeck`, `PlayerNameRules`, `LeaderboardPaging`, `TelegramHTML`, `ForestHorizon`, `DeathWipe`, `ExpeditionHaul`, `HomeHaulMath`, `GiftCommand`, `FriendPaging`, `PlotBuildCost`, `PlotLevels`, `ScreenWidth` (inline buttons as wide as their text), the Christmas event's `EventCub` / `EventCarolsDeer`)
+├── ROIContent/                   # DTOs · ContentLoader · ContentValidator · GameData snapshot · LocaleIndex · pure rules the tests reach (`QuestCarryOver`, `WeaponLadderRules`, `KingChainReseat`, `EnchantLadderRules`, `FortuneStage`, `FortuneDeck`, `PlayerNameRules`, `LeaderboardPaging`, `TelegramHTML`, `ForestHorizon`, `ForestMix`, `DeathWipe`, `ExpeditionHaul`, `HomeHaulMath`, `GiftCommand`, `FriendPaging`, `PlotBuildCost`, `PlotLevels`, `ScreenWidth` (inline buttons as wide as their text), the Christmas event's `EventCub` / `EventCarolsDeer`)
 ├── ROITelegram/                  # 2026-12-22 — both bots' way to Telegram: HummingbirdTGClient · TelegramAPIError · PollWatchdog · DotEnv+Env
 ├── ROISim/                       # The combat/progression/budget MATHS (CombatMath · ProgressionMath · BudgetMath)
 │                                 #   + DuelMath (the arena round) · PassiveRoute (the governor's walk) · VigorMath (a spend's luck) · WearMath (a fight's wear) · RepairMath (the Master's repair prices) · HealingMath (the rest at the estate and its timer) · TripStreak (no third trip in a row) · EnemyGenerator · FightSimulator · the balance report · SplitMix64
@@ -84,7 +84,7 @@ Modules/                          # Content pipeline (Foundation-only — no Flu
                                   #       `swift run -c release roi-content simulate [--strict]`
                                   #       `swift run roi-content spec <table>`  (the spec tables)
 
-Tests/ROIContentTests/            # 970 tests (2026-12-27); fast, since Fluent/Postgres/Telegram are out of this graph
+Tests/ROIContentTests/            # 981 tests (2026-12-29); fast, since Fluent/Postgres/Telegram are out of this graph
 
 content/data/                     # SOURCE OF TRUTH for game content
 ├── manifest.json                 # schemaVersion · contentVersion
@@ -1041,7 +1041,7 @@ the hunter's winter fire bakes potatoes too, three portions in all (content sche
 five levels (12 / 14 / 16 / 18 / 20 members) built by all into one heap, a common table, three tasks a week, a tag `[ВВК]` by the name in the ratings, a board of guilds, handing the guild over.
 The ranks are Ватажок · Хорунжий / Хорунжа · Ратник / Ратниця (2026-12-28; `leader` · `officer` · `member` in the code), and each member has a card. The founder sends one emoji as the emblem, no two alike (2026-12-29).
 **In the same restart:** the ratings end at the first fifty (`bc02303`); the tarot's odds follow the player's level — no Devil or Death below 10, the Chariot and the Hanged Man
-rare by 20 (`content/spec/spec-vigor-chance.md` §7).
+rare by 20 (`content/spec/spec-vigor-chance.md` §7); a beast is met past its own ground, 5% of the meetings for each one whose km lie behind (`content/spec/spec-bestiary.md` §18).
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).
 
 A concept for class sets is parked, nothing built (`.memory/class-sets-concept.md`). The deployed

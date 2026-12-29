@@ -440,7 +440,8 @@ expedition) first — an old edge used to start an expedition from the capital o
 km 3N−3…3N+1, the last creature stretched to the horizon at km 49. `progression.json` → `xpLevelDiff`: 5 levels of gap free, then
 −5% XP each, **never below 70% — the roster ends at level 15, so a low floor walls the climb** (the old 10% did). From the moose on
 meat drops 1–2 at 60%, hide at 40%; the boar and the fox, the newcomers' beasts, keep their drops. A loot count may be a range. The damage
-shift is `levelDiff`'s own. The validator guards the ladder: **a creature whose band starts deeper may never
+shift is `levelDiff`'s own. **A band is a beast's home, not its wall** (§18, 2026-12-29): each beast whose band lies behind has 5% of the
+meetings on every later km (`tuning/exploration.json` → `roaming`), and **who is met at a km is asked of `ForestMix` alone**, never of the band. The validator guards the ladder: **a creature whose band starts deeper may never
 pay less XP than one whose band starts shallower** (`enemy.xp_falls_with_depth`). `simulate`'s
 pace table cannot see any of this — it assumes on-level fights and never walks from the manor;
 `content/spec/spec-bestiary.md` §10.5 describes the expedition model that can. Auto-memory
@@ -456,7 +457,7 @@ the finds, **once a walk, the active walk only**; a meeting's button sits on its
 the next step, and a tap carries the km and what it showed. Every line is `WinterKeys`. Auto-memory `project-winter-step-events`.
 
 **The walk has no edge, so the content must not have one.** Past the horizon (the deepest
-spawnable band, km 49) only rows marked `beyondHorizon` answer, through `ForestHorizon.covers`; with none
+spawnable band, km 49) only rows marked `beyondHorizon` are at home, through `ForestHorizon.covers`; with none
 marked, 93% of steps there read «Лише тиша». `spec-bestiary.md` §12, auto-memory `project-forest-past-the-horizon`.
 
 **Every material is foraged at every km**: `zones.json` is five 10-km bands,

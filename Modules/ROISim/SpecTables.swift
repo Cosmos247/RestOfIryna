@@ -861,7 +861,51 @@ public enum SpecTables {
         }
         out.append("")
         out.append(contentsOf: outgrown(content: content, progression: tuning.progression))
+        out.append("")
+        out.append(contentsOf: forestMix(content: content, roaming: tuning.exploration.roaming))
         return out.joined(separator: "\n")
+    }
+
+    /// Whom every km brings (`spec-bestiary.md` §18), through the game's own
+    /// `ForestMix`: one row per stretch of kms with the same mix, to the first
+    /// km past the horizon, where the forest stops changing.
+    private static func forestMix(content: GameContent, roaming: RoamingTuningDTO) -> [String] {
+        let archetypeWeight = Dictionary(content.enemyArchetypes.map { ($0.id, $0.spawnWeight) },
+                                         uniquingKeysWith: { first, _ in first })
+        let beasts = content.enemies.map { enemy in
+            ForestMix.Beast(band: enemy.depth?.closedRange ?? 0...0, beyondHorizon: enemy.beyondHorizon,
+                            weight: enemy.spawnWeight ?? archetypeWeight[enemy.archetype] ?? 1)
+        }
+        guard let horizon = ForestHorizon.km(of: beasts.map(\.band).filter({ $0 != 0...0 })) else { return [] }
+        func percent(_ share: Double) -> String {
+            let tenths = (share * 1000).rounded() / 10
+            return tenths == tenths.rounded() ? String(format: "%.0f", tenths) : String(format: "%.1f", tenths)
+        }
+        var rows: [(from: Int, to: Int, text: String)] = []
+        for km in 1...(horizon + 1) {
+            let weights = ForestMix.weights(of: beasts, km: km, horizon: horizon, roaming: roaming)
+            let total = weights.reduce(0, +)
+            guard total > 0 else { continue }
+            let met = zip(zip(content.enemies, beasts), weights).filter { $1 > 0 }
+            let locals = met.filter { ForestMix.isLocal($0.0.1, km: km, horizon: horizon) }
+            let behind = met.filter { !ForestMix.isLocal($0.0.1, km: km, horizon: horizon) }
+            let text = "| " + locals.map { "\($0.0.0.id.replacingOccurrences(of: "enemy.", with: "")) \(percent($0.1 / total))" }
+                .joined(separator: " · ")
+                + " | \(behind.count) | " + (behind.first.map { percent($0.1 / total) } ?? "—")
+                + " | \(percent(behind.reduce(0) { $0 + $1.1 } / total)) |"
+            if let last = rows.last, last.text == text, last.to == km - 1 { rows[rows.count - 1].to = km }
+            else { rows.append((km, km, text)) }
+        }
+        var out = ["**Whom a km brings**, in 100 meetings — " + (roaming.each > 0
+            ? "\(percent(roaming.each)) for each beast whose ground lies behind, \(percent(roaming.most)) for all of them at most"
+            : "its own beasts alone"), ""]
+        out.append("| km | its own beasts | behind | each | together |")
+        out.append("|---|---|---|---|---|")
+        for row in rows {
+            let km = row.from > horizon ? "\(row.from) and on" : row.from == row.to ? "\(row.from)" : "\(row.from)–\(row.to)"
+            out.append("| \(km) \(row.text)")
+        }
+        return out
     }
 
     /// What each creature of the forest pays a player who has outgrown it, and

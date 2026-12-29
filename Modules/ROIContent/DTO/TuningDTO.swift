@@ -1107,6 +1107,22 @@ public struct WinterTuningDTO: Codable, Sendable, Equatable {
     }
 }
 
+/// How often a beast is met past its own ground (2026-12-29, `spec-bestiary.md`
+/// §18): `each` of the meetings for every beast whose band lies behind the
+/// player, `most` for all of them together. `each` 0 is the forest where a band
+/// is a wall. Read by `ForestMix.weights`.
+public struct RoamingTuningDTO: Codable, Sendable, Equatable {
+    public let each: Double
+    public let most: Double
+
+    public init(each: Double, most: Double) {
+        self.each = each
+        self.most = most
+    }
+
+    public static let off = RoamingTuningDTO(each: 0, most: 0)
+}
+
 public struct ExplorationTuningDTO: Codable, Sendable {
     /// The RNG range a step rolls in. Every tier's weights must sum to it,
     /// or the last bucket silently absorbs the remainder.
@@ -1129,13 +1145,17 @@ public struct ExplorationTuningDTO: Codable, Sendable {
     /// has no winter, and a binary that predates it reads the bundle unmoved —
     /// no schema bump (`ContentSchema`).
     public let winter: WinterTuningDTO?
+    /// Whom a km brings beside its own beasts. Required in the file: absent, it
+    /// would quietly put the walls back.
+    public let roaming: RoamingTuningDTO
 
     public init(eventWeightTotal: Int, tripDamagePercent: Double,
                 tripMaxInARow: Int? = nil,
                 weightTiers: [EventWeightTierDTO],
                 passive: PassiveExpeditionTuningDTO,
                 silverDenominations: [SilverDenominationDTO] = [],
-                winter: WinterTuningDTO? = nil) {
+                winter: WinterTuningDTO? = nil,
+                roaming: RoamingTuningDTO = .off) {
         self.eventWeightTotal = eventWeightTotal
         self.tripDamagePercent = tripDamagePercent
         self.tripMaxInARow = tripMaxInARow
@@ -1143,10 +1163,11 @@ public struct ExplorationTuningDTO: Codable, Sendable {
         self.passive = passive
         self.silverDenominations = silverDenominations
         self.winter = winter
+        self.roaming = roaming
     }
 
     private enum CodingKeys: String, CodingKey {
-        case eventWeightTotal, tripDamagePercent, tripMaxInARow, weightTiers, passive, silverDenominations, winter
+        case eventWeightTotal, tripDamagePercent, tripMaxInARow, weightTiers, passive, silverDenominations, winter, roaming
     }
 
     public init(from decoder: any Decoder) throws {
@@ -1159,6 +1180,7 @@ public struct ExplorationTuningDTO: Codable, Sendable {
         silverDenominations = try c.decodeIfPresent([SilverDenominationDTO].self,
                                                     forKey: .silverDenominations) ?? []
         winter = try c.decodeIfPresent(WinterTuningDTO.self, forKey: .winter)
+        roaming = try c.decode(RoamingTuningDTO.self, forKey: .roaming)
     }
 }
 

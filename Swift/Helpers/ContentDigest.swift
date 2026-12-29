@@ -1004,6 +1004,9 @@ enum ContentDigest {
         d.combine("\(ExplorationService.tripDamagePercent)")
         // No third trip in a row (2026-12-19): the cap, or −1 for none.
         d.combine(ExplorationService.tripMaxInARow ?? -1)
+        // A beast past its own ground (2026-12-29); the `spawns` replay moves with it.
+        let roaming = Catalogs.current.tuningExploration.roaming
+        d.combine("roaming \(roaming.each)/\(roaming.most)")
         // −2 and −1 matter: the tier arm is a `default`, so a negative visit
         // count resolves to BARE today. A table keyed 0/1/2 would return nil
         // there instead, and nothing else in the digest would notice.

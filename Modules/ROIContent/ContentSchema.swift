@@ -243,5 +243,7 @@ public enum ContentSchema {
     /// The tarot's odds by level (the same day: a card's `minLevel` and `fade` in
     /// `fortune.json`, both optional) joined v39 — a v38 binary would read the file
     /// and deal every card alike, and no binary that reads v39 had been deployed.
+    /// So did the beasts past their own ground (2026-12-29, `spec-bestiary.md` §18):
+    /// `tuning/exploration.json` → `roaming`, required.
     public static let current: Int = 39
 }

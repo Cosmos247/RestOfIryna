@@ -37,8 +37,12 @@
 //  band is stretched to the zones' horizon at km 49 so no km of the Пуща rolls
 //  an empty step — the rule's one exception, shrinking as №15–16 are authored.
 //  The walk does not stop there, so the creatures marked `beyondHorizon` — the
-//  rabid bear and the rabid pack — roam every km past it (2026-10-20; until
-//  then km 50+ rolled no encounter at all, `ForestHorizon`). `pickFor` still
+//  rabid bear and the rabid pack — are at home on every km past it (2026-10-20;
+//  until then km 50+ rolled no encounter at all, `ForestHorizon`).
+//
+//  A band is a home, not a wall (2026-12-29, `spec-bestiary.md` §18): each beast
+//  whose band lies behind keeps a small share of the meetings on every later km
+//  (`ForestMix`, `tuning/exploration.json` → `roaming`). `pickFor` still
 //  returns nil wherever nothing answers instead of quietly handing back the
 //  first enemy in the file. No boss archetype has a member yet.
 //
@@ -254,7 +258,9 @@ public enum EnemyCatalog {
     /// roster changes every encounter in the game even when every record stays
     /// byte-identical. That is why the loader never sorts.
     ///
-    /// Weighted roll among the enemies whose band covers `kmDepth`. It returns
+    /// Weighted roll among whom `ForestMix` puts at `kmDepth`: the beasts whose
+    /// band covers it, and since 2026-12-29 (`spec-bestiary.md` §18) a small
+    /// share for each whose band lies behind. It returns
     /// the AUTHORED creature; the forest's strength is applied by the caller
     /// (`ExplorationService.rollEncounter`), never here, so the digest's
     /// `spawns` half stays a pure function of the roster.
@@ -276,24 +282,31 @@ public enum EnemyCatalog {
         // One read: the roster and its horizon must come from the same
         // snapshot, or a `/reload` between two reads could pair them across.
         let content = Catalogs.current
-        let eligible = content.enemies.filter {
-            ForestHorizon.covers($0.depthRange, beyondHorizon: $0.beyondHorizon,
-                                 km: km, horizon: content.forestHorizon)
+        let beasts = content.enemies.map {
+            ForestMix.Beast(band: $0.depthRange, beyondHorizon: $0.beyondHorizon, weight: $0.spawnWeight)
         }
-        guard !eligible.isEmpty else { return nil }
-        let total = eligible.reduce(0.0) { $0 + max(0, $1.spawnWeight) }
-        // Every candidate weighted 0 is a content error the validator reports;
-        // falling back to a uniform draw keeps the band alive in the meantime
-        // rather than silently emptying it.
-        guard total > 0 else { return eligible.randomElement(using: &generator) }
+        let weights = ForestMix.weights(of: beasts, km: km, horizon: content.forestHorizon,
+                                        roaming: content.tuningExploration.roaming)
+        let total = weights.reduce(0, +)
+        // No weight at all: a km nobody lives at rolls no encounter. Locals who
+        // are all weighted 0 are a content error the validator reports; a
+        // uniform draw keeps the band alive in the meantime rather than
+        // silently emptying it.
+        guard total > 0 else {
+            return zip(content.enemies, beasts)
+                .filter { ForestMix.isLocal($1, km: km, horizon: content.forestHorizon) }
+                .randomElement(using: &generator)?.0
+        }
         var roll = Double.random(in: 0..<total, using: &generator)
-        for enemy in eligible {
-            roll -= max(0, enemy.spawnWeight)
+        var last: Enemy?
+        for (enemy, weight) in zip(content.enemies, weights) where weight > 0 {
+            roll -= weight
             if roll < 0 { return enemy }
+            last = enemy
         }
         // Unreachable except through floating-point drift at the very top of
-        // the range; the last eligible enemy is the correct answer there.
-        return eligible.last
+        // the range; the last enemy met here is the correct answer there.
+        return last
     }
 
     /// The AUTHORED creature for an id. A fight in progress must not read its

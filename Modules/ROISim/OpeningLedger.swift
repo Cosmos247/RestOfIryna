@@ -56,7 +56,9 @@ public enum OpeningLedger {
     /// One depth, walked by a player who has no estate yet.
     public struct Depth: Sendable {
         public let km: Int
-        /// Levels of everything that spawns here — the ladder the walk buys.
+        /// Levels of the beasts at home here — the ladder the walk buys. Those
+        /// met from behind (`ForestMix`) are in every number beside it, not in
+        /// this list.
         public let mobLevels: [Int]
         /// Kill-weighted over the opening's levels, after the level-gap scaling.
         public let xpPerKill: Double
@@ -217,6 +219,12 @@ public enum OpeningLedger {
         let archetypeWeight = Dictionary(content.enemyArchetypes.map { ($0.id, $0.spawnWeight) },
                                          uniquingKeysWith: { first, _ in first })
 
+        let beasts = content.enemies.map { enemy in
+            ForestMix.Beast(band: enemy.depth?.closedRange ?? 0...0, beyondHorizon: enemy.beyondHorizon,
+                            weight: enemy.spawnWeight ?? archetypeWeight[enemy.archetype] ?? 1)
+        }
+        let horizon = ForestHorizon.km(of: beasts.map(\.band).filter { $0 != 0...0 })
+
         var fightCache: [String: (vigor: Double, winRate: Double)] = [:]
         func fightCost(level: Int, enemy: EnemyDTO) -> (vigor: Double, winRate: Double)? {
             let key = "\(level)|\(enemy.id)"
@@ -256,25 +264,23 @@ public enum OpeningLedger {
         var depths: [Depth] = []
         var shown = Set<[String]>()
         for km in 1...deepest {
-            // Exactly `EnemyCatalog.pickFor`'s eligibility: the band contains
-            // the km, and an enemy with no band is never rolled by exploration.
-            let eligible = content.enemies.filter { enemy in
-                guard let depth = enemy.depth, depth.max > 0 else { return false }
-                return km >= depth.min && km <= depth.max
-            }
+            // Exactly `EnemyCatalog.pickFor`'s mix: the beasts of this km and a
+            // share for each whose ground lies behind (`ForestMix`).
+            let mix = ForestMix.weights(of: beasts, km: km, horizon: horizon, roaming: exploration.roaming)
+            let met = zip(content.enemies, mix).filter { $1 > 0 }
+            let eligible = met.map(\.0), weights = met.map(\.1)
             guard !eligible.isEmpty else { continue }
             // One row per distinct spawn set, at the SHALLOWEST km that has it.
             // Every km between two bands rolls the same encounter table, so
             // printing them all would be the same row repeated — and the
             // shallowest is the one a player would actually stand on, since it
             // is the same table for the shortest walk.
-            let signature = eligible.map(\.id).sorted()
+            // The weights are part of the set: at km 5 the viper is met beside the
+            // eagle as at km 3, but from behind and far less often.
+            let signature = met.map { "\($0.id)@\($1)" }.sorted()
             guard !shown.contains(signature) else { continue }
             shown.insert(signature)
 
-            let weights = eligible.map { enemy in
-                Swift.max(0, enemy.spawnWeight ?? archetypeWeight[enemy.archetype] ?? 1)
-            }
             let totalWeight = weights.reduce(0, +)
             guard totalWeight > 0 else { continue }
 
@@ -324,7 +330,9 @@ public enum OpeningLedger {
             guard complete, kills > 0 else { continue }
 
             depths.append(Depth(
-                km: km, mobLevels: eligible.map(\.level).sorted(),
+                km: km,
+                mobLevels: zip(content.enemies, beasts)
+                    .filter { ForestMix.isLocal($1, km: km, horizon: horizon) }.map(\.0.level).sorted(),
                 xpPerKill: xpWeighted / kills, vigorPerKill: spent / kills,
                 winRate: winWeighted / kills, kills: kills, spent: spent,
                 foraged: foraged, killFood: food,

@@ -233,6 +233,22 @@ final class HelpTests: XCTestCase {
         XCTAssertFalse(off.beasts.contains("повний досвід"), off.beasts)
     }
 
+    /// «Тут звір удома. Далі вглиб він теж трапляється, тільки рідше.» — under
+    /// every page of the beasts while the rule is on (2026-12-29), no trace of it off.
+    func testTheBeastsHomeStandsUnderEveryPage() throws {
+        let reader = Reader(try table("uk"), locale: "uk")
+        func beasts(_ content: GameContent) throws -> [String] {
+            pages(try book(reader, content)).filter { $0.path.hasPrefix("forest:beasts") }.map(\.text)
+        }
+        let line = "Тут звір удома. Далі вглиб він теж трапляється, тільки рідше."
+        let on = try beasts(GameContent(try bundle()))
+        XCTAssertGreaterThan(on.count, 1)
+        for page in on { XCTAssertTrue(page.contains("\n\n\(line)\n\n📖"), page) }
+        for page in try beasts(try edited("tuning/exploration.json") { $0["roaming"] = ["each": 0.0, "most": 0.0] }) {
+            XCTAssertFalse(page.contains("удома"), page)
+        }
+    }
+
     /// The rest at the estate (the owner's, 2026-12-22: 10 → 15 minutes). The
     /// guide prints the whole time from the rate, so a rate rounded carelessly
     /// (0.067) reads «14хв 56сек» there while the profile says 15. The reader

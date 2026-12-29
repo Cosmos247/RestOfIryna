@@ -6,7 +6,8 @@ and applied on 2026-10-02.** §3–§4 describe the roster before it. **§11 —
 strength by estate tier — was approved and applied on 2026-10-03.** **§12 — the forest past
 its horizon at km 49 — was decided and applied on 2026-10-20.** **§17 — what an outgrown beast
 pays and leaves — was decided and applied on 2026-12-25; it brings back the XP penalty §10.4
-took out, in a milder shape.**
+took out, in a milder shape.** **§18 — a beast met past its own ground — was signed off and
+built on 2026-12-29: a band says where a beast is at home, not where it ends.**
 
 Scope: **levels 1–25**, the authored band fixed in `spec-progression.md`. Levels
 26–40 stay a generated draft from the same archetype table.
@@ -517,6 +518,7 @@ Three rules produce the table, and nothing else in it is chosen:
   (`levelDiff`) and the rating curves — but no longer the XP a kill pays (§10.4).
   *Amended 2026-10-30 (§14): from №5 the level is the number + 1 — the moose is level 6,
   the rabid bear level 15. №1–4 keep it.*
+- *(Since 2026-12-29 a band is a beast's home, not its wall: §18.)*
 - **The band is km 3N−3 … 3N+1, with №1 starting at km 1.** A new creature every three
   km, each band four km wide, neighbours overlapping by two. No km holds more than two
   creatures; km 1–2, every third km from km 5 on (5, 8, 11 …) and km 41–49 hold only
@@ -1130,6 +1132,8 @@ the 41–49 band's, which holds every material (§13).
 
 ### 12.3 The rule
 
+*Amended 2026-12-29 (§18):* the marked beasts are who is AT HOME past the horizon; every other beast is met there too, 5% each.
+
 A creature or a zone marked `"beyondHorizon" : true` answers for every km past the
 horizon as well as for its own band. The horizon is DERIVED — the deepest km any spawnable
 creature's band reaches — so №15–16 inside km 49 leave it where it is, and a band pushed
@@ -1704,3 +1708,151 @@ The model and its recipe: `.memory/rebalance.md` → "What an outgrown beast pay
 - The digest: `records` and `tuning`; `spawns`, `quests` and `king` held.
 - `simulate --strict` 0 broken bands, 14 warnings, the pace unmoved (it fights on level and never
   sees a gap). `spec opening`: only the «if cooked» column from km 12 on.
+
+## 18. A beast is met past its own ground (2026-12-29)
+
+**Status: the shape (variant «В») chosen over two others, signed off and built 2026-12-29. Not live: it goes with the next restart.**
+
+### 18.1 What was asked
+
+The owner, 2026-12-27: a beast should have no last kilometre — the viper may turn up anywhere, the eagle from its own km to
+the end, and so on. It should slow the players and make the game more interesting.
+
+Today a km holds one beast or two. Km 20 is the bison alone, km 41–49 the rabid bear alone.
+
+### 18.2 Decided (the owner)
+
+1. **Every beast whose ground lies behind has 5% of the meetings of its own, on every km after it.** One beast behind is 5%,
+   six are 30%. The locals keep the rest.
+2. **No change to the drops.** Hide and meat were counted twice for it, on the walk model and on the live database (§18.6).
+
+Shown beside it: the literal form (no last km, today's spawn weights) and a fixed 40% for all the beasts behind together.
+
+### 18.3 The rule
+
+- **Whether** a step brings a beast does not change: 40 in 100 on new ground, 52 on the way home, 20 on the 🏕 run. Only **whom** it brings does.
+- **The locals** are who answers for the km today: the bands of §10.2, and past km 49 the two marked beasts of §12.
+- **The beasts behind** are those whose band ends before this km. Each has `each` of the meetings; together never more than
+  `most`, shared evenly when the sum would pass it.
+- **The locals share what is left** by their archetype weights, as they share everything today.
+- **Nobody comes early.** A beast is never met before its first km.
+- **It is the same beast**: its level, strength, XP and drops. Depth does not make it stronger; the estate's tier (§11) and the
+  level gap (§17) apply as they do on its own ground.
+- **The active walk and the 🏕 run read the same rule**, through the one pick both make already.
+
+<!-- generated: roi-content spec bestiary -->
+**Whom a km brings**, in 100 meetings — 5 for each beast whose ground lies behind, 65 for all of them at most
+
+| km | its own beasts | behind | each | together |
+|---|---|---|---|---|
+| 1–2 | wild_viper 100 | 0 | — | 0 |
+| 3–4 | wild_viper 71.4 · wild_eagle 28.6 | 0 | — | 0 |
+| 5 | wild_eagle 95 | 1 | 5 | 5 |
+| 6–7 | wild_eagle 38 · wild_boar 57 | 1 | 5 | 5 |
+| 8 | wild_boar 90 | 2 | 5 | 10 |
+| 9–10 | wild_boar 54 · rabid_fox 36 | 2 | 5 | 10 |
+| 11 | rabid_fox 85 | 3 | 5 | 15 |
+| 12–13 | rabid_fox 34 · wild_moose 51 | 3 | 5 | 15 |
+| 14 | wild_moose 80 | 4 | 5 | 20 |
+| 15–16 | wild_moose 40 · wild_stag 40 | 4 | 5 | 20 |
+| 17 | wild_stag 75 | 5 | 5 | 25 |
+| 18–19 | wild_stag 52.9 · wild_buffalo 22.1 | 5 | 5 | 25 |
+| 20 | wild_buffalo 70 | 6 | 5 | 30 |
+| 21–22 | wild_buffalo 26.9 · rabid_lynx 43.1 | 6 | 5 | 30 |
+| 23 | rabid_lynx 65 | 7 | 5 | 35 |
+| 24–25 | rabid_lynx 26 · rabid_wolf 39 | 7 | 5 | 35 |
+| 26 | rabid_wolf 60 | 8 | 5 | 40 |
+| 27–28 | rabid_wolf 42.4 · wild_tusker 17.6 | 8 | 5 | 40 |
+| 29 | wild_tusker 55 | 9 | 5 | 45 |
+| 30–31 | wild_tusker 27.5 · wild_bear 27.5 | 9 | 5 | 45 |
+| 32 | wild_bear 50 | 10 | 5 | 50 |
+| 33–34 | wild_bear 25 · wild_aurochs 25 | 10 | 5 | 50 |
+| 35 | wild_aurochs 45 | 11 | 5 | 55 |
+| 36–37 | wild_aurochs 17.3 · rabid_pack 27.7 | 11 | 5 | 55 |
+| 38 | rabid_pack 40 | 12 | 5 | 60 |
+| 39–40 | rabid_pack 33.3 · rabid_bear 6.7 | 12 | 5 | 60 |
+| 41–49 | rabid_bear 35 | 13 | 5 | 65 |
+| 50 and on | rabid_pack 33.3 · rabid_bear 6.7 | 12 | 5 | 60 |
+<!-- /generated -->
+
+### 18.4 The data and the code
+
+- `tuning/exploration.json` → `roaming` : `{ "each" : 0.05, "most" : 0.65 }`, required. **`each` 0 is today's forest**, so the
+  rule can be turned off, or up, by `/reload`. `most` is where 13 beasts at 5% end today: it changes nothing now and keeps
+  the locals a third of their own ground if `each` is raised or a fifteenth beast comes.
+- `ForestMix` (ROIContent): the weights of a km from the bands, the marks, the archetype weights and `roaming`. One
+  function for `EnemyCatalog.pickFor`, `OpeningLedger`, the digest's replay and the printed table — a second copy of "who is
+  met here" is the drift `ForestHorizon` was written against.
+- **The bands stay in `enemies.json` as they are.** They now say where a beast is at home, not where it ends.
+- `roi-content spec bestiary` prints §18.3's table.
+
+The validator:
+- `tuning.exploration.roaming_range` (error) — 0 ≤ `each` ≤ `most` < 1;
+- `enemy.depth_gap` stays about the LOCALS: a km held only by beasts from behind is still a gap;
+- `enemy.xp_falls_with_depth` stays: it orders the grounds, and they do not move.
+
+The tests, each with its failing case: the shares of the table; a sum of 1 on km 1–100; `each` 0 giving today's weights to
+the bit; nobody before their first km; the cap; past the horizon; the dummy and the dog never.
+
+### 18.5 What it touches
+
+| what | how |
+|---|---|
+| the hunter at the winter fire | nothing: he names the next ground deeper, and the grounds stand |
+| the King's «Пуща» (km 26), the depth board | a little easier: the best walk of a level-20 player ends at km 32 instead of 29 |
+| the guild's hunt, «Випробування клинка» | more fights an hour: about 4% at level 17, 15% at 30 |
+| orders for hide and raw meat | about 5–12% longer |
+| the fortune teller's venom | easier; horns and claws rarer deep in the forest |
+| the mend at the Master's | grows with the fights |
+| the holiday's manor, the cub, the deer, the arena, the registration dog, the dummy | nothing |
+
+### 18.6 Measured
+
+**The pace**, by the walk model of §17.4 with the pick replaced (levels 2–39, three classes). The first number: players go as
+deep as pays best. The second: they walk as they do today.
+
+| level | 5 | 10 | 17 | 20 | 24 | 30 | 36 |
+|---|---|---|---|---|---|---|---|
+| XP an hour | −1 / −1% | −2 / −4% | −2 / −10% | −7 / −12% | −10 / −16% | −15 / −20% | −26 / −27% |
+
+| days from level 1 | to 20 | to 40 |
+|---|---|---|
+| 2 hours a day | 82 → 84–89 | 714 → 863–895 |
+| 7 hours a day | 23 → 24–25 | 190 → 230–239 |
+
+- **It hardly slows today's leaders**; it grows with the depth and bites from about level 20. Said to the owner before the choice.
+- **The forest stays dangerous:** the walk that pays best at 17 costs 53% of the health instead of 63%.
+- **Newcomers are left alone:** nothing below km 5, one beast behind until km 7.
+- **The 🏕 run of 90 minutes:** level 10 288 → 265 XP; deaths at level 5 42 → 39%.
+
+**The drops**, on production (read-only, 2026-12-28 21:37: 21,771 wins since the 12-25 restart, 68 active players), a day of hunting:
+
+| levels | hides | raw meat | forest food against the Vigor spent |
+|---|---|---|---|
+| 4–6 | 4.6 → 4.3 | 3.6 → 3.4 | 97 → 97% |
+| 7–9 | 11.5 → 10.6 | 9.0 → 8.2 | 73 → 72% |
+| 10–12 | 40 → 37 | 43 → 38 | 98 → 94% |
+| 13–15 | 65 → 61 | 70 → 63 | 108 → 105% |
+| 16–19 | 190 → 181 | 205 → 190 | 114 → 114% |
+
+- The hides for the next upgrades take a typical player of 7–9 2.3 days of hunting now and 2.5 after (medians); the other levels move by a tenth of a day at most.
+- From 4 up the typical active player holds 3–10 full pools of food. Nobody goes hungry over this.
+- The viper's share of all wins goes from 22 to 26%. In the literal form it went from 33 to 60% on the fights to 12-24: weak beasts pay little and also
+  hurt little, so the walk grows safer and players only go deeper.
+
+The model, the other shapes and the recipe: `.memory/rebalance.md` → "Beasts past their own ground".
+
+### 18.7 Answered (the owner, 2026-12-29: «Погоджую. 1.а 2.а»)
+
+1. **The guide** keeps each beast's km, where to look for a claw or a horn, and says under every page of «🐾 Звірі»: «Тут звір удома.
+   Далі вглиб він теж трапляється, тільки рідше.» The line goes when `each` is 0. Offered: «від 3 км» in place of the range, or nothing.
+2. **The release** is the next restart, together with the guild's house; the read of 12-28 is the baseline. Offered: built with `each` 0
+   and turned on later.
+
+### 18.8 What moved
+
+- `ForestMix`, asked by `EnemyCatalog.pickFor`, `OpeningLedger` and the printed table; `roaming` in `tuning/exploration.json`; the guide's
+  line; `ForestMixTests`. Content schema v39 still: no binary that reads v39 had been deployed. No migration.
+- The digest: `tuning` and `spawns`; `records`, `quests` and `king` held. On km 1–4 the same roll still brings the same beast.
+- The game's own pick, replayed 200 times a km to km 60, gives the shares of §18.3 within the noise.
+- `spec opening` prices the same mix: its «mob levels» column lists who is at home, the numbers beside it count the rest too.

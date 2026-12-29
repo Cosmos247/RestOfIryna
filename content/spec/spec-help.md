@@ -81,3 +81,6 @@ says a fifth of the finds on worn ground. `HelpTests` pins all three and the 15-
 
 *Added 2026-12-25:* «✨ Рівні» carries what an outgrown beast pays (`{outgrown}`, the row `help.row.outgrown`), and every page of «🐾 Звірі» a line that 📖 is the full XP
 (`{outgrownNote}`, `help.row.outgrown_note`); both empty while `xpLevelDiff.perLevel` is 0 (`spec-bestiary.md` §17). `HelpTests` pins both states.
+
+*Added 2026-12-29:* every page of «🐾 Звірі» says that the km beside a beast is its home and that it is met deeper too (`{roamingNote}`, `help.row.roaming_note`); empty while
+`exploration.json` → `roaming.each` is 0 (`spec-bestiary.md` §18). `HelpTests` pins both states.
