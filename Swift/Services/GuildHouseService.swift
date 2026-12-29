@@ -59,10 +59,12 @@ enum GuildHouseService {
     struct Site: Sendable {
         let level: Int
         let lines: [Line]
+        /// Everything is there: the leader or an officer raises the house (`raise`).
+        var isGathered: Bool { GuildHeapMath.isFull(lines.map { ($0.have, $0.need) }) }
     }
 
     enum Finished: Sendable {
-        case raised(level: Int)
+        case gathered(level: Int)
         case cooked(recipeId: String, portions: Int)
     }
 
@@ -182,21 +184,42 @@ enum GuildHouseService {
             """).run()
     }
 
-    /// The last piece: the house grows by a level and its site is bare again, or
-    /// the pot is cooked.
+    /// The last piece: the site is gathered and waits for `raise`, or the pot is
+    /// cooked. A full site takes nothing more, so it is gathered once.
     private static func finish(_ heap: GuildHeap, of guild: Locked, on tx: any Database, _ sql: any SQLDatabase) async throws -> Finished? {
         guard let lines = try await openLines(heap, of: guild, on: tx),
               GuildHeapMath.isFull(lines.map { ($0.have, $0.need) }) else { return nil }
-        try await clear(heap, guildId: guild.id, on: sql)
         switch heap {
         case .site:
-            try await sql.raw("UPDATE guilds SET house_level = house_level + 1 WHERE id = \(bind: guild.id)").run()
-            return .raised(level: guild.houseLevel + 1)
+            return .gathered(level: guild.houseLevel + 1)
         case .pot:
+            try await clear(.pot, guildId: guild.id, on: sql)
             guard let pot = try await GuildPot.query(on: tx).filter(\.$guild.$id == guild.id).first() else { return nil }
             try await sql.raw("UPDATE guild_pots SET cooked = TRUE, portions_left = portions WHERE guild_id = \(bind: guild.id)").run()
             return .cooked(recipeId: pot.recipeId, portions: pot.portions)
         }
+    }
+
+    enum RaiseResult: Sendable {
+        case raised(level: Int)
+        case notPermitted
+        /// The house has grown already, or something is missing again.
+        case stale
+    }
+
+    /// The house grows by a level and its site is bare again: a tap of the leader or
+    /// an officer since 2026-12-29, the last gift itself before. `level` is what the
+    /// button named, so the second tap of a double tap raises nothing.
+    static func raise(to level: Int, by user: User, on db: any Database) async throws -> RaiseResult {
+        guard let guildId = user.$guild.id else { return .stale }
+        guard (user.guildRole.flatMap(GuildRole.init(rawValue:)) ?? .member).canManageMembers else { return .notPermitted }
+        return try await locked(guildId, on: db) { tx, sql, guild -> RaiseResult in
+            guard level == guild.houseLevel + 1, let lines = try await openLines(.site, of: guild, on: tx),
+                  GuildHeapMath.isFull(lines.map { ($0.have, $0.need) }) else { return .stale }
+            try await clear(.site, guildId: guildId, on: sql)
+            try await sql.raw("UPDATE guilds SET house_level = house_level + 1 WHERE id = \(bind: guildId)").run()
+            return .raised(level: level)
+        } ?? .stale
     }
 
     private static func clear(_ heap: GuildHeap, guildId: UUID, on sql: any SQLDatabase) async throws {
@@ -265,41 +288,35 @@ enum GuildHouseService {
         } ?? .gone
     }
 
-    enum EatResult: Sendable {
-        case ate(recipe: Recipe, vigor: Int, hp: Int)
-        /// Nothing the dish restores is missing: the portion stays in the pot.
-        case full
-        /// The pot no longer holds the portions the button showed.
+    enum LadleResult: Sendable {
+        case ladled(recipe: Recipe)
+        /// Neither the bag nor the wagon in town has room for one more unit.
+        case noRoom(withWagon: Bool)
+        /// The pot is empty, or another dish stands in it.
         case stale
     }
 
-    /// One portion, eaten at the table. `seen` is what the button's screen
-    /// counted, so a second tap of a double tap eats nothing.
-    static func eat(seen: Int, by user: User, on db: any Database) async throws -> EatResult {
+    /// One portion into the bag, as one unit of the dish — a tap a portion, as many
+    /// as the player taps for (the owner, 2026-12-29). So the button counts nothing:
+    /// two quick taps are two portions. It names the dish, and an old one finds
+    /// another pot shut.
+    static func ladle(_ recipeId: String, by user: User, on db: any Database) async throws -> LadleResult {
         guard let guildId = user.$guild.id, user.id != nil else { return .stale }
-        let before = (vigor: user.vigor, hp: user.hp)
-        do {
-            let result = try await locked(guildId, on: db) { tx, sql, _ -> EatResult in
-                guard let pot = try await GuildPot.query(on: tx).filter(\.$guild.$id == guildId).first(), pot.cooked,
-                      pot.portionsLeft == seen, seen > 0, let recipe = RecipeCatalog.find(pot.recipeId),
-                      let dish = ItemCatalog.find(recipe.output.itemId) else { return .stale }
-                guard let meal = VigorService.consume(dish, user: user) else { return .full }
-                if seen == 1 {
-                    try await sql.raw("DELETE FROM guild_pots WHERE guild_id = \(bind: guildId)").run()
-                } else {
-                    try await sql.raw("UPDATE guild_pots SET portions_left = portions_left - 1 WHERE guild_id = \(bind: guildId)").run()
-                }
-                try await user.save(on: tx)
-                return .ate(recipe: recipe, vigor: meal.vigorRestored, hp: meal.hpRestored)
-            } ?? .stale
-            if case .ate = result { try await user.saveAndCache(in: db) }
-            return result
-        } catch {
-            // The session is the cached `User`: a meal the pot did not give must
-            // not stay in it to be saved by the next tap.
-            user.vigor = before.vigor
-            user.hp = before.hp
-            throw error
-        }
+        let wagonInTown = try await WagonService.inTown(for: user, on: db)
+        return try await locked(guildId, on: db) { tx, sql, _ -> LadleResult in
+            guard let pot = try await GuildPot.query(on: tx).filter(\.$guild.$id == guildId).first(), pot.cooked, pot.recipeId == recipeId,
+                  pot.portionsLeft > 0, let recipe = RecipeCatalog.find(recipeId) else { return .stale }
+            let dish = recipe.output.itemId
+            guard try await WagonService.plan(put: dish, quantity: 1, to: user, wagonInTown: wagonInTown, on: tx) != nil else {
+                return .noRoom(withWagon: wagonInTown && WagonService.carries(dish))
+            }
+            if pot.portionsLeft == 1 {
+                try await sql.raw("DELETE FROM guild_pots WHERE guild_id = \(bind: guildId)").run()
+            } else {
+                try await sql.raw("UPDATE guild_pots SET portions_left = portions_left - 1 WHERE guild_id = \(bind: guildId)").run()
+            }
+            _ = try await WagonService.put(dish, quantity: 1, to: user, wagonInTown: wagonInTown, on: tx)
+            return .ladled(recipe: recipe)
+        } ?? .stale
     }
 }

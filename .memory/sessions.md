@@ -13,6 +13,8 @@ was shown in a unit it was not measured in.
 
 - `ec83716` (12-29) **a beast is met past its own ground** (`spec-bestiary.md` §18) — `ForestMix`, `roaming` in `tuning/exploration.json` (v39 still), the guide's line, the printed table; 981 tests, no
   migration. `tuning` → `e11926a40ff6dd62`, `spawns` → `4820d922bc475e4d`, content hash → `119a5c0a`, COMBINED → `b67fefc3f74747ae`. NOT live (a restart).
+- *(this commit, 12-29)* **portions into the bag, the house raised by a button** (`spec-guild-house.md` §13) — `GuildHouseService.ladle` for `eat`, `raise`, `Site.isGathered`; the
+  leader and the officers told when a site is full. Swift + Lingo, no migration, no new SQL, the digest unmoved. NOT live (goes with `e01bdce`).
 - `e771ac0` (12-29) **a guild's emblem, five levels of its house, the founding at 3,000 🪙** (`spec-guild-house.md` §3, §12) — `GuildEmblem`, `guilds.emblem_key` (in
   `CreateGuildHouse`, still unrun), the founding's price asked, no emoji in a guild's name, `defaultEmblem` out of the data, `/rename emblem`; 12 / 14 / 16 / 18 / 20 members, two
   officers at every level, the fourth and the fifth at 50,000 and 100,000 🪙 of worth. 972 tests; `records` → `9f006f841fe325dc`,

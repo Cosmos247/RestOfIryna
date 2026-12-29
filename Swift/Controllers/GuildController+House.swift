@@ -75,15 +75,19 @@ extension GuildController {
         let parts = data.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
         guard parts.count >= 2, parts[0] == "guild", let messageId = query.message?.messageId else { return false }
         let known: Set<String> = ["house", "give", "giveall", "gives", "givesall", "table", "dish", "cook", "potcancel", "potcancelok",
-                                  "eat", "board", "claim", "handover", "handto", "handok"]
+                                  "ladle", "raise", "board", "claim", "handover", "handto", "handok"]
         guard known.contains(parts[1]) else { return false }
 
         func answer(_ alert: String? = nil) async {
             _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(
                 callbackQueryId: query.id, text: alert, showAlert: alert != nil))
         }
+        // A line that shows for a moment and wants no tap: a portion is one of many.
+        func toast(_ text: String) async {
+            _ = try? await context.bot.answerCallbackQuery(params: TGAnswerCallbackQueryParams(callbackQueryId: query.id, text: text))
+        }
         do {
-            try await handleHouse(parts, messageId: messageId, answer: answer, context: context)
+            try await handleHouse(parts, messageId: messageId, answer: answer, toast: toast, context: context)
         } catch {
             await answer()
             throw error
@@ -91,7 +95,8 @@ extension GuildController {
         return true
     }
 
-    private func handleHouse(_ parts: [String], messageId: Int, answer: (String?) async -> Void, context: Context) async throws {
+    private func handleHouse(_ parts: [String], messageId: Int, answer: (String?) async -> Void, toast: (String) async -> Void,
+                             context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale, user = context.session
         func say(_ key: String, _ values: [String: String] = [:]) -> String { lingo.localize(key, locale: locale, interpolations: values) }
         guard let guildId = user.$guild.id, let guild = try await Guild.find(id: guildId, on: context.db) else {
@@ -104,6 +109,17 @@ extension GuildController {
         case "house":
             await answer(nil)
             await edit(try await houseScreen(guild, context: context), messageId: messageId, context: context)
+
+        case "raise" where parts.count == 3:
+            switch try await GuildHouseService.raise(to: Int(parts[2]) ?? 0, by: user, on: context.db) {
+            case .raised(let level):
+                await answer(nil)
+                try await announceHouse(level: level, context: context)
+            case .stale:        await answer(nil)
+            case .notPermitted: await answer("❌ " + say("guild.err.not_permitted"))
+            }
+            guard let now = try await Guild.find(id: guildId, on: context.db) else { return }
+            await edit(try await houseScreen(now, context: context), messageId: messageId, context: context)
 
         // A gift: how much, then the gift itself.
         case "give" where parts.count == 4:
@@ -154,13 +170,11 @@ extension GuildController {
                 await answer("🏦 " + say("guild.table.no_room", ["free": "\(free)", "need": "\(need)"]))
             }
             try await redrawTable()
-        case "eat" where parts.count == 3:
-            switch try await GuildHouseService.eat(seen: Int(parts[2]) ?? 0, by: user, on: context.db) {
-            case .ate(let recipe, let vigor, let hp):
-                await answer(nil)
-                await postStatusBanner("🍲 " + say("guild.table.eaten", ["dish": dishName(recipe, lingo: lingo, locale: locale),
-                                                                       "effect": Self.effect(vigor: vigor, hp: hp)]), context: context)
-            case .full:  await answer(say("consume.no_effect"))
+        case "ladle" where parts.count == 3:
+            switch try await GuildHouseService.ladle(parts[2], by: user, on: context.db) {
+            case .ladled(let recipe): await toast("+1 " + dishIcon(recipe) + dishName(recipe, lingo: lingo, locale: locale))
+            case .noRoom(let withWagon):
+                await answer("❌ " + say(withWagon ? "guild.vault.err.bag_and_wagon_full" : "guild.vault.err.bag_full", ["free": "0", "need": "1"]))
             case .stale: await answer(nil)
             }
             try await redrawTable()
@@ -216,8 +230,17 @@ extension GuildController {
         var rows: [[TGInlineKeyboardButton]] = []
 
         if let site = try await GuildHouseService.site(of: guild, on: context.db) {
-            lines += ["🔨 " + lingo.localize("guild.house.building", locale: locale, interpolations: ["level": "\(site.level)"]), ""]
+            lines += ["🔨 " + lingo.localize(site.isGathered ? "guild.house.gathered" : "guild.house.building", locale: locale,
+                                            interpolations: ["level": "\(site.level)"]), ""]
             lines += requirementLines(site.lines, lingo: lingo, locale: locale)
+            if site.isGathered {
+                if role(user).canManageMembers {
+                    rows.append([button("🏰 " + lingo.localize("guild.house.raise", locale: locale, interpolations: ["level": "\(site.level)"]),
+                                        "guild:raise:\(site.level)")])
+                } else {
+                    lines += ["", lingo.localize("guild.house.who_raises", locale: locale)]
+                }
+            }
             rows += try await giveRows(site.lines, heap: .site, context: context)
             if let silver = site.lines.first(where: { $0.itemId == GuildHeap.silverId }), silver.missing > 0 {
                 if user.silver > 0 { rows.append([button(lingo.localize("guild.house.give_silver", locale: locale), "guild:gives:o")]) }
@@ -362,7 +385,7 @@ extension GuildController {
     }
 
     /// The gift, its receipt, and the screen it belongs to. The last piece also
-    /// tells the guild: every member when the house grows.
+    /// tells whoever may raise the house that everything is there.
     private func perform(_ gift: Gift, quantity: Int, context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale
         let result: GuildHouseService.GiveResult
@@ -384,7 +407,7 @@ extension GuildController {
                     "dish": dishName(recipe, lingo: lingo, locale: locale), "portions": "\(portions)"])
             }
             await postStatusBanner(receipt, context: context)
-            if case .raised(let level) = finished { try await announceHouse(level: level, context: context) }
+            if case .gathered(let level) = finished { try await announceGathered(level: level, context: context) }
         case .nothing, .gone:
             await postStatusBanner("❌ " + lingo.localize("guild.heap.nothing", locale: locale), context: context)
         case .notPermitted:
@@ -397,6 +420,17 @@ extension GuildController {
         guard let guild = try await myGuild(context: context) else { return }
         try await send(heap == .site ? try await houseScreen(guild, context: context) : try await tableScreen(guild, context: context),
                        context: context)
+    }
+
+    /// To the leader and the officers, the giver apart: their own screen says it.
+    private func announceGathered(level: Int, context: Context) async throws {
+        guard let guild = try await myGuild(context: context) else { return }
+        for member in try await guild.members(on: context.db) where role(member).canManageMembers && member.id != context.session.id {
+            let path = ["capital.button.street.castle", "capital.button.guild", "guild.button.house"]
+                .map { context.lingo.localize($0, locale: member.locale) }.joined(separator: " → ")
+            await push("🔨 " + context.lingo.localize("guild.house.gathered_push", locale: member.locale, interpolations: [
+                "level": "\(level)", "path": path]), toTelegramId: member.telegramId, context: context)
+        }
     }
 
     /// «🏰 Дім гільдії «Вовки» зведено до 2 рівня!» to every member, and what it opened.
@@ -467,12 +501,18 @@ extension GuildController {
             return (text.joined(separator: "\n"), rows + [back])
 
         case .ready(let recipe, let left, let portions):
+            let dish = recipe.output.itemId
+            let held = try await WagonService.townTotal(of: dish, for: user, on: context.db)
+            let wagonInTown = try await WagonService.inTown(for: user, on: context.db)
+            let room = try await WagonService.room(for: dish, user: user, wagonInTown: wagonInTown, on: context.db)
+            let withWagon = wagonInTown && WagonService.carries(dish)
             let text = [title, "",
                         dishIcon(recipe) + say("guild.table.ready", ["dish": dishName(recipe, lingo: lingo, locale: locale), "left": "\(left)",
                                                                     "portions": "\(portions)"]),
                         say("guild.table.portion", ["effect": Self.effect(of: recipe)]), "",
-                        say("guild.table.yours", ["pools": "🍖 \(user.vigor)/\(user.maxVigor) · ❤️ \(user.hp)/\(user.effectiveMaxHp)"])]
-            return (text.joined(separator: "\n"), [[button(say("guild.table.eat"), "guild:eat:\(left)")], back])
+                        say("guild.table.have", ["have": "\(held)"]),
+                        say(withWagon ? "guild.table.free_wagon" : "guild.table.free", ["free": "\(room.bagFree + room.wagonFree)"])]
+            return (text.joined(separator: "\n"), [[button(say("guild.table.ladle"), "guild:ladle:\(recipe.id)")], back])
         }
     }
 

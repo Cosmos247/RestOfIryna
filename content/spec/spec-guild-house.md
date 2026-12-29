@@ -19,7 +19,7 @@ Everything a guild has today — 20 members, 2 officers, a vault of 3,000, a tre
 3. **Three levels**, five since 2026-12-29: the table of §3. The materials are the ones shown on 2026-12-24; the members and the vault are his own numbers.
 4. **One mechanic for the building and the pot:** any member adds, everything goes into one heap.
 5. **The pot:** whoever comes first to an empty pot picks the dish, out of those they can cook themselves. A pot is **10 portions**.
-6. **Any member eats, as many portions as they like** — so that the strong can feed the small.
+6. **Any member takes portions, as many as they like** — so that the strong can feed the small. Into the bag since 2026-12-29, a tap a portion; eaten at the table before.
 7. **A stuck pot** is cancelled by the leader or an officer; what is in it goes to the guild's vault.
 8. **Three tasks a week, all at once:** the great hunt, the far paths, the common work.
 9. **The reward goes to people alone, equally:** 50 🪙 a task to each who did at least half of their share. One player counts for two shares at most.
@@ -59,7 +59,7 @@ A lumberyard of the first level gives 15 🪵 in 5 hours, so the wood of level 2
 - The site of the next level is open from the founding on. **Any member adds, from the bag and the hired wagon in town** (the capital has no warehouse), silver from the purse.
 - **It goes into the site, not into the vault**: it takes no room there and nobody takes it back, the leader included.
 - The game takes no more than is missing. The button names what the player has; a number may be typed.
-- **The last piece raises the house by itself**, and every member is told.
+- **When everything is there the leader or an officer raises the house** by «🏰 Звести дім N рівня» (2026-12-29; the last piece did it by itself before), and every member is told.
 - Whoever leaves or is expelled leaves what they gave. A disbanded guild loses its house.
 
 ```
@@ -79,7 +79,7 @@ A lumberyard of the first level gives 15 🪵 in 5 hours, so the wood of level 2
 
 - An empty pot asks what to cook, and offers the dishes **this player** can cook. The dish sets the heap: the recipe × 10.
 - The heap fills from anybody's bag and wagon, as the building's does. The last piece cooks it.
-- **A portion is eaten at the table**: it restores what the dish restores, and is not carried away. The next pot starts when the last portion is eaten.
+- **A portion is one unit of the dish and goes into the bag**, the hired wagon after it (§13). The next pot starts when the last portion is taken.
 - **Vigor does not come out of the air.** Ten portions take exactly ten recipes, so the rule against a trickle holds. What the table adds is the dish itself: the
   innkeeper teaches the stew at estate level 5, and here a player of level 5 eats it.
 
@@ -206,3 +206,18 @@ two guilds alike**, **no emoji in a guild's name**. No guild stood on production
 - **Where it stands:** the hall and the house in place of 🏰, the list, the ratings' board (`1. 🐺 [ВВК] Вовки`), an invitation, the card in the players' chat. Not by a nickname: the
   class's sign is there already.
 - **Nothing filters it.** `/rename emblem <guild> | <emoji>` corrects a bad one (developer-only), as `/rename tag` does.
+
+## 13. Portions to take, and the button that raises the house (2026-12-29)
+
+The owner: «Нехай гравець бере порцію як одиницю страви в сумку… скільки заманеться порцій, але по одному тапу, ніби "насипає"» and «додати кнопку підтвердження підйому рівня
+дому». By quiz: the leader and the officers raise it, and they alone are told that it can be raised.
+
+- **«🥄 Насипати порцію»** puts one unit of the dish into the bag, and into the hired wagon in town when the bag is full (`GuildHouseService.ladle`). **Two quick taps are two
+  portions**, so the button counts nothing; it names the dish (`guild:ladle:<recipe>`), and an old one finds another pot shut. The answer is a passing «+1 🥘 …», not a banner: a
+  banner a tap would flood the chat. The screen says «Ви вже маєте: 3» and «Вільно в сумці: 12» («…й на возі» with
+  the wagon in town) in place of the pools; on one line, «У вас: 3 · вільно 12», the owner could not read it.
+- **What follows from it:** a portion is the same dish the kitchen makes, so it goes into the forest, the warehouse, the vault and onto the Базар. Nobody is limited to a share: one
+  member may take all ten.
+- **The site when it is full:** «🔨 Усе для дому N рівня зібрано», the leader's and the officers' button, and to the rest «Звести його може ватажок або хорунжий.» The button names
+  the level, so a second tap raises nothing (`GuildHouseService.raise`). A full site takes nothing more.
+- No new SQL and no change to the migration: the statements are those rehearsed on `artania_test` that day.

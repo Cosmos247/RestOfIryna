@@ -492,7 +492,7 @@ Every answer was read off the code and data, not recalled. Re-check the source a
 | «One slot free, found two, picked up nothing» *(fixed, live since 2026-10-23 22:46)* | Before that restart a forest find or a kill drop was taken whole or not at all, so a find of two with one slot free stayed on the ground entirely (foraging finds 1–2; 🥩 from Дикий лось, Олень-рогач, Зубр, Вепр-сікач, Дикий ведмідь and Тур, 🟫 from Скажений ведмідь drop ×2 — not Дикий кабан, which drops ×1). Now the bag takes what fits and the step says «Сумка повна — ще 1 лишається на землі.» Ready reply: «Дякуємо, це була помилка: коли в сумці лишалось менше місця, ніж знайдено, гра не брала нічого. Тепер ви забираєте стільки, скільки влазить, а решта лишається на землі.» | `ExplorationService.pickUp`, `InventoryEntry.unitsThatFit` |
 | «My armour vanished after I died» *(the edge's warning live since 2026-10-23 22:46)* | A death — the player's on the walk or the governor's on a 🏕 run — takes everything in the bag that is not WORN, except the class weapon; worn armour always stays. The Master puts bought armour IN THE BAG (the banner says only «куплено»), so a piece never put on is the usual loss. The wipe records nothing, so the base cannot show what a death took. The forest edge lists such armour and puts it on with «🛡 Одягнути». Ready reply: «Смерть у лісі забирає все із сумки, а одягнене лишається з вами. Броня від Майстра лягає в сумку — одягніть її: 🎒 Сумка → Спорядження → 🛡 Одягнути. Узлісся тепер саме нагадує про неодягнену броню, а кнопка «🛡 Одягнути» одягає її одним натиском.» | `InventoryEntry.wipeOnDeath` / `isTakenByDeath`, `DeathWipe`, `MasterService.buy`, `ExplorationController.armorBlock` |
 | The developer's bag | Unlimited for `developerUsers` (Космос, 398698463) on every path into the bag; the warehouse is not exempt. So "bag full" cannot be reproduced on that account | `InventoryEntry.canAccept` / `add` |
-| Guilds *(the house: built 2026-12-27, NOT live until its restart)* | Until then: founded from level 30 for 500 🪙, joining by invite at any level. After it: founded from level 10 for 3,000 🪙, joining from level 5; «🏰 Дім» grows to level 5 (12 / 14 / 16 / 18 / 20 players), everybody adds to one heap and nothing comes back out; from level 2 the common table, from 3 the board of tasks (50 🪙 a finished task to each who did half of a share; one player counts for two). The ratings' [ВВК] is the guild's tag; the emblem is one emoji the founder sends, unique and for good. The ranks: Ватажок (all of it), Хорунжий / Хорунжа (two at every level of the house: invites, expels a Ратник, takes from the vault and the treasury, cancels a pot), Ратник / Ратниця (adds, eats, does the week's tasks). Ready reply: «Заснувати гільдію можна з 10 рівня за 3000 срібників, вступити на запрошення — з 5-го. У столиці, в «🏰 Гільдії» → «🏰 Дім», усі разом складають матеріали й срібло на наступний рівень дому. З 2-го рівня там спільний казан, із 3-го — тижневі справи з нагородою.» | `guild.json`, `spec-guild-house.md` |
+| Guilds *(the house: built 2026-12-27, NOT live until its restart)* | Until then: founded from level 30 for 500 🪙, joining by invite at any level. After it: founded from level 10 for 3,000 🪙, joining from level 5; «🏰 Дім» grows to level 5 (12 / 14 / 16 / 18 / 20 players), everybody adds to one heap and nothing comes back out; the leader or an officer raises it by a button when everything is there; from level 2 the common table (ten portions, anyone ladles them into the bag), from 3 the board of tasks (50 🪙 a finished task to each who did half of a share; one player counts for two). The ratings' [ВВК] is the guild's tag; the emblem is one emoji the founder sends, unique and for good. The ranks: Ватажок (all of it), Хорунжий / Хорунжа (two at every level of the house: invites, expels a Ратник, takes from the vault and the treasury, cancels a pot), Ратник / Ратниця (adds, eats, does the week's tasks). Ready reply: «Заснувати гільдію можна з 10 рівня за 3000 срібників, вступити на запрошення — з 5-го. У столиці, в «🏰 Гільдії» → «🏰 Дім», усі разом складають матеріали й срібло на наступний рівень дому. З 2-го рівня там спільний казан, із 3-го — тижневі справи з нагородою.» | `guild.json`, `spec-guild-house.md` |
 | When the expedition report comes *(asked 2026-10-23)* | 🏕 A passive run: by itself, the moment the governor steps through the manor door — at the end of the chosen 30/60/90 min, sooner if he turned back (HP under half, or Vigor only for the road and nothing to eat; the waiting screen counts down to the new time), at once if he died. One message: «🏰 Ви повернулися з експедиції. Знов у маєтку.» + «🏕 Звіт експедиції» («Принесено:», or on a death what the forest took), then a level-up and broken-gear bubbles. If the send failed, «🗺 Дослідити» shows it; after a bot restart mid-run the missed strides are walked at once and the report follows. 🏃 Reconnaissance: since the 2026-10-23 22:46 restart the door adds «Принесено:» under «🏰 Ви повертаєтеся додому…» (finds less what was eaten, then 🪙 silver; a walk begun before that restart came home without it); the loss is on the death screen. Both loss lists are the WHOLE bag, not the trip's finds. Ready reply: «Звіт приходить сам, щойно намісник повертається в маєток: після обраних 30/60/90 хв, раніше — якщо він повернув назад через рани чи голод, і одразу — якщо загинув. Якщо звіт не прийшов, натисніть «🗺 Дослідити» — він покажеться там.» | `PassiveExpeditionService.runLive` / `finalizeAndPush` / `pushReportNotification`, `ExplorationController.showExploration` / `handleHomeReached` |
 | «Sell all» at the trader *(a player's ask, 2026-11-23)* | LIVE since the 2026-11-29 17:10 restart: the trader's «Скільки … продати?» gets «💰 Продати всі (N) · 🪙 M» above «❌ Скасувати» — the bag plus the wagon in town («(🎒 4 · 🫏 100)» when the wagon holds some); typing a number still works; one unit still sells on one tap. Ready reply: «Дякуємо за ідею! У наступному оновленні в Крамаря, коли обираєте товар на продаж, з'явиться кнопка «Продати всі» — з кількістю і сумою, яку ви отримаєте.» | `CapitalController.traderPromptKeyboard` / `handleTraderSellAll` |
 | How long until full HP *(asked 2026-11-22)* | HP comes back only at the estate, from nothing to full in 15 minutes (10 until the 2026-12-23 11:34 restart); not in the forest, on the road or in the capital. The profile's HP line reads «· відновиться за N хв» at the estate while short, and a busy player no longer heals slower than one who waits (the rest kept losing its fraction on every tap). Ready reply: «Здоров'я відновлюється лише в маєтку, з нуля до повного за 15 хвилин. У профілі біля здоров'я видно, за скільки хвилин воно відновиться повністю.» | `HealingMath`, `HealingService.secondsToFull`, `tuning/vigor.json` → `healing` |
@@ -702,6 +702,56 @@ Built from production's own texts (`git show 2141adb:Localizations/uk.json` agai
     «📦 Викласти все» на складі тепер пише правильно: «Викладено 1 одиницю» замість «1 одиниць».
 
     Посилання на чат гри під столицею тепер має значок: «💬 Чат гри».
+
+## The players' post of the guild's house (written 2026-12-29, NOT sent; goes out after that restart)
+
+Everything since `ec357d6`, the commit read off the server that day: production's own texts against the tree, and each commit (`e01bdce` · `bc02303` · `d56584b` · `8357e92` ·
+`71ad448` · `e771ac0` · `ec83716`). ≈ 2,550 UTF-16 units, one message. **The tarot's odds are left out**: the owner wants nothing of the pass over luck told in the guide, and the post
+says it no more than the guide does; he was told so. The thanks by a tag needs `ArtaniaChat` restarted as well as the game.
+
+    **🏰 Дім гільдії**
+
+    Гільдію тепер можна заснувати з 10-го рівня, а вступити на запрошення — з 5-го. Раніше засновували лише з 30-го. Заснування коштує 3000 🪙.
+
+    У кожної гільдії є дім у столиці, і будують його всі разом. Матеріали й срібло складають в одну купу, із сумки чи воза. Забрати покладене назад не можна. Коли все зібрано, новий рівень зводить Ватажок або Хорунжий.
+
+    1 рівень — 12 гравців, сховище на 1000
+    2 рівень — 14 гравців, сховище на 1200, 🍲 Трапезна
+    3 рівень — 16 гравців, сховище на 1400, 📜 Дошка справ
+    4 рівень — 18 гравців, сховище на 1600
+    5 рівень — 20 гравців, сховище на 1800
+
+    **🍲 Трапезна.** Хто підійшов до порожнього казана, обирає страву, яку вміє готувати сам. Продукти складають усі, і виходить 10 порцій. Кожен насипає собі в сумку, скільки хоче, і може взяти їжу в похід. Тож досвідчені гравці можуть нагодувати новачків.
+
+    **📜 Дошка справ.** Щотижня гільдія має три спільні справи: перемоги над звірами, кілометри в лісі та щоденні замовлення. За кожну виконану справу 50 🪙 отримує кожен, хто зробив хоча б половину своєї частки. Новий тиждень починається в понеділок о 12:00.
+
+    **🐺 Герб і скорочення.** Їх засновник обирає один раз. Герб — будь-яке одне емодзі, скорочення — три літери. Двох однакових не буває. Скорочення видно в рейтингах перед ніком кожного учасника: «🥇 🏹 [ВВК] Нік — 11».
+
+    **👑 Звання.** Гільдію веде Ватажок. Він може призначити двох Хорунжих: вони запрошують гравців і беруть речі зі сховища. Решта учасників — Ратники й Ратниці. За потреби Ватажок може передати гільдію іншому.
+
+    🏛 Столиця → 👑 Замкова → 🏰 Гільдії
+
+    **🐾 Звірі по всьому лісі**
+
+    Звірі більше не зникають, щойно ви пройшли їхні кілометри: кожен може трапитися й далі вглиб. Наприклад, на 20-му кілометрі, крім зубра, можна зустріти гадюку, беркута, кабана, лисицю, лося чи оленя-рогача. Але трапляються вони рідше, ніж ті, хто там удома.
+
+    Це ті самі звірі: їхня сила, досвід і здобич не змінилися. Раніше за свій перший кілометр ніхто не з'явиться, а на перших 4 кілометрах усе лишилося, як було. Те саме діє і в 🏕 Експедиції.
+
+    **🏆 Рейтинги**
+
+    З'явилася нова дошка — 🏰 Гільдії. А в кожному рейтингу тепер видно перші 50 місць. Якщо ви нижче, своє місце ви, як і раніше, побачите під списком.
+
+    👤 Профіль → 📓 Нотатник → 🏆 Рейтинги
+
+    **🤝 Подяка в чаті гравців**
+
+    Щоб подякувати гравцеві, тепер досить його тегнути: «@нік дякую за залізо!» — і він отримає +1 подяку. Відповідь «дякую» на повідомлення працює, як і раніше. Скільки у вас подяк, видно на картці: напишіть у чаті «картка».
+
+    **🔧 Дрібниці**
+
+    Довідник оновлено: розділи про гільдії та звірів.
+
+    ⚙️ Налаштування → 📖 Довідник (або /help)
 
 ## The players' post of the 12-25 release (written 2026-12-25; a `/news` went out at 21:48, 110 of 154 delivered; the owner sent it, so its exact text was not read back)
 

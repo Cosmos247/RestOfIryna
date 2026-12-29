@@ -2266,9 +2266,10 @@ Postgres's own parser alone, so walk it with two accounts first:**
 - [ ] An invitation to a player below level 5 is refused, and so is accepting one; the thirteenth member at house level 1.
 - [ ] «🏰 Дім»: a gift by the button, by a typed number, a number over what is missing; a second tap gives nothing; silver from the purse and, for the leader, from the treasury;
       Two members giving the last boards at once: the house grows once and nobody pays for what was not missing.
-- [ ] The last piece: every member is told, «🍲 Трапезна» opens at 2 and «📜 Дошка справ» at 3; a new heap is empty.
-- [ ] The pot: only the dishes one knows; two choosing at once — one pot; the officer's cancel puts the food into the vault, a full vault refuses; ten portions, several by one
-      player, a double tap eats one; full pools eat nothing.
+- [ ] The last piece: «Усе для дому 2 рівня зібрано»; the leader and the officers get the message and the button «🏰 Звести дім 2 рівня», a Ратник the line who can; two fast taps
+      raise one level. Then every member is told, «🍲 Трапезна» opens at 2 and «📜 Дошка справ» at 3; a new heap is empty.
+- [ ] The pot: only the dishes one knows; two choosing at once — one pot; the officer's cancel puts the food into the vault, a full vault refuses; «🥄 Насипати порцію» — five quick
+      taps are five units in the bag and «+1 …» each; a full bag refuses, with the wagon in town it goes there; the tenth empties the pot.
 - [ ] The board: a win, a step, a 🏕 run and a job move it; 401 wins of one player count for 400; «🎁 Забрати» pays once; Monday 12:00 turns the week and last week's silver waits.
 - [ ] Handing over: the question, both told, the old leader an officer; «🔙 Назад» of the list draws «⚙️ Керування» over it. «🏰 Гільдії» in the ratings: names alone, no medals.
 - [ ] Disbanding, leaving and 👢 ask first; «🔙 Назад» under the expulsion's question brings the card back, the card's own the list; two fast taps on «👢 Так, вигнати» expel once and keep the receipt.
