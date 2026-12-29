@@ -2258,8 +2258,8 @@ went out without a database rehearsal (asked 2026-12-23, not answered; the embed
 - [ ] 📓 → 🏆 Рейтинги → ⚔️ Рівень: «◀️ 1/5 ▶️», ◀️ from page 1 opens 5/5, its last row the 50th; an account below it reads its own line under every page.
 - [ ] An old «▶️» left in chat on a page past the fifth opens the fifth.
 
-**Added 2026-12-27 — the guild's house (`spec-guild-house.md`; NOT live: schema v39, Swift, Lingo and a MIGRATION, a restart). None of its SQL has met a database: it was parsed by
-Postgres's own parser alone, so walk it with two accounts first:**
+**Added 2026-12-27 — the guild's house (`spec-guild-house.md`; NOT live: schema v39, Swift, Lingo and a MIGRATION, a restart). Its SQL was rehearsed on
+`artania_test` on 2026-12-29 at the tree of `8d1aece` (25 checks in a rolled-back transaction, two gifts at once) and at `db02234` (15, the raising and the portions); no screen has been opened, so walk it with two accounts first:**
 - [ ] Founding: from level 10, 3,000 🪙; the name, then the tag («вв», «вв1», a taken one, «BBK» beside «ВВК» are refused and asked again, nothing paid); `[ВВК]` on every rating.
 - [ ] The emblem: 🐺 passes; «🐺🐺», a word, a sticker and an emoji another guild has are asked again; 🎲 and ❤ pass; the last question shows the guild and the silver, «🔙 Інший герб» goes
       back, two fast «✅ Заснувати гільдію» pay once; «🐺 Вовки» as a NAME is refused. The emblem on the hall, the house, the list, the ratings, an invitation, `/card`.

@@ -13,8 +13,10 @@ was shown in a unit it was not measured in.
 
 - `ec83716` (12-29) **a beast is met past its own ground** (`spec-bestiary.md` §18) — `ForestMix`, `roaming` in `tuning/exploration.json` (v39 still), the guide's line, the printed table; 981 tests, no
   migration. `tuning` → `e11926a40ff6dd62`, `spawns` → `4820d922bc475e4d`, content hash → `119a5c0a`, COMBINED → `b67fefc3f74747ae`. NOT live (a restart).
-- *(this commit, 12-29)* **portions into the bag, the house raised by a button** (`spec-guild-house.md` §13) — `GuildHouseService.ladle` for `eat`, `raise`, `Site.isGathered`; the
+- `db02234` (12-29) **portions into the bag, the house raised by a button** (`spec-guild-house.md` §13) — `GuildHouseService.ladle` for `eat`, `raise`, `Site.isGathered`; the
   leader and the officers told when a site is full. Swift + Lingo, no migration, no new SQL, the digest unmoved. NOT live (goes with `e01bdce`).
+  Rehearsed on the server's `artania_test` the same evening (the owner's word): `raise` and `ladle` as they stand in the code, 15 checks in one rolled-back transaction, a control
+  without the level's check going wrong as it must; the database read before and after, unchanged. By hand: Fluent's write into the bag and the Swift between the statements.
 - `e771ac0` (12-29) **a guild's emblem, five levels of its house, the founding at 3,000 🪙** (`spec-guild-house.md` §3, §12) — `GuildEmblem`, `guilds.emblem_key` (in
   `CreateGuildHouse`, still unrun), the founding's price asked, no emoji in a guild's name, `defaultEmblem` out of the data, `/rename emblem`; 12 / 14 / 16 / 18 / 20 members, two
   officers at every level, the fourth and the fifth at 50,000 and 100,000 🪙 of worth. 972 tests; `records` → `9f006f841fe325dc`,
@@ -1571,7 +1573,10 @@ handing over too; a «Так, розпустити» left in chat would have dis
 - The audit before the commit: «🔙 Назад» of the heirs was dumb for whoever had left the guild meanwhile, and two fast yeses to a leaving sent the hall twice. Both fixed.
 - Two sessions worked in one tree. What was only mine was built in a copy of HEAD once; a test that failed there and then was the other session's page, half-written.
 
-**Not done:** none of the house's SQL has met a database, and no screen has been opened in Telegram.
+**Not done:** no screen has been opened in Telegram.
+**Rehearsed the same night on the server's `artania_test`** (the owner's word), at the tree of `8d1aece`: the migration and the services' 14 statements, taken out of the Swift files and prepared with the bot's own
+parameter types, 25 checks as expected, all rolled back; then two connections giving at once in a schema of their own, dropped after. With the guild's row held the second waited and gave nothing for a finished
+house; the control without the lock took 20 boards for 10 missing and raised the house twice. By hand: the five tables Fluent builds and the logic between the statements of a gift.
 
 ## Session — 2026-12-27 → 12-29 (a beast past its own ground) — `ec83716`
 

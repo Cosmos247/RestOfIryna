@@ -54,8 +54,8 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 **000000 — A beast past its own ground** (`spec-bestiary.md` §18, signed off and built 12-29): goes with the next restart, beside the guild's house. A week after it compare with the
 read of 12-28 (`.memory/rebalance.md` → "Beasts past their own ground").
 
-**00000 — The guild's house** (`spec-guild-house.md`, built 12-27, `e01bdce`): **rehearse its SQL on a database before the release** (asked; the server's `artania_test` in a rolled-back
-transaction was the way on 12-24), then the owner's push and a restart. The digest COMBINED `b67fefc3f74747ae` (the tarot's odds and the beasts past their ground with it). Walk it with two accounts (`TODO.md` → Walk list, 12-27).
+**00000 — The guild's house** (`spec-guild-house.md`, built 12-27, `e01bdce`): its SQL rehearsed on the server's `artania_test` on 12-29 (25 checks in a
+rolled-back transaction, two gifts at once; 15 more for `db02234`, the button that raises the house and the portions; again if the migration or the services change), so next the owner's push and a restart. The digest COMBINED `b67fefc3f74747ae` (the tarot's odds and the beasts past their ground with it). Walk it with two accounts (`TODO.md` → Walk list, 12-27).
 
 **0000 — After the 12-25 21:46 deploy** (the owner's `/news` went out at 21:48: 110 of 154): about 01-01 compare XP an active hour at levels 14–17 (9,300 before,
 about 7,900 expected if they hunt as they did) and the share of their walks past km 25 (17%); walk the 12-24 evening and the 12-25 blocks (`TODO.md` → Walk list).

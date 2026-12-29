@@ -706,7 +706,7 @@ Built from production's own texts (`git show 2141adb:Localizations/uk.json` agai
 ## The players' post of the guild's house (written 2026-12-29, NOT sent; goes out after that restart)
 
 Everything since `ec357d6`, the commit read off the server that day: production's own texts against the tree, and each commit (`e01bdce` · `bc02303` · `d56584b` · `8357e92` ·
-`71ad448` · `e771ac0` · `ec83716`). ≈ 2,550 UTF-16 units, one message. **The tarot's odds are left out**: the owner wants nothing of the pass over luck told in the guide, and the post
+`71ad448` · `e771ac0` · `ec83716` · `db02234`). ≈ 2,600 UTF-16 units, one message. **The tarot's odds are left out**: the owner wants nothing of the pass over luck told in the guide, and the post
 says it no more than the guide does; he was told so. The thanks by a tag needs `ArtaniaChat` restarted as well as the game.
 
     **🏰 Дім гільдії**
@@ -721,7 +721,7 @@ says it no more than the guide does; he was told so. The thanks by a tag needs `
     4 рівень — 18 гравців, сховище на 1600
     5 рівень — 20 гравців, сховище на 1800
 
-    **🍲 Трапезна.** Хто підійшов до порожнього казана, обирає страву, яку вміє готувати сам. Продукти складають усі, і виходить 10 порцій. Кожен насипає собі в сумку, скільки хоче, і може взяти їжу в похід. Тож досвідчені гравці можуть нагодувати новачків.
+    **🍲 Трапезна.** Хто підійшов до порожнього казана, обирає страву, яку вміє готувати сам. Продукти складають усі, і виходить 10 порцій. Кожен насипає собі в сумку порцію за порцією, скільки хоче: таку їжу можна взяти в похід або додому. Тож досвідчені гравці можуть нагодувати новачків.
 
     **📜 Дошка справ.** Щотижня гільдія має три спільні справи: перемоги над звірами, кілометри в лісі та щоденні замовлення. За кожну виконану справу 50 🪙 отримує кожен, хто зробив хоча б половину своєї частки. Новий тиждень починається в понеділок о 12:00.
 
