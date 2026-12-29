@@ -11,9 +11,12 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
-- *(this commit, 12-29)* **a guild's emblem, five levels of its house, the founding at 3,000 🪙** (`spec-guild-house.md` §3, §12) — `GuildEmblem`, `guilds.emblem_key` (in
+- `ec83716` (12-29) **a beast is met past its own ground** (`spec-bestiary.md` §18) — `ForestMix`, `roaming` in `tuning/exploration.json` (v39 still), the guide's line, the printed table; 981 tests, no
+  migration. `tuning` → `e11926a40ff6dd62`, `spawns` → `4820d922bc475e4d`, content hash → `119a5c0a`, COMBINED → `b67fefc3f74747ae`. NOT live (a restart).
+- `e771ac0` (12-29) **a guild's emblem, five levels of its house, the founding at 3,000 🪙** (`spec-guild-house.md` §3, §12) — `GuildEmblem`, `guilds.emblem_key` (in
   `CreateGuildHouse`, still unrun), the founding's price asked, no emoji in a guild's name, `defaultEmblem` out of the data, `/rename emblem`; 12 / 14 / 16 / 18 / 20 members, two
-  officers at every level, the fourth and the fifth at 50,000 and 100,000 🪙 of worth. 972 tests, content hash → `6062f6ef`, both on this commit alone. NOT live (goes with `e01bdce`).
+  officers at every level, the fourth and the fifth at 50,000 and 100,000 🪙 of worth. 972 tests; `records` → `9f006f841fe325dc`,
+  content hash → `6062f6ef`, COMBINED → `f8b53335a2f7d4cf`, all on this commit alone. NOT live (goes with `e01bdce`).
 - `71ad448` (12-28) **the guild's screens after the owner's look** (`spec-guild-house.md` §11) — the ranks 👑 Ватажок · 🎖 Хорунжий / Хорунжа · 🧑 Ратник / Ратниця, a
   member's card behind «Керувати», 👢 and «🚪 Вийти» asked, names alone in the list and on the board, «Найбільше доклали» off the screen with `guild_gifts` kept unseen. 970
   tests, the digest unmoved. NOT live (goes with `e01bdce`).
@@ -1567,6 +1570,15 @@ handing over too; a «Так, розпустити» left in chat would have dis
 - Two sessions worked in one tree. What was only mine was built in a copy of HEAD once; a test that failed there and then was the other session's page, half-written.
 
 **Not done:** none of the house's SQL has met a database, and no screen has been opened in Telegram.
+
+## Session — 2026-12-27 → 12-29 (a beast past its own ground) — `ec83716`
+
+- **The ask:** no last kilometre for a beast, to slow the players and make the forest more interesting; a full report first.
+- **What the count showed:** the literal form fills the forest with vipers (33 → 60% of all wins) and makes it safer, so players only go deeper; it slows hard past level 24 alone. Seven shapes measured, three shown.
+- **The owner's pick:** 5% for each beast behind. Hide and meat were counted twice before the spec, the second time on the live database: my first count was twice too high for levels 7–12.
+- **Signed off** with the guide's line and the release beside the guild's house. `roaming.most` (65%) was my addition, named to the owner with the spec.
+- **Told to the owner:** it hardly slows today's leaders. Three days after the 12-25 rule the top is 19 and an hour at 16–19 pays as much as before it.
+- Checks: 981 tests, `validate --strict` clean, the digest moved in `tuning` and `spawns` alone, the game's own pick replayed. Not walked in a bot.
 
 ## Session — 2026-12-27, evening (the ratings' first fifty; the tarot's odds by level) — `bc02303` · `d56584b`
 

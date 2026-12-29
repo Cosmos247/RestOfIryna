@@ -2869,3 +2869,31 @@ The owner asked for new things to raise, «саме більше локацій,
   outpost the whole server builds.
 - **Recommended first:** the watchtower and the messenger's house, at estate levels 5 and 7, which exist.
 - **Beside it:** guilds open at level 30, so there are none yet; the owner set that himself on 2026-10-07 (told, not picked).
+
+## Beasts past their own ground — 2026-12-27 → 12-29 (the owner's pick: 5% for each beast behind; `spec-bestiary.md` §18, built 12-29)
+
+Asked: no last km for a beast, to slow the players and make the forest more interesting. **The walk model** is the one of "What an outgrown beast pays", rebuilt from its scratch package on
+the current content (loot ranges, the 12-25 rules): every depth from 1 km for levels 2–16, every second km past them, 900 walks a cell, three classes; the Forester from level 7 (+0, +1 from 10, +2 from 13, +3 from 15).
+Its base gives 82 / 714 days to 20 / 40 at 2 hours a day against the 80 / 693 recorded on 12-25. The best walk is the mean of the three best depths with 2% deaths at most.
+
+| shape | XP an hour at 5 / 10 / 17 / 20 / 30 / 36, players go deeper | the same, they walk as now | days to 40, 2 h | viper's share of wins (33% then) |
+|---|---|---|---|---|
+| no last km, today's weights | +18 / −11 / −20 / −20 / −46 / −56 | −7 / −30 / −40 / −43 / −49 / −56 | 1,272–1,388 | 60% |
+| 40% for all behind, by weight | +10 / −4 / −9 / −12 / −13 / −22 | −6 / −16 / −17 / −18 / −18 / −22 | 850–881 | 50% |
+| 40% for all behind, alike | +10 / −7 / −8 / −11 / −11 / −20 | −6 / −15 / −16 / −17 / −16 / −20 | 834–863 | 47% |
+| 60% for all behind, alike | +13 / −10 / −17 / −18 / −21 / −31 | −9 / −25 / −26 / −26 / −26 / −31 | 931–981 | 54% |
+| 25% for all behind, alike | +12 / −2 / −3 / −7 / −5 / −12 | −3 / −9 / −10 / −10 / −10 / −12 | 780–797 | 41% |
+| each beast 1.5× the one before it, no last km | +6 / −7 / −10 / −10 / −5 / −15 | −1 / −13 / −15 / −14 / −10 / −15 | 797–819 | 37% |
+| **5% for EACH behind** | −1 / −2 / −2 / −7 / −15 / −26 | −1 / −4 / −10 / −12 / −20 / −27 | **863–895** | **36%** |
+
+- **The literal form works against itself:** a weak beast pays little and hurts little. The best walk of a level-17 player costs 32% of the health instead of 63%, its depth goes from km 24 to 31, levels 4–6 climb faster.
+- A fixed share for all behind puts 40% of vipers on km 5, where the viper is the only beast behind. A share of its own for each beast starts at 5% there and grows with the depth.
+- The literal form is content alone (`depth.max` 49 and `beyondHorizon` on every beast; `validate --strict` clean). So is the 1.5× ladder (`spawnWeight`), but there the viper is under 1% past km 30.
+
+**Read off production** (read-only, on the owner's word, 2026-12-28 21:37; 165 registered, 24,219 fights since the 12-25 21:46 restart, 68 players with 5 or more): the tables in §18.6. Stock, medians at
+4–6 / 7–9 / 10–12 / 13–15 / 16–19: hides 8 / 33 / 76 / 62 / 76, raw meat 3 / 9 / 23 / 82 / 39, all food in full pools 3.6 / 6.5 / 6.0 / 10.6 / 7.3. Hides for the next upgrades 13 / 44 / 93 / 97 / 161; to the end of the game
+about 460–620 more for a player of 7 and up, plots not yet built left out. **My first count, on the fights to 12-24, was twice too high for levels 7–12**: they fought half as much after the 25th. Read the present before naming who suffers.
+
+**The 12-25 XP rule after three days:** XP an active hour, four days to 12-24 (at full XP) → since the restart: 7–9 1,417 → 1,641, 10–12 4,161 → 4,332, 13–15 8,479 → 6,678, 16–19 11,177 → 11,605. The top level is 19, three at 18. The
+brake shows at 13–15 (seven players) and not at the top (six, two levels higher than before). **The baseline for §18**, the same read: wins a day 29 / 42 / 106 / 172 / 483 and the mean km of a fight 5.1 / 6.8 / 9.0 / 11.2 / 14.3 at
+4–6 / 7–9 / 10–12 / 13–15 / 16–19; wins by beast №1–9 22 / 14 / 17 / 10 / 11 / 10 / 5 / 5 / 4%.

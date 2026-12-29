@@ -37,6 +37,9 @@ the description, «Сили на старті:», the starter weapon's stats, «
 estate pictures snowy; the road card's inline «⏳ Статус» answers a popup with the time left, the road's keyboard rides on a line above
 the card, arrival strips the button and deletes the line.
 
+**2026-12-29 — a beast is met past its own ground** (`content/spec/spec-bestiary.md` §18; schema v39 still, no migration, NOT live): each beast whose km lie behind has 5% of the
+meetings on every later km, 65% for all of them at most; whether a step brings a beast, its strength, XP and drops as before. `ForestMix`, `tuning/exploration.json` → `roaming`; the guide says it in a line.
+
 **2026-12-27 — the tarot's odds follow the level** (`content/spec/spec-vigor-chance.md` §7; schema v39 still, no migration, NOT live): the Devil and Death only from level 10; the Chariot
 and the Hanged Man from 9.1% together (as before, up to 10) to 2% at 20 and on; the rest alike. `FortuneDeck`, `fortune.json` → `minLevel` / `fade`; no screen says it.
 
