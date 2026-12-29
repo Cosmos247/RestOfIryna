@@ -2,7 +2,7 @@
   "boardLevel" : 3,
   "foundCost" : 3000,
   "foundLevelGate" : 10,
-  "joinLevelGate" : 5,
+  "joinLevelGate" : 10,
   "levels" : [
     {
       "maxOfficers" : 2,

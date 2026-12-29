@@ -205,7 +205,7 @@ RestOfIryna/
 │   │   ├── MarketCatalog.swift   # Phase 6.5 — Market tuning constants: listingFee 5🪙 (flat silver sink), maxActiveLots 5 (per seller). Pure data.
 │   │   ├── Guild.swift           # Phase 7.1 — Fluent model: one guild (name unique, the tag and the emblem [the founder's, each unique by its key], leader_id, treasury silver, motto). Read helpers: find/named(ILIKE)/all/members/memberCount/officerCount.
 │   │   ├── GuildHouse.swift # 2026-12-27 — the rows of the guild's house
-│   │   ├── GuildCatalog.swift    # Phase 7.1 — façade over `content/data/guild.json` (since 2026-12-27: founding from level 10 for 3000🪙, joining from 5, five levels of the house) + GuildRole enum (leader/officer/member; canManageMembers/canWithdrawVault). Pure data.
+│   │   ├── GuildCatalog.swift    # Phase 7.1 — façade over `content/data/guild.json` (since 2026-12-27: founding from level 10 for 3000🪙, joining from 10 too, five levels of the house) + GuildRole enum (leader/officer/member; canManageMembers/canWithdrawVault). Pure data.
 │   │   ├── GuildInvite.swift     # Phase 7.1 — Fluent model: pending (guild, invitee, inviter) invitation. Helpers: find/forInvitee/exists/clearAll. Deleted on accept/decline.
 │   │   ├── GuildVaultEntry.swift # Phase 7.1 — Fluent model: shared guild item storage (guild_id, item_id, quantity). Mirrors WarehouseEntry; stackables only. add/list/totalQuantity/totalUnits/remove.
 │   │   ├── ArenaProfile.swift    # Phase 8.3 — Fluent model: one row per fighter (honor, wins, losses, fights_today + day stamp). Lazily created on first Arena visit

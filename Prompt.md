@@ -55,7 +55,7 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 read of 12-28 (`.memory/rebalance.md` → "Beasts past their own ground").
 
 **00000 — The guild's house** (`spec-guild-house.md`, built 12-27, `e01bdce`): its SQL rehearsed on the server's `artania_test` on 12-29 (25 checks in a
-rolled-back transaction, two gifts at once; 15 more for `db02234`, the button that raises the house and the portions; again if the migration or the services change), so next the owner's push and a restart. The digest COMBINED `b67fefc3f74747ae` (the tarot's odds and the beasts past their ground with it). Walk it with two accounts (`TODO.md` → Walk list, 12-27).
+rolled-back transaction, two gifts at once; 15 more for `db02234`, the button that raises the house and the portions; again if the migration or the services change), so next the owner's push and a restart. The digest COMBINED `a02c1264efec4d9e` (the tarot's odds and the beasts past their ground with it). Walk it with two accounts (`TODO.md` → Walk list, 12-27).
 
 **0000 — After the 12-25 21:46 deploy** (the owner's `/news` went out at 21:48: 110 of 154): about 01-01 compare XP an active hour at levels 14–17 (9,300 before,
 about 7,900 expected if they hunt as they did) and the share of their walks past km 25 (17%); walk the 12-24 evening and the 12-25 blocks (`TODO.md` → Walk list).
@@ -113,7 +113,7 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 
 **Production since 2026-12-25 21:46 (`850363f`, schema v38), and the tree's:** `records e609a6f8882b5c76` · `tuning 2485b3a990a338ea` ·
 `spawns 4f775c420e668ab1` · `quests 6d21077acd388ca1` · `king 274b31695b6c84f1`, content hash `de9e56dc`, COMBINED `10646c0526fbdbad`. The tree since the guild's house (v39, not live): `records
-9f006f841fe325dc` · `tuning e11926a40ff6dd62` · `spawns 4820d922bc475e4d`, content hash `119a5c0a`, COMBINED `b67fefc3f74747ae` (the tarot's odds of 12-27, the guild's five levels and the beasts past their ground of 12-29 in it).
+294f9aeaa62c72ec` · `tuning e11926a40ff6dd62` · `spawns 4820d922bc475e4d`, content hash `700a208a`, COMBINED `a02c1264efec4d9e` (the tarot's odds of 12-27, the guild's five levels, its joining from 10 and the beasts past their ground of 12-29 in it).
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).

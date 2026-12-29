@@ -2263,7 +2263,7 @@ went out without a database rehearsal (asked 2026-12-23, not answered; the embed
 - [ ] Founding: from level 10, 3,000 🪙; the name, then the tag («вв», «вв1», a taken one, «BBK» beside «ВВК» are refused and asked again, nothing paid); `[ВВК]` on every rating.
 - [ ] The emblem: 🐺 passes; «🐺🐺», a word, a sticker and an emoji another guild has are asked again; 🎲 and ❤ pass; the last question shows the guild and the silver, «🔙 Інший герб» goes
       back, two fast «✅ Заснувати гільдію» pay once; «🐺 Вовки» as a NAME is refused. The emblem on the hall, the house, the list, the ratings, an invitation, `/card`.
-- [ ] An invitation to a player below level 5 is refused, and so is accepting one; the thirteenth member at house level 1.
+- [ ] An invitation to a player below level 10 is refused, and so is accepting one; the thirteenth member at house level 1.
 - [ ] «🏰 Дім»: a gift by the button, by a typed number, a number over what is missing; a second tap gives nothing; silver from the purse and, for the leader, from the treasury;
       Two members giving the last boards at once: the house grows once and nobody pays for what was not missing.
 - [ ] The last piece: «Усе для дому 2 рівня зібрано»; the leader and the officers get the message and the button «🏰 Звести дім 2 рівня», a Ратник the line who can; two fast taps
@@ -2276,7 +2276,7 @@ went out without a database rehearsal (asked 2026-12-23, not answered; the embed
 - [ ] «👥 Керувати»: one button a person, the card behind it; 🎖 / ⬇️ redraw the same card, two fast taps change the rank once and «… тепер хорунжий.» stays; with every place
       taken the card says «Хорунжих: 2/2» and has no 🎖; an officer sees plain members alone, with 👢 alone.
 - [ ] «👥 Учасники»: 👑 and 🎖 alone, a plain member's name bare. «Ваше звання»: 👑 Ватажок, 🎖 Хорунжий / Хорунжа, 🧑 Ратник / Ратниця; a woman raised and lowered reads «хорунжа» in both messages.
-- [ ] `/content`: schema v39, hash `119a5c0a` (the tarot's odds and the beasts past their ground with it); the guide's «🏰 Гільдії».
+- [ ] `/content`: schema v39, hash `700a208a` (the tarot's odds and the beasts past their ground with it); the guide's «🏰 Гільдії».
 
 **Added 2026-12-25 — an outgrown beast pays less, and leaner drops from the moose on (`spec-bestiary.md` §17; `572dbf8` · `662ff1e`; LIVE since the 2026-12-25 21:46 restart):**
 - [x] *(2026-12-25 21:56, four live walks of levels 7, 10 and 15: the XP stored equals the rule's to the unit)* A win over a beast 6+ levels below pays the table's XP; one 5 or fewer below pays in full.

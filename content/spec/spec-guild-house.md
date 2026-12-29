@@ -15,7 +15,7 @@ Everything a guild has today — 20 members, 2 officers, a vault of 3,000, a tre
 ## 2. Decided (the owner)
 
 1. **Founding:** from level 10, for 3,000 🪙 (1,000 until 2026-12-29, not shipped).
-2. **Joining:** from level 5, by invitation as today.
+2. **Joining:** from level 10, by invitation as today (from 5 until 2026-12-29, not shipped).
 3. **Three levels**, five since 2026-12-29: the table of §3. The materials are the ones shown on 2026-12-24; the members and the vault are his own numbers.
 4. **One mechanic for the building and the pot:** any member adds, everything goes into one heap.
 5. **The pot:** whoever comes first to an empty pot picks the dish, out of those they can cook themselves. A pot is **10 portions**.
@@ -81,7 +81,7 @@ A lumberyard of the first level gives 15 🪵 in 5 hours, so the wood of level 2
 - The heap fills from anybody's bag and wagon, as the building's does. The last piece cooks it.
 - **A portion is one unit of the dish and goes into the bag**, the hired wagon after it (§13). The next pot starts when the last portion is taken.
 - **Vigor does not come out of the air.** Ten portions take exactly ten recipes, so the rule against a trickle holds. What the table adds is the dish itself: the
-  innkeeper teaches the stew at estate level 5, and here a player of level 5 eats it.
+  innkeeper teaches the stew at estate level 5, and here a player of level 10 has it earlier.
 
 | dish | ten portions take | a portion |
 |---|---|---|

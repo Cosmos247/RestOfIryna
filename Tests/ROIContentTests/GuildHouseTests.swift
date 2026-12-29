@@ -25,7 +25,7 @@ final class GuildHouseTests: XCTestCase {
 
     func testTheShippedHouseIsTheOwners() throws {
         let guild = try XCTUnwrap(try shipped().guild)
-        XCTAssertEqual([guild.foundLevelGate, guild.foundCost, guild.joinLevelGate, guild.tagLength], [10, 3000, 5, 3])
+        XCTAssertEqual([guild.foundLevelGate, guild.foundCost, guild.joinLevelGate, guild.tagLength], [10, 3000, 10, 3])
         XCTAssertEqual(guild.levels.map(\.memberCap), [12, 14, 16, 18, 20])
         XCTAssertEqual(guild.levels.map(\.vaultUnitCap), [1000, 1200, 1400, 1600, 1800])
         XCTAssertEqual(guild.levels.map(\.maxOfficers), [2, 2, 2, 2, 2], "two at every level, the owner's word")

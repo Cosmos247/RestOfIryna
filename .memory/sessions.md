@@ -13,6 +13,8 @@ was shown in a unit it was not measured in.
 
 - `ec83716` (12-29) **a beast is met past its own ground** (`spec-bestiary.md` §18) — `ForestMix`, `roaming` in `tuning/exploration.json` (v39 still), the guide's line, the printed table; 981 tests, no
   migration. `tuning` → `e11926a40ff6dd62`, `spawns` → `4820d922bc475e4d`, content hash → `119a5c0a`, COMBINED → `b67fefc3f74747ae`. NOT live (a restart).
+- *(this commit, 12-29)* **joining a guild from level 10** (`guild.json` → `joinLevelGate`, 5 before) — the owner; data, a test and the copy that says it in words. `records` →
+  `294f9aeaa62c72ec`, content hash → `700a208a`, COMBINED → `a02c1264efec4d9e`. NOT live.
 - `db02234` (12-29) **portions into the bag, the house raised by a button** (`spec-guild-house.md` §13) — `GuildHouseService.ladle` for `eat`, `raise`, `Site.isGathered`; the
   leader and the officers told when a site is full. Swift + Lingo, no migration, no new SQL, the digest unmoved. NOT live (goes with `e01bdce`).
   Rehearsed on the server's `artania_test` the same evening (the owner's word): `raise` and `ladle` as they stand in the code, 15 checks in one rolled-back transaction, a control
