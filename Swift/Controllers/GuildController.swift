@@ -421,15 +421,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
     // MARK: - Browse / roster
 
     private func onListTapped(context: Context) async throws -> Bool {
-        let lingo = context.lingo, locale = context.session.locale
-        let guilds = try await Guild.all(on: context.db)
-        var body = "<b>\(lingo.localize("guild.list.title", locale: locale))</b>"
-        if guilds.isEmpty {
-            body += "\n\n<i>\(lingo.localize("guild.list.empty", locale: locale))</i>"
-        } else {
-            for g in guilds.prefix(30) { body += "\n\(g.emblem) \(g.name)\(tagSuffix(g.tag))" }
-        }
-        try await context.bot.sendMessage(session: context.session, text: body, parseMode: .html, replyMarkup: nil)
+        try await send(try await listScreen(context: context), context: context)
         return true
     }
 
@@ -457,16 +449,21 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             await postStatusBanner("❌ \(lingo.localize("guild.err.not_in_guild", locale: locale))", context: context)
             return true
         }
-        try await send(manageScreen(for: context.session, lingo: lingo, locale: locale), context: context)
+        try await send(try await manageScreen(for: context.session, lingo: lingo, locale: locale, on: context.db), context: context)
         return true
     }
 
-    func manageScreen(for user: User, lingo: Lingo, locale: String) -> Screen {
+    func manageScreen(for user: User, lingo: Lingo, locale: String, on db: any Database) async throws -> Screen {
         let role = user.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
         var rows: [[TGInlineKeyboardButton]] = []
         if role.canManageMembers {
             rows.append([TGInlineKeyboardButton(text: lingo.localize("guild.manage.invite_btn", locale: locale), callbackData: "guild:invite")])
             rows.append([TGInlineKeyboardButton(text: lingo.localize("guild.manage.members_btn", locale: locale), callbackData: "guild:managemembers")])
+            if let guildId = user.$guild.id {
+                let waiting = try await GuildRequestService.count(for: guildId, on: db)
+                rows.append([TGInlineKeyboardButton(text: "✉️ " + lingo.localize("guild.requests.title", locale: locale) + (waiting > 0 ? " (\(waiting))" : ""),
+                                                    callbackData: "guild:requests")])
+            }
         }
         if role == .leader {
             rows.append([TGInlineKeyboardButton(text: lingo.localize("guild.manage.handover_btn", locale: locale), callbackData: "guild:handover")])
@@ -685,8 +682,9 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
     }
 
     /// Fire-and-forget push to another player's chat (invite / kick / role notices).
-    func push(_ text: String, toTelegramId tg: Int64, context: Context) async {
-        _ = try? await context.bot.sendMessage(params: TGSendMessageParams(chatId: .chat(tg), text: text, parseMode: .html))
+    func push(_ text: String, toTelegramId tg: Int64, replyMarkup: TGReplyMarkup? = nil, context: Context) async {
+        _ = try? await context.bot.sendMessage(params: TGSendMessageParams(
+            chatId: .chat(tg), text: widenedForButtons(text, replyMarkup), parseMode: .html, replyMarkup: replyMarkup))
     }
 
     // MARK: - Vault (stackables only)
@@ -1021,7 +1019,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             // «🔙 Назад» of the list of heirs, drawn over the same message.
             await ack()
             if let messageId = query.message?.messageId, try await ctrl.myGuild(context: context) != nil {
-                await ctrl.edit(ctrl.manageScreen(for: context.session, lingo: context.lingo, locale: context.session.locale),
+                await ctrl.edit(try await ctrl.manageScreen(for: context.session, lingo: context.lingo, locale: context.session.locale, on: context.db),
                                 messageId: messageId, context: context)
             }
             return true
@@ -1083,6 +1081,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             await ack(); if let id = uuid("guild:demote:") { try await ctrl.handleSetOfficer(targetId: id, makeOfficer: false, messageId: query.message?.messageId, context: context) }; return true
         default:
             if try await ctrl.onHouseCallback(data, query: query, context: context) { return true }
+            if try await ctrl.onRequestCallback(data, query: query, context: context) { return true }
             // Unknown (e.g. a stale inline button) — hand to MainController, same as
             // CapitalController, instead of shouting "unsupported content".
             return try await MainController.onCallbackQuery(context: context)
@@ -1093,7 +1092,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
 
     /// ` [TAG]` suffix, or empty for a guild from before the founder chose one.
     /// Keeps display clean instead of showing `[]`.
-    private func tagSuffix(_ tag: String) -> String {
+    func tagSuffix(_ tag: String) -> String {
         tag.isEmpty ? "" : " [\(tag)]"
     }
 
@@ -1110,11 +1109,15 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
     private func rankSign(_ raw: String?) -> String { roleRank(raw) < roleRank(nil) ? roleBadge(raw) + " " : "" }
 
     private func roleDisplay(_ user: User, lingo: Lingo, locale: String) -> String {
+        "\(roleBadge(user.guildRole)) \(rankName(user, lingo: lingo, locale: locale))"
+    }
+
+    /// The rank alone, the profile's too. «Хорунжий / Хорунжа», «Ратник / Ратниця»;
+    /// «Ватажок» has one form (the owner, 2026-12-28).
+    func rankName(_ user: User, lingo: Lingo, locale: String) -> String {
         let role = user.guildRole.flatMap { GuildRole(rawValue: $0) } ?? .member
         let key = "guild.role.\(role.rawValue)"
-        // «Хорунжий / Хорунжа», «Ратник / Ратниця»; «Ватажок» has one form (the owner, 2026-12-28).
-        let name = role == .leader ? lingo.localize(key, locale: locale) : lingo.localize(key, gender: user.gender, locale: locale)
-        return "\(roleBadge(user.guildRole)) \(name)"
+        return role == .leader ? lingo.localize(key, locale: locale) : lingo.localize(key, gender: user.gender, locale: locale)
     }
 
     /// Sort order for the roster: leader, then officers, then members.

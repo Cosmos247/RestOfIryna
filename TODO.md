@@ -2246,7 +2246,14 @@ what shipped when, newest first.
 not. The sale to the fortune teller, the Master's smelt and his lesson
 went out without a database rehearsal (asked 2026-12-23, not answered; the embedded Postgres needs the owner's yes) — each writes silver and items, so a complaint about one is read first.
 
-**Added 2026-12-29 — a beast past its own ground (`spec-bestiary.md` §18; NOT live: Swift, content and Lingo, a restart):**
+**Added 2026-12-29 — asking to join a guild (`spec-guild-house.md` §14; NOT live: Swift, Lingo and a MIGRATION `CreateGuildRequests`, a restart):**
+- [ ] «📜 Список гільдій»: a card a guild; «✉️ Подати заявку» below level 7, to a full guild and with a guild of one's own is refused; sent, the button is «❌ Забрати заявку».
+- [ ] The notice reaches the leader and both officers; tapped in the forest, in a fight and in ⚙️ it works; the other two copies say it is answered and lose their buttons.
+- [ ] A request to a second guild: the card warns, the first guild's notice is dead. Accepted: the player is told and, in the Guildhall, holds the member's keyboard.
+- [ ] «⚙️ Керування» → «✉️ Заявки (1)»: the list, the card, both answers, «🔙 Назад»; a full guild refuses and keeps the request. An invitation still lets in as before.
+- [ ] «👤 Профіль»: «🐺 Гільдія «Вовки» [ВВК] · Ватажок» under the estate; without a guild no line.
+
+**Added 2026-12-29 — a beast past its own ground (`spec-bestiary.md` §18; LIVE since the 2026-12-29 21:19 restart):**
 - [ ] A walk to km 20: beside the bison now and then a viper, an eagle, a boar, a fox, a moose or a stag — about three meetings in ten; on km 1–4 nobody new. The 🏕 report the same.
 - [ ] «📖 Довідник» → «🐾 Звірі»: «Тут звір удома. Далі вглиб він теж трапляється, тільки рідше.» under every page, above «📖 — повний досвід».
 - [ ] About a week after the restart, against the read of 12-28 (`.memory/rebalance.md` → "Beasts past their own ground"): wins by beast, the mean km, XP an active hour, hides and meat a day.

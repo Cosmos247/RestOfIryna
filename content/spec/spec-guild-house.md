@@ -221,3 +221,23 @@ The owner: «Нехай гравець бере порцію як одиницю
 - **The site when it is full:** «🔨 Усе для дому N рівня зібрано», the leader's and the officers' button, and to the rest «Звести його може ватажок або хорунжий.» The button names
   the level, so a second tap raises nothing (`GuildHouseService.raise`). A full site takes nothing more.
 - No new SQL and no change to the migration: the statements are those rehearsed on `artania_test` that day.
+
+## 14. Asking to join (2026-12-29)
+
+The owner, after the release: «А чи може гравець сам подати заявку на вступ?» — it could not: an invitation alone, and nobody could see whom to ask. «Зроби заявки зараз.» By quiz: **one request
+a player** (a second to another guild takes the first one's place), and the card names the leader, the house's level and the members, which the list and the ratings do not.
+
+- **«📜 Список гільдій»** is buttons; behind each the card: «Ватажок», «Рівень дому», «Учасників: 9/14», «✉️ Подати заявку» or, once sent, «❌ Забрати заявку». A request that takes
+  another's place says whose before the tap.
+- **The leader and the officers** are told — «✉️ Teren, рівень 12, просить прийняти до гільдії «Вовки».» with «✅ Прийняти» and «❌ Відхилити» — wherever they are: the two buttons are
+  `greq:`, claimed in `MainController.onCallbackQuery`. The notice becomes its own answer; the copy of another manager says «Цю заявку вже розглянули або забрали.» and loses its buttons.
+  «⚙️ Керування» → «✉️ Заявки (2)» holds them all, a card behind each.
+- **Refused before anything is written:** below the joining level, a full guild, a player with a guild. A full guild met at the answer keeps the request.
+- **One way in** (`GuildService.seat`) for a request and an invitation: the place is counted under the guild's lock, and the player's own row says whether they are free
+  (`… WHERE guild_id IS NULL RETURNING`), because two guilds may take one player at the same moment, each under its own lock. Their invitations and their request go with it.
+- **Data:** `guild_requests` (`CreateGuildRequests`), UNIQUE by player, gone with the guild and the player. A replaced request has a new id, so the old notices find nothing.
+- **Nothing limits how often one may ask again** after a refusal. Told to the owner.
+- **Rehearsed on `artania_test`** the same night (the owner's word): the three statements as they stand in the code, 13 checks in one rolled-back transaction.
+
+**The profile names the guild** (2026-12-29, his yes): «🐺 Гільдія «Вовки» [ВВК] · Ватажок» under the estate's line, and nothing without a guild. Before it a player read their guild in the
+Guildhall and on the chat's card alone.

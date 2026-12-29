@@ -23,7 +23,7 @@ public enum GuildService {
     /// The member's session object when one is cached, the row otherwise:
     /// `saveAndCache` installs what it saved as the session, and a copy read
     /// from the table would undo the player's last tap.
-    private static func live(_ row: User) async -> User { await sessionCache.peek(telegramId: row.telegramId) ?? row }
+    static func live(_ row: User) async -> User { await sessionCache.peek(telegramId: row.telegramId) ?? row }
 
     // MARK: - Found
 
@@ -72,6 +72,7 @@ public enum GuildService {
         user.$guild.id = guildId
         user.guildRole = GuildRole.leader.rawValue
         try await user.saveAndCache(in: db)
+        try await GuildRequestService.clear(for: userId, on: db)
 
         return .success(guildId: guildId, name: name, tag: tag)
     }
@@ -190,6 +191,44 @@ public enum GuildService {
         return try await NameService.player(named: id, on: db)
     }
 
+    // MARK: - A place in the guild
+
+    enum Seat: Sendable {
+        case seated
+        /// The player stands in a guild already.
+        case taken
+        case full(cap: Int)
+        /// The guild is not there any more, or the request being answered is not.
+        case gone
+    }
+
+    /// The one way into a guild, for an invitation and a request alike. The last
+    /// place is counted under the guild's lock, and the player's own ROW says whether
+    /// they are free: two guilds may take one player at the same moment, each under
+    /// its own lock. Their invitations and their request go with it.
+    static func seat(_ user: User, in guildId: UUID, answering requestId: UUID? = nil, on db: any Database) async throws -> Seat {
+        guard let userId = user.id else { return .gone }
+        let seat = try await GuildHouseService.locked(guildId, on: db) { tx, sql, locked -> Seat in
+            if let requestId, try await GuildRequest.query(on: tx).filter(\.$id == requestId).count() == 0 { return .gone }
+            let cap = GuildCatalog.house(at: locked.houseLevel).memberCap
+            guard try await User.query(on: tx).filter(\.$guild.$id == guildId).count() < cap else { return .full(cap: cap) }
+            let free = try await sql.raw("""
+                UPDATE users SET guild_id = \(bind: guildId), guild_role = \(bind: GuildRole.member.rawValue)
+                WHERE id = \(bind: userId) AND guild_id IS NULL RETURNING id
+                """).first() != nil
+            guard free else { return .taken }
+            try await GuildInvite.clearAll(forInvitee: userId, on: tx)
+            try await GuildRequestService.clear(for: userId, on: tx)
+            return .seated
+        } ?? .gone
+        guard case .seated = seat else { return seat }
+        // The row is written; the live session learns of it.
+        user.$guild.id = guildId
+        user.guildRole = GuildRole.member.rawValue
+        try await user.saveAndCache(in: db)
+        return .seated
+    }
+
     // MARK: - Accept / decline invite
 
     public enum AcceptResult: Sendable {
@@ -211,32 +250,12 @@ public enum GuildService {
         // An invitation sent before the gate, or to a character a wipe took.
         if user.level < GuildCatalog.joinLevelGate { return .levelTooLow(need: GuildCatalog.joinLevelGate) }
 
-        // The last place, under the lock: two players accepting at once count
-        // one after the other.
-        let cap: Int??
-        do {
-            cap = try await GuildHouseService.locked(guildId, on: db) { tx, _, locked -> Int? in
-                let cap = GuildCatalog.house(at: locked.houseLevel).memberCap
-                guard try await guild.memberCount(on: tx) < cap else { return cap }
-                user.$guild.id = guildId
-                user.guildRole = GuildRole.member.rawValue
-                try await user.save(on: tx)
-                return nil
-            }
-        } catch {
-            // The session is the cached `User`: a place that was not given must
-            // not be saved by the next tap.
-            user.$guild.id = nil
-            user.guildRole = nil
-            throw error
+        switch try await seat(user, in: guildId, on: db) {
+        case .seated:        break
+        case .taken:         return .alreadyInGuild
+        case .full(let cap): return .guildFull(cap: cap)
+        case .gone:          return .inviteGone
         }
-        switch cap {
-        case .none:           return .inviteGone
-        case .some(.some(let cap)): return .guildFull(cap: cap)
-        case .some(.none):    break
-        }
-        try await user.saveAndCache(in: db)
-        try await GuildInvite.clearAll(forInvitee: userId, on: db)   // drop their other invites too
         return .joined(guildName: guild.name, guildTag: guild.tag)
     }
 

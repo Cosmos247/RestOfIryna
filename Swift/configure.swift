@@ -408,6 +408,8 @@ public func configure(logger: Logger) async throws {
     migrations.add(AddForestFalls())
     // Thanks in the players' group (2026-12-25), the one table the chat bot writes.
     migrations.add(CreateChatThanks())
+    // A player's own request to join a guild (2026-12-29, `spec-guild-house.md` §14).
+    migrations.add(CreateGuildRequests())
     // LAST on purpose: it truncates every table the migrations above create, so
     // anything registered after it would be wiped before it existed. Phase 11's
     // full wipe — a no-op on a fresh database, since it runs in the same batch.

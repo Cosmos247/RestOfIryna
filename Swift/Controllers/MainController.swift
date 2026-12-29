@@ -238,12 +238,14 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         // profile opens anywhere — and only while the pool is short.
         let inExpedition = try await ExplorationState.current(for: context.session, on: context.db) != nil
         let onTheRoad = try await TravelState.current(for: context.session, on: context.db) != nil
+        var guild: Guild?
+        if let guildId = context.session.$guild.id { guild = try await Guild.find(id: guildId, on: context.db) }
         let healSeconds = HealingService.secondsToFull(
             context.session,
             canRest: HealingService.canRest(context.session, inExpedition: inExpedition, onTheRoad: onTheRoad)
         )
         let text = renderProfile(session: context.session, equipped: equipped, zlatnyks: zlatnyks,
-                                 compasses: compasses, wagon: wagon,
+                                 compasses: compasses, guild: guild, wagon: wagon,
                                  horse: horse, healSeconds: healSeconds, lingo: context.lingo)
         let keyboard = profileKeyboard(lingo: context.lingo, locale: context.session.locale)
 
@@ -689,7 +691,7 @@ final class MainController: TGControllerBase, @unchecked Sendable {
     // MARK: - Profile Rendering
 
     private func renderProfile(session: User, equipped: [EquipmentSlot: InventoryEntry], zlatnyks: Int,
-                               compasses: Int,
+                               compasses: Int, guild: Guild? = nil,
                                wagon: WagonService.Status? = nil, horse: HorseService.Status? = nil,
                                healSeconds: Double? = nil, lingo: Lingo) -> String {
         let nickname = session.nickname ?? ""
@@ -791,6 +793,12 @@ final class MainController: TGControllerBase, @unchecked Sendable {
 
         let l = lingo
         let loc = session.locale
+        // «🐺 Гільдія «Вовки» [ВВК] · Ватажок» under the estate (2026-12-29, the
+        // owner's pick), and nothing without a guild.
+        let guildLine = guild.map { guild in
+            "\n\(guild.emblem) \(l.localize("profile.guild", locale: loc)) «\(TelegramHTML.escaped(guild.name))»"
+                + "\(Controllers.guildController.tagSuffix(guild.tag)) · \(Controllers.guildController.rankName(session, lingo: l, locale: loc))"
+        } ?? ""
         let xpBlock: String
         if isMaxLevel {
             xpBlock = "📖 \(l.localize("profile.xp", locale: loc)): \(l.localize("profile.xp.max", locale: loc))"
@@ -818,7 +826,7 @@ final class MainController: TGControllerBase, @unchecked Sendable {
 
         \(mainHandLine)
         🪙 \(silver) \(l.localize("unit.silver", count: silver, locale: loc))\(zlatnykLine)\(compassLine)
-        🏰 \(l.localize("profile.estate", locale: loc)) «\(estate)»
+        🏰 \(l.localize("profile.estate", locale: loc)) «\(estate)»\(guildLine)
         """
 
         // Append the fortune line last, so the cosmetic "today's card"
@@ -1013,6 +1021,12 @@ extension MainController {
         // `spec-referrals.md`), from the shop's screen or a milestone's notice.
         if data.hasPrefix(ReferralScreen.callbackPrefix) {
             try await ReferralScreen.onCallback(data, query: query, message: message, context: context)
+            return true
+        }
+        // A request to join the guild (2026-12-29, `spec-guild-house.md` §14): the
+        // notice finds its leader and officers wherever they are.
+        if data.hasPrefix(GuildController.requestPrefix) {
+            try await GuildController.onRequestNotice(data, query: query, message: message, context: context)
             return true
         }
         // The player's guide (2026-12-06, `spec-help.md`), opened from any screen

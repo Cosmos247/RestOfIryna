@@ -60,9 +60,9 @@ extension GuildController {
                          replyMarkup: TGInlineKeyboardMarkup(inlineKeyboard: screen.rows), bot: context.bot)
     }
 
-    private func role(_ user: User) -> GuildRole { user.guildRole.flatMap(GuildRole.init(rawValue:)) ?? .member }
+    func role(_ user: User) -> GuildRole { user.guildRole.flatMap(GuildRole.init(rawValue:)) ?? .member }
 
-    private func button(_ text: String, _ data: String) -> TGInlineKeyboardButton {
+    func button(_ text: String, _ data: String) -> TGInlineKeyboardButton {
         TGInlineKeyboardButton(text: text, callbackData: data)
     }
 

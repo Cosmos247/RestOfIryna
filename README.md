@@ -156,6 +156,7 @@ RestOfIryna/
 │   │   ├── MainController+Carols.swift # 2026-12-06 — the caroler's «🎶 Заколядувати» at the host's window from any screen (`crs:`); the host's «🙏 Подякувати» / «🎁 Обдарувати» (`crl:`) went 2026-12-20
 │   │   ├── InventoryController.swift     # tree nav root → category; inline Use/Eat/Equip action buttons; while a passive run is out the bag is the governor's — shown, never changed (2026-10-12)
 │   │   ├── GuildController+House.swift # 2026-12-27 — the guild's house: the building, the common table, the week's tasks, handing over (`content/spec/spec-guild-house.md`)
+│   │   ├── GuildController+Requests.swift # 2026-12-29 — asking to join a guild: the card, the requests, the notice's answer
 │   │   ├── GuildController.swift         # Phase 7.1 — capital Guildhall (routerName "guild"): found/invite/roster/kick/promote/demote/leave/disband + item vault + silver treasury
 │   │   └── ArenaController.swift        # Phase 8.3 — capital Arena (Ристалище), routerName "arena": lobby challenge, real-time duel in simultaneous rounds (lines from the viewer's side, the result screen opens with the final round), Honor ELO, daily fight budget on the GameDay boundary
 │   │
@@ -205,7 +206,8 @@ RestOfIryna/
 │   │   ├── MarketCatalog.swift   # Phase 6.5 — Market tuning constants: listingFee 5🪙 (flat silver sink), maxActiveLots 5 (per seller). Pure data.
 │   │   ├── Guild.swift           # Phase 7.1 — Fluent model: one guild (name unique, the tag and the emblem [the founder's, each unique by its key], leader_id, treasury silver, motto). Read helpers: find/named(ILIKE)/all/members/memberCount/officerCount.
 │   │   ├── GuildHouse.swift # 2026-12-27 — the rows of the guild's house
-│   │   ├── GuildCatalog.swift    # Phase 7.1 — façade over `content/data/guild.json` (since 2026-12-27: founding from level 10 for 3000🪙, joining from 10 too, five levels of the house) + GuildRole enum (leader/officer/member; canManageMembers/canWithdrawVault). Pure data.
+│   │   ├── GuildRequest.swift # 2026-12-29 — a request to join a guild
+│   │   ├── GuildCatalog.swift    # Phase 7.1 — façade over `content/data/guild.json` (since 2026-12-27: founding from level 10 for 3000🪙, joining from 7, five levels of the house) + GuildRole enum (leader/officer/member; canManageMembers/canWithdrawVault). Pure data.
 │   │   ├── GuildInvite.swift     # Phase 7.1 — Fluent model: pending (guild, invitee, inviter) invitation. Helpers: find/forInvitee/exists/clearAll. Deleted on accept/decline.
 │   │   ├── GuildVaultEntry.swift # Phase 7.1 — Fluent model: shared guild item storage (guild_id, item_id, quantity). Mirrors WarehouseEntry; stackables only. add/list/totalQuantity/totalUnits/remove.
 │   │   ├── ArenaProfile.swift    # Phase 8.3 — Fluent model: one row per fighter (honor, wins, losses, fights_today + day stamp). Lazily created on first Arena visit
@@ -221,6 +223,7 @@ RestOfIryna/
 │   │   ├── CreateHomeHauls.swift # 2026-12-19 — `home_hauls` (one a player, cascading); a new table only
 │   │   ├── CreateTavernRecords.swift # 2026-12-22 — `tavern_records`; a new table only
 │   │   ├── CreateGuildHouse.swift # 2026-12-27 — the house's level, the tag's key and five tables
+│   │   ├── CreateGuildRequests.swift # 2026-12-29 — requests to join, one a player
 │   │   ├── TeachSmeltToWorkshopOwners.swift # 2026-12-23 — whoever has the workshop counts as taught to smelt
 │   │   ├── CreateChatCards.swift # 2026-12-22 — the view the chat bot reads
 │   │   ├── AddForestFalls.swift # 2026-12-25 — `users.forest_falls` for the chat bot's card, and the view with it
@@ -357,6 +360,7 @@ RestOfIryna/
 │   │   ├── TradeStore.swift        # (2026-12-08: the invite's message id kept, so every ending closes it) Phase 6.5 (2026-06-10) — in-memory actor for the synchronous player-to-player Trade (Market → 🤝 Обмін): lobby presence + live sessions (keyed by UUID) + byUser busy-index, TTL sweeper. Methods return decision-snapshots (Telegram I/O stays in the controller). `mutateBuilding` resets only the editor's stage-1 ready-flag (2026-06-15). Not persisted — restart cancels in-flight trades.
 │   │   ├── TradeService.swift      # Phase 6.5 (2026-06-10) — DB side of the Trade. tradeableBagItems (non-equipped, non-bound bag rows; stackables summed, gear as rows) + atomic commit (validate-everything-first, then remove stacks → reassign gear rows preserving enchant/durability/tier → add stacks → swap silver — no Fluent transaction needed).
 │   │   ├── GuildHouseService.swift # 2026-12-27 — the guild's row lock, the building and the pot as heaps
+│   │   ├── GuildRequestService.swift # 2026-12-29 — asking to join and the answer
 │   │   ├── GuildTaskService.swift # 2026-12-27 — the week's tasks: counting, the board, the reward
 │   │   ├── GuildService.swift      # Phase 7.1 — DB side of guilds (no bot I/O): found / leave / disband / invite / acceptInvite / declineInvite / kick / setOfficer / depositToVault / withdrawFromVault / depositSilver / withdrawSilver. Validate-then-mutate; typed result enums; findTarget resolves @username then nickname (ILIKE).
 │   │   ├── TavernCleanupService.swift # 2026-05-20 — deletes tavern dice/darts clutter on a 24h delay (Telegram forbids deleting a private-chat dice message until it's >24h old). record(messageIds:telegramId:on:) persists a round's message ids; startSweeper(on:bot:) (in configure.swift, mirrors PlotProductionService) runs a Task.detached loop — catch-up sweep on boot + every 30 min — deleting each message + row once created_at passes deletableAfter (24h + 60s). Dice stay in chat as history until then.
