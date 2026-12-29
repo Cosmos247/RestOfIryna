@@ -25,14 +25,16 @@ final class GuildHouseTests: XCTestCase {
 
     func testTheShippedHouseIsTheOwners() throws {
         let guild = try XCTUnwrap(try shipped().guild)
-        XCTAssertEqual([guild.foundLevelGate, guild.foundCost, guild.joinLevelGate, guild.tagLength], [10, 1000, 5, 3])
-        XCTAssertEqual(guild.levels.map(\.memberCap), [10, 13, 16])
-        XCTAssertEqual(guild.levels.map(\.vaultUnitCap), [1000, 1200, 1400])
-        XCTAssertEqual(guild.levels.map(\.maxOfficers), [2, 3, 4])
-        XCTAssertEqual(guild.levels.map { $0.cost?.silver }, [nil, 2000, 6000])
+        XCTAssertEqual([guild.foundLevelGate, guild.foundCost, guild.joinLevelGate, guild.tagLength], [10, 3000, 5, 3])
+        XCTAssertEqual(guild.levels.map(\.memberCap), [12, 14, 16, 18, 20])
+        XCTAssertEqual(guild.levels.map(\.vaultUnitCap), [1000, 1200, 1400, 1600, 1800])
+        XCTAssertEqual(guild.levels.map(\.maxOfficers), [2, 2, 2, 2, 2], "two at every level, the owner's word")
+        XCTAssertEqual(guild.levels.map { $0.cost?.silver }, [nil, 2000, 6000, 12000, 24000])
         XCTAssertEqual(guild.levels.map { $0.cost?.inputs.map { "\($0.itemId)×\($0.quantity)" } ?? [] },
                        [[], ["mat.pine_lumber×1000", "mat.river_pebble×600", "mat.hide×200"],
-                        ["mat.pine_lumber×3000", "mat.river_pebble×2000", "mat.iron×150"]])
+                        ["mat.pine_lumber×3000", "mat.river_pebble×2000", "mat.iron×150"],
+                        ["mat.pine_lumber×6000", "mat.river_pebble×4000", "mat.clay×250"],
+                        ["mat.pine_lumber×12000", "mat.river_pebble×8000", "mat.iron×600"]])
         XCTAssertEqual([guild.tableLevel, guild.boardLevel, guild.potPortions], [2, 3, 10])
         XCTAssertEqual(guild.tasks.map { "\($0.id)×\($0.share)" }, ["hunt×200", "paths×300", "jobs×10"])
         XCTAssertEqual([guild.taskCapShares, guild.taskSilver], [2, 50])
@@ -40,8 +42,8 @@ final class GuildHouseTests: XCTestCase {
 
     func testTheLadderIsReadByLevel() throws {
         let guild = try XCTUnwrap(try shipped().guild)
-        XCTAssertEqual([0, 1, 2, 3, 9].map { guild.house(at: $0)?.memberCap }, [10, 10, 13, 16, 16], "clamped at both ends")
-        XCTAssertEqual([1, 2, 3, 0].map { guild.costAbove($0)?.silver }, [2000, 6000, nil, nil])
+        XCTAssertEqual([0, 1, 2, 5, 9].map { guild.house(at: $0)?.memberCap }, [12, 12, 14, 20, 20], "clamped at both ends")
+        XCTAssertEqual([1, 2, 4, 5, 0].map { guild.costAbove($0)?.silver }, [2000, 6000, 24000, nil, nil])
     }
 
     // MARK: - The rules
@@ -61,7 +63,7 @@ final class GuildHouseTests: XCTestCase {
     private func file(_ g: GuildFileDTO, join: Int? = nil, levels: [GuildLevelDTO]? = nil, table: Int? = nil, tag: Int? = nil,
                       portions: Int? = nil, tasks: [GuildTaskDTO]? = nil, cap: Int? = nil, silver: Int? = nil) -> GuildFileDTO {
         GuildFileDTO(foundCost: g.foundCost, foundLevelGate: g.foundLevelGate, joinLevelGate: join ?? g.joinLevelGate,
-                     defaultEmblem: g.defaultEmblem, nameMinLength: g.nameMinLength, nameMaxLength: g.nameMaxLength,
+                     nameMinLength: g.nameMinLength, nameMaxLength: g.nameMaxLength,
                      tagLength: tag ?? g.tagLength, levels: levels ?? g.levels, tableLevel: table ?? g.tableLevel,
                      boardLevel: g.boardLevel, potPortions: portions ?? g.potPortions, tasks: tasks ?? g.tasks,
                      taskCapShares: cap ?? g.taskCapShares, taskSilver: silver ?? g.taskSilver)
@@ -70,7 +72,7 @@ final class GuildHouseTests: XCTestCase {
     func testEachRuleFailsOnItsMistake() throws {
         XCTAssertEqual(try rules { $0 }, [])
         XCTAssertEqual(try rules { self.file($0, join: 11) }, ["guild.join_gate"])
-        XCTAssertEqual(try rules { self.file($0, table: 4) }, ["guild.room_level"])
+        XCTAssertEqual(try rules { self.file($0, table: 6) }, ["guild.room_level"])
         XCTAssertEqual(try rules { self.file($0, tag: 0) }, ["guild.tag_length"])
         XCTAssertEqual(try rules { self.file($0, portions: 0) }, ["guild.pot_portions"])
         XCTAssertEqual(try rules { self.file($0, cap: 0) }, ["guild.task_cap"])
@@ -156,5 +158,29 @@ final class GuildHouseTests: XCTestCase {
         }
         XCTAssertEqual(GuildTag.uniqueKey("BBK"), GuildTag.uniqueKey("ВВК"), "Latin look-alikes are one tag")
         XCTAssertNotEqual(GuildTag.uniqueKey("ВВК"), GuildTag.uniqueKey("ВОК"))
+    }
+    // MARK: - The emblem (2026-12-29)
+
+    func testAnEmblemIsOneEmoji() {
+        for good in ["🐺", " 🐉 ", "❤️", "🐻‍❄️", "🇺🇦", "👊🏽", "🎲"] {
+            XCTAssertEqual(GuildEmblem.read(good), good.trimmingCharacters(in: .whitespaces), good)
+        }
+        XCTAssertEqual(GuildEmblem.read("❤"), "❤️", "sent without the mark that draws it as a picture")
+        for bad in ["", "🐺🐺", "🐺 Вовки", "В", "7", "#", ":)", "🐺.", "<b>"] {
+            XCTAssertNil(GuildEmblem.read(bad), bad)
+        }
+        XCTAssertEqual(GuildEmblem.uniqueKey("❤"), GuildEmblem.uniqueKey("❤️"))
+        XCTAssertEqual(GuildEmblem.uniqueKey("👊🏽"), GuildEmblem.uniqueKey("👊"), "a skin tone makes no new emblem")
+        XCTAssertNotEqual(GuildEmblem.uniqueKey("🐻"), GuildEmblem.uniqueKey("🐻‍❄️"))
+        XCTAssertFalse(GuildEmblem.uniqueKey("👊🏽").isEmpty)
+    }
+
+    func testAGuildsNameTakesNoEmoji() {
+        func check(_ name: String, _ emoji: Bool) -> PlayerNameRules.Violation? { PlayerNameRules.violation(of: name, length: 3...24, emoji: emoji) }
+        XCTAssertNil(check("Вовки", false))
+        XCTAssertNil(check("Дар'я", false))
+        XCTAssertEqual(check("🐺 Вовки", false), .invalidCharacters)
+        XCTAssertEqual(check("Вовки 🐺", false), .invalidCharacters)
+        XCTAssertNil(check("🐺 Вовки", true), "a nickname and an estate keep theirs")
     }
 }

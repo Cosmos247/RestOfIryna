@@ -34,14 +34,15 @@ public enum GuildService {
         case notEnoughSilver(have: Int, need: Int)
         case nameTaken
         case tagTaken
+        case emblemTaken
     }
 
     /// Found a new guild led by `user`. Charges `GuildCatalog.foundCost` (burned,
     /// not seeded into the treasury), creates the `Guild`, and stamps the leader's
     /// membership. The name is assumed pre-trimmed/validated by the caller, the
-    /// tag read by `GuildTag.read`; both are unique, and the tag's index is the
-    /// judge when two founders type one at the same moment.
-    public static func found(name: String, tag: String, for user: User, on db: any Database) async throws -> FoundResult {
+    /// tag and the emblem read by `GuildTag` and `GuildEmblem`; all three are unique,
+    /// and the indexes are the judge when two founders send one at the same moment.
+    public static func found(name: String, tag: String, emblem: String, for user: User, on db: any Database) async throws -> FoundResult {
         guard user.$guild.id == nil else { return .alreadyInGuild }
         guard let userId = user.id else { return .alreadyInGuild }
         if user.level < GuildCatalog.foundLevelGate {
@@ -55,13 +56,15 @@ public enum GuildService {
         }
 
         if try await tagIsTaken(tag, on: db) { return .tagTaken }
+        if try await emblemIsTaken(emblem, on: db) { return .emblemTaken }
 
-        let guild = Guild(name: name, tag: tag, leaderID: userId)
+        let guild = Guild(name: name, tag: tag, emblem: emblem, leaderID: userId)
         do {
             try await guild.save(on: db)
         } catch {
             guard NameService.isTakenByIndex(error) else { throw error }
-            return try await Guild.named(name, on: db) != nil ? .nameTaken : .tagTaken
+            if try await Guild.named(name, on: db) != nil { return .nameTaken }
+            return try await tagIsTaken(tag, on: db) ? .tagTaken : .emblemTaken
         }
         guard let guildId = guild.id else { return .alreadyInGuild }
 
@@ -75,6 +78,11 @@ public enum GuildService {
 
     static func tagIsTaken(_ tag: String, except guildId: UUID? = nil, on db: any Database) async throws -> Bool {
         let holder = try await Guild.query(on: db).filter(\.$tagKey == GuildTag.uniqueKey(tag)).first()
+        return holder != nil && holder?.id != guildId
+    }
+
+    static func emblemIsTaken(_ emblem: String, except guildId: UUID? = nil, on db: any Database) async throws -> Bool {
+        let holder = try await Guild.query(on: db).filter(\.$emblemKey == GuildEmblem.uniqueKey(emblem)).first()
         return holder != nil && holder?.id != guildId
     }
 
@@ -134,7 +142,7 @@ public enum GuildService {
     // MARK: - Invite
 
     public enum InviteResult: Sendable {
-        case invited(inviteeTelegramId: Int64, inviteeLocale: String, inviteeNick: String, guildName: String, guildTag: String, inviterNick: String)
+        case invited(inviteeTelegramId: Int64, inviteeLocale: String, inviteeNick: String, guildName: String, guildTag: String, guildEmblem: String, inviterNick: String)
         case notPermitted
         case notInGuild
         case targetNotFound
@@ -163,7 +171,7 @@ public enum GuildService {
         try await GuildInvite(guildID: guildId, inviteeID: targetId, inviterID: actorId).save(on: db)
         return .invited(
             inviteeTelegramId: target.telegramId, inviteeLocale: target.locale, inviteeNick: target.nickname ?? "—",
-            guildName: guild.name, guildTag: guild.tag, inviterNick: actor.nickname ?? "—"
+            guildName: guild.name, guildTag: guild.tag, guildEmblem: guild.emblem, inviterNick: actor.nickname ?? "—"
         )
     }
 

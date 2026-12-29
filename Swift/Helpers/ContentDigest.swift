@@ -250,7 +250,6 @@ enum ContentDigest {
         digest.combine("join\(GuildCatalog.joinLevelGate) tag\(GuildCatalog.tagLength)")
         digest.combine(GuildCatalog.foundCost)
         digest.combine(GuildCatalog.foundLevelGate)
-        digest.combine(GuildCatalog.defaultEmblem)
         digest.combine(GuildCatalog.nameMinLength)
         digest.combine(GuildCatalog.nameMaxLength)
 

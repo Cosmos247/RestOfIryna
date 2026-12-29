@@ -28,9 +28,14 @@ final public class Guild: Model, @unchecked Sendable {
     @Field(key: "tag")
     public var tag: String
 
-    /// Cosmetic emblem emoji.
+    /// The emoji before the name, the founder's own pick, for good
+    /// (`GuildEmblem`, `spec-guild-house.md` §12).
     @Field(key: "emblem")
     public var emblem: String
+
+    /// What makes the emblem unique (`GuildEmblem.uniqueKey`), under a UNIQUE index.
+    @OptionalField(key: "emblem_key")
+    public var emblemKey: String?
 
     /// The founder / current leader. Exactly one per guild.
     @Parent(key: "leader_id")
@@ -62,12 +67,13 @@ final public class Guild: Model, @unchecked Sendable {
 
     public init() {}
 
-    public init(name: String, tag: String, emblem: String = GuildCatalog.defaultEmblem, leaderID: UUID, treasury: Int = 0, motto: String? = nil) {
+    public init(name: String, tag: String, emblem: String, leaderID: UUID, treasury: Int = 0, motto: String? = nil) {
         self.name = name
         self.tag = tag
         self.tagKey = tag.isEmpty ? nil : GuildTag.uniqueKey(tag)
         self.houseLevel = 1
         self.emblem = emblem
+        self.emblemKey = GuildEmblem.uniqueKey(emblem)
         self.$leader.id = leaderID
         self.treasury = treasury
         self.motto = motto

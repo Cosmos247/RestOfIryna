@@ -2255,8 +2255,10 @@ went out without a database rehearsal (asked 2026-12-23, not answered; the embed
 
 **Added 2026-12-27 — the guild's house (`spec-guild-house.md`; NOT live: schema v39, Swift, Lingo and a MIGRATION, a restart). None of its SQL has met a database: it was parsed by
 Postgres's own parser alone, so walk it with two accounts first:**
-- [ ] Founding: from level 10, 1,000 🪙; the name, then the tag («вв», «вв1», a taken one, «BBK» beside «ВВК» are refused and asked again, nothing paid); `[ВВК]` on every rating.
-- [ ] An invitation to a player below level 5 is refused, and so is accepting one; the eleventh member at house level 1.
+- [ ] Founding: from level 10, 3,000 🪙; the name, then the tag («вв», «вв1», a taken one, «BBK» beside «ВВК» are refused and asked again, nothing paid); `[ВВК]` on every rating.
+- [ ] The emblem: 🐺 passes; «🐺🐺», a word, a sticker and an emoji another guild has are asked again; 🎲 and ❤ pass; the last question shows the guild and the silver, «🔙 Інший герб» goes
+      back, two fast «✅ Заснувати гільдію» pay once; «🐺 Вовки» as a NAME is refused. The emblem on the hall, the house, the list, the ratings, an invitation, `/card`.
+- [ ] An invitation to a player below level 5 is refused, and so is accepting one; the thirteenth member at house level 1.
 - [ ] «🏰 Дім»: a gift by the button, by a typed number, a number over what is missing; a second tap gives nothing; silver from the purse and, for the leader, from the treasury;
       Two members giving the last boards at once: the house grows once and nobody pays for what was not missing.
 - [ ] The last piece: every member is told, «🍲 Трапезна» opens at 2 and «📜 Дошка справ» at 3; a new heap is empty.

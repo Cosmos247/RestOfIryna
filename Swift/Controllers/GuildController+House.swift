@@ -211,7 +211,7 @@ extension GuildController {
 
     private func houseScreen(_ guild: Guild, context: Context) async throws -> Screen {
         let lingo = context.lingo, locale = context.session.locale, user = context.session
-        var lines = ["🏰 <b>" + lingo.localize("guild.house.title", locale: locale, interpolations: [
+        var lines = ["\(guild.emblem) <b>" + lingo.localize("guild.house.title", locale: locale, interpolations: [
             "name": guild.name, "level": "\(guild.houseLevel)"]) + "</b>", ""]
         var rows: [[TGInlineKeyboardButton]] = []
 

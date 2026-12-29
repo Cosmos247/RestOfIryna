@@ -331,6 +331,10 @@ public actor EphemeralChatState {
             case foundName
             /// The tag, asked once the name is read (2026-12-27).
             case foundTag(name: String)
+            /// The emblem, asked once the tag is read (2026-12-29), and the question
+            /// with the price under the whole of it.
+            case foundEmblem(name: String, tag: String)
+            case foundSeal(name: String, tag: String, emblem: String)
             case inviteName
             /// How much to add to a heap of the guild's house.
             case heapItem(heap: GuildHeap, itemId: String)

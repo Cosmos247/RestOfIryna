@@ -14,9 +14,9 @@ Everything a guild has today — 20 members, 2 officers, a vault of 3,000, a tre
 
 ## 2. Decided (the owner)
 
-1. **Founding:** from level 10, for 1,000 🪙.
+1. **Founding:** from level 10, for 3,000 🪙 (1,000 until 2026-12-29, not shipped).
 2. **Joining:** from level 5, by invitation as today.
-3. **Three levels**, the table of §3. The materials are the ones shown on 2026-12-24; the members and the vault are his own numbers.
+3. **Three levels**, five since 2026-12-29: the table of §3. The materials are the ones shown on 2026-12-24; the members and the vault are his own numbers.
 4. **One mechanic for the building and the pot:** any member adds, everything goes into one heap.
 5. **The pot:** whoever comes first to an empty pot picks the dish, out of those they can cook themselves. A pot is **10 portions**.
 6. **Any member eats, as many portions as they like** — so that the strong can feed the small.
@@ -31,18 +31,28 @@ Everything a guild has today — 20 members, 2 officers, a vault of 3,000, a tre
 
 | level | members | vault | officers | the price | opens |
 |---|---|---|---|---|---|
-| 1 | 10 | 1,000 | 2 | founding, 1,000 🪙 | the hall, the vault, the treasury |
-| 2 | 13 | 1,200 | 3 | 1,000 🪵 600 🪨 200 🟫 + 2,000 🪙 | the table |
-| 3 | 16 | 1,400 | 4 | 3,000 🪵 2,000 🪨 150 🔩 + 6,000 🪙 | the board of tasks |
+| 1 | 12 | 1,000 | 2 | founding, 3,000 🪙 | the hall, the vault, the treasury |
+| 2 | 14 | 1,200 | 2 | 1,000 🪵 600 🪨 200 🟫 + 2,000 🪙 | the table |
+| 3 | 16 | 1,400 | 2 | 3,000 🪵 2,000 🪨 150 🔩 + 6,000 🪙 | the board of tasks |
+| 4 | 18 | 1,600 | 2 | 6,000 🪵 4,000 🪨 250 🧱 + 12,000 🪙 | room alone |
+| 5 | 20 | 1,800 | 2 | 12,000 🪵 8,000 🪨 600 🔩 + 24,000 🪙 | room alone |
 
-At the trader's buy prices the second level is 8,400 🪙 and the third 25,000 🪙. For one member of a full guild:
+**Five levels since 2026-12-29** (the owner: «Зроби 12/14/16/18/20»; three of 10 / 13 / 16 before, not shipped). Each costs twice the one below it from the fourth on, his pick
+over ×1.5 and ×3; the officers are two at every level, his word; the vault goes on by 200.
+
+**The founding at 3,000** (the owner, 2026-12-29) makes one rising row of the whole: 3,000 · 8,400 · 25,000 · 50,000 · 100,000, where 1,000 stood eight times under the second level.
+It is dear for one purse: on 2026-12-23 the median held 306 🪙 at levels 10–12 and 640 from 13 on, and the four jobs of a day pay about 150.
+
+At the trader's buy prices the levels are 8,400 · 25,000 · 50,000 · 100,000 🪙. For one member of a full guild:
 
 | | 🪵 | 🪨 | the rest | 🪙 |
 |---|---|---|---|---|
-| to level 2, of 10 | 100 | 60 | 20 🟫 | 200 |
-| to level 3, of 13 | 231 | 154 | 12 🔩 | 462 |
+| to level 2, of 12 | 84 | 50 | 17 🟫 | 167 |
+| to level 3, of 14 | 215 | 143 | 11 🔩 | 429 |
+| to level 4, of 16 | 375 | 250 | 16 🧱 | 750 |
+| to level 5, of 18 | 667 | 445 | 34 🔩 | 1,334 |
 
-A lumberyard of the first level gives 15 🪵 in 5 hours, so the wood of level 2 is about seven of its harvests from each of ten.
+A lumberyard of the first level gives 15 🪵 in 5 hours, so the wood of level 2 is about six of its harvests from each of twelve.
 
 ## 4. The building
 
@@ -89,11 +99,11 @@ A lumberyard of the first level gives 15 🪵 in 5 hours, so the wood of level 2
 
 ## 6. The tasks of the week
 
-| task | a member's share | half of it | one player counts for at most | 13 members | 16 members |
-|---|---|---|---|---|---|
-| ⚔️ Велике полювання — beasts defeated | 200 | 100 | 400 | 2,600 | 3,200 |
-| 🌲 Далекі стежки — km walked in the forest | 300 | 150 | 600 | 3,900 | 4,800 |
-| 📜 Спільна праця — daily jobs turned in | 10 | 5 | 20 | 130 | 160 |
+| task | a member's share | half of it | one player counts for at most | 16 members | 18 members | 20 members |
+|---|---|---|---|---|---|---|
+| ⚔️ Велике полювання — beasts defeated | 200 | 100 | 400 | 3,200 | 3,600 | 4,000 |
+| 🌲 Далекі стежки — km walked in the forest | 300 | 150 | 600 | 4,800 | 5,400 | 6,000 |
+| 📜 Спільна праця — daily jobs turned in | 10 | 5 | 20 | 160 | 180 | 200 |
 
 - **The cap is what makes it common.** The busiest player made about 1,000 wins a day on 2026-12-23 and would have closed the hunt of sixteen alone in three days. With
   the cap a task needs at least half of the guild.
@@ -140,7 +150,7 @@ The leader picks a member and confirms; the member becomes the leader, and the o
   they take it out and put it in, as anybody.
 - The rules the draft filled in, and the words on the screens, went with the sign-off.
 
-**Not in this stage:** levels past the third, trophies, the emblem, a rating by merit, guild against guild, a guild chat. **Never:** a bonus to attack, health or XP for being
+**Not in this stage:** levels past the fifth, trophies, a rating by merit, guild against guild, a guild chat. **Never:** a bonus to attack, health or XP for being
 in a guild — whoever has none would be the weaker for it.
 
 ## 10. As built
@@ -182,3 +192,17 @@ member's work who has done half, the board says «для нагороди дос
   Chieftain · Ensign · Warrior). «Лідер», «Офіцер» and «Член» are gone from every line and from the guide; the code keeps `leader` · `officer` · `member`, and «👥 Учасники»
   stays the word for all of them. A rank agrees with the one who bears it, so `RoleChangeResult` carries their gender. The name's length takes its form by the
   number («3–24 символи»).
+
+## 12. The emblem (2026-12-29)
+
+The owner: «при реєстрації гільдії додамо вибір емодзі, який закріплятиметься за гільдією». His picks: **any emoji, sent by the founder** (over a ready set of buttons, advised), **no
+two guilds alike**, **no emoji in a guild's name**. No guild stood on production then (founding was from level 30 and nobody was near it), so the default 🛡 is gone from the data.
+
+- **The founding has three questions and a price:** the name, the tag, the emblem, then the whole of it — `🐺 Вовки [ВВК]`, «Герб закріпиться за гільдією назавжди.», the silver
+  line — with «✅ Заснувати гільдію», «🔙 Інший герб» and «❌ Скасувати». Before it the silver went at the tag, unasked. What was typed waits beside the question's own message
+  (`PendingGuildInput.foundSeal`): a second tap, or a tap after a restart, pays nothing.
+- **What an emblem is:** exactly one emoji by the names' own test (`GuildEmblem.read`, `PlayerNameRules.isEmoji`). 🎲 🎯 🏀 ⚽ 🎳 🎰 sent alone reach a bot as a dice with no text and
+  are taken too (`takeWordlessEmblem`); a sticker is asked again. Unique by the picture, whatever its skin tone (`guilds.emblem_key`, a UNIQUE index in `CreateGuildHouse`).
+- **Where it stands:** the hall and the house in place of 🏰, the list, the ratings' board (`1. 🐺 [ВВК] Вовки`), an invitation, the card in the players' chat. Not by a nickname: the
+  class's sign is there already.
+- **Nothing filters it.** `/rename emblem <guild> | <emoji>` corrects a bad one (developer-only), as `/rename tag` does.

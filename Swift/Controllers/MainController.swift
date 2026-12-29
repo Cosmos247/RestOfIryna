@@ -527,8 +527,8 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         return TGInlineKeyboardMarkup(inlineKeyboard: rows)
     }
 
-    /// «1. [ВВК] Вовки» (2026-12-27, `spec-guild-house.md` §7) — the name alone,
-    /// the owner's word. No medals: the order is only who was founded first. The
+    /// «1. 🐺 [ВВК] Вовки» (2026-12-27, `spec-guild-house.md` §7) — the name
+    /// and its signs alone, the owner's word. No medals: the order is only who was founded first. The
     /// viewer's own guild is bold, as the viewer is on the other boards.
     private func renderGuildBoard(_ rows: [GuildBoardRow], lingo: Lingo, locale: String) -> String {
         let board = LeaderboardBoard.guilds
@@ -538,7 +538,7 @@ final class MainController: TGControllerBase, @unchecked Sendable {
         for row in rows {
             let tag = row.tag.isEmpty ? "" : "[\(TelegramHTML.escaped(row.tag))] "
             let name = TelegramHTML.escaped(row.name)
-            lines.append("\(row.place). \(tag)" + (row.isViewers ? "<b>\(name)</b>" : name))
+            lines.append("\(row.place). \(row.emblem) \(tag)" + (row.isViewers ? "<b>\(name)</b>" : name))
         }
         return lines.joined(separator: "\n")
     }

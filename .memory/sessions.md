@@ -11,6 +11,9 @@ Every defect in this range came from someone PLAYING; none from a test. The patt
 carrying: each was a place where the code was right and could not say so, or where a number
 was shown in a unit it was not measured in.
 
+- *(this commit, 12-29)* **a guild's emblem, five levels of its house, the founding at 3,000 🪙** (`spec-guild-house.md` §3, §12) — `GuildEmblem`, `guilds.emblem_key` (in
+  `CreateGuildHouse`, still unrun), the founding's price asked, no emoji in a guild's name, `defaultEmblem` out of the data, `/rename emblem`; 12 / 14 / 16 / 18 / 20 members, two
+  officers at every level, the fourth and the fifth at 50,000 and 100,000 🪙 of worth. 972 tests, content hash → `6062f6ef`, both on this commit alone. NOT live (goes with `e01bdce`).
 - `71ad448` (12-28) **the guild's screens after the owner's look** (`spec-guild-house.md` §11) — the ranks 👑 Ватажок · 🎖 Хорунжий / Хорунжа · 🧑 Ратник / Ратниця, a
   member's card behind «Керувати», 👢 and «🚪 Вийти» asked, names alone in the list and on the board, «Найбільше доклали» off the screen with `guild_gifts` kept unseen. 970
   tests, the digest unmoved. NOT live (goes with `e01bdce`).

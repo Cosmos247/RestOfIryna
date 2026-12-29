@@ -45,6 +45,11 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
 
             router[.callback_query(data: nil)] = GuildController.onCallbackQuery
             router.unmatched = unmatched
+            let wordless = router.unsupportedContentType
+            router.unsupportedContentType = { context in
+                if try await self.takeWordlessEmblem(context: context) { return true }
+                return try await wordless?(context) ?? false
+            }
         }
         await processRouterForEachName(router)
     }
@@ -83,6 +88,9 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             switch pending.kind {
             case .foundName:  try await handleFoundNameInput(text: text, pending: pending, context: context)
             case .foundTag(let name): try await handleFoundTagInput(text: text, name: name, pending: pending, context: context)
+            // Under the price an emoji is a change of mind, as «🔙 Інший герб» is.
+            case .foundEmblem(let name, let tag), .foundSeal(let name, let tag, _):
+                try await handleFoundEmblemInput(text: text, name: name, tag: tag, pending: pending, context: context)
             case .heapItem(let heap, let itemId): try await handleHeapInput(text: text, .item(heap, itemId), pending: pending, context: context)
             case .heapSilver(let fromTreasury): try await handleHeapInput(text: text, .silver(fromTreasury: fromTreasury), pending: pending, context: context)
             case .inviteName: try await handleInviteNameInput(text: text, pending: pending, context: context)
@@ -161,7 +169,7 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
     private func dashboardText(guild: Guild, viewer: User, context: Context) async throws -> String {
         let lingo = context.lingo, locale = viewer.locale
         let count = try await guild.memberCount(on: context.db)
-        var body = "🏰 \(guild.emblem) <b>\(guild.name)</b>\(tagSuffix(guild.tag))"
+        var body = "\(guild.emblem) <b>\(guild.name)</b>\(tagSuffix(guild.tag))"
         body += "\n\n👥 " + lingo.localize("guild.home.members_line", locale: locale, interpolations: [
             "count": "\(count)", "cap": "\(guild.house.memberCap)"
         ])
@@ -215,8 +223,8 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         // The player's name rule, at the guild's own length (2026-12-06, the
         // owner, `spec-names.md`): it was the length alone, so «<» or «&» in a
         // name broke every HTML message that printed it.
-        let violation = PlayerNameRules.violation(of: name,
-                                                  length: GuildCatalog.nameMinLength...GuildCatalog.nameMaxLength)
+        let violation = PlayerNameRules.violation(of: name, length: GuildCatalog.nameMinLength...GuildCatalog.nameMaxLength,
+                                                  emoji: false)
         if let violation {
             // Re-show the prompt in place with an error; keep pending for retry.
             let err: String
@@ -265,9 +273,8 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         lingo.localize("guild.found.tag_prompt", locale: locale, interpolations: ["name": name, "length": "\(GuildCatalog.tagLength)"])
     }
 
-    /// The three letters beside every member's name (§7), the founding's last
-    /// step: a bad or taken tag is asked again in the same message, and nothing
-    /// is paid until one is right.
+    /// The three letters beside every member's name (§7): a bad or taken tag is
+    /// asked again in the same message.
     private func handleFoundTagInput(text: String, name: String, pending: EphemeralChatState.PendingGuildInput, context: Context) async throws {
         let lingo = context.lingo, locale = context.session.locale
         let telegramId = context.session.telegramId
@@ -288,7 +295,85 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         _ = await EphemeralChatState.shared.takePendingGuildInput(telegramId: telegramId)
         _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(chatId: .chat(telegramId), messageId: pending.promptMessageId))
 
-        let result = try await GuildService.found(name: name, tag: tag, for: context.session, on: context.db)
+        try await askGuild(emblemPrompt(name: name, tag: tag, lingo: lingo, locale: locale), kind: .foundEmblem(name: name, tag: tag),
+                           context: context)
+    }
+
+    private func emblemPrompt(name: String, tag: String, lingo: Lingo, locale: String) -> String {
+        lingo.localize("guild.found.emblem_prompt", locale: locale, interpolations: ["name": name, "tag": tagSuffix(tag)])
+    }
+
+    /// The emblem (§12), one emoji of the founder's own: a bad or taken one is asked
+    /// again in the same message, a good one brings the whole guild and its price.
+    private func handleFoundEmblemInput(text: String, name: String, tag: String, pending: EphemeralChatState.PendingGuildInput,
+                                        context: Context) async throws {
+        let lingo = context.lingo, locale = context.session.locale
+        let telegramId = context.session.telegramId
+        var refusal: String?
+        let emblem = GuildEmblem.read(text)
+        if let emblem {
+            if try await GuildService.emblemIsTaken(emblem, on: context.db) { refusal = lingo.localize("guild.err.emblem_taken", locale: locale) }
+        } else {
+            refusal = lingo.localize("guild.found.emblem_invalid", locale: locale)
+        }
+        guard let emblem, refusal == nil else {
+            try await redrawEmblemQuestion(name: name, tag: tag, refusal: refusal, messageId: pending.promptMessageId, context: context)
+            return
+        }
+
+        _ = await EphemeralChatState.shared.takePendingGuildInput(telegramId: telegramId)
+        _ = try? await context.bot.deleteMessage(params: TGDeleteMessageParams(chatId: .chat(telegramId), messageId: pending.promptMessageId))
+        let seal = ["\(emblem) <b>\(name)</b>\(tagSuffix(tag))", "", lingo.localize("guild.found.emblem_note", locale: locale), "",
+                    RequirementLine.silver(have: context.session.silver, need: GuildCatalog.foundCost, lingo: lingo, locale: locale, indent: "")]
+        try await askGuild(seal.joined(separator: "\n"), kind: .foundSeal(name: name, tag: tag, emblem: emblem), extra: [
+            [TGInlineKeyboardButton(text: lingo.localize("guild.found.yes", locale: locale), callbackData: "guild:foundok")],
+            [TGInlineKeyboardButton(text: lingo.localize("guild.found.other_emblem", locale: locale), callbackData: "guild:foundother")]
+        ], context: context)
+    }
+
+    /// Telegram sends 🎲 🎯 🏀 ⚽ 🎳 🎰 alone as a dice, a message with no text, which
+    /// never reaches `unmatched`. A sticker or a photo is asked again.
+    private func takeWordlessEmblem(context: Context) async throws -> Bool {
+        guard let message = context.update.message,
+              let pending = await EphemeralChatState.shared.peekPendingGuildInput(telegramId: context.session.telegramId) else { return false }
+        switch pending.kind {
+        case .foundEmblem(let name, let tag), .foundSeal(let name, let tag, _):
+            try await handleFoundEmblemInput(text: message.dice?.emoji ?? "", name: name, tag: tag, pending: pending, context: context)
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func redrawEmblemQuestion(name: String, tag: String, refusal: String? = nil, messageId: Int, context: Context) async throws {
+        let lingo = context.lingo, locale = context.session.locale
+        await EphemeralChatState.shared.setPendingGuildInput(
+            telegramId: context.session.telegramId,
+            input: EphemeralChatState.PendingGuildInput(kind: .foundEmblem(name: name, tag: tag), promptMessageId: messageId))
+        await editScreen(chatId: .chat(context.session.telegramId), messageId: messageId, isPhoto: false,
+                         text: emblemPrompt(name: name, tag: tag, lingo: lingo, locale: locale) + (refusal.map { "\n\n❌ \($0)" } ?? ""),
+                         replyMarkup: cancelKeyboard(lingo: lingo, locale: locale), bot: context.bot)
+    }
+
+    /// «✅ Заснувати гільдію» and «🔙 Інший герб» under the price. What was typed is
+    /// kept beside the question's own message, so a second tap — and a question that
+    /// a restart forgot — finds nothing, pays nothing and goes.
+    func answerFoundSeal(yes: Bool, messageId: Int?, context: Context) async throws {
+        let telegramId = context.session.telegramId
+        guard let messageId else { return }
+        guard let pending = await EphemeralChatState.shared.peekPendingGuildInput(telegramId: telegramId),
+              pending.promptMessageId == messageId, case .foundSeal(let name, let tag, let emblem) = pending.kind else {
+            await Self.cancelQuestion(messageId: messageId, context: context)
+            return
+        }
+        guard yes else { return try await redrawEmblemQuestion(name: name, tag: tag, messageId: messageId, context: context) }
+        await Self.cancelQuestion(messageId: messageId, context: context)
+        try await found(name: name, tag: tag, emblem: emblem, context: context)
+    }
+
+    private func found(name: String, tag: String, emblem: String, context: Context) async throws {
+        let lingo = context.lingo, locale = context.session.locale
+        let result = try await GuildService.found(name: name, tag: tag, emblem: emblem, for: context.session, on: context.db)
         switch result {
         case .success(_, let gname, let tag):
             await postStatusBanner("✅ \(lingo.localize("guild.found.success", locale: locale, interpolations: ["name": gname, "tag": tagSuffix(tag)]))", context: context)
@@ -301,8 +386,14 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             await postStatusBanner("❌ \(lingo.localize("guild.err.not_enough_silver", locale: locale, interpolations: ["need": "\(need)", "have": "\(have)"]))", context: context)
         case .nameTaken:
             await postStatusBanner("❌ \(lingo.localize("guild.err.name_taken", locale: locale))", context: context)
+        // Taken while the founder was choosing: only that step is asked again.
         case .tagTaken:
             await postStatusBanner("❌ \(lingo.localize("guild.err.tag_taken", locale: locale))", context: context)
+            try await askGuild(tagPrompt(name: name, lingo: lingo, locale: locale), kind: .foundTag(name: name), context: context)
+        case .emblemTaken:
+            await postStatusBanner("❌ \(lingo.localize("guild.err.emblem_taken", locale: locale))", context: context)
+            try await askGuild(emblemPrompt(name: name, tag: tag, lingo: lingo, locale: locale), kind: .foundEmblem(name: name, tag: tag),
+                               context: context)
         }
     }
 
@@ -443,8 +534,8 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
         guard !identifier.isEmpty else { return }
 
         switch try await GuildService.invite(targetIdentifier: identifier, by: context.session, on: context.db) {
-        case .invited(let tg, let loc, let nick, let gname, let gtag, let inviter):
-            let notice = "🏰 " + lingo.localize("guild.invite.push", locale: loc, interpolations: ["inviter": inviter, "name": gname, "tag": tagSuffix(gtag)])
+        case .invited(let tg, let loc, let nick, let gname, let gtag, let emblem, let inviter):
+            let notice = "\(emblem) " + lingo.localize("guild.invite.push", locale: loc, interpolations: ["inviter": inviter, "name": gname, "tag": tagSuffix(gtag)])
             await push(notice, toTelegramId: tg, context: context)
             await postStatusBanner("✅ \(lingo.localize("guild.invite.sent", locale: locale, interpolations: ["nick": nick]))", context: context)
         case .notPermitted:  await postStatusBanner("❌ \(lingo.localize("guild.err.not_permitted", locale: locale))", context: context)
@@ -924,6 +1015,8 @@ final class GuildController: TGControllerBase, @unchecked Sendable {
             await ack()
             if let message = query.message { await cancelQuestion(messageId: message.messageId, context: context) }
             return true
+        case data == "guild:foundok" || data == "guild:foundother":
+            await ack(); try await ctrl.answerFoundSeal(yes: data == "guild:foundok", messageId: query.message?.messageId, context: context); return true
         case data == "guild:manage":
             // «🔙 Назад» of the list of heirs, drawn over the same message.
             await ack()

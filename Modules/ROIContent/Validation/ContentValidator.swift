@@ -925,8 +925,6 @@ public enum ContentValidator {
                     rule: "guild.negative_cost", "foundCost must not be negative")
             require(guild.foundLevelGate >= 1, file: file, path: "foundLevelGate",
                     rule: "guild.level_gate", "foundLevelGate must be >= 1, found \(guild.foundLevelGate)")
-            require(!guild.defaultEmblem.isEmpty, file: file, path: "defaultEmblem",
-                    rule: "guild.empty_emblem", "defaultEmblem must not be empty")
             require(guild.nameMinLength >= 1, file: file, path: "nameMinLength",
                     rule: "guild.name_bounds", "nameMinLength must be >= 1, found \(guild.nameMinLength)")
             require(guild.nameMaxLength >= guild.nameMinLength, file: file, path: "nameMaxLength",

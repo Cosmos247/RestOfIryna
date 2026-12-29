@@ -25,7 +25,7 @@ final class CapitalCatalogTests: XCTestCase {
     func testGuildFileRejectsAMissingScalar() {
         // Everything but `joinLevelGate`.
         let json = Data(#"""
-        {"foundCost":500,"foundLevelGate":5,"defaultEmblem":"🛡","nameMinLength":3,"nameMaxLength":24,"tagLength":3,
+        {"foundCost":500,"foundLevelGate":5,"nameMinLength":3,"nameMaxLength":24,"tagLength":3,
          "levels":[{"memberCap":10,"maxOfficers":2,"vaultUnitCap":1000}],"tableLevel":1,"boardLevel":1,"potPortions":10,
          "tasks":[],"taskCapShares":2,"taskSilver":50}
         """#.utf8)
@@ -89,7 +89,7 @@ final class CapitalCatalogTests: XCTestCase {
                  "nameMinLength": 3, "nameMaxLength": 24, "vaultUnitCap": 3000]
         mutate(&v)
         return GuildFileDTO(foundCost: v["foundCost"]!, foundLevelGate: v["foundLevelGate"]!, joinLevelGate: 1,
-                            defaultEmblem: "🛡", nameMinLength: v["nameMinLength"]!, nameMaxLength: v["nameMaxLength"]!,
+                            nameMinLength: v["nameMinLength"]!, nameMaxLength: v["nameMaxLength"]!,
                             tagLength: 3,
                             levels: [GuildLevelDTO(memberCap: v["memberCap"]!, maxOfficers: v["maxOfficers"]!,
                                                    vaultUnitCap: v["vaultUnitCap"]!)],

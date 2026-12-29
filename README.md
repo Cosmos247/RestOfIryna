@@ -203,9 +203,9 @@ RestOfIryna/
 │   │   ├── MasterCatalog.swift   # Phase 6.5 — the Master's shop economics (armor buy prices — the only armour source; ×5/3 on 2026-10-05 with the durability 30 → 50 — armor repair formula = price × fraction × missing ÷ the piece's own starting durability, weapon repair ½🪙/point since 2026-12-23, enchant steps + cap 5). **2026-10-06**: the enchant is the armour's ladder — each step carries an item level, `enchantScale(level:for:)` lifts a piece by `EnchantLadderRules.scale` at `enchantGrowthShare` (0.75), and the price (50 × level² silver a piece) is its only gate; the 4% of Phase 6 and the flat curve before it are gone. Pure data; durability runtime lives in GearConditionService.
 │   │   ├── MarketListing.swift   # Phase 6.5 — Fluent model: one live player-to-player lot (seller_id, item_id, quantity, price, created_at). unitPrice computed; read helpers (allActive/forSeller/forItem/find/activeCount/itemSummaries for the item-grouped board). Escrow lives on the row.
 │   │   ├── MarketCatalog.swift   # Phase 6.5 — Market tuning constants: listingFee 5🪙 (flat silver sink), maxActiveLots 5 (per seller). Pure data.
-│   │   ├── Guild.swift           # Phase 7.1 — Fluent model: one guild (name unique, tag [admin-assigned, may be empty], emblem, leader_id, treasury silver, motto). Read helpers: find/named(ILIKE)/all/members/memberCount/officerCount.
+│   │   ├── Guild.swift           # Phase 7.1 — Fluent model: one guild (name unique, the tag and the emblem [the founder's, each unique by its key], leader_id, treasury silver, motto). Read helpers: find/named(ILIKE)/all/members/memberCount/officerCount.
 │   │   ├── GuildHouse.swift # 2026-12-27 — the rows of the guild's house
-│   │   ├── GuildCatalog.swift    # Phase 7.1 — façade over `content/data/guild.json` (since 2026-12-27: founding from level 10 for 1000🪙, joining from 5, three levels of the house) + GuildRole enum (leader/officer/member; canManageMembers/canWithdrawVault). Pure data.
+│   │   ├── GuildCatalog.swift    # Phase 7.1 — façade over `content/data/guild.json` (since 2026-12-27: founding from level 10 for 3000🪙, joining from 5, five levels of the house) + GuildRole enum (leader/officer/member; canManageMembers/canWithdrawVault). Pure data.
 │   │   ├── GuildInvite.swift     # Phase 7.1 — Fluent model: pending (guild, invitee, inviter) invitation. Helpers: find/forInvitee/exists/clearAll. Deleted on accept/decline.
 │   │   ├── GuildVaultEntry.swift # Phase 7.1 — Fluent model: shared guild item storage (guild_id, item_id, quantity). Mirrors WarehouseEntry; stackables only. add/list/totalQuantity/totalUnits/remove.
 │   │   ├── ArenaProfile.swift    # Phase 8.3 — Fluent model: one row per fighter (honor, wins, losses, fights_today + day stamp). Lazily created on first Arena visit
@@ -1038,8 +1038,8 @@ the hunter's winter fire bakes potatoes too, three portions in all (content sche
 **In the same restart** (`572dbf8` · `662ff1e`, content schema v38): a beast more than 5 levels below the player pays less XP (−5% a level, never below
 70%), and from the moose on a kill gives 1–2 meat at 60% and hide at 40% (`content/spec/spec-bestiary.md` §17).
 **Built 2026-12-27, not live yet** (one migration, `CreateGuildHouse`; content schema v39): **the guild's house** (`content/spec/spec-guild-house.md`) — founding from level 10,
-three levels built by all members into one heap, a common table, three tasks a week, a tag `[ВВК]` by the name in the ratings, a board of guilds, handing the guild over.
-The ranks are Ватажок · Хорунжий / Хорунжа · Ратник / Ратниця (2026-12-28; `leader` · `officer` · `member` in the code), and each member has a card.
+five levels (12 / 14 / 16 / 18 / 20 members) built by all into one heap, a common table, three tasks a week, a tag `[ВВК]` by the name in the ratings, a board of guilds, handing the guild over.
+The ranks are Ватажок · Хорунжий / Хорунжа · Ратник / Ратниця (2026-12-28; `leader` · `officer` · `member` in the code), and each member has a card. The founder sends one emoji as the emblem, no two alike (2026-12-29).
 **In the same restart:** the ratings end at the first fifty (`bc02303`); the tarot's odds follow the player's level — no Devil or Death below 10, the Chariot and the Hanged Man
 rare by 20 (`content/spec/spec-vigor-chance.md` §7).
 - Ad texts for channels and chats: [`content/ads.md`](./content/ads.md).

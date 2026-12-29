@@ -5,14 +5,14 @@
 //  Created by Dmytro Ihnatyuhin on 27.12.2026.
 //
 //  The guild's house (`content/spec/spec-guild-house.md` §10): the house's level
-//  and the tag's unique key on `guilds`, and five small tables — the two heaps,
+//  and the unique keys of the tag and the emblem on `guilds`, and five small tables — the two heaps,
 //  who gave how much, the pot, the week's size and the week's work. Everything
 //  hangs on the guild and goes with it.
 //
 //  A guild from before starts at level 1 with an empty site. It keeps its
 //  members and its vault, over the level's room if it had more; it only cannot
-//  add to them. A tag the owner had given by hand gets its key; of two alike the
-//  older keeps it.
+//  add to them. A tag the owner had given by hand gets its key, and so does the
+//  emblem; of two alike the older keeps it.
 //
 
 import Fluent
@@ -30,7 +30,7 @@ struct CreateGuildHouse: AsyncMigration {
         }
     }
 
-    private struct TagRow: Decodable { let id: UUID; let tag: String }
+    private struct OldRow: Decodable { let id: UUID; let tag: String; let emblem: String }
 
     func prepare(on database: any Database) async throws {
         try await database.transaction { tx in
@@ -40,13 +40,20 @@ struct CreateGuildHouse: AsyncMigration {
             try await sql.raw("ALTER TABLE guilds ADD COLUMN house_level BIGINT NOT NULL DEFAULT 1").run()
             try await sql.raw("ALTER TABLE guilds ADD COLUMN tag_key TEXT").run()
 
-            var taken = Set<String>()
-            for row in try await sql.raw("SELECT id, tag FROM guilds WHERE tag <> '' ORDER BY created_at, id").all(decoding: TagRow.self) {
-                let key = GuildTag.uniqueKey(row.tag)
-                guard !key.isEmpty, taken.insert(key).inserted else { continue }
-                try await sql.raw("UPDATE guilds SET tag_key = \(bind: key) WHERE id = \(bind: row.id)").run()
+            try await sql.raw("ALTER TABLE guilds ADD COLUMN emblem_key TEXT").run()
+
+            var tags = Set<String>(), emblems = Set<String>()
+            for row in try await sql.raw("SELECT id, tag, emblem FROM guilds ORDER BY created_at, id").all(decoding: OldRow.self) {
+                let tag = GuildTag.uniqueKey(row.tag), emblem = GuildEmblem.uniqueKey(row.emblem)
+                if !tag.isEmpty, tags.insert(tag).inserted {
+                    try await sql.raw("UPDATE guilds SET tag_key = \(bind: tag) WHERE id = \(bind: row.id)").run()
+                }
+                if !emblem.isEmpty, emblems.insert(emblem).inserted {
+                    try await sql.raw("UPDATE guilds SET emblem_key = \(bind: emblem) WHERE id = \(bind: row.id)").run()
+                }
             }
             try await sql.raw("CREATE UNIQUE INDEX guilds_tag_key_unique ON guilds (tag_key)").run()
+            try await sql.raw("CREATE UNIQUE INDEX guilds_emblem_key_unique ON guilds (emblem_key)").run()
 
             try await tx.schema("guild_heaps").id()
                 .field("guild_id", .uuid, .required, .references("guilds", "id", onDelete: .cascade))
@@ -94,6 +101,7 @@ struct CreateGuildHouse: AsyncMigration {
             }
             guard let sql = tx as? any SQLDatabase else { throw HouseError.notSQL(driver: "\(type(of: tx))") }
             try await sql.raw("ALTER TABLE guilds DROP COLUMN IF EXISTS tag_key").run()
+            try await sql.raw("ALTER TABLE guilds DROP COLUMN IF EXISTS emblem_key").run()
             try await sql.raw("ALTER TABLE guilds DROP COLUMN IF EXISTS house_level").run()
         }
     }

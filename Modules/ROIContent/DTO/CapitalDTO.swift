@@ -208,8 +208,6 @@ public struct GuildFileDTO: Codable, Sendable {
     public let foundLevelGate: Int
     /// The player level an invitation asks for.
     public let joinLevelGate: Int
-    /// Cosmetic emblem used when the founder doesn't pick one.
-    public let defaultEmblem: String
     public let nameMinLength: Int
     public let nameMaxLength: Int
     /// Letters in the tag beside a member's name.
@@ -227,14 +225,13 @@ public struct GuildFileDTO: Codable, Sendable {
     /// What a finished task pays each member who did half of a share.
     public let taskSilver: Int
 
-    public init(foundCost: Int, foundLevelGate: Int, joinLevelGate: Int, defaultEmblem: String,
+    public init(foundCost: Int, foundLevelGate: Int, joinLevelGate: Int,
                 nameMinLength: Int, nameMaxLength: Int, tagLength: Int, levels: [GuildLevelDTO],
                 tableLevel: Int, boardLevel: Int, potPortions: Int, tasks: [GuildTaskDTO],
                 taskCapShares: Int, taskSilver: Int) {
         self.foundCost = foundCost
         self.foundLevelGate = foundLevelGate
         self.joinLevelGate = joinLevelGate
-        self.defaultEmblem = defaultEmblem
         self.nameMinLength = nameMinLength
         self.nameMaxLength = nameMaxLength
         self.tagLength = tagLength

@@ -49,6 +49,7 @@ After this spec:
   0️⃣–9️⃣, an ASCII character with the emoji selector (8️, #️) — and a symbol drawn as text by default (©) unless it carries the
   selector (❤️). An emoji is bounded (the review, 2026-12-06): a picture followed only by the selector, a skin tone, a joiner and the
   next picture, or tag characters after 🏴, at most ten scalars — no mark-stacked or endlessly joined grapheme passes.
+- **A guild's name takes no emoji since 2026-12-29**: it has an emblem of its own (`spec-guild-house.md` §12).
 - **The core** — the name without its emoji — keeps today's lengths: nickname 2–20, estate 2–30, guild 3–24. An emoji does not
   count towards them. (The draft's "at least two letters" was not asked and is not built: «12» stays a valid nickname, as today.)
 

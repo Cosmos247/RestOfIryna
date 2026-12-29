@@ -47,8 +47,6 @@ public enum GuildCatalog {
     public static var foundCost: Int { Catalogs.current.guild.foundCost }
     /// Minimum player level required to found a guild.
     public static var foundLevelGate: Int { Catalogs.current.guild.foundLevelGate }
-    /// Default cosmetic emblem when the founder doesn't pick one.
-    public static var defaultEmblem: String { Catalogs.current.guild.defaultEmblem }
 
     /// Guild-name validation bounds (mirrors the registration nickname rules).
     public static var nameMinLength: Int { Catalogs.current.guild.nameMinLength }

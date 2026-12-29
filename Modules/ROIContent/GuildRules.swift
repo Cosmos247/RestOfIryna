@@ -6,7 +6,7 @@
 //
 //  The arithmetic of a guild's house (`content/spec/spec-guild-house.md`), with
 //  no database: what a heap takes, who gave most, what counts toward a task of
-//  the week, which week it is, and what a guild's tag may be.
+//  the week, which week it is, and what a guild's tag and emblem may be.
 //
 
 import Foundation
@@ -133,4 +133,22 @@ public enum GuildTag {
     public static func uniqueKey(_ tag: String) -> String { PlayerNameRules.uniqueKey(tag) }
 
     private static let letters = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ")
+}
+
+/// The emblem before a guild's name (§12): one emoji of the founder's own, and no
+/// two guilds have one alike.
+public enum GuildEmblem {
+
+    /// What was sent, as the emblem it makes, or nil when it is not exactly one emoji.
+    public static func read(_ typed: String) -> String? {
+        let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Some keyboards send ❤ and ☀ without the selector that draws them as pictures.
+        return [text, text + "\u{FE0F}"].first { $0.count == 1 && $0.allSatisfy(PlayerNameRules.isEmoji) }
+    }
+
+    /// What makes two emblems one: the picture, whatever its skin tone and however
+    /// the keyboard marked it.
+    public static func uniqueKey(_ emblem: String) -> String {
+        String(String.UnicodeScalarView(emblem.unicodeScalars.filter { $0.value != 0xFE0F && !$0.properties.isEmojiModifier }))
+    }
 }

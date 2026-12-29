@@ -76,11 +76,12 @@ public enum PlayerNameRules {
     }
 
     /// Nil when `text` is a valid name whose core — the name without the emoji
-    /// at its ends — has a length in `length`.
-    public static func violation(of text: String, length: ClosedRange<Int>) -> Violation? {
+    /// at its ends — has a length in `length`. `emoji: false` allows none at all: a
+    /// guild's emoji is its emblem (the owner, 2026-12-29).
+    public static func violation(of text: String, length: ClosedRange<Int>, emoji: Bool = true) -> Violation? {
         if text.first?.isWhitespace == true || text.last?.isWhitespace == true { return .edgeSpace }
         if text.contains("  ") { return .consecutiveSpaces }
-        let characters = core(of: text)
+        let characters = emoji ? core(of: text) : Array(text)
         // The characters first (the review of 2026-12-06): «🐺🔥🐻» is refused for
         // what it holds, not as too short.
         for (index, character) in characters.enumerated() {

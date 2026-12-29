@@ -1,13 +1,12 @@
 {
   "boardLevel" : 3,
-  "defaultEmblem" : "🛡",
-  "foundCost" : 1000,
+  "foundCost" : 3000,
   "foundLevelGate" : 10,
   "joinLevelGate" : 5,
   "levels" : [
     {
       "maxOfficers" : 2,
-      "memberCap" : 10,
+      "memberCap" : 12,
       "vaultUnitCap" : 1000
     },
     {
@@ -28,8 +27,8 @@
         ],
         "silver" : 2000
       },
-      "maxOfficers" : 3,
-      "memberCap" : 13,
+      "maxOfficers" : 2,
+      "memberCap" : 14,
       "vaultUnitCap" : 1200
     },
     {
@@ -50,9 +49,53 @@
         ],
         "silver" : 6000
       },
-      "maxOfficers" : 4,
+      "maxOfficers" : 2,
       "memberCap" : 16,
       "vaultUnitCap" : 1400
+    },
+    {
+      "cost" : {
+        "inputs" : [
+          {
+            "itemId" : "mat.pine_lumber",
+            "quantity" : 6000
+          },
+          {
+            "itemId" : "mat.river_pebble",
+            "quantity" : 4000
+          },
+          {
+            "itemId" : "mat.clay",
+            "quantity" : 250
+          }
+        ],
+        "silver" : 12000
+      },
+      "maxOfficers" : 2,
+      "memberCap" : 18,
+      "vaultUnitCap" : 1600
+    },
+    {
+      "cost" : {
+        "inputs" : [
+          {
+            "itemId" : "mat.pine_lumber",
+            "quantity" : 12000
+          },
+          {
+            "itemId" : "mat.river_pebble",
+            "quantity" : 8000
+          },
+          {
+            "itemId" : "mat.iron",
+            "quantity" : 600
+          }
+        ],
+        "silver" : 24000
+      },
+      "maxOfficers" : 2,
+      "memberCap" : 20,
+      "vaultUnitCap" : 1800
     }
   ],
   "nameMaxLength" : 24,
