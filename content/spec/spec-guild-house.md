@@ -15,7 +15,7 @@ Everything a guild has today — 20 members, 2 officers, a vault of 3,000, a tre
 ## 2. Decided (the owner)
 
 1. **Founding:** from level 10, for 3,000 🪙 (1,000 until 2026-12-29, not shipped).
-2. **Joining:** from level 10, by invitation as today (from 5 until 2026-12-29, not shipped).
+2. **Joining:** from level 7 (the owner, 2026-12-29, after the release; it shipped that evening with 10, and 5 was the first pick), by invitation or a request (§14).
 3. **Three levels**, five since 2026-12-29: the table of §3. The materials are the ones shown on 2026-12-24; the members and the vault are his own numbers.
 4. **One mechanic for the building and the pot:** any member adds, everything goes into one heap.
 5. **The pot:** whoever comes first to an empty pot picks the dish, out of those they can cook themselves. A pot is **10 portions**.

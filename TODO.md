@@ -2263,7 +2263,7 @@ went out without a database rehearsal (asked 2026-12-23, not answered; the embed
 - [ ] Founding: from level 10, 3,000 🪙; the name, then the tag («вв», «вв1», a taken one, «BBK» beside «ВВК» are refused and asked again, nothing paid); `[ВВК]` on every rating.
 - [ ] The emblem: 🐺 passes; «🐺🐺», a word, a sticker and an emoji another guild has are asked again; 🎲 and ❤ pass; the last question shows the guild and the silver, «🔙 Інший герб» goes
       back, two fast «✅ Заснувати гільдію» pay once; «🐺 Вовки» as a NAME is refused. The emblem on the hall, the house, the list, the ratings, an invitation, `/card`.
-- [ ] An invitation to a player below level 10 is refused, and so is accepting one; the thirteenth member at house level 1.
+- [ ] An invitation to a player below level 7 is refused, and so is accepting one; the thirteenth member at house level 1.
 - [ ] «🏰 Дім»: a gift by the button, by a typed number, a number over what is missing; a second tap gives nothing; silver from the purse and, for the leader, from the treasury;
       Two members giving the last boards at once: the house grows once and nobody pays for what was not missing.
 - [ ] The last piece: «Усе для дому 2 рівня зібрано»; the leader and the officers get the message and the button «🏰 Звести дім 2 рівня», a Ратник the line who can; two fast taps
