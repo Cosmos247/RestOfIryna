@@ -12,27 +12,32 @@ carrying: each was a place where the code was right and could not say so, or whe
 was shown in a unit it was not measured in.
 
 - `ec83716` (12-29) **a beast is met past its own ground** (`spec-bestiary.md` §18) — `ForestMix`, `roaming` in `tuning/exploration.json` (v39 still), the guide's line, the printed table; 981 tests, no
-  migration. `tuning` → `e11926a40ff6dd62`, `spawns` → `4820d922bc475e4d`, content hash → `119a5c0a`, COMBINED → `b67fefc3f74747ae`. NOT live (a restart).
-- *(this commit, 12-29)* **joining a guild from level 10** (`guild.json` → `joinLevelGate`, 5 before) — the owner; data, a test and the copy that says it in words. `records` →
-  `294f9aeaa62c72ec`, content hash → `700a208a`, COMBINED → `a02c1264efec4d9e`. NOT live.
+  migration. `tuning` → `e11926a40ff6dd62`, `spawns` → `4820d922bc475e4d`, content hash → `119a5c0a`, COMBINED → `b67fefc3f74747ae`. LIVE (12-29 21:19).
+- `7b9ccbb` (12-29) **joining a guild from level 7** (`guild.json` → `joinLevelGate`; 10 on production) — the owner; content alone, so a `/reload` would do.
+  `records` → `6487134a37c9216e`, content hash → `36e4c654`, COMBINED → `de7f850a860cb23c`. NOT live.
+- `70b0fa0` (12-29) **asking to join a guild** (`spec-guild-house.md` §14) — `GuildRequest`, `GuildRequestService`, `GuildService.seat` (the one way in, an invitation's too),
+  `GuildController+Requests`, `CreateGuildRequests`; the guild's line in the profile; the digest unmoved. Rehearsed on `artania_test`, 13 checks, rolled back. NOT live (a restart AND a
+  migration).
+- `29df490` (12-29) **joining a guild from level 10** (`guild.json` → `joinLevelGate`, 5 before) — the owner; data, a test and the copy that says it in words. `records` →
+  `294f9aeaa62c72ec`, content hash → `700a208a`, COMBINED → `a02c1264efec4d9e`. LIVE (12-29 21:19).
 - `db02234` (12-29) **portions into the bag, the house raised by a button** (`spec-guild-house.md` §13) — `GuildHouseService.ladle` for `eat`, `raise`, `Site.isGathered`; the
-  leader and the officers told when a site is full. Swift + Lingo, no migration, no new SQL, the digest unmoved. NOT live (goes with `e01bdce`).
+  leader and the officers told when a site is full. Swift + Lingo, no migration, no new SQL, the digest unmoved. LIVE (12-29 21:19).
   Rehearsed on the server's `artania_test` the same evening (the owner's word): `raise` and `ladle` as they stand in the code, 15 checks in one rolled-back transaction, a control
   without the level's check going wrong as it must; the database read before and after, unchanged. By hand: Fluent's write into the bag and the Swift between the statements.
 - `e771ac0` (12-29) **a guild's emblem, five levels of its house, the founding at 3,000 🪙** (`spec-guild-house.md` §3, §12) — `GuildEmblem`, `guilds.emblem_key` (in
   `CreateGuildHouse`, still unrun), the founding's price asked, no emoji in a guild's name, `defaultEmblem` out of the data, `/rename emblem`; 12 / 14 / 16 / 18 / 20 members, two
   officers at every level, the fourth and the fifth at 50,000 and 100,000 🪙 of worth. 972 tests; `records` → `9f006f841fe325dc`,
-  content hash → `6062f6ef`, COMBINED → `f8b53335a2f7d4cf`, all on this commit alone. NOT live (goes with `e01bdce`).
+  content hash → `6062f6ef`, COMBINED → `f8b53335a2f7d4cf`, all on this commit alone. LIVE (12-29 21:19).
 - `71ad448` (12-28) **the guild's screens after the owner's look** (`spec-guild-house.md` §11) — the ranks 👑 Ватажок · 🎖 Хорунжий / Хорунжа · 🧑 Ратник / Ратниця, a
   member's card behind «Керувати», 👢 and «🚪 Вийти» asked, names alone in the list and on the board, «Найбільше доклали» off the screen with `guild_gifts` kept unseen. 970
-  tests, the digest unmoved. NOT live (goes with `e01bdce`).
+  tests, the digest unmoved. LIVE (12-29 21:19).
 - `d56584b` (12-27) **the tarot's odds follow the level** (`spec-vigor-chance.md` §7) — `FortuneDeck`, `fortune.json` → `minLevel` / `fade` (v39 still), three validator rules;
-  970 tests, no migration. `records` → `73baa241df204085`, content hash → `6f517b78`, COMBINED → `6d7ac84c1079cf4a`. NOT live (a restart).
+  970 tests, no migration. `records` → `73baa241df204085`, content hash → `6f517b78`, COMBINED → `6d7ac84c1079cf4a`. LIVE (12-29 21:19).
 - `bc02303` (12-27) **the ratings end at the first fifty** — `LeaderboardPaging.topRows`, every board; one's own place stays under the page; 961 tests, no migration, the digest
-  unmoved. NOT live (a restart).
+  unmoved. LIVE (12-29 21:19).
 - *(e01bdce, 12-27)* **the guild's house, stage one** (`spec-guild-house.md`) — `GuildRules`, `GuildHouseService`, `GuildTaskService`, `GuildController+House`,
-  `CreateGuildHouse`; 960 tests. `records` → `d3557e01f9baac35`, content hash → `f46c3144`, COMBINED → `01e694189f96c57a`. NOT live (a restart AND a migration).
-- `8357e92` (12-26, committed 12-28) **a thanks by a tag** (`spec-chat-bot.md` §3.8) — `ChatThanks.thankedTag`, `Usernames`; 952 tests, no migration. NOT live (`ArtaniaChat` alone).
+  `CreateGuildHouse`; 960 tests. `records` → `d3557e01f9baac35`, content hash → `f46c3144`, COMBINED → `01e694189f96c57a`. LIVE (12-29 21:19).
+- `8357e92` (12-26, committed 12-28) **a thanks by a tag** (`spec-chat-bot.md` §3.8) — `ChatThanks.thankedTag`, `Usernames`; 952 tests, no migration. LIVE (`ArtaniaChat`, 12-29 22:05).
 - *(the commit before it, 12-26)* **records of the 12-26 00:13 deploy**. No restart.
 - `ec357d6` (12-25) **a restart that tells nobody** — `QuietRestart`, the mark `.quiet-restart` beside `.env`, taken away by the boot it silences; 951 tests. LIVE (12-26 00:13).
 - `ccc7dd0` (12-25) **thanks in the players' group** (`spec-chat-bot.md` §3.8) — `ChatThanks`, `ThanksBook`, `CreateChatThanks` (`chat_thanks`, kept by a wipe), «🤝 Подяк: N» on the
@@ -1760,6 +1765,15 @@ What the owner asked, in order, and what it came to (the numbers: `rebalance.md`
 What the audits caught: the 🏕 governor planned the whole road home at the Devil's worst step (`roadCost` since); the guide priced the mage's flee
 as two spends; an `index.lock` (Xcode) made one `git add` fail silently inside a commit script, so a spec's lines landed in the next commit —
 the three unpushed commits were redone with a retry. **Check `git show --stat` of every commit a script makes.**
+
+## Deploy — 2026-12-29 21:19 (`ec357d6` → `29df490`, the server) — the guild's house, the beasts past their ground, the tarot by level, the first fifty
+
+The owner pushed 13 commits and asked for the deploy and the restart. `git pull --ff-only`, a detached build of both products (400.2 s, an almost full one, + 12.8 s), the digest
+equal to the Mac's (COMBINED `a02c1264efec4d9e`). Read before it: 0 guilds and nobody in one, so the migration converted nothing; 249 accounts, the top level 19, 26 of level 10 and
+up; nobody on the arena, 23 walking. `pm2 restart ROI` 21:19:11 — up in two seconds, `CreateGuildHouse` in batch 9 (**117 migrations**), the five tables with their unique keys,
+`guilds_tag_key_unique` and `guilds_emblem_key_unique` read back. The notice took 20 seconds and met 51 blocked bots; the poll loop starts after it, so nobody was answered from
+21:19:13 to 21:19:33. No error, nothing waiting at Telegram. The owner's `/news` at 21:22: 114 of 165 delivered.
+`pm2 restart ArtaniaChat` 22:05:04, on his word by quiz: up at once, the thanks by a tag with it.
 
 ## Deploy — 2026-12-26 00:13 (`850363f` → `ec357d6`, the server) — the chat bot's evening, and a restart that told nobody
 

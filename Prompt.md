@@ -22,17 +22,17 @@ its own message (`CLAUDE.md` → the zlatnyk rule; auto-memory `project-tester-r
 the palace's Chancellery (the class change, 50 🟡 since the owner's prices of 12-17 — 100 before); class sets are parked (`.memory/class-sets-concept.md`); the armour's enchant
 ladder shipped WITHOUT the bestiary re-solve, which holds only at its price (auto-memory `project-post-rebalance-package`).
 
-### Where things stand right now (read 2026-12-26 ~00:15 — read it off the machine before acting on it)
+### Where things stand right now (read 2026-12-29 21:21 — read it off the machine before acting on it)
 
 | | |
 |---|---|
-| HEAD | `main`, ten commits past `ec357d6`, where production stands. Every hash: the **Commit index** in `.memory/sessions.md` |
-| pushed | `origin/main` is `ec357d6` (the owner, 2026-12-26). Push is the owner's |
-| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI` (the game) and `ArtaniaChat` (the players' chat bot), checkout and both binaries at **`ec357d6`** (the game restarted 2026-12-26 00:13:41, quietly, `ArtaniaChat` 00:13:53, both on the owner's word). `ArtaniaDB` fresh since 2026-12-15 19:58: **116 migrations**, content schema **v38**, hash **`de9e56dc`**. Auto-memory `project-hetzner-server` |
-| players | **155 registered at 2026-12-25 21:44** (130 at 12-24 15:04), the top level 17, 72 fought within a day (12-25 01:26); the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to two players on 12-16) |
+| HEAD | `main` at `29df490` + the deploy's records (production stands at `29df490`). Every hash: the **Commit index** in `.memory/sessions.md` |
+| pushed | `origin/main` is `29df490` (the owner, 2026-12-29). Push is the owner's |
+| production | **Hetzner** `artania@95.217.16.79` (x86_64, Ubuntu 24.04, PG16 127.0.0.1:5432), pm2 `ROI` (the game) and `ArtaniaChat` (the players' chat bot), checkout and both binaries at **`29df490`**; the game restarted 2026-12-29 21:19:11 on the owner's word, `ArtaniaChat` 22:05:04, both on his word. `ArtaniaDB` fresh since 2026-12-15 19:58: **117 migrations**, content schema **v39**, hash **`700a208a`**. Auto-memory `project-hetzner-server` |
+| players | **249 accounts at 2026-12-29 21:12**, the top level 19, 26 of level 10 and up, no guild yet (155 registered at 12-25 21:44); 72 fought within a day (12-25 01:26); the holiday's notices reached 103 by 17:03 and 40 cubs were found in its first five hours; no star payment by 12-19; 700 🟡 given (200 carried from the old game, 460 the testers' reward — 100 of it still in `zlatnyk_carryover` for five who have not come — and 40 to two players on 12-16) |
 | the Pi | `rpi5@192.168.0.203`: the TEST bot since 2026-12-19 (below); its `ArtaniaDB` (PG15, 5433) holds the old game, **dumped 2026-12-16** to `~/RestOfIryna-backups/ArtaniaDB-2026-12-16-old-game.dump` on the Mac (`pg_dump -Fc`, 2.1 MB, sha256 `d77d16c9…`; the same file on the Pi). Never boot a build of `main` against it — `WipeForTheMove` would wipe it |
 | the test bot | **`@ROfIr_bot` on the Pi, STOPPED since the Pi's 2026-12-20 03:53 reboot** (never `pm2 save`d): the OLD bot's token, `roi_test`, `ROI_MOVED_TO=artania_gamebot`, seed mitya + irina; checkout `da04499` with the owner's test dates in `content/data/events.json` as a local edit — `git stash` it before a pull (`fdbb21b` changed the file). Starting it again was asked, not answered. **The Mac's `.env` holds PRODUCTION's token — never start a bot on the Mac** |
-| the tree | **981 tests**, `validate --strict` clean. **NOT live: a beast past its own ground** (12-29, `spec-bestiary.md` §18), **the tarot's odds by level** (12-27, `spec-vigor-chance.md` §7), **the ratings' first fifty** (12-27, Swift alone), **the guild's house** (12-27, `e01bdce`, and its screens after the owner's look, §11; `spec-guild-house.md`; schema **v39**, hash `119a5c0a` with all of these, ONE migration `CreateGuildHouse`) **and a thanks by a tag** (12-26; `ArtaniaChat` alone: build it, `pm2 restart ArtaniaChat`). Everything else is LIVE — the chat bot's evening of 12-25 since the 2026-12-26 00:13 restart, the rest since 12-25 21:46, most of it unwalked — `TODO.md` → Walk list, the 12-19 → 12-25 blocks |
+| the tree | **981 tests**, `validate --strict` clean. **NOT live: asking to join a guild** (`spec-guild-house.md` §14, ONE migration `CreateGuildRequests`), **the guild in the profile, joining from level 7** (10 on production). Everything else is LIVE since 2026-12-29 21:19, none of it walked by us: `TODO.md` → Walk list, the 12-27 → 12-29 blocks |
 
 ### Where the last sessions stopped
 
@@ -54,8 +54,11 @@ Everything earlier: the Commit index and the dated entries in `.memory/sessions.
 **000000 — A beast past its own ground** (`spec-bestiary.md` §18, signed off and built 12-29): goes with the next restart, beside the guild's house. A week after it compare with the
 read of 12-28 (`.memory/rebalance.md` → "Beasts past their own ground").
 
-**00000 — The guild's house** (`spec-guild-house.md`, built 12-27, `e01bdce`): its SQL rehearsed on the server's `artania_test` on 12-29 (25 checks in a
-rolled-back transaction, two gifts at once; 15 more for `db02234`, the button that raises the house and the portions; again if the migration or the services change), so next the owner's push and a restart. The digest COMBINED `a02c1264efec4d9e` (the tarot's odds and the beasts past their ground with it). Walk it with two accounts (`TODO.md` → Walk list, 12-27).
+**000000a — Asking to join a guild** (`spec-guild-house.md` §14): built and rehearsed on `artania_test` (13 checks); the owner's push, a restart and a migration. The players were told level
+10 on 12-29: tell them 7.
+
+**00000 — After the 12-29 21:19 deploy** (`spec-guild-house.md`): walk the guild's house with two accounts (`TODO.md` → Walk list, 12-27), watch the first founding, gift and pot in the
+log; the owner's two texts for the players are in `.memory/live-ops.md`. **Next update, the owner's word:** a log on the vault and the treasury, who took what.
 
 **0000 — After the 12-25 21:46 deploy** (the owner's `/news` went out at 21:48: 110 of 154): about 01-01 compare XP an active hour at levels 14–17 (9,300 before,
 about 7,900 expected if they hunt as they did) and the share of their walks past km 25 (17%); walk the 12-24 evening and the 12-25 blocks (`TODO.md` → Walk list).
@@ -111,9 +114,9 @@ After a migration, verify the TABLE, not the log line. Never let `Package.resolv
 
 ### The baseline and the simulator
 
-**Production since 2026-12-25 21:46 (`850363f`, schema v38), and the tree's:** `records e609a6f8882b5c76` · `tuning 2485b3a990a338ea` ·
-`spawns 4f775c420e668ab1` · `quests 6d21077acd388ca1` · `king 274b31695b6c84f1`, content hash `de9e56dc`, COMBINED `10646c0526fbdbad`. The tree since the guild's house (v39, not live): `records
-294f9aeaa62c72ec` · `tuning e11926a40ff6dd62` · `spawns 4820d922bc475e4d`, content hash `700a208a`, COMBINED `a02c1264efec4d9e` (the tarot's odds of 12-27, the guild's five levels, its joining from 10 and the beasts past their ground of 12-29 in it).
+**Production since 2026-12-29 21:19 (`29df490`, schema v39), whose digest is:** `records 294f9aeaa62c72ec` · `tuning e11926a40ff6dd62` ·
+`spawns 4820d922bc475e4d` · `quests 6d21077acd388ca1` · `king 274b31695b6c84f1`, content hash `700a208a`, COMBINED `a02c1264efec4d9e`. The tree since joining from 7: `records
+6487134a37c9216e`, content hash `36e4c654`, COMBINED `de7f850a860cb23c`. Before it (`850363f`, v38): COMBINED `10646c0526fbdbad`.
 **This is the one place the current baseline is kept**; the superseded ones are in `.memory/sessions.md` → "Digest baselines —
 superseded", the tree's steps in the Commit index. A knob is invisible to the digest until it is hashed (auto-memory
 `feedback-digest-names-constants`).

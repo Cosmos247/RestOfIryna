@@ -135,7 +135,7 @@ The owner, 2026-12-25, from the second list of ideas; built that day, LIVE since
 - **The words** are the chat's own. The owner exported the talk topic (07.09 → 25.12, 12,418 messages; the copy was deleted, nothing of it kept): 200 thanks, 109
   of them as an answer. «дякую» 161, «дякуємо» 21, «дяка» 9, «дяк» 5, «мерсі» 2, «спасіба» and «пасібачкі» 1 each; «спасибі», «спс», «дякс» never — the first two count
   all the same. «Вдячні» does not count (a request, mostly); «ні, дякую» does not either.
-- **A tag counts too** (the owner, 2026-12-26: «якщо я хочу подякувати новачку, тегнувши його»; one tag, picked over up to three; built, NOT live): «@mur дякую за залізо!» gives
+- **A tag counts too** (the owner, 2026-12-26: «якщо я хочу подякувати новачку, тегнувши його»; one tag, picked over up to three; LIVE since 2026-12-29 22:05): «@mur дякую за залізо!» gives
   one to whoever is tagged, and the line stands under the thanks. The first tag alone; an answer comes before a tag, so a message never counts twice; the deed is the thanks
   itself. The thanks has to stand in the tag's own LINE (the build's rule: in the export a question opened with a name and ended in «Дякую.»). Telegram gives a bot the name and
   no account, so `Usernames` learns whose is whose from the names' sweep and from everybody who writes; for a minute or two after a restart a tag may go unheard.

@@ -1,6 +1,6 @@
 # The guild and its house, stage one (2026-12-27)
 
-**Status: SIGNED OFF («Затверджую, лідер і офіцери можуть докладати зі скарбниці», 2026-12-27) and BUILT the same day; NOT live** (content schema v39, Swift and
+**Status: SIGNED OFF («Затверджую, лідер і офіцери можуть докладати зі скарбниці», 2026-12-27) and BUILT the same day; LIVE since the 2026-12-29 21:19 restart** (content schema v39, Swift and
 Lingo, one migration). §2 holds the owner's decisions, §10 what the build did, §11 what he changed the same evening, having seen every screen.
 
 ## 1. What was asked

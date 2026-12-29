@@ -1,6 +1,6 @@
 # Sparing Vigor is a chance (2026-12-22)
 
-**Status: DECIDED by the owner and BUILT 2026-12-22, LIVE since the 2026-12-23 11:34 restart; §7 (the cards' odds by level) built 2026-12-27, not live.** §3's lines are his except the guide's paragraph, a draft for his look.
+**Status: DECIDED by the owner and BUILT 2026-12-22, LIVE since the 2026-12-23 11:34 restart; §7 (the cards' odds by level) built 2026-12-27, LIVE since the 2026-12-29 21:19 restart.** §3's lines are his except the guide's paragraph, a draft for his look.
 
 ## 1. What was asked
 
@@ -71,7 +71,7 @@ stamped; one still in the bag gives the new effect. Worn ground's finds stay at 
 ## 7. The cards' odds follow the level (2026-12-27, the owner)
 
 «Для гравців початківців взагалі не повинна випадати карта Диявол, а для гравців високих рівнів шанс випадіння карти на зменшення снаги [має бути] дуже
-маленьким.» Until then every card was one in 22 at every level. **Built 2026-12-27, not live.**
+маленьким.» Until then every card was one in 22 at every level. **Built 2026-12-27, LIVE since the 2026-12-29 21:19 restart.**
 
 - **The Devil is not in the deck below level 10** (`fortune.json` → `minLevel`; 6 and 15 were offered). From 10 he is a card like the rest.
 - **Nor is Death** (−10 attack, −10 defence for the window; proposed, the owner's yes the same day): it takes 10 of a level-1 warrior's 19 attack and a quarter of a

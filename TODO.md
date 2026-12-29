@@ -460,8 +460,8 @@ Decision (2026-05-11): keep single source of truth on `User.level`/`User.xp` (St
 - [ ] Guild chat (bot-proxied broadcast) — deferred (rate-limit-aware fan-out)
 - [ ] Guild banner on estate (cosmetic) — deferred
 - [-] Non-aggression pacts — **closed 2026-09-15** with its only dependency: territorial PvP (7.2) is off the roadmap
-- [x] Leadership transfer *(built 2026-12-27, not live)*
-- [ ] **The guild's house, stage one** *(built 2026-12-27, not live — `content/spec/spec-guild-house.md`)*. Later: trophies, a rating by merit, a shared giant beast, levels past 3
+- [x] Leadership transfer *(live since 2026-12-29 21:19)*
+- [x] **The guild's house, stage one** *(live since 2026-12-29 21:19 — `content/spec/spec-guild-house.md`)*. Later: trophies, a rating by merit, a shared giant beast, levels past 3
 
 ### 7.2 Territorial Warfare — **removed from the roadmap (2026-09-15)**
 - [-] Territorial challenge / win-loss counters / tile loss / cooldown / counter reset —
@@ -2258,14 +2258,14 @@ went out without a database rehearsal (asked 2026-12-23, not answered; the embed
 - [ ] «📖 Довідник» → «🐾 Звірі»: «Тут звір удома. Далі вглиб він теж трапляється, тільки рідше.» under every page, above «📖 — повний досвід».
 - [ ] About a week after the restart, against the read of 12-28 (`.memory/rebalance.md` → "Beasts past their own ground"): wins by beast, the mean km, XP an active hour, hides and meat a day.
 
-**Added 2026-12-27 — the tarot's odds by level (`spec-vigor-chance.md` §7; NOT live: Swift and content, a restart):**
+**Added 2026-12-27 — the tarot's odds by level (`spec-vigor-chance.md` §7; LIVE since the 2026-12-29 21:19 restart):**
 - [ ] «🔮 Ворожка»: a card is dealt as before, the free one and the second.
 
-**Added 2026-12-27 — the ratings' first fifty (NOT live: Swift, a restart):**
+**Added 2026-12-27 — the ratings' first fifty (LIVE since the 2026-12-29 21:19 restart):**
 - [ ] 📓 → 🏆 Рейтинги → ⚔️ Рівень: «◀️ 1/5 ▶️», ◀️ from page 1 opens 5/5, its last row the 50th; an account below it reads its own line under every page.
 - [ ] An old «▶️» left in chat on a page past the fifth opens the fifth.
 
-**Added 2026-12-27 — the guild's house (`spec-guild-house.md`; NOT live: schema v39, Swift, Lingo and a MIGRATION, a restart). Its SQL was rehearsed on
+**Added 2026-12-27 — the guild's house (`spec-guild-house.md`; LIVE since the 2026-12-29 21:19 restart). Its SQL was rehearsed on
 `artania_test` on 2026-12-29 at the tree of `8d1aece` (25 checks in a rolled-back transaction, two gifts at once) and at `db02234` (15, the raising and the portions); no screen has been opened, so walk it with two accounts first:**
 - [ ] Founding: from level 10, 3,000 🪙; the name, then the tag («вв», «вв1», a taken one, «BBK» beside «ВВК» are refused and asked again, nothing paid); `[ВВК]` on every rating.
 - [ ] The emblem: 🐺 passes; «🐺🐺», a word, a sticker and an emoji another guild has are asked again; 🎲 and ❤ pass; the last question shows the guild and the silver, «🔙 Інший герб» goes
@@ -5582,7 +5582,7 @@ retry.)*
 - [ ] `/card` as an answer to another player's message: their card; a plain `/card` in a topic: one's own.
 - [ ] «🦵 Падінь у лісі» on the card (LIVE since 2026-12-26 00:13): 0 for everybody at first, one more after
       a slip on the walk and after each one of a 🏕 report's «🧊 ожеледь × N».
-- [ ] A thanks by a tag (2026-12-26, NOT live; §3.8): «@нік дякую» without an answer → +1 for the tagged player, the line under the thanks; somebody without a username, tagged
+- [ ] A thanks by a tag (LIVE since 2026-12-29 22:05; §3.8): «@нік дякую» without an answer → +1 for the tagged player, the line under the thanks; somebody without a username, tagged
       by name; two tags → the first alone; an answer with a tag → the one answered; a tag and «Дякую» on different lines → silence.
 - [ ] Thanks (LIVE since 2026-12-26 00:13; §3.8): «дякую» as an answer to a player → «🤝 …: +1 подяка» under THEIR message and one more on their card; the same person under the same
       message or within an hour, «ні, дякую», a thanks without an answer, to oneself, to the bot, to somebody who does not play → silence.

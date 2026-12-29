@@ -1041,7 +1041,7 @@ the deer's tracks come under one step in four again; a window is lit once a day;
 the hunter's winter fire bakes potatoes too, three portions in all (content schema v37).
 **In the same restart** (`572dbf8` · `662ff1e`, content schema v38): a beast more than 5 levels below the player pays less XP (−5% a level, never below
 70%), and from the moose on a kill gives 1–2 meat at 60% and hide at 40% (`content/spec/spec-bestiary.md` §17).
-**Built 2026-12-27, not live yet** (one migration, `CreateGuildHouse`; content schema v39): **the guild's house** (`content/spec/spec-guild-house.md`) — founding from level 10,
+**Live since 2026-12-29 21:19** (one migration, `CreateGuildHouse`; content schema v39): **the guild's house** (`content/spec/spec-guild-house.md`) — founding from level 10,
 five levels (12 / 14 / 16 / 18 / 20 members) built by all into one heap, a common table, three tasks a week, a tag `[ВВК]` by the name in the ratings, a board of guilds, handing the guild over.
 The ranks are Ватажок · Хорунжий / Хорунжа · Ратник / Ратниця (2026-12-28; `leader` · `officer` · `member` in the code), and each member has a card. The founder sends one emoji as the emblem, no two alike (2026-12-29).
 **In the same restart:** the ratings end at the first fifty (`bc02303`); the tarot's odds follow the player's level — no Devil or Death below 10, the Chariot and the Hanged Man
